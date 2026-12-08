@@ -3,19 +3,24 @@ import { motion } from 'framer-motion';
 import Hero from './components/Hero.jsx';
 import NetflixLab from './NetflixLab.jsx';
 import WhatsAppLab from './whatsapp/Lab.jsx';
+import Playbook from './playbook/Playbook.jsx';
 
 const EPISODES = [
+  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '20 lessons · scale, database, reliability' },
   { id: 'whatsapp', icon: '💬', name: 'WhatsApp', tag: 'Episode 2 · messaging' },
   { id: 'netflix', icon: '🎬', name: 'Netflix', tag: 'Episode 1 · streaming' },
 ];
 
 export default function App() {
   const [ep, setEp] = useState(() => {
-    try { return new URLSearchParams(location.search).get('ep') === 'netflix' ? 'netflix' : 'whatsapp'; } catch { return 'whatsapp'; }
+    try {
+      const p = new URLSearchParams(location.search).get('ep');
+      return EPISODES.some((e) => e.id === p) ? p : 'playbook';
+    } catch { return 'playbook'; }
   });
   const pick = (id) => {
     setEp(id);
-    try { history.replaceState(null, '', id === 'netflix' ? '?ep=netflix' : location.pathname); } catch { /* ignore */ }
+    try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
   };
 
   return (
@@ -32,10 +37,10 @@ export default function App() {
         ))}
       </nav>
 
-      {ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : <NetflixLab key="nf" />}
+      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : <NetflixLab key="nf" />}
 
       <footer className="footer">
-        ScaleLab · An independent educational project, not affiliated with Netflix, WhatsApp or Meta. Capacity numbers are simplified for teaching.
+        ScaleLab · An independent educational project, not affiliated with Netflix, WhatsApp or Meta. Capacity numbers and simulations are simplified for teaching.
       </footer>
     </div>
   );
