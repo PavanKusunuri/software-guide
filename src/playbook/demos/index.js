@@ -6,6 +6,7 @@ import { HealthDemo, RetryDemo, BreakerDemo } from './rel1.jsx';
 import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
 import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
 import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
+import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -38,4 +39,14 @@ export const DEMOS = {
   tracing: TraceDemo,
   'event-driven': EventDemo,
   'multi-region': RegionDemo,
+  'service-mesh': MeshDemo,
+  saga: SagaDemo,
+  'leader-election': LeaderDemo,
+  'bloom-filters': BloomDemo,
+  realtime: RealtimeDemo,
+  search: SearchDemo,
+  'feature-flags': FlagDemo,
+  'oauth-jwt': AuthDemo,
+  chaos: ChaosDemo,
+  finops: CostDemo,
 };
