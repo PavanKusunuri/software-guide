@@ -5,7 +5,7 @@ import { DEMOS } from './demos/index.js';
 import './playbook.css';
 
 /* tiny inline formatter: **bold**, `code`, *italic* */
-function rich(text) {
+export function rich(text) {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g).map((p, i) => {
     if (p.startsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>;
     if (p.startsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>;
@@ -27,7 +27,7 @@ function readTopic() {
   } catch { return LESSONS[0].id; }
 }
 
-function Quiz({ lesson, onPass, passed }) {
+export function Quiz({ lesson, onPass, passed }) {
   const [tried, setTried] = useState([]);
   const q = lesson.quiz;
   const solved = tried.includes(q.answer);

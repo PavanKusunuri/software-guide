@@ -3,17 +3,25 @@ import { motion } from 'framer-motion';
 import Hero from './components/Hero.jsx';
 import NetflixLab from './NetflixLab.jsx';
 import WhatsAppLab from './whatsapp/Lab.jsx';
+import PhonePeLab from './phonepe/Lab.jsx';
+import BookingLab from './booking/Lab.jsx';
 import Playbook from './playbook/Playbook.jsx';
+import AwsGuide from './aws/AwsGuide.jsx';
+import Architectures from './arch/Architectures.jsx';
 
 const MENU = [
   { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
-  { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Real architectures: Netflix & WhatsApp' },
+  { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated · with real examples' },
+  { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
+  { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe & ticketing' },
 ];
 const CASES = [
   { id: 'netflix', icon: '🎬', name: 'Netflix', tag: 'Streaming at scale' },
   { id: 'whatsapp', icon: '💬', name: 'WhatsApp', tag: 'Messaging at scale' },
+  { id: 'phonepe', icon: '💸', name: 'PhonePe', tag: 'UPI payments at scale' },
+  { id: 'booking', icon: '🎟️', name: 'Ticket Booking', tag: 'BookMyShow / redBus style' },
 ];
-const ALL = ['playbook', ...CASES.map((c) => c.id)];
+const ALL = ['playbook', 'arch', 'aws', ...CASES.map((c) => c.id)];
 
 export default function App() {
   const [ep, setEp] = useState(() => {
@@ -27,8 +35,9 @@ export default function App() {
     try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
   };
 
-  const group = ep === 'playbook' ? 'playbook' : 'cases';
-  const pickGroup = (g) => pick(g === 'playbook' ? 'playbook' : (ep === 'playbook' ? 'netflix' : ep));
+  const isCase = CASES.some((c) => c.id === ep);
+  const group = isCase ? 'cases' : ep;
+  const pickGroup = (g) => pick(g === 'cases' ? (isCase ? ep : 'netflix') : g);
 
   return (
     <div className="app">
@@ -53,10 +62,10 @@ export default function App() {
         )}
       </div>
 
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : <NetflixLab key="nf" />}
+      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : <NetflixLab key="nf" />}
 
       <footer className="footer">
-        ScaleLab · An independent educational project, not affiliated with Netflix, WhatsApp or Meta. Capacity numbers and simulations are simplified for teaching.
+        ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Meta, PhonePe, NPCI, BookMyShow, redBus or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
       </footer>
     </div>
   );

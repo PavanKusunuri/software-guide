@@ -1,0 +1,65 @@
+/* =========================================================
+   AWS Visual Guide
+   ========================================================= */
+.aws-map { max-width: 940px; margin: 0 auto 26px; }
+.aws-map h3 { font-size: 17px; margin-bottom: 10px; }
+.aws-full { font-size: .45em; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+.aws-analogy { font-size: 14.5px !important; color: #b9c1d3 !important; margin-top: 8px !important; }
+.aws-analogy b { color: var(--text); }
+.aws-docs { margin-top: 14px; font-size: 14px; }
+.aws-new { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--cc); color: var(--cc); }
+
+.aws-player { display: grid; gap: 10px; min-width: 0; }
+.aws-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.aws-modes button { font: inherit; font-size: 14px; font-weight: 700; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); cursor: pointer; transition: .2s; }
+.aws-modes button.without.on { color: #ffb3b9; border-color: #ff3b4e; background: rgba(255,59,78,.13); }
+.aws-modes button.with.on { color: #a9f0c9; border-color: #2ecc71; background: rgba(46,204,113,.13); }
+.aws-frame { border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 30% 20%, rgba(76,201,240,.07), transparent 65%), #0a0c16; transition: border-color .4s; min-width: 0; }
+.aws-frame.without { border-color: rgba(255,59,78,.4); }
+.aws-frame.with { border-color: rgba(46,204,113,.4); }
+.aws-svg { display: block; width: 100%; height: auto; }
+
+.aws-node .aws-box { fill: #151a2e; stroke: rgba(255,255,255,.2); stroke-width: 1.5; transition: fill .35s, stroke .35s; }
+.aws-node.ok .aws-box { fill: #10291f; stroke: #2ecc71; }
+.aws-node.bad .aws-box { fill: #33141d; stroke: #ff3b4e; }
+.aws-node.warn .aws-box { fill: #2f2814; stroke: #f5c542; }
+.aws-node.hot .aws-box { fill: #122a3a; stroke: #4cc9f0; stroke-width: 2.5; }
+.aws-node.off .aws-box { stroke-dasharray: 5 4; }
+.aws-node .aws-halo { fill: none; stroke-width: 2; pointer-events: none; }
+.aws-node.ok .aws-halo { stroke: #2ecc71; animation-iteration-count: 2; }
+.aws-node.bad .aws-halo { stroke: #ff3b4e; }
+.aws-node.hot .aws-halo { stroke: #4cc9f0; }
+.aws-node.click { cursor: pointer; outline: none; }
+.aws-node.click:hover .aws-box, .aws-node.click:focus-visible .aws-box { stroke: #fff; stroke-width: 2.5; }
+.aws-icon { font-size: 23px; fill: #e8ecf6; }
+.aws-label { font-size: 13px; font-weight: 700; fill: #eef1f8; }
+.aws-sub { font-size: 10.5px; fill: #9aa4b8; }
+.aws-badge { font-size: 14px; }
+.aws-plabel { font-size: 11px; font-weight: 700; }
+.aws-stop { fill: #2a0d14; stroke: #ff3b4e; stroke-width: 2; }
+.aws-x { stroke: #ff5c6c; stroke-width: 3; stroke-linecap: round; fill: none; }
+
+.aws-zone rect { fill: rgba(255,255,255,.025); stroke: rgba(255,255,255,.18); stroke-dasharray: 6 5; }
+.aws-zone text { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; fill: #8c95aa; }
+.aws-zone.vpc rect { stroke: rgba(181,123,255,.55); } .aws-zone.vpc text { fill: #c9a7ff; }
+.aws-zone.public rect { fill: rgba(76,201,240,.06); stroke: rgba(76,201,240,.45); } .aws-zone.public text { fill: #8fdcf5; }
+.aws-zone.private rect { fill: rgba(46,204,113,.06); stroke: rgba(46,204,113,.45); } .aws-zone.private text { fill: #8fe3b4; }
+.aws-zone.az rect { stroke: rgba(245,197,66,.4); } .aws-zone.az text { fill: #e8cd7d; }
+
+.aws-say { display: flex; gap: 12px; align-items: baseline; margin: 0; padding: 12px 16px; border-radius: 14px; font-size: 16px; min-height: 76px; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-left-width: 4px; }
+.aws-say.without { border-left-color: #ff3b4e; }
+.aws-say.with { border-left-color: #2ecc71; }
+.aws-say.map { border-left-color: #4cc9f0; }
+.aws-say span { flex: none; font: 700 12px ui-monospace, Menlo, monospace; color: var(--muted); }
+.aws-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.aws-dots { display: flex; gap: 6px; margin-left: auto; }
+.aws-dots button { width: 22px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,.15); cursor: pointer; transition: .2s; }
+.aws-dots button.past { background: rgba(255,255,255,.4); }
+.aws-dots button.on { background: var(--cyan); width: 32px; }
+
+@media (max-width: 720px) {
+  .aws-map { padding: 10px; }
+  .aws-say { min-height: 120px; font-size: 15px; }
+  .aws-modes button { font-size: 12.5px; padding: 8px 6px; }
+  .aws-full { display: block; margin: 2px 0 0; font-size: 13px; }
+}
