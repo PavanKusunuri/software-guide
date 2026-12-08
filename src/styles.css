@@ -282,8 +282,8 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 @media (max-width: 720px) {
   .assume-row { grid-template-columns: 1fr; }
   .assume-row code { text-align: left; }
-  .episodes { flex-wrap: nowrap; gap: 6px; padding: 8px 8px 0; }
-  .episode { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; }
+  .episodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 8px 0; }
+  .episode { min-width: 0; flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; }
   .ep-icon { font-size: 20px; line-height: 1.2; }
   .ep-text b { font-size: 12px; line-height: 1.25; }
   .ep-text small { display: none; }
