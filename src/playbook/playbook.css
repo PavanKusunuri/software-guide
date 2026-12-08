@@ -24,7 +24,7 @@
 
 /* ---------- layout ---------- */
 .pb-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; padding-top: 48px; }
-.pb-index { position: sticky; top: 92px; display: grid; gap: 14px; max-height: calc(100vh - 110px); overflow: auto; padding-right: 4px; scrollbar-width: thin; }
+.pb-index { position: sticky; top: 84px; display: grid; gap: 14px; max-height: calc(100vh - 110px); overflow: auto; padding-right: 4px; scrollbar-width: thin; }
 .pb-index > div { display: grid; gap: 2px; }
 .pb-index small { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 700; color: var(--cc); margin: 4px 0 2px; }
 .pb-index button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; color: #cdd3e1; background: transparent; border: 0; border-left: 2px solid var(--line); padding: 5px 8px; cursor: pointer; border-radius: 0 8px 8px 0; font-size: 13.5px; }
