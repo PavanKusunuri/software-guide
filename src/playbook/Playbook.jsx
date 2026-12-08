@@ -164,7 +164,7 @@ export default function Playbook() {
       <section id="playbook" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">📘 Scaling Playbook</span>
-          <h2>20 ideas every backend engineer should be able to draw on a whiteboard</h2>
+          <h2>{LESSONS.length} ideas every backend engineer should be able to draw on a whiteboard</h2>
           <p>Each topic is a short story: <b>the problem</b>, a <b>live simulator</b> you can break, a plain-English <b>explanation</b>, real <b>code</b> and a <b>quick check</b>. Written for developers with a couple of years of experience.</p>
         </motion.div>
         <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={LESSONS.length}>

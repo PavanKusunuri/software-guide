@@ -6,7 +6,7 @@ import WhatsAppLab from './whatsapp/Lab.jsx';
 import Playbook from './playbook/Playbook.jsx';
 
 const MENU = [
-  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '20 lessons · scale, database, reliability' },
+  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '30 lessons · scale, data, reliability, architecture' },
   { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Real architectures: Netflix & WhatsApp' },
 ];
 const CASES = [

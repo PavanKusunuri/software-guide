@@ -4,6 +4,8 @@ import { IndexDemo, PoolDemo, ReplicationDemo } from './db1.jsx';
 import { ShardingDemo, PaginationDemo, BackupDemo } from './db2.jsx';
 import { HealthDemo, RetryDemo, BreakerDemo } from './rel1.jsx';
 import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
+import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
+import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -26,4 +28,14 @@ export const DEMOS = {
   monitoring: MonitoringDemo,
   'load-testing': LoadTestDemo,
   'graceful-degradation': DegradeDemo,
+  dns: DnsDemo,
+  'api-gateway': GatewayDemo,
+  'cap-theorem': CapDemo,
+  cqrs: CqrsDemo,
+  idempotency: IdempotencyDemo,
+  bulkheads: BulkheadDemo,
+  deployments: DeployDemo,
+  tracing: TraceDemo,
+  'event-driven': EventDemo,
+  'multi-region': RegionDemo,
 };
