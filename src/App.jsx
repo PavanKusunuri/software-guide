@@ -4,16 +4,18 @@ import Hero from './components/Hero.jsx';
 import NetflixLab from './NetflixLab.jsx';
 import WhatsAppLab from './whatsapp/Lab.jsx';
 import Playbook from './playbook/Playbook.jsx';
+import Security from './security/Security.jsx';
 
 const MENU = [
   { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
+  { id: 'security', icon: '🔐', name: 'Cyber Security', tag: '20 lessons · attacks, crypto, identity, defence' },
   { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Real architectures: Netflix & WhatsApp' },
 ];
 const CASES = [
   { id: 'netflix', icon: '🎬', name: 'Netflix', tag: 'Streaming at scale' },
   { id: 'whatsapp', icon: '💬', name: 'WhatsApp', tag: 'Messaging at scale' },
 ];
-const ALL = ['playbook', ...CASES.map((c) => c.id)];
+const ALL = ['playbook', 'security', ...CASES.map((c) => c.id)];
 
 export default function App() {
   const [ep, setEp] = useState(() => {
@@ -27,8 +29,8 @@ export default function App() {
     try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
   };
 
-  const group = ep === 'playbook' ? 'playbook' : 'cases';
-  const pickGroup = (g) => pick(g === 'playbook' ? 'playbook' : (ep === 'playbook' ? 'netflix' : ep));
+  const group = ep === 'playbook' ? 'playbook' : ep === 'security' ? 'security' : 'cases';
+  const pickGroup = (g) => pick(g === 'cases' ? (CASES.some((c) => c.id === ep) ? ep : 'netflix') : g);
 
   return (
     <div className="app">
@@ -53,7 +55,7 @@ export default function App() {
         )}
       </div>
 
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : <NetflixLab key="nf" />}
+      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : <NetflixLab key="nf" />}
 
       <footer className="footer">
         ScaleLab · An independent educational project, not affiliated with Netflix, WhatsApp or Meta. Capacity numbers and simulations are simplified for teaching.
