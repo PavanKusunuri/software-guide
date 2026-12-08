@@ -5,11 +5,11 @@ import { DEMOS } from './demos/index.js';
 import './playbook.css';
 
 /* tiny inline formatter: **bold**, `code`, *italic* */
-function rich(text) {
+export function rich(text) {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g).map((p, i) => {
-    if (p.startsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>;
+    if (p.startsWith('**')) return <strong key={i}>{rich(p.slice(2, -2))}</strong>;
     if (p.startsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>;
-    if (p.startsWith('*') && p.length > 2) return <em key={i}>{p.slice(1, -1)}</em>;
+    if (p.startsWith('*') && p.length > 2) return <em key={i}>{rich(p.slice(1, -1))}</em>;
     return p;
   });
 }
@@ -27,7 +27,7 @@ function readTopic() {
   } catch { return LESSONS[0].id; }
 }
 
-function Quiz({ lesson, onPass, passed }) {
+export function Quiz({ lesson, onPass, passed }) {
   const [tried, setTried] = useState([]);
   const q = lesson.quiz;
   const solved = tried.includes(q.answer);
@@ -39,17 +39,17 @@ function Quiz({ lesson, onPass, passed }) {
   };
   return (
     <div className="pbl-quiz">
-      <p className="pbl-q">{q.q}</p>
+      <p className="pbl-q">{rich(q.q)}</p>
       <div className="pbl-opts">
         {q.options.map((o, i) => {
           const state = tried.includes(i) ? (i === q.answer ? 'right' : 'wrong') : '';
-          return <button key={i} className={`pbl-opt ${state}`} onClick={() => choose(i)} disabled={solved && i !== q.answer}><span>{'ABCD'[i]}</span>{o}</button>;
+          return <button key={i} className={`pbl-opt ${state}`} onClick={() => choose(i)} disabled={solved && i !== q.answer}><span>{'ABCD'[i]}</span><i className="pbl-opt-t">{rich(o)}</i></button>;
         })}
       </div>
       <AnimatePresence mode="wait">
         {last != null && (
           <motion.p key={tried.length} className={`pbl-why ${solved ? 'ok' : 'bad'}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-            {solved ? <>✅ <b>Correct.</b> {q.why}</> : '❌ Not quite — have another go.'}
+            {solved ? <>✅ <b>Correct.</b> {rich(q.why)}</> : '❌ Not quite — have another go.'}
           </motion.p>
         )}
       </AnimatePresence>
@@ -58,7 +58,7 @@ function Quiz({ lesson, onPass, passed }) {
   );
 }
 
-function Code({ code }) {
+export function Code({ code }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try { await navigator.clipboard.writeText(code.src); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* ignore */ }
