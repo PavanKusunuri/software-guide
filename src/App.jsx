@@ -8,10 +8,12 @@ import BookingLab from './booking/Lab.jsx';
 import Playbook from './playbook/Playbook.jsx';
 import AwsGuide from './aws/AwsGuide.jsx';
 import Architectures from './arch/Architectures.jsx';
+import Systems from './systems/Systems.jsx';
 
 const MENU = [
   { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
   { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated · with real examples' },
+  { id: 'systems', icon: '🌍', name: 'System Designs', tag: '7 real systems · Twitter, Discord, Dropbox, Amazon…' },
   { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
   { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe & ticketing' },
 ];
@@ -21,7 +23,7 @@ const CASES = [
   { id: 'phonepe', icon: '💸', name: 'PhonePe', tag: 'UPI payments at scale' },
   { id: 'booking', icon: '🎟️', name: 'Ticket Booking', tag: 'BookMyShow / redBus style' },
 ];
-const ALL = ['playbook', 'arch', 'aws', ...CASES.map((c) => c.id)];
+const ALL = ['playbook', 'arch', 'systems', 'aws', ...CASES.map((c) => c.id)];
 
 export default function App() {
   const [ep, setEp] = useState(() => {
@@ -62,10 +64,10 @@ export default function App() {
         )}
       </div>
 
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : <NetflixLab key="nf" />}
+      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'systems' ? <Systems key="sy" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : <NetflixLab key="nf" />}
 
       <footer className="footer">
-        ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Meta, PhonePe, NPCI, BookMyShow, redBus or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
+        ScaleLab · An independent educational project, not affiliated with Amazon, Amazon Web Services, Netflix, WhatsApp, Meta, PhonePe, NPCI, BookMyShow, redBus, Twitter/X, Discord, Dropbox, Razorpay, Google, Spotify or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
       </footer>
     </div>
   );
