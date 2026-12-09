@@ -7,6 +7,9 @@ import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
 import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
 import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
+import { RestDemo, MicroDemo, AuthzDemo, HashRingDemo, ThreadPoolDemo, PatternsDemo, SolidDemo, DiDemo } from './more4.jsx';
+import { AcidDemo, IsolationDemo, DeadlockDemo, RaceDemo, LockingDemo, DistLockDemo, EventualDemo, DlqDemo, BackpressureDemo, TwoPcDemo } from './more5.jsx';
+import { EventSourcingDemo, OutboxDemo, CdcDemo, WalDemo, MvccDemo, InvalidationDemo, StampedeDemo, NPlusOneDemo, PubSubDemo, SemanticsDemo } from './more6.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -49,4 +52,32 @@ export const DEMOS = {
   'oauth-jwt': AuthDemo,
   chaos: ChaosDemo,
   finops: CostDemo,
+  'rest-apis': RestDemo,
+  microservices: MicroDemo,
+  'authn-authz': AuthzDemo,
+  'consistent-hashing': HashRingDemo,
+  'thread-pooling': ThreadPoolDemo,
+  'design-patterns': PatternsDemo,
+  solid: SolidDemo,
+  'dependency-injection': DiDemo,
+  acid: AcidDemo,
+  'isolation-levels': IsolationDemo,
+  deadlocks: DeadlockDemo,
+  'race-conditions': RaceDemo,
+  locking: LockingDemo,
+  'distributed-locking': DistLockDemo,
+  'eventual-consistency': EventualDemo,
+  'dead-letter-queue': DlqDemo,
+  backpressure: BackpressureDemo,
+  'two-phase-commit': TwoPcDemo,
+  'event-sourcing': EventSourcingDemo,
+  'transactional-outbox': OutboxDemo,
+  cdc: CdcDemo,
+  wal: WalDemo,
+  mvcc: MvccDemo,
+  'cache-invalidation': InvalidationDemo,
+  'cache-stampede': StampedeDemo,
+  'n-plus-one': NPlusOneDemo,
+  'pub-sub': PubSubDemo,
+  'delivery-semantics': SemanticsDemo,
 };
