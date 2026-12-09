@@ -4,7 +4,7 @@
 > Update it in the same commit as any lesson change. Last updated: 2026-12-09 (batch 2).
 
 ## State
-- Branch: `main` only. Lessons done: **60** (n=1..60). Next lesson number: **61**.
+- Branch: `main` only. Lessons done: **70** (n=1..70). Next lesson number: **71**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
 
 ## File map (where each batch lives)
@@ -17,6 +17,7 @@
 | 31-40 | more2.js | more3.jsx |
 | 41-50 | more3.js | more4.jsx |
 | 51-60 | more4.js | more5.jsx |
+| 61-70 | more5.js | more6.jsx |
 
 Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), `demos/index.js` (import + map ids), counts in App.jsx / Hero.jsx, this file.
 
@@ -44,12 +45,23 @@ Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), 
 | 58 | http-quic | scale | HTTP/2, HTTP/3 & QUIC | done |
 | 59 | event-sourcing | architecture | Event sourcing | done |
 | 60 | llm-rag | architecture | LLM & RAG system design | done |
+| 61 | secrets | architecture | Secrets management | done |
+| 62 | disaster-recovery | reliability | Disaster recovery: RPO & RTO | done |
+| 63 | sql-vs-nosql | database | SQL vs NoSQL: choosing a store | done |
+| 64 | clocks | architecture | Clocks & ordering | done |
+| 65 | observability | reliability | Observability: logs, metrics & traces | done |
+| 66 | crdt-offline | architecture | CRDTs & offline-first | done |
+| 67 | kubernetes-internals | scale | Kubernetes internals | done |
+| 68 | api-design | architecture | API design: REST, GraphQL & gRPC | done |
+| 69 | zero-trust | architecture | Zero trust & mTLS | done |
+| 70 | ml-serving | scale | ML model serving | done |
 
 ## Backlog (pick next batch from here, 10 at a time; mirror in `NEXT_UP`)
-Secrets management · Disaster recovery (RPO/RTO) · SQL vs NoSQL · Clocks & ordering · Observability (logs/metrics/traces) · CRDTs & offline-first · Kubernetes internals · API design (REST/GraphQL/gRPC) · Zero trust & mTLS · ML model serving · Schema evolution · Search relevance & ranking
+Schema evolution · Search relevance & ranking · Bulk import/export · Time-series databases · Graph databases · Payment systems & ledgers · Notification systems · Geospatial indexing · Video streaming pipelines · Platform engineering & IaC · Data privacy (GDPR) · Mobile app architecture
 
 Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Stripe, Dropbox, Ticketmaster.
 
 ## Batch log
 - 41-50 · main · transactions, consistent hashing, Raft, SLOs, OWASP, stampede, migrations, feed fan-out, outbox, backpressure · build ok, demos smoke-tested
 - 51-60 · main · 2PC/locks, Kafka, gossip, rate-limit algos, data lakes, multi-tenancy, edge/serverless, HTTP/QUIC, event sourcing, LLM/RAG · build ok, demos smoke-tested
+- 61-70 · main · secrets, DR, SQL vs NoSQL, clocks, observability, CRDTs, Kubernetes, API design, zero trust, ML serving · build ok, demos smoke-tested

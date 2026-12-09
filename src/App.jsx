@@ -13,7 +13,7 @@ import Security from './security/Security.jsx';
 import NodeGuide from './node/NodeGuide.jsx';
 
 const MENU = [
-  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '60 lessons · scale, data, reliability, architecture' },
+  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '70 lessons · scale, data, reliability, architecture' },
   { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated · with real examples' },
   { id: 'node', icon: '🟢', name: 'Node.js Visual Guide', tag: '8 lessons · event loop, events, middleware, JWT, CORS' },
   { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },

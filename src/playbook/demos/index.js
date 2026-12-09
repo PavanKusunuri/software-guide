@@ -9,6 +9,7 @@ import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './mo
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
 import { TxDemo, ConsistentHashDemo, RaftDemo, SloDemo, OwaspDemo, StampedeDemo, MigrationDemo, FeedDemo, OutboxDemo, BackpressureDemo } from './more4.jsx';
 import { TwoPcDemo, KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, EventSourcingDemo, RagDemo } from './more5.jsx';
+import { SecretsDemo, DrDemo, StoreDemo, ClocksDemo, ObservabilityDemo, CrdtDemo, K8sDemo, ApiDemo, ZeroTrustDemo, MlServeDemo } from './more6.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -71,4 +72,14 @@ export const DEMOS = {
   'http-quic': HttpDemo,
   'event-sourcing': EventSourcingDemo,
   'llm-rag': RagDemo,
+  secrets: SecretsDemo,
+  'disaster-recovery': DrDemo,
+  'sql-vs-nosql': StoreDemo,
+  clocks: ClocksDemo,
+  observability: ObservabilityDemo,
+  'crdt-offline': CrdtDemo,
+  'kubernetes-internals': K8sDemo,
+  'api-design': ApiDemo,
+  'zero-trust': ZeroTrustDemo,
+  'ml-serving': MlServeDemo,
 };

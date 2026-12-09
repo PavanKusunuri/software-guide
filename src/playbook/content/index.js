@@ -5,6 +5,7 @@ import { MORE } from './more.js';
 import { MORE2 } from './more2.js';
 import { MORE3 } from './more3.js';
 import { MORE4 } from './more4.js';
+import { MORE5 } from './more5.js';
 
 export const CATS = {
   scale: { id: 'scale', label: 'Scale', icon: '⚡', color: '#ff7a59', blurb: 'Handle more users by adding capacity, spreading load and avoiding repeated work.' },
@@ -21,6 +22,7 @@ export const LESSONS = [
   ...MORE2,
   ...MORE3,
   ...MORE4,
+  ...MORE5,
 ].sort((a, b) => a.n - b.n);
 
-export const NEXT_UP = ['Secrets management', 'Disaster recovery (RPO/RTO)', 'SQL vs NoSQL', 'Clocks & ordering', 'Observability: logs, metrics, traces', 'CRDTs & offline-first', 'Kubernetes internals', 'API design: REST, GraphQL, gRPC', 'Zero trust & mTLS', 'ML model serving'];
+export const NEXT_UP = ['Schema evolution', 'Search relevance & ranking', 'Bulk data import/export', 'Time-series databases', 'Graph databases', 'Payment systems & ledgers', 'Notification systems', 'Geospatial indexing', 'Video streaming pipelines', 'Platform engineering & IaC'];
