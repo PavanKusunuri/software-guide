@@ -5,7 +5,7 @@ import { search, byKey, COUNT_LABEL } from './searchIndex.js';
 import { useNav } from './NavContext.jsx';
 
 const POPULAR = ['playbook:load-balancer', 'playbook:redis-cache', 'playbook:transactions', 'patterns:strategy', 'security:sql-injection', 'node:callstack', 'aws:lambda', 'arch:microservices'];
-const SECTION_ROWS = GROUPS.flatMap((g) => g.columns.flatMap((c) => c.items)).filter((id) => !['netflix', 'whatsapp', 'phonepe', 'booking'].includes(id))
+const SECTION_ROWS = GROUPS.flatMap((g) => g.columns.flatMap((c) => c.items)).filter((id) => !['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'youtube', 'instagram'].includes(id))
   .map((id) => ({ key: `section:${id}`, ep: id, item: null, title: SECTIONS[id].name, sub: SECTIONS[id].blurb, icon: SECTIONS[id].icon, badge: COUNT_LABEL[id] || 'Section' }));
 
 export default function SearchPalette({ open, onClose }) {

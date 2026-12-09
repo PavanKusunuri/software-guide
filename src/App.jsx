@@ -5,6 +5,9 @@ import NetflixLab from './NetflixLab.jsx';
 import WhatsAppLab from './whatsapp/Lab.jsx';
 import PhonePeLab from './phonepe/Lab.jsx';
 import BookingLab from './booking/Lab.jsx';
+import UberLab from './uber/Lab.jsx';
+import YouTubeLab from './youtube/Lab.jsx';
+import InstagramLab from './instagram/Lab.jsx';
 import Playbook from './playbook/Playbook.jsx';
 import AwsGuide from './aws/AwsGuide.jsx';
 import Architectures from './arch/Architectures.jsx';
@@ -25,7 +28,7 @@ const withJs = (part) => function JsPage() { return <Suspense fallback={<p class
 const PAGES = {
   js: withJs('core'), jses: withJs('es'),
   playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security,
-  netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab,
+  netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab,
 };
 
 const toTop = () => { try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); } };

@@ -17,7 +17,7 @@ export default function Footer() {
         ))}
       </div>
       <p className="ft-legal">
-        ScaleLab · An independent educational project, not affiliated with Amazon, Amazon Web Services, Netflix, WhatsApp, Meta, PhonePe, NPCI, BookMyShow, redBus, Twitter/X, Discord, Dropbox, Razorpay, Google, Spotify or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
+        ScaleLab · An independent educational project, not affiliated with Amazon, Amazon Web Services, Netflix, WhatsApp, Instagram, Meta, PhonePe, NPCI, BookMyShow, redBus, Uber, YouTube, Twitter/X, Discord, Dropbox, Razorpay, Google, Spotify or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
       </p>
     </footer>
   );

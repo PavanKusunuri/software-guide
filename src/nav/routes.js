@@ -13,10 +13,13 @@ export const SECTIONS = {
   netflix: { id: 'netflix', icon: '🎬', name: 'Netflix', short: 'Netflix', blurb: 'Streaming at scale: CDN, encoding and a million concurrent viewers.' },
   whatsapp: { id: 'whatsapp', icon: '💬', name: 'WhatsApp', short: 'WhatsApp', blurb: 'Messaging at scale: connections, relays and delivery receipts.' },
   phonepe: { id: 'phonepe', icon: '💸', name: 'PhonePe', short: 'PhonePe', blurb: 'UPI payments at scale: ledgers, retries and exactly-once money.' },
+  uber: { id: 'uber', icon: '🚕', name: 'Uber', short: 'Uber', blurb: 'Ride hailing: change the rider count, take servers, zones or regions down, and see the impact.' },
+  youtube: { id: 'youtube', icon: '▶️', name: 'YouTube', short: 'YouTube', blurb: 'Video platform: upload, transcode, serve and break it server by server.' },
+  instagram: { id: 'instagram', icon: '📸', name: 'Instagram', short: 'Instagram', blurb: 'Photo feeds: fan-out, caches and what breaks when a region goes down.' },
   booking: { id: 'booking', icon: '🎟️', name: 'Ticket Booking', short: 'Ticketing', blurb: 'BookMyShow / redBus style: sell every seat exactly once.' },
 };
 
-export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking'];
+export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'youtube', 'instagram'];
 
 /* Mega-menu structure. Every section appears exactly once. */
 export const GROUPS = [
