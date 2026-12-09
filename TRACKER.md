@@ -22,6 +22,8 @@
 | 81-90 | more7.js | more8.jsx |
 | 91-98 | more8.js | more9.jsx |
 
+JavaScript sections (separate from playbook numbering): `src/js/` — `content/core1-3.js` (20 core lessons, section `js`), `content/es1-2.js` (14 ES lessons, section `jses`), `scenes.js` + `Trace.jsx` (step-through player), `Labs.jsx` (interactive labs), `demos.jsx` (demo id map), `JsGuide.jsx`. Registered in `nav/routes.js`, `nav/searchIndex.js`, `components/Home.jsx`, lazy page in `App.jsx`.
+
 Navigation/home: `src/nav/` (routes.js = menu structure, searchIndex.js = global search, Navbar, SectionBar, SearchPalette, NavContext, nav.css) + `components/Home.jsx`, `Footer.jsx`. New sections: add to `nav/routes.js` SECTIONS/GROUPS; search auto-indexes content.
 
 Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), `demos/index.js` (import + map ids), counts in App.jsx / Hero.jsx, this file.
