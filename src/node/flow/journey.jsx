@@ -1,4 +1,4 @@
-import { C, Box, Wire, Packet, Pill, Note } from '../arch/engine.jsx';
+import { C, Box, Wire, Packet, Pill, Note } from '../../arch/engine.jsx';
 
 /* Scene 1: the big picture, from browser to Node to database and back */
 const BR = [80, 225];

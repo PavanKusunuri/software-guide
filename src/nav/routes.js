@@ -1,0 +1,58 @@
+/* Single source of truth for sections, menu groups and URL handling. */
+
+export const SECTIONS = {
+  playbook: { id: 'playbook', icon: '📘', name: 'Scaling Playbook', short: 'Playbook', param: 't', blurb: 'Scale, data, reliability and architecture lessons with a live simulator each.' },
+  arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
+  systems: { id: 'systems', icon: '🌍', name: 'System Designs', short: 'System Designs', param: 's', blurb: 'Twitter, Discord, Dropbox, Amazon, Razorpay, Google Drive and Spotify, animated, with every fact labelled by evidence.' },
+  patterns: { id: 'patterns', icon: '🧩', name: 'Design Patterns', short: 'Patterns', param: 'p', blurb: 'Classic GoF and modern patterns, explained with code and when to avoid them.' },
+  node: { id: 'node', icon: '🟢', name: 'Node.js Visual Guide', short: 'Node.js', param: 'n', blurb: 'Event loop, events, middleware, JWT and CORS — watched step by step.' },
+  js: { id: 'js', icon: '🟨', name: 'JavaScript Deep Dive', short: 'JavaScript', param: 't', blurb: 'Hoisting, closures, the event loop, promises, async/await, arrays, strings and classes, animated step by step.' },
+  jses: { id: 'jses', icon: '🕰️', name: 'ES6 → ES2026', short: 'ES versions', param: 't', blurb: 'Every ECMAScript edition since 2015, with before-and-after code and live labs.' },
+  aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'Why each AWS service exists, shown as animated before/after stories.' },
+  security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },
+  netflix: { id: 'netflix', icon: '🎬', name: 'Netflix', short: 'Netflix', blurb: 'Streaming at scale: CDN, encoding and a million concurrent viewers.' },
+  whatsapp: { id: 'whatsapp', icon: '💬', name: 'WhatsApp', short: 'WhatsApp', blurb: 'Messaging at scale: connections, relays and delivery receipts.' },
+  phonepe: { id: 'phonepe', icon: '💸', name: 'PhonePe', short: 'PhonePe', blurb: 'UPI payments at scale: ledgers, retries and exactly-once money.' },
+  booking: { id: 'booking', icon: '🎟️', name: 'Ticket Booking', short: 'Ticketing', blurb: 'BookMyShow / redBus style: sell every seat exactly once.' },
+};
+
+export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking'];
+
+/* Mega-menu structure. Every section appears exactly once. */
+export const GROUPS = [
+  { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
+    { heading: 'Learn', items: ['playbook', 'arch', 'systems'] },
+    { heading: 'Case studies', items: CASE_IDS },
+  ] },
+  { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
+    { heading: 'Learn', items: ['js', 'jses', 'patterns', 'node'] },
+  ] },
+  { id: 'cloud', label: 'Cloud & Security', icon: '🛡️', blurb: 'Run it on the cloud and keep it safe.', columns: [
+    { heading: 'Learn', items: ['aws', 'security'] },
+  ] },
+];
+
+export const groupOf = (ep) => GROUPS.find((g) => g.columns.some((c) => c.items.includes(ep)));
+
+export const isSection = (ep) => ep === 'home' || Boolean(SECTIONS[ep]);
+
+/* ---------- URLs ---------- */
+export const hrefFor = (ep, item) => {
+  const q = new URLSearchParams();
+  if (ep && ep !== 'home') q.set('ep', ep);
+  const p = SECTIONS[ep]?.param;
+  if (item && p) q.set(p, item);
+  const s = q.toString();
+  return s ? `?${s}` : location.pathname;
+};
+
+export const readRoute = () => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const ep = q.get('ep');
+    if (!ep) return { ep: 'home', item: null };
+    if (!isSection(ep)) return { ep: 'home', item: null };
+    const p = SECTIONS[ep]?.param;
+    return { ep, item: p ? q.get(p) : null };
+  } catch { return { ep: 'home', item: null }; }
+};

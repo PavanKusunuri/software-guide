@@ -1,4 +1,4 @@
-import { C, Box, Wire, Packet, Pill, Note, Cross, curve } from '../arch/engine.jsx';
+import { C, Box, Wire, Packet, Pill, Note, Cross, curve } from '../../arch/engine.jsx';
 
 /* Scene 2: the middleware chain, four scenarios built from one drawing routine */
 const Y = 200;
@@ -240,12 +240,12 @@ export function buildScene(sc) {
       let hl = -1;
       if (code) code.lines.forEach((ln, i) => { if (ln.t != null && (step.k === 'err' || p >= ln.t)) hl = i; });
       return (
-        <div className="nd-code">
-          <div className="nd-file">
+        <div className="nf-code">
+          <div className="nf-file">
             <header>📄 app.js <small>the order = the journey</small></header>
             <pre>{APP.map((l, i) => <span key={l} className={i === appLine ? 'on' : ''}>{l}{'\n'}</span>)}</pre>
           </div>
-          <div className="nd-file">
+          <div className="nf-file">
             <header>{code ? <>🔎 {code.name} <small>running now</small></> : '🔎 Waiting for the next step'}</header>
             <pre>{code ? code.lines.map((ln, i) => <span key={i} className={i === hl ? 'on' : ''}>{ln.c}{'\n'}</span>) : <span className="mute">{'// pick a step to see the code that runs'}{'\n'}</span>}</pre>
           </div>
