@@ -11,6 +11,8 @@ import { TxDemo, ConsistentHashDemo, RaftDemo, SloDemo, OwaspDemo, StampedeDemo,
 import { TwoPcDemo, KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, EventSourcingDemo, RagDemo } from './more5.jsx';
 import { SecretsDemo, DrDemo, StoreDemo, ClocksDemo, ObservabilityDemo, CrdtDemo, K8sDemo, ApiDemo, ZeroTrustDemo, MlServeDemo } from './more6.jsx';
 import { SchemaDemo, RankingDemo, TimeSeriesDemo, GraphDemo, PaymentDemo, NotifyDemo, GeoDemo, VideoDemo, IacDemo, PrivacyDemo } from './more7.jsx';
+import { MicroDemo, AuthzDemo, ThreadPoolDemo, PatternsDemo, SolidDemo, DiDemo, AcidDemo, IsolationDemo, DeadlockDemo, RaceDemo } from './more8.jsx';
+import { LockingDemo, EventualDemo, DlqDemo, WalDemo, MvccDemo, NPlusOneDemo, PubSubDemo, SemanticsDemo } from './more9.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -93,4 +95,22 @@ export const DEMOS = {
   'video-streaming': VideoDemo,
   'platform-iac': IacDemo,
   'data-privacy': PrivacyDemo,
+  'microservices': MicroDemo,
+  'authn-authz': AuthzDemo,
+  'thread-pooling': ThreadPoolDemo,
+  'design-patterns': PatternsDemo,
+  'solid': SolidDemo,
+  'dependency-injection': DiDemo,
+  'acid': AcidDemo,
+  'isolation-levels': IsolationDemo,
+  'deadlocks': DeadlockDemo,
+  'race-conditions': RaceDemo,
+  'locking': LockingDemo,
+  'eventual-consistency': EventualDemo,
+  'dead-letter-queue': DlqDemo,
+  'wal': WalDemo,
+  'mvcc': MvccDemo,
+  'n-plus-one': NPlusOneDemo,
+  'pub-sub': PubSubDemo,
+  'delivery-semantics': SemanticsDemo,
 };
