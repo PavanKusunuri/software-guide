@@ -1,10 +1,10 @@
 # Playbook Tracker (single source of truth)
 
 > Read THIS file first. Do not scan `src/` to find out what exists.
-> Update it in the same commit as any lesson change. Last updated: 2026-12-09 (batch 2).
+> Update it in the same commit as any lesson change. Last updated: 2026-12-09 (batch 81-98).
 
 ## State
-- Branch: `main` only. Lessons done: **80** (n=1..80). Next lesson number: **81**.
+- Branch: `main` only. Lessons done: **98** (n=1..98). Next lesson number: **99**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
 
 ## File map (where each batch lives)
@@ -19,6 +19,8 @@
 | 51-60 | more4.js | more5.jsx |
 | 61-70 | more5.js | more6.jsx |
 | 71-80 | more6.js | more7.jsx |
+| 81-90 | more7.js | more8.jsx |
+| 91-98 | more8.js | more9.jsx |
 
 Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), `demos/index.js` (import + map ids), counts in App.jsx / Hero.jsx, this file.
 
@@ -66,9 +68,27 @@ Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), 
 | 78 | video-streaming | scale | Video streaming pipelines | done |
 | 79 | platform-iac | reliability | Platform engineering & IaC | done |
 | 80 | data-privacy | architecture | Data privacy & GDPR engineering | done |
+| 81 | microservices | architecture | Microservices architecture | done |
+| 82 | authn-authz | architecture | Authentication & authorization | done |
+| 83 | thread-pooling | scale | Thread pooling | done |
+| 84 | design-patterns | architecture | Design patterns | done |
+| 85 | solid | architecture | SOLID principles | done |
+| 86 | dependency-injection | architecture | Dependency injection | done |
+| 87 | acid | database | ACID properties | done |
+| 88 | isolation-levels | database | Transaction isolation levels | done |
+| 89 | deadlocks | database | Database deadlocks | done |
+| 90 | race-conditions | reliability | Race conditions | done |
+| 91 | locking | database | Optimistic vs pessimistic locking | done |
+| 92 | eventual-consistency | database | Eventual consistency | done |
+| 93 | dead-letter-queue | reliability | Dead letter queue (DLQ) | done |
+| 94 | wal | database | Write-ahead logging (WAL) | done |
+| 95 | mvcc | database | MVCC | done |
+| 96 | n-plus-one | database | The N+1 query problem | done |
+| 97 | pub-sub | architecture | Publish-subscribe pattern | done |
+| 98 | delivery-semantics | architecture | Message delivery semantics | done |
 
 ## Backlog (pick next batch from here, 10 at a time; mirror in `NEXT_UP`)
-Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & exactly-once · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Service discovery · Distributed file systems · Workflow engines
+Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & partitioning · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Service discovery · Distributed file systems · Workflow engines
 
 Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Stripe, Dropbox, Ticketmaster.
 
@@ -77,3 +97,4 @@ Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Str
 - 51-60 · main · 2PC/locks, Kafka, gossip, rate-limit algos, data lakes, multi-tenancy, edge/serverless, HTTP/QUIC, event sourcing, LLM/RAG · build ok, demos smoke-tested
 - 61-70 · main · secrets, DR, SQL vs NoSQL, clocks, observability, CRDTs, Kubernetes, API design, zero trust, ML serving · build ok, demos smoke-tested
 - 71-80 · main · schema evolution, search ranking, time-series, graph DBs, payments/ledger, notifications, geospatial, video streaming, platform/IaC, data privacy · build ok, demos smoke-tested
+- 81-98 · branch ccr-3366fd0e-8f0oji (rebased on main) · deep dives: microservices, authZ, thread pools, patterns/SOLID/DI, ACID, isolation, deadlocks, races, locking, eventual consistency, DLQ, WAL, MVCC, N+1, pub/sub, delivery semantics · 18 lessons (two files, 10+8); build ok, demos smoke-tested. Skipped as already covered by main: REST, consistent hashing, backpressure, 2PC/locks, event sourcing, outbox, CDC, cache invalidation/stampede.
