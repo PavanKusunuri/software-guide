@@ -10,6 +10,7 @@ import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, Fl
 import { TxDemo, ConsistentHashDemo, RaftDemo, SloDemo, OwaspDemo, StampedeDemo, MigrationDemo, FeedDemo, OutboxDemo, BackpressureDemo } from './more4.jsx';
 import { TwoPcDemo, KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, EventSourcingDemo, RagDemo } from './more5.jsx';
 import { SecretsDemo, DrDemo, StoreDemo, ClocksDemo, ObservabilityDemo, CrdtDemo, K8sDemo, ApiDemo, ZeroTrustDemo, MlServeDemo } from './more6.jsx';
+import { SchemaDemo, RankingDemo, TimeSeriesDemo, GraphDemo, PaymentDemo, NotifyDemo, GeoDemo, VideoDemo, IacDemo, PrivacyDemo } from './more7.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -82,4 +83,14 @@ export const DEMOS = {
   'api-design': ApiDemo,
   'zero-trust': ZeroTrustDemo,
   'ml-serving': MlServeDemo,
+  'schema-evolution': SchemaDemo,
+  'search-ranking': RankingDemo,
+  'time-series': TimeSeriesDemo,
+  'graph-databases': GraphDemo,
+  'payment-ledger': PaymentDemo,
+  notifications: NotifyDemo,
+  geospatial: GeoDemo,
+  'video-streaming': VideoDemo,
+  'platform-iac': IacDemo,
+  'data-privacy': PrivacyDemo,
 };
