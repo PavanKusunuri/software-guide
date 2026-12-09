@@ -11,6 +11,8 @@ const SAMPLES = {
   arch: ['microservices', 'event-driven', 'cqrs'],
   patterns: ['strategy', 'observer', 'factory-method'],
   node: ['callstack', 'events', 'middleware'],
+  js: ['hoisting', 'eventloop', 'promises'],
+  jses: ['es-overview', 'es2020', 'es2025'],
   aws: ['lambda', 's3', 'iam'],
   security: ['sql-injection', 'xss', 'jwt-security'],
 };
@@ -91,7 +93,7 @@ function CasesCard() {
 export default function Home() {
   const stats = [
     ['playbook', COUNTS.playbook, 'Playbook lessons'], ['patterns', COUNTS.patterns, 'Design patterns'], ['aws', COUNTS.aws, 'AWS services'],
-    ['security', COUNTS.security, 'Security lessons'], ['arch', COUNTS.arch, 'Architecture styles'], ['node', COUNTS.node, 'Node.js lessons'], ['netflix', COUNTS.cases, 'Case studies'],
+    ['security', COUNTS.security, 'Security lessons'], ['arch', COUNTS.arch, 'Architecture styles'], ['node', COUNTS.node, 'Node.js lessons'], ['js', COUNTS.js + COUNTS.jses, 'JavaScript lessons'], ['netflix', COUNTS.cases, 'Case studies'],
   ];
   return (
     <>

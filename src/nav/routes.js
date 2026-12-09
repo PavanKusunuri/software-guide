@@ -5,6 +5,8 @@ export const SECTIONS = {
   arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
   patterns: { id: 'patterns', icon: '🧩', name: 'Design Patterns', short: 'Patterns', param: 'p', blurb: 'Classic GoF and modern patterns, explained with code and when to avoid them.' },
   node: { id: 'node', icon: '🟢', name: 'Node.js Visual Guide', short: 'Node.js', param: 'n', blurb: 'Event loop, events, middleware, JWT and CORS — watched step by step.' },
+  js: { id: 'js', icon: '🟨', name: 'JavaScript Deep Dive', short: 'JavaScript', param: 't', blurb: 'Hoisting, closures, the event loop, promises, async/await, arrays, strings and classes, animated step by step.' },
+  jses: { id: 'jses', icon: '🕰️', name: 'ES6 → ES2026', short: 'ES versions', param: 't', blurb: 'Every ECMAScript edition since 2015, with before-and-after code and live labs.' },
   aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'Why each AWS service exists, shown as animated before/after stories.' },
   security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },
   netflix: { id: 'netflix', icon: '🎬', name: 'Netflix', short: 'Netflix', blurb: 'Streaming at scale: CDN, encoding and a million concurrent viewers.' },
@@ -22,7 +24,7 @@ export const GROUPS = [
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
-    { heading: 'Learn', items: ['patterns', 'node'] },
+    { heading: 'Learn', items: ['js', 'jses', 'patterns', 'node'] },
   ] },
   { id: 'cloud', label: 'Cloud & Security', icon: '🛡️', blurb: 'Run it on the cloud and keep it safe.', columns: [
     { heading: 'Learn', items: ['aws', 'security'] },

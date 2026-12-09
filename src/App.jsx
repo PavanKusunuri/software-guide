@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Home from './components/Home.jsx';
 import Footer from './components/Footer.jsx';
 import NetflixLab from './NetflixLab.jsx';
@@ -18,7 +18,11 @@ import { NavContext } from './nav/NavContext.jsx';
 import { SECTIONS, hrefFor, readRoute } from './nav/routes.js';
 import './nav/nav.css';
 
+const JsCore = lazy(() => import('./js/JsGuide.jsx'));
+const withJs = (part) => function JsPage() { return <Suspense fallback={<p className="section">Loading…</p>}><JsCore part={part} /></Suspense>; };
+
 const PAGES = {
+  js: withJs('core'), jses: withJs('es'),
   playbook: Playbook, arch: Architectures, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security,
   netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab,
 };

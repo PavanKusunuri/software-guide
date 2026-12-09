@@ -5,6 +5,7 @@ import { SEC_LESSONS, SEC_CATS } from '../security/content.js';
 import { TOPICS as NODE_TOPICS, GROUPS as NODE_GROUPS } from '../node/content.js';
 import { TOPICS as AWS_TOPICS, AWS_CATS } from '../aws/content/index.js';
 import { ARCHS } from '../arch/content.js';
+import { CORE as JS_CORE, ES as JS_ES } from '../js/content/index.js';
 import { SECTIONS, CASE_IDS } from './routes.js';
 
 const kw = (...parts) => parts.flat().filter(Boolean).join(' ').toLowerCase();
@@ -19,6 +20,8 @@ PATTERNS.forEach((p) => add('patterns', p.id, p.title, p.tagline, p.icon, [nice(
 SEC_LESSONS.forEach((l) => add('security', l.id, l.title, l.tagline, l.icon, [nice(l.id), secCat(l.cat)?.label], `Security · ${String(l.n).padStart(2, '0')}`));
 NODE_TOPICS.forEach((t) => add('node', t.id, t.name, t.tagline, t.icon, [t.short, NODE_GROUPS.find((g) => g.id === t.group)?.name], 'Node.js'));
 AWS_TOPICS.forEach((t) => add('aws', t.id, t.name, t.tagline, t.icon, [t.full, nice(t.id), AWS_CATS.find((c) => c.id === t.cat)?.label], 'AWS'));
+JS_CORE.forEach((t) => add('js', t.id, t.title, t.tagline, t.icon, [nice(t.id), t.terms?.map((x) => x.t)], `JavaScript · ${String(t.n).padStart(2, '0')}`));
+JS_ES.forEach((t) => add('jses', t.id, t.title, t.tagline, t.icon, [nice(t.id), t.edition, (t.features || []).map((f) => f.n)], `ES versions · ${String(t.n).padStart(2, '0')}`));
 ARCHS.forEach((a) => add('arch', a.id, a.name, a.tagline, a.icon, [a.short, nice(a.id)], 'Architecture'));
 CASE_IDS.forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['case study'], 'Case study'));
 
@@ -30,6 +33,8 @@ export const COUNTS = {
   arch: ARCHS.length,
   patterns: PATTERNS.length,
   node: NODE_TOPICS.length,
+  js: JS_CORE.length,
+  jses: JS_ES.length,
   aws: AWS_TOPICS.length,
   security: SEC_LESSONS.length,
   cases: CASE_IDS.length,
@@ -42,6 +47,8 @@ export const COUNT_LABEL = {
   arch: `${COUNTS.arch} styles`,
   patterns: `${COUNTS.patterns} patterns`,
   node: `${COUNTS.node} lessons`,
+  js: `${COUNTS.js} lessons`,
+  jses: `${COUNTS.jses} editions`,
   aws: `${COUNTS.aws} services`,
   security: `${COUNTS.security} lessons`,
 };
