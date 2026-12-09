@@ -18,7 +18,7 @@ export const BADGES = {
   model: { label: 'Our simplification', hint: 'Made up to teach the idea. Not how it really works.' },
 };
 
-export const SYSTEMS = [
+const BASE = [
   {
     id: 'twitter', icon: '🐦', name: 'Twitter', short: 'Twitter', topic: 'Timeline Architecture', color: '#4cc9f0',
     tagline: 'Do the hard work when a tweet is posted, so reading your timeline is one cheap lookup.',
@@ -189,3 +189,17 @@ export const SYSTEMS = [
     ],
   },
 ];
+
+import { MORE } from './more.js';
+import youtube from './deep/youtube.js';
+import instagram from './deep/instagram.js';
+import uber from './deep/uber.js';
+import netflix from './deep/netflix.js';
+import whatsapp from './deep/whatsapp.js';
+import phonepe from './deep/phonepe.js';
+import redbus from './deep/redbus.js';
+
+const DEEP = { youtube, instagram, uber, netflix, whatsapp, phonepe, redbus };
+
+/* Newest batch first so the topics from the latest request are easy to find; the earlier seven follow. */
+export const SYSTEMS = [...MORE.map((s) => ({ ...s, ...DEEP[s.id] })), ...BASE];
