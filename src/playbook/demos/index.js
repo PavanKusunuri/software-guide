@@ -8,6 +8,7 @@ import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more
 import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
 import { TxDemo, ConsistentHashDemo, RaftDemo, SloDemo, OwaspDemo, StampedeDemo, MigrationDemo, FeedDemo, OutboxDemo, BackpressureDemo } from './more4.jsx';
+import { TwoPcDemo, KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, EventSourcingDemo, RagDemo } from './more5.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -60,4 +61,14 @@ export const DEMOS = {
   'feed-fanout': FeedDemo,
   'outbox-cdc': OutboxDemo,
   backpressure: BackpressureDemo,
+  'two-phase-commit': TwoPcDemo,
+  'kafka-internals': KafkaDemo,
+  gossip: GossipDemo,
+  'rate-limit-algos': RateAlgoDemo,
+  'data-lakes': LakeDemo,
+  'multi-tenancy': TenantDemo,
+  'edge-serverless': EdgeDemo,
+  'http-quic': HttpDemo,
+  'event-sourcing': EventSourcingDemo,
+  'llm-rag': RagDemo,
 };
