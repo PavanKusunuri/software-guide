@@ -11,7 +11,7 @@ const byId = (id) => SYSTEMS.find((s) => s.id === id);
 
 const readSys = () => {
   try {
-    const a = new URLSearchParams(location.search).get('sys');
+    const a = new URLSearchParams(location.search).get('s');
     return byId(a) ? a : SYSTEMS[0].id;
   } catch { return SYSTEMS[0].id; }
 };
@@ -105,14 +105,14 @@ export default function Systems() {
     try {
       const u = new URL(location.href);
       u.searchParams.set('ep', 'systems');
-      u.searchParams.set('sys', to);
+      u.searchParams.set('s', to);
       history.replaceState(null, '', u);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('sys-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 
   useEffect(() => {
-    try { if (new URLSearchParams(location.search).get('sys')) document.getElementById('sys-top')?.scrollIntoView(); } catch { /* ignore */ }
+    try { if (new URLSearchParams(location.search).get('s')) document.getElementById('sys-top')?.scrollIntoView(); } catch { /* ignore */ }
   }, []);
 
   return (

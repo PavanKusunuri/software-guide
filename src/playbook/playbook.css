@@ -365,3 +365,4 @@ em.ok, em.bad { font-style: normal; }
 .pb-ledger span { overflow-wrap: anywhere; } .pb-region { min-width: 0; padding: 8px 4px; } .pb-region b { overflow-wrap: anywhere; }
 .pbl-code { max-width: 100%; min-width: 0; } .pb-wf { min-width: 0; } .pb-wfrow > span { min-width: 0; }
 .pb-wfrow > span:last-child { overflow-wrap: anywhere; } .pb-wfrow { overflow: hidden; }
+.pbl-opt-t { font-style: normal; }
