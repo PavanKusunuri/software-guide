@@ -7,6 +7,7 @@ import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
 import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
 import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
+import { TxDemo, ConsistentHashDemo, RaftDemo, SloDemo, OwaspDemo, StampedeDemo, MigrationDemo, FeedDemo, OutboxDemo, BackpressureDemo } from './more4.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -49,4 +50,14 @@ export const DEMOS = {
   'oauth-jwt': AuthDemo,
   chaos: ChaosDemo,
   finops: CostDemo,
+  transactions: TxDemo,
+  'consistent-hashing': ConsistentHashDemo,
+  raft: RaftDemo,
+  slo: SloDemo,
+  owasp: OwaspDemo,
+  'cache-stampede': StampedeDemo,
+  'zero-downtime-migrations': MigrationDemo,
+  'feed-fanout': FeedDemo,
+  'outbox-cdc': OutboxDemo,
+  backpressure: BackpressureDemo,
 };
