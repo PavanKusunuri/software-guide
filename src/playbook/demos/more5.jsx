@@ -1,437 +1,360 @@
-import { useRef, useState } from 'react';
-import { Demo, Slider, Seg, Check, Btn, Stat, Meter, Log, LineChart, useTick } from '../ui.jsx';
+import { useState } from 'react';
+import { Demo, Slider, Seg, Check, Btn, Stat, Meter, useTick, rng } from '../ui.jsx';
 
-/* 49 · ACID */
-export function AcidDemo() {
-  const [bal, setBal] = useState({ a: 100, b: 50 });
-  const [amt, setAmt] = useState(30);
-  const [crash, setCrash] = useState('none');
-  const [tx, setTx] = useState(true);
-  const [rule, setRule] = useState(true);
-  const [msg, setMsg] = useState(null);
-  const transfer = () => {
-    if (rule && bal.a - amt < 0) { setMsg({ tone: 'warn', t: `Consistency: CHECK (balance ≥ 0) failed — transaction rejected, nothing changed.` }); return; }
-    if (crash === 'mid') {
-      if (tx) setMsg({ tone: 'ok', t: '💥 Crash after the debit, before the credit — recovery ROLLS BACK the debit (atomicity). Nothing changed.' });
-      else { setBal({ a: bal.a - amt, b: bal.b }); setMsg({ tone: 'bad', t: `💥 Crash after the debit, before the credit. $${amt} has vanished.` }); }
-      return;
-    }
-    setBal({ a: bal.a - amt, b: bal.b + amt });
-    setMsg({ tone: 'ok', t: `Committed: Alice → Bob $${amt}. Both updates became durable together.` });
-  };
-  const total = bal.a + bal.b;
-  return (
-    <Demo
-      stage={<>
-        <p className="pb-hintline">Transfer money from <b>Alice</b> to <b>Bob</b>. Total money in the bank must always be $150.</p>
-        <div className="pb-two">
-          <div className="pb-card slim"><b>👩 Alice</b><span style={{ fontSize: 26, fontWeight: 800 }}>${bal.a}</span></div>
-          <div className="pb-card slim"><b>👨 Bob</b><span style={{ fontSize: 26, fontWeight: 800 }}>${bal.b}</span></div>
-        </div>
-        <div className="pb-row"><Btn tone="primary" onClick={transfer}>Transfer ${amt}</Btn><Btn small onClick={() => { setBal({ a: 100, b: 50 }); setMsg(null); }}>↺ Reset</Btn></div>
-        {msg && <p className="pb-note" style={{ color: msg.tone === 'ok' ? '#5fe39a' : msg.tone === 'warn' ? '#f5c542' : '#ff8a93' }}>{msg.t}</p>}
-      </>}
-      controls={<>
-        <Slider label="Amount" value={amt} min={10} max={150} step={10} onChange={setAmt} fmt={(v) => `$${v}`} />
-        <Seg label="Failure injection" value={crash} onChange={setCrash} options={[{ v: 'none', l: 'None' }, { v: 'mid', l: 'Crash mid-transfer' }]} />
-        <Check label="Wrap in a transaction" checked={tx} onChange={setTx} hint="BEGIN … COMMIT (atomicity)." />
-        <Check label="Enforce CHECK balance ≥ 0" checked={rule} onChange={setRule} hint="Consistency constraint." />
-      </>}
-      stats={<>
-        <Stat label="Total money" value={`$${total}`} tone={total === 150 ? 'ok' : 'bad'} sub="invariant: $150" />
-        <Stat label="Alice ≥ 0" value={bal.a >= 0 ? 'yes' : 'NO'} tone={bal.a >= 0 ? 'ok' : 'bad'} />
-      </>}
-      note="Atomicity (all-or-nothing) and consistency (constraints) are visible here. Isolation and durability are covered in lessons 50 and 62."
-    />
-  );
-}
-
-/* 50 · Isolation levels */
-const LEVELS = [{ v: 0, l: 'Read Uncommitted' }, { v: 1, l: 'Read Committed' }, { v: 2, l: 'Repeatable Read' }, { v: 3, l: 'Serializable' }];
-export function IsolationDemo() {
-  const [lv, setLv] = useState(1);
-  const rows = [
-    { name: 'Dirty read', how: 'T2 sets balance 100→70 (uncommitted) then rolls back. T1 reads.', a: 100, b: lv === 0 ? 70 : 100, bad: lv === 0, why: lv === 0 ? 'T1 saw 70 — a value that never officially existed.' : 'T1 only sees committed data.' },
-    { name: 'Non-repeatable read', how: 'T1 reads balance. T2 commits 100→70. T1 reads again.', a: 100, b: lv <= 1 ? 70 : 100, bad: lv <= 1, why: lv <= 1 ? 'Same row, two different answers in one transaction.' : 'T1 keeps reading from its snapshot.' },
-    { name: 'Phantom read', how: 'T1 counts orders > $50. T2 inserts one and commits. T1 counts again.', a: 2, b: lv <= 2 ? 3 : 2, bad: lv <= 2, why: lv <= 2 ? 'A new row appeared (classic definition; some engines prevent it at this level).' : 'Serializable prevents even new matching rows.' },
-  ];
-  return (
-    <Demo
-      stage={<>
-        <p className="pb-hintline">Choose a level; see what T1 observes while T2 runs concurrently.</p>
-        <table className="pb-table">
-          <thead><tr><th>Anomaly</th><th>T1 first read</th><th>T1 second read</th><th>Result</th></tr></thead>
-          <tbody>{rows.map((r) => (
-            <tr key={r.name}><td><b>{r.name}</b><br /><small className="pb-dim">{r.how}</small></td><td>{r.a}</td><td style={{ color: r.bad ? '#ff8a93' : '#5fe39a', fontWeight: 700 }}>{r.b}</td>
-              <td><span className={`pb-badge ${r.bad ? 'bad' : 'ok'}`}>{r.bad ? 'ALLOWED ⚠' : 'prevented ✓'}</span><br /><small className="pb-dim">{r.why}</small></td></tr>
-          ))}</tbody>
-        </table>
-      </>}
-      controls={<Seg label="Isolation level" value={lv} onChange={setLv} options={LEVELS} />}
-      stats={<>
-        <Stat label="Anomalies allowed" value={rows.filter((r) => r.bad).length} tone={rows.some((r) => r.bad) ? 'warn' : 'ok'} sub="of 3 shown" />
-        <Stat label="Concurrency" value={['highest', 'high', 'medium', 'lowest'][lv]} tone={lv < 2 ? 'ok' : 'warn'} />
-      </>}
-      note="Stronger isolation = fewer surprises but more blocking or aborted transactions. Pick the weakest level that keeps your invariants safe."
-    />
-  );
-}
-
-/* 51 · Deadlocks */
-const TL = {
-  opp: [
-    { m: 'Start: both transactions begin.', s: [[], null, 'running', [], null, 'running'] },
-    { m: 'T1: LOCK row A ✔', s: [['A'], null, 'running', [], null, 'running'] },
-    { m: 'T2: LOCK row B ✔', s: [['A'], null, 'running', ['B'], null, 'running'] },
-    { m: 'T1: wants B — held by T2, so it waits…', s: [['A'], 'B', 'waiting', ['B'], null, 'running'] },
-    { m: 'T2: wants A — held by T1, so it waits… 🔁 CYCLE: T1 → T2 → T1', s: [['A'], 'B', 'waiting', ['B'], 'A', 'waiting'], dead: true },
-  ],
-  detect: [
-    { m: 'DB deadlock detector finds the cycle → aborts T2 (victim), releasing B.', s: [['A'], 'B', 'waiting', [], null, 'aborted'] },
-    { m: 'T1: LOCK B ✔ and COMMIT. Locks released.', s: [[], null, 'committed', [], null, 'aborted'] },
-    { m: 'T2 retries from the start and succeeds. (Your code must retry!)', s: [[], null, 'committed', [], null, 'committed'] },
-  ],
-  same: [
-    { m: 'Start: both transactions begin.', s: [[], null, 'running', [], null, 'running'] },
-    { m: 'T1: LOCK row A ✔ (lower id first)', s: [['A'], null, 'running', [], null, 'running'] },
-    { m: 'T2: wants A (lower id first) — waits for T1. No cycle possible.', s: [['A'], null, 'running', [], 'A', 'waiting'] },
-    { m: 'T1: LOCK row B ✔', s: [['A', 'B'], null, 'running', [], 'A', 'waiting'] },
-    { m: 'T1: COMMIT — releases A and B.', s: [[], null, 'committed', [], 'A', 'running'] },
-    { m: 'T2: LOCK A ✔, LOCK B ✔, COMMIT.', s: [[], null, 'committed', [], null, 'committed'] },
-  ],
-};
-export function DeadlockDemo() {
-  const [order, setOrder] = useState('opp');
-  const [detector, setDetector] = useState(false);
-  const [step, setStep] = useState(0);
-  const steps = order === 'same' ? TL.same : detector ? [...TL.opp, ...TL.detect] : TL.opp;
-  const cur = steps[Math.min(step, steps.length - 1)];
-  const [h1, w1, st1, h2, w2, st2] = cur.s;
-  const deadlocked = order === 'opp' && !detector && step >= TL.opp.length - 1;
-  const card = (name, holds, wait, st) => (
-    <div className={`pb-card slim ${st === 'aborted' ? 'danger' : ''}`}><b>{name} <span className={`pb-badge ${st === 'committed' ? 'ok' : st === 'aborted' ? 'bad' : st === 'waiting' ? 'warn' : ''}`}>{st}</span></b>
-      <div className="pb-kv"><span>holds</span><b>{holds.length ? holds.map((r) => `🔒${r}`).join(' ') : '—'}</b><span>waiting for</span><b>{wait ? `⏳ ${wait}` : '—'}</b></div></div>
-  );
-  return (
-    <Demo
-      stage={<>
-        <div className="pb-two">{card('T1', h1, w1, st1)}{card('T2', h2, w2, st2)}</div>
-        <p className="pb-note" style={{ color: deadlocked ? '#ff8a93' : undefined }}>{cur.m}{deadlocked && ' ☠️ Both wait forever — requests hang until something intervenes.'}</p>
-        <div className="pb-row"><Btn tone="primary" onClick={() => setStep((s) => Math.min(s + 1, steps.length - 1))} disabled={step >= steps.length - 1}>Next step ▶</Btn><Btn small onClick={() => setStep(0)}>↺ Restart</Btn></div>
-      </>}
-      controls={<>
-        <Seg label="Lock order" value={order} onChange={(v) => { setOrder(v); setStep(0); }} options={[{ v: 'opp', l: 'T1: A→B, T2: B→A' }, { v: 'same', l: 'Both: A→B' }]} />
-        <Check label="Deadlock detector / lock timeout" checked={detector} onChange={(v) => { setDetector(v); setStep(0); }} disabled={order === 'same'} hint="Aborts a victim to break the cycle." />
-      </>}
-      stats={<>
-        <Stat label="Step" value={`${Math.min(step, steps.length - 1) + 1}/${steps.length}`} />
-        <Stat label="State" value={deadlocked ? 'DEADLOCK' : st1 === 'committed' && st2 === 'committed' ? 'done' : 'running'} tone={deadlocked ? 'bad' : 'ok'} />
-      </>}
-      note="Deadlock needs a cycle. Always lock rows in one global order and the cycle can never form; keep a detector and retry logic as the safety net."
-    />
-  );
-}
-
-/* 52 · Race conditions */
-export function RaceDemo() {
-  const [clients, setClients] = useState(10);
-  const [lat, setLat] = useState(30);
-  const [atomic, setAtomic] = useState(false);
-  const [res, setRes] = useState(null);
-  const run = () => {
-    const TOTAL = 1000; const per = Math.ceil(TOTAL / clients); const ev = []; let op = 0;
-    for (let c = 0; c < clients && op < TOTAL; c += 1) {
-      let t = Math.random() * lat;
-      for (let i = 0; i < per && op < TOTAL; i += 1) {
-        ev.push({ t, k: 'r', op }); ev.push({ t: t + lat, k: 'w', op });
-        t += lat + 0.001 + Math.random() * lat * 0.5; op += 1;
-      }
-    }
-    ev.sort((a, b) => a.t - b.t || (a.k === 'w' ? -1 : 1));
-    let counter = 0; const seen = {};
-    ev.forEach((e) => { if (e.k === 'r') seen[e.op] = counter; else counter = atomic ? counter + 1 : seen[e.op] + 1; });
-    setRes({ final: counter, lost: TOTAL - counter });
-  };
-  return (
-    <Demo
-      stage={<>
-        <p className="pb-hintline">{clients} clients each “like” a post. Expected final count: <b>1000</b>. Each like = {atomic ? <code>UPDATE … SET likes = likes + 1</code> : <>read <code>likes</code>, add 1 in code, write it back</>}.</p>
-        <div className="pb-flow"><span>read likes</span><i>→</i><span>+1 (in app)</span><i>→</i><span>write likes</span></div>
-        <Btn tone="primary" onClick={run}>Run 1,000 likes</Btn>
-        {res && <Meter value={res.final} max={1000} tone={res.lost ? 'bad' : 'ok'} label="Final counter" right={`${res.final} / 1000`} />}
-      </>}
-      controls={<>
-        <Slider label="Concurrent clients" value={clients} min={1} max={50} onChange={setClients} />
-        <Slider label="Read→write latency" value={lat} min={1} max={100} onChange={setLat} fmt={(v) => `${v} ms`} />
-        <Check label="Atomic increment" checked={atomic} onChange={setAtomic} hint="One indivisible operation in the database." />
-      </>}
-      stats={<>
-        <Stat label="Final value" value={res ? res.final : '—'} />
-        <Stat label="Lost updates" value={res ? res.lost : '—'} tone={res ? (res.lost ? 'bad' : 'ok') : ''} />
-      </>}
-      note="No error is ever raised — updates silently disappear. More concurrency or a wider read→write gap means more overlap. Make the operation atomic, or let the database arbitrate."
-    />
-  );
-}
-
-/* 53 · Optimistic vs pessimistic locking */
-export function LockingDemo() {
-  const [mode, setMode] = useState('opt');
-  const [p, setP] = useState(30);
-  const [res, setRes] = useState(null);
-  const run = () => {
-    const N = 500; const c = p / 100; let lost = 0; let retries = 0; let failed = 0; let time = 0;
-    for (let i = 0; i < N; i += 1) {
-      const conflict = Math.random() < c;
-      if (mode === 'none') { if (conflict) lost += 1; time += 50; }
-      else if (mode === 'opt') { let r = 0; let hit = conflict; while (hit && r < 8) { r += 1; hit = Math.random() < c; } if (hit) failed += 1; retries += r; time += 50 * (1 + r); }
-      else { time += 55 + (conflict ? 60 + Math.random() * 120 : 0); }
-    }
-    setRes({ lost, retries, failed, avg: Math.round(time / N) });
-  };
-  const text = { none: 'No concurrency control: last write wins.', opt: 'UPDATE … WHERE version = ? — conflicts are detected and retried.', pess: 'SELECT … FOR UPDATE — others queue behind the lock.' }[mode];
-  return (
-    <Demo
-      stage={<>
-        <p className="pb-hintline">500 updates hit the same kind of row. <b>{p}%</b> of the time another writer overlaps. {text}</p>
-        <Btn tone="primary" onClick={run}>Run 500 updates</Btn>
-        {res && <>
-          <Meter value={res.avg} max={400} label="Average time per update" right={`${res.avg} ms`} />
-          <p className="pb-dim small">Teaching model: 50 ms of work; pessimistic adds a lock + wait cost; optimistic repeats the work after each conflict.</p>
-        </>}
-      </>}
-      controls={<>
-        <Seg label="Strategy" value={mode} onChange={(v) => { setMode(v); setRes(null); }} options={[{ v: 'none', l: 'None' }, { v: 'opt', l: 'Optimistic' }, { v: 'pess', l: 'Pessimistic' }]} />
-        <Slider label="Contention" value={p} min={0} max={90} onChange={(v) => { setP(v); setRes(null); }} fmt={(v) => `${v}%`} hint="Chance another writer overlaps." />
-      </>}
-      stats={<>
-        <Stat label="Lost updates" value={res ? res.lost : '—'} tone={res ? (res.lost ? 'bad' : 'ok') : ''} />
-        <Stat label="Retries" value={res ? res.retries : '—'} tone={res && res.retries > 200 ? 'warn' : ''} sub="wasted work" />
-        <Stat label="Gave up" value={res ? res.failed : '—'} tone={res && res.failed ? 'bad' : ''} />
-        <Stat label="Avg time" value={res ? `${res.avg} ms` : '—'} />
-      </>}
-      note="Low contention: optimistic is cheaper (no locks). High contention: retries pile up and pessimistic (or an atomic update) wins. Always check how many rows your UPDATE affected."
-    />
-  );
-}
-
-/* 54 · Distributed locking */
-export function DistLockDemo() {
-  const [ttl, setTtl] = useState(5);
-  const [pause, setPause] = useState(9);
-  const [fence, setFence] = useState(false);
-  const [ran, setRan] = useState(false);
-  const expired = pause > ttl;
-  const corrupt = expired && !fence;
-  const lines = [{ id: 1, text: 't=0s  Client A acquires the lock (fencing token 1).', tone: 'ok' }, { id: 2, text: `t=0s  A hits a ${pause}s GC pause / network stall…`, tone: 'warn' }];
-  if (expired) {
-    lines.push({ id: 3, text: `t=${ttl}s  Lease expires. Client B acquires the lock (token 2) and writes. ✔`, tone: 'ok' });
-    lines.push({ id: 4, text: `t=${pause}s  A wakes up — it still believes it holds the lock — and writes with token 1.`, tone: 'warn' });
-    lines.push(fence ? { id: 5, text: 'Storage rejects token 1 < 2 ✔ — stale writer fenced off.', tone: 'ok' } : { id: 5, text: '💥 Storage accepts it. A overwrote B’s work: both “held” the lock.', tone: 'bad' });
-  } else lines.push({ id: 3, text: `t=${pause}s  A finishes within its lease and writes safely.`, tone: 'ok' });
-  const W = 15;
-  return (
-    <Demo
-      stage={<>
-        <p className="pb-hintline">Lock lease (TTL) vs how long Client A freezes. The timeline shows who writes.</p>
-        <div style={{ position: 'relative', height: 54 }}>
-          <div style={{ position: 'absolute', top: 6, left: 0, height: 14, width: `${(ttl / W) * 100}%`, background: 'rgba(76,201,240,.45)', borderRadius: 6 }} title="lock lease" />
-          <div style={{ position: 'absolute', top: 28, left: 0, height: 14, width: `${(pause / W) * 100}%`, background: expired ? 'rgba(255,59,78,.55)' : 'rgba(46,204,113,.55)', borderRadius: 6 }} title="A paused" />
-          <small style={{ position: 'absolute', top: 0, right: 0 }} className="pb-dim">0 → {W}s</small>
-        </div>
-        <p className="pb-legend-line"><i style={{ background: 'rgba(76,201,240,.7)' }} /> lock lease &nbsp; <i style={{ background: expired ? 'rgba(255,59,78,.7)' : 'rgba(46,204,113,.7)' }} /> A paused</p>
-        <Btn tone="primary" onClick={() => setRan(true)}>▶ Play timeline</Btn>
-        {ran && <Log items={lines} max={6} />}
-      </>}
-      controls={<>
-        <Slider label="Lock TTL (lease)" value={ttl} min={1} max={10} onChange={(v) => { setTtl(v); setRan(false); }} fmt={(v) => `${v} s`} />
-        <Slider label="Client A pause" value={pause} min={0} max={15} onChange={(v) => { setPause(v); setRan(false); }} fmt={(v) => `${v} s`} />
-        <Check label="Fencing tokens" checked={fence} onChange={(v) => { setFence(v); setRan(false); }} hint="Storage rejects writes with an old token." />
-      </>}
-      stats={<>
-        <Stat label="Lease expired" value={expired ? 'yes' : 'no'} tone={expired ? 'warn' : 'ok'} />
-        <Stat label="Two “holders”" value={expired ? 'yes' : 'no'} tone={expired ? 'warn' : 'ok'} />
-        <Stat label="Data corrupted" value={corrupt ? 'YES' : 'no'} tone={corrupt ? 'bad' : 'ok'} />
-      </>}
-      note="A longer TTL only makes the failure rarer. The fix that actually guarantees safety is the fencing token checked by the resource itself."
-    />
-  );
-}
-
-/* 55 · Eventual consistency */
-const ITEMS = ['milk', 'eggs', 'bread', 'apples', 'rice'];
-export function EventualDemo() {
-  const fresh = () => ({ phone: { items: [], ts: 0 }, laptop: { items: [], ts: 0 }, clock: 0, added: [], synced: false });
-  const [mode, setMode] = useState('lww');
-  const [s, setS] = useState(fresh);
-  const add = (who) => setS((st) => {
-    const item = ITEMS[st.added.length % ITEMS.length];
-    const clock = st.clock + 1;
-    return { ...st, clock, [who]: { items: [...st[who].items, item], ts: clock }, added: [...st.added, item], synced: false };
-  });
-  const sync = () => setS((st) => {
-    let items;
-    if (mode === 'lww') items = (st.phone.ts >= st.laptop.ts ? st.phone : st.laptop).items;
-    else items = [...new Set([...st.phone.items, ...st.laptop.items])];
-    return { ...st, phone: { ...st.phone, items }, laptop: { ...st.laptop, items }, synced: true };
-  });
-  const same = JSON.stringify(s.phone.items) === JSON.stringify(s.laptop.items);
-  const lost = s.synced ? s.added.filter((x) => !s.phone.items.includes(x)).length : 0;
-  const cart = (name, items) => <div className="pb-card slim"><b>{name}</b><div className="pb-stages">{items.length ? items.map((i, k) => <span key={k} className="lit">{i}</span>) : <span className="off">empty</span>}</div></div>;
-  return (
-    <Demo
-      stage={<>
-        <p className="pb-hintline">Two replicas of one shopping cart, temporarily unable to talk. Add items on each, then sync.</p>
-        <div className="pb-two">{cart('📱 Phone replica', s.phone.items)}{cart('💻 Laptop replica', s.laptop.items)}</div>
-        <div className="pb-row"><Btn onClick={() => add('phone')}>➕ Add item on phone</Btn><Btn onClick={() => add('laptop')}>➕ Add item on laptop</Btn><Btn tone="primary" onClick={sync}>🔄 Sync replicas</Btn><Btn small onClick={() => setS(fresh())}>↺ Reset</Btn></div>
-      </>}
-      controls={<Seg label="Conflict resolution" value={mode} onChange={(v) => { setMode(v); setS(fresh()); }} options={[{ v: 'lww', l: 'Last-write-wins' }, { v: 'crdt', l: 'Merge (CRDT set)' }]} />}
-      stats={<>
-        <Stat label="Replicas agree" value={same ? 'yes' : 'not yet'} tone={same ? 'ok' : 'warn'} />
-        <Stat label="Items lost" value={s.synced ? lost : '—'} tone={s.synced ? (lost ? 'bad' : 'ok') : ''} />
-      </>}
-      note="Replicas converge either way — but last-write-wins converges by throwing one side’s work away. A mergeable data type (here: set union) keeps everything and still converges."
-    />
-  );
-}
-
-/* 56 · Dead letter queue */
-const mkQ = () => Array.from({ length: 14 }, (_, i) => ({ id: i + 1, poison: i === 3 || i === 9, att: 0 }));
-export function DlqDemo() {
-  const [dlqOn, setDlqOn] = useState(false);
-  const [max, setMax] = useState(3);
-  const [v, setV] = useState({ q: mkQ(), dlq: [], done: 0, wasted: 0 });
-  const S = useRef({ q: mkQ(), dlq: [], done: 0, wasted: 0 });
-  const P = useRef({}); P.current = { dlqOn, max };
-  const reset = () => { S.current = { q: mkQ(), dlq: [], done: 0, wasted: 0 }; setV({ ...S.current, q: S.current.q.slice() }); };
-  useTick(() => {
-    const s = S.current; const p = P.current;
-    const m = s.q[0];
-    if (m) {
-      if (!m.poison) { s.q.shift(); s.done += 1; }
-      else { m.att += 1; s.wasted += 1; if (p.dlqOn && m.att >= p.max) { s.q.shift(); s.dlq.push(m); } }
-    }
-    setV({ q: s.q.slice(), dlq: s.dlq.slice(), done: s.done, wasted: s.wasted });
-  }, 500);
-  const redrive = () => { const s = S.current; s.q.push(...s.dlq.map((m) => ({ ...m, poison: false, att: 0 }))); s.dlq = []; };
-  const stuck = v.q.length > 0 && v.q[0].poison && !dlqOn;
-  const chip = (m, i) => <span key={m.id} className={i === 0 && m.poison ? 'stop' : m.poison ? 'off' : 'lit'} style={{ minWidth: 38, textAlign: 'center' }}>{m.poison ? '☠️' : '✉️'}{m.id}</span>;
-  return (
-    <Demo
-      stage={<>
-        <p className="pb-hintline">A consumer processes the head of the queue every 0.5 s. Messages marked ☠️ are <b>poison</b> — they always fail.</p>
-        <div className="pb-card slim"><b>Main queue ({v.q.length})</b><div className="pb-stages">{v.q.length ? v.q.map(chip) : <span className="off">empty</span>}</div></div>
-        <div className="pb-card slim"><b>Dead letter queue ({v.dlq.length})</b><div className="pb-stages">{v.dlq.length ? v.dlq.map(chip) : <span className="off">empty</span>}</div></div>
-        {stuck && <p className="pb-note" style={{ color: '#ff8a93' }}>🚧 Head-of-line blocking: the poison message is retried forever and nothing behind it is processed.</p>}
-        <div className="pb-row"><Btn onClick={redrive} disabled={!v.dlq.length}>🔧 Fix the bug &amp; redrive DLQ</Btn><Btn small onClick={reset}>↺ Restart</Btn></div>
-      </>}
-      controls={<>
-        <Check label="Dead letter queue" checked={dlqOn} onChange={setDlqOn} hint="Park a message after N failed attempts." />
-        <Slider label="Max attempts" value={max} min={1} max={6} onChange={setMax} disabled={!dlqOn} />
-      </>}
-      stats={<>
-        <Stat label="Processed" value={v.done} tone="ok" />
-        <Stat label="Waiting" value={v.q.length} tone={stuck ? 'bad' : ''} />
-        <Stat label="In DLQ" value={v.dlq.length} tone={v.dlq.length ? 'warn' : ''} />
-        <Stat label="Wasted attempts" value={v.wasted} tone={v.wasted > 6 ? 'bad' : ''} />
-      </>}
-      note="Without a DLQ one bad message halts the pipeline. With it, healthy traffic keeps flowing and the poison message waits for a human — then gets redriven after the fix."
-    />
-  );
-}
-
-/* 57 · Backpressure */
-export function BackpressureDemo() {
-  const [mode, setMode] = useState('unbounded');
-  const [prod, setProd] = useState(60);
-  const [cons, setCons] = useState(40);
-  const [view, setView] = useState({ q: 0, dropped: 0, eff: 0, crashed: false, hist: [] });
-  const S = useRef({ q: 0, dropped: 0, a: 0, c: 0, crashed: false, hist: [], win: [] });
-  const P = useRef({}); P.current = { mode, prod, cons };
-  const reset = () => { S.current = { q: 0, dropped: 0, a: 0, c: 0, crashed: false, hist: [], win: [] }; };
-  useTick(() => {
-    const s = S.current; const p = P.current; const CAP = 100; const LIMIT = 600;
-    if (!s.crashed) {
-      s.a += p.prod / 10; const want = Math.floor(s.a); s.a -= want;
-      let acc = want;
-      if (p.mode !== 'unbounded') { acc = Math.min(want, CAP - s.q); if (p.mode === 'drop') s.dropped += want - acc; }
-      s.q += acc; s.win.push(acc); if (s.win.length > 10) s.win.shift();
-      s.c += p.cons / 10; const take = Math.min(s.q, Math.floor(s.c)); s.c -= Math.floor(s.c); s.q -= take;
-      if (s.q > LIMIT) s.crashed = true;
-    }
-    s.hist.push(s.q); if (s.hist.length > 150) s.hist.shift();
-    setView({ q: s.q, dropped: s.dropped, eff: s.win.reduce((x, y) => x + y, 0), crashed: s.crashed, hist: s.hist.slice() });
-  }, 100);
-  const lat = view.q / Math.max(1, cons);
-  return (
-    <Demo
-      stage={<>
-        <p className="pb-hintline">Producer wants <b>{prod}/s</b>; the consumer handles <b>{cons}/s</b>. What happens to the buffer between them?</p>
-        <LineChart series={[{ label: 'queue', data: view.hist, color: '#ff7a59', area: true }]} yMax={mode === 'unbounded' ? 650 : 130} xMax={150} hlines={mode === 'unbounded' ? [{ y: 600, label: 'out of memory', color: '#ff3b4e' }] : [{ y: 100, label: 'buffer limit', color: '#f5c542' }]} h={140} />
-        {view.crashed && <p className="pb-note" style={{ color: '#ff8a93' }}>💥 Out of memory — the process was killed.</p>}
-        <Btn small onClick={reset}>↺ Reset</Btn>
-      </>}
-      controls={<>
-        <Seg label="Policy" value={mode} onChange={(v) => { setMode(v); reset(); }} options={[{ v: 'unbounded', l: 'Unbounded' }, { v: 'drop', l: 'Drop when full' }, { v: 'bp', l: 'Backpressure' }]} />
-        <Slider label="Producer rate" value={prod} min={10} max={100} onChange={setProd} fmt={(v) => `${v}/s`} />
-        <Slider label="Consumer rate" value={cons} min={10} max={100} onChange={setCons} fmt={(v) => `${v}/s`} />
-      </>}
-      stats={<>
-        <Stat label="Queue length" value={Math.round(view.q)} tone={view.q > 300 ? 'bad' : view.q > 90 ? 'warn' : 'ok'} />
-        <Stat label="Wait time" value={`${lat.toFixed(1)} s`} tone={lat > 3 ? 'bad' : lat > 1.5 ? 'warn' : 'ok'} />
-        <Stat label="Dropped" value={view.dropped} tone={view.dropped ? 'bad' : 'ok'} />
-        <Stat label="Producer accepted" value={`${view.eff}/s`} sub={mode === 'bp' ? 'throttled to match' : ''} />
-      </>}
-      note="Unbounded: latency explodes then memory dies. Drop: stable but lossy. Backpressure: the producer is slowed to the consumer’s pace — nothing lost, nothing explodes (the delay moves upstream)."
-    />
-  );
-}
-
-/* 58 · Two-phase commit */
-const P3 = ['Orders DB', 'Payments DB', 'Stock DB'];
-const mk = (m, s, locks, tone) => ({ m, s, locks, tone });
-const SCEN = {
-  yes: [
-    mk('Coordinator starts a distributed transaction.', ['idle', 'idle', 'idle'], 0),
-    mk('PHASE 1 — Coordinator → all: PREPARE (can you commit?)', ['idle', 'idle', 'idle'], 0),
-    mk('Each participant logs the change, takes locks, and votes YES.', ['prepared', 'prepared', 'prepared'], 3),
-    mk('PHASE 2 — All voted YES. Coordinator durably logs COMMIT and sends it.', ['prepared', 'prepared', 'prepared'], 3),
-    mk('All participants commit and release their locks. ✔ Atomic.', ['committed', 'committed', 'committed'], 0, 'ok'),
-  ],
-  no: [
-    mk('Coordinator starts a distributed transaction.', ['idle', 'idle', 'idle'], 0),
-    mk('PHASE 1 — Coordinator → all: PREPARE', ['idle', 'idle', 'idle'], 0),
-    mk('Orders YES, Payments YES, but Stock votes NO (out of stock).', ['prepared', 'prepared', 'aborted'], 2),
-    mk('PHASE 2 — A vote was NO. Coordinator logs ABORT and tells everyone.', ['prepared', 'prepared', 'aborted'], 2),
-    mk('Everyone rolls back and releases locks. ✔ Atomic (nothing happened).', ['aborted', 'aborted', 'aborted'], 0, 'ok'),
-  ],
-  crash: [
-    mk('Coordinator starts a distributed transaction.', ['idle', 'idle', 'idle'], 0),
-    mk('PHASE 1 — Coordinator → all: PREPARE', ['idle', 'idle', 'idle'], 0),
-    mk('All vote YES and hold locks, promising to commit if told to.', ['prepared', 'prepared', 'prepared'], 3),
-    mk('💥 Coordinator crashes before sending its decision.', ['prepared', 'prepared', 'prepared'], 3, 'bad'),
-    mk('Participants are IN DOUBT: they can’t commit or abort on their own, so rows stay locked.', ['in doubt', 'in doubt', 'in doubt'], 3, 'bad'),
-    mk('⏳ Blocked until the coordinator recovers. Other transactions queue behind the locks.', ['in doubt', 'in doubt', 'in doubt'], 3, 'bad'),
-  ],
-};
+/* 51 · 2PC & locks */
 export function TwoPcDemo() {
-  const [sc, setSc] = useState('yes');
-  const [i, setI] = useState(0);
-  const steps = SCEN[sc]; const cur = steps[Math.min(i, steps.length - 1)];
-  const cls = { idle: '', prepared: 'lit', committed: 'lit', aborted: 'stop', 'in doubt': 'stop' };
+  const [vote, setVote] = useState('yes');
+  const [crash, setCrash] = useState(false);
+  const [mode, setMode] = useState('2pc');
+  const [phase, setPhase] = useState(-1);
+  const stages = mode === '2pc' ? ['Prepare', 'Votes in', crash ? 'Coordinator crashed' : vote === 'yes' ? 'Commit' : 'Abort'] : ['Debit A (commit)', 'Credit B', vote === 'yes' ? 'Done' : 'Compensate A'];
+  useTick(() => setPhase((p) => (p >= 0 && p < 2 ? p + 1 : p)), 800, phase >= 0);
+  const blocked = mode === '2pc' && crash && phase >= 2;
   return (
     <Demo
       stage={<>
-        <div className="pb-stages">{P3.map((n, k) => <span key={n} className={cls[cur.s[k]]}>{n}: <b>{cur.s[k]}</b></span>)}</div>
-        <p className="pb-note" style={{ color: cur.tone === 'bad' ? '#ff8a93' : cur.tone === 'ok' ? '#5fe39a' : undefined }}>{cur.m}</p>
-        <div className="pb-row"><Btn tone="primary" onClick={() => setI((x) => Math.min(x + 1, steps.length - 1))} disabled={i >= steps.length - 1}>Next step ▶</Btn><Btn small onClick={() => setI(0)}>↺ Restart</Btn></div>
+        <p className="pb-hintline">Move money across two databases. {mode === '2pc' ? 'Both must commit together.' : 'Each step commits locally; failures are compensated.'}</p>
+        <div className="pb-stages">{stages.map((s, i) => <span key={s} className={i > phase ? 'off' : blocked && i === 2 ? 'stop' : 'lit'}>{i <= phase ? (blocked && i === 2 ? '⛔' : '✅') : '⚪'} {s}</span>)}</div>
+        <Btn onClick={() => setPhase(0)} tone="primary">Run transfer</Btn>
+        {phase >= 2 && <p className="pb-note" style={{ color: blocked ? '#ff8a93' : '#5fe39a' }}>{blocked ? '🔒 Participants hold row locks and cannot decide alone: all writes to these rows wait until the coordinator returns.' : vote === 'yes' ? 'Transfer completed consistently.' : 'Rolled back: no money lost.'}</p>}
       </>}
-      controls={<Seg label="Scenario" value={sc} onChange={(v) => { setSc(v); setI(0); }} options={[{ v: 'yes', l: 'All vote yes' }, { v: 'no', l: 'One votes no' }, { v: 'crash', l: 'Coordinator crashes' }]} />}
+      controls={<>
+        <Seg label="Protocol" value={mode} onChange={(v) => { setMode(v); setPhase(-1); }} options={[{ v: '2pc', l: 'Two-phase commit' }, { v: 'saga', l: 'Saga' }]} />
+        <Seg label="Participant B votes" value={vote} onChange={(v) => { setVote(v); setPhase(-1); }} options={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }]} />
+        <Check label="Coordinator crashes after prepare" checked={crash} onChange={(v) => { setCrash(v); setPhase(-1); }} />
+      </>}
       stats={<>
-        <Stat label="Locks held" value={cur.locks} tone={cur.locks ? 'warn' : 'ok'} sub="participants holding row locks" />
-        <Stat label="Round trips (happy path)" value="4 messages × N" sub="prepare, vote, commit, ack" />
+        <Stat label="Atomic" value="yes" tone="ok" />
+        <Stat label="Locks held" value={blocked ? 'indefinitely' : 'briefly'} tone={blocked ? 'bad' : 'ok'} />
+        <Stat label="Availability" value={blocked ? 'blocked' : 'ok'} tone={blocked ? 'bad' : 'ok'} />
       </>}
-      note="2PC gives all-or-nothing across databases, but a coordinator failure between the phases leaves participants blocked. That’s why microservices prefer sagas and the outbox pattern."
+      note="2PC gives atomicity but blocks if the coordinator fails after prepare. Sagas stay available but expose intermediate states and need compensations."
+    />
+  );
+}
+
+/* 52 · Kafka */
+const PARTS = 3;
+export function KafkaDemo() {
+  const [consumers, setConsumers] = useState(2);
+  const [compact, setCompact] = useState(false);
+  const [events, setEvents] = useState([]);
+  const keys = ['user-1', 'user-2', 'user-3', 'user-4'];
+  const part = (k) => Number(k.slice(-1)) % PARTS;
+  const send = () => {
+    const k = keys[Math.floor(Math.random() * keys.length)];
+    setEvents((e) => [...e, { k, v: e.length + 1, p: part(k) }].slice(-14));
+  };
+  const shown = compact ? Object.values(events.reduce((a, e) => ({ ...a, [e.k]: e }), {})) : events;
+  const idle = Math.max(0, consumers - PARTS);
+  return (
+    <Demo
+      stage={<>
+        <p className="pb-hintline">Topic with <b>{PARTS} partitions</b>. Same key → same partition → ordered.</p>
+        <Btn onClick={send} tone="primary">Produce event</Btn> <Btn onClick={() => setEvents([])}>Clear</Btn>
+        {Array.from({ length: PARTS }, (_, p) => (
+          <div key={p} className="pb-stages"><span className="lit">P{p}</span>{shown.filter((e) => e.p === p).map((e, i) => <span key={i}>{e.k}:v{e.v}</span>)}</div>
+        ))}
+        <div className="pb-stages">{Array.from({ length: consumers }, (_, i) => <span key={i} className={i < PARTS ? 'lit' : 'off'}>{i < PARTS ? `C${i + 1} reads P${i}` : `C${i + 1} idle`}</span>)}</div>
+      </>}
+      controls={<>
+        <Slider label="Consumers in group" value={consumers} min={1} max={6} onChange={setConsumers} />
+        <Check label="Log compaction" checked={compact} onChange={setCompact} hint="Keep only the latest value per key." />
+      </>}
+      stats={<>
+        <Stat label="Records on disk" value={shown.length} />
+        <Stat label="Idle consumers" value={idle} tone={idle ? 'warn' : 'ok'} sub="partitions cap parallelism" />
+      </>}
+      note="Partitions give ordering and parallelism; consumer groups give independent replay; compaction turns the log into a table of latest values."
+    />
+  );
+}
+
+/* 53 · Gossip */
+export function GossipDemo() {
+  const [n, setN] = useState(64);
+  const [fan, setFan] = useState(2);
+  const [drop, setDrop] = useState(10);
+  const [inf, setInf] = useState(1);
+  const [round, setRound] = useState(0);
+  const step = () => {
+    setInf((x) => {
+      let nx = x; const r = rng(round * 97 + x);
+      for (let i = 0; i < x; i += 1) for (let f = 0; f < fan; f += 1) { if (r() * 100 >= drop && r() < (n - nx) / n) nx += 1; }
+      return Math.min(n, nx);
+    });
+    setRound((r) => r + 1);
+  };
+  const reset = () => { setInf(1); setRound(0); };
+  return (
+    <Demo
+      stage={<>
+        <p className="pb-hintline">One node learns a rumour. Each round, every informed node tells <b>{fan}</b> random peers.</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>{Array.from({ length: n }, (_, i) => <i key={i} style={{ width: 11, height: 11, borderRadius: 3, background: i < inf ? '#3ddc84' : '#444' }} />)}</div>
+        <Btn onClick={step} tone="primary" disabled={inf >= n}>Next round</Btn> <Btn onClick={reset}>Reset</Btn>
+        <Meter value={inf} max={n} label="Nodes informed" right={`${inf}/${n}`} />
+      </>}
+      controls={<>
+        <Slider label="Cluster size" value={n} min={16} max={256} step={16} onChange={(v) => { setN(v); reset(); }} />
+        <Slider label="Fanout" value={fan} min={1} max={5} onChange={(v) => { setFan(v); reset(); }} />
+        <Slider label="Message loss" value={drop} min={0} max={60} onChange={(v) => { setDrop(v); reset(); }} fmt={(v) => `${v}%`} />
+      </>}
+      stats={<>
+        <Stat label="Round" value={round} />
+        <Stat label="Coverage" value={`${Math.round((inf / n) * 100)}%`} tone={inf >= n ? 'ok' : ''} />
+        <Stat label="≈ log₂ N" value={Math.log2(n).toFixed(1)} sub="ideal rounds" />
+      </>}
+      note="Spread is exponential, so doubling the cluster adds only about one round. Lost messages slow it slightly but never stop it."
+    />
+  );
+}
+
+/* 54 · Rate-limit algorithms */
+export function RateAlgoDemo() {
+  const [algo, setAlgo] = useState('fixed');
+  const [cap, setCap] = useState(10);
+  const [res, setRes] = useState(null);
+  const run = () => {
+    const LIMIT = 10; const out = [];
+    let tokens = cap; let q = 0; let prev = 0; let cur = 0; let win = 0;
+    for (let t = 0; t < 40; t += 1) {
+      const burst = t >= 18 && t < 22 ? 5 : t < 3 ? 2 : 1;       // burst straddling the 20s window edge
+      let ok = 0;
+      if (t % 20 === 0) { win += 1; prev = cur; cur = 0; }
+      tokens = Math.min(cap, tokens + 0.5);
+      for (let i = 0; i < burst; i += 1) {
+        if (algo === 'fixed') { if (cur < LIMIT) { cur += 1; ok += 1; } } else if (algo === 'sliding') { const est = prev * (1 - (t % 20) / 20) + cur; if (est < LIMIT) { cur += 1; ok += 1; } } else if (algo === 'token') { if (tokens >= 1) { tokens -= 1; ok += 1; } } else if (q < 5) { q += 1; }
+      }
+      if (algo === 'leaky') { const drain = Math.min(q, 1); q -= drain; ok = drain; }
+      out.push(ok);
+    }
+    const around = out.slice(16, 24).reduce((a, b) => a + b, 0);
+    setRes({ out, around, win });
+  };
+  return (
+    <Demo
+      stage={<>
+        <p className="pb-hintline">Limit ≈ <b>10 per 20 s</b>. A burst of 5/s hits around the window edge (t=18-22).</p>
+        <Btn onClick={run} tone="primary">Simulate 40 seconds</Btn>
+        {res && <div style={{ display: 'flex', gap: 2, alignItems: 'flex-end', height: 70 }}>{res.out.map((v, i) => <i key={i} style={{ width: 9, height: 8 + v * 11, background: i >= 16 && i < 24 ? '#ff7a59' : '#4cc9f0', borderRadius: 2 }} />)}</div>}
+        {res && <p className="pb-note">Accepted in the 8 s around the edge: <b>{res.around}</b> {res.around > 12 ? '— the boundary burst got through.' : '— the burst was contained.'}</p>}
+      </>}
+      controls={<>
+        <Seg label="Algorithm" value={algo} onChange={(v) => { setAlgo(v); setRes(null); }} options={[{ v: 'fixed', l: 'Fixed' }, { v: 'sliding', l: 'Sliding' }, { v: 'token', l: 'Token' }, { v: 'leaky', l: 'Leaky' }]} />
+        {algo === 'token' && <Slider label="Bucket capacity" value={cap} min={2} max={30} onChange={(v) => { setCap(v); setRes(null); }} />}
+      </>}
+      stats={<>
+        <Stat label="Accepted total" value={res ? res.out.reduce((a, b) => a + b, 0) : '—'} />
+        <Stat label="Edge burst" value={res ? res.around : '—'} tone={res && res.around > 12 ? 'bad' : 'ok'} />
+        <Stat label="Smooth output" value={algo === 'leaky' ? 'yes' : 'no'} tone={algo === 'leaky' ? 'ok' : ''} />
+      </>}
+      note="Fixed windows leak double bursts at the boundary; sliding counters and buckets fix that. Token buckets permit bursts on purpose; leaky buckets flatten them."
+    />
+  );
+}
+
+/* 55 · Data lakes */
+export function LakeDemo() {
+  const [fmt, setFmt] = useState('row');
+  const [cols, setCols] = useState(3);
+  const [part, setPart] = useState(false);
+  const [stream, setStream] = useState(false);
+  const total = 5000; // GB
+  const scanned = (fmt === 'row' ? total : (total * cols) / 50) * (part ? 1 / 30 : 1);
+  const cost = (scanned / 1000) * 5;
+  return (
+    <Demo
+      stage={<>
+        <p className="pb-hintline">Query: <code>SELECT {cols} of 50 columns, last day</code> over a 5 TB table.</p>
+        <Meter value={scanned} max={total} label="Data scanned" right={`${scanned >= 1000 ? (scanned / 1000).toFixed(1) + ' TB' : Math.round(scanned) + ' GB'}`} />
+        <p className="pb-note">Dashboard freshness: <b>{stream ? 'seconds (stream processing)' : 'hours (nightly batch)'}</b>.</p>
+      </>}
+      controls={<>
+        <Seg label="Storage layout" value={fmt} onChange={setFmt} options={[{ v: 'row', l: 'Row / JSON' }, { v: 'col', l: 'Columnar (Parquet)' }]} />
+        <Slider label="Columns selected" value={cols} min={1} max={50} onChange={setCols} />
+        <Check label="Partitioned by date" checked={part} onChange={setPart} />
+        <Check label="Stream processing" checked={stream} onChange={setStream} />
+      </>}
+      stats={<>
+        <Stat label="Scanned" value={scanned >= 1000 ? `${(scanned / 1000).toFixed(1)} TB` : `${Math.round(scanned)} GB`} tone={scanned > 2000 ? 'bad' : 'ok'} />
+        <Stat label="Query cost" value={`$${cost.toFixed(2)}`} tone={cost > 10 ? 'bad' : 'ok'} sub="at $5 / TB" />
+        <Stat label="Freshness" value={stream ? 'seconds' : 'hours'} tone={stream ? 'ok' : ''} />
+      </>}
+      note="Columnar layout and partition pruning cut bytes read by orders of magnitude; streaming trades batch simplicity for freshness."
+    />
+  );
+}
+
+/* 56 · Multi-tenancy */
+export function TenantDemo() {
+  const [rls, setRls] = useState(false);
+  const [quota, setQuota] = useState(false);
+  const [spike, setSpike] = useState(300);
+  const cap = 400; const others = 100;
+  const used = quota ? Math.min(spike, 150) : spike;
+  const total = used + others;
+  const slow = total > cap ? Math.round((total / cap) * 100) : 100;
+  return (
+    <Demo
+      stage={<>
+        <p className="pb-hintline">Tenant <b>Acme</b> sends <b>{spike}</b> req/s; ten small tenants send {others} req/s combined. Capacity {cap}/s.</p>
+        <Meter value={total} max={cap} label="Shared platform load" right={`${total}/${cap}`} />
+        <p className="pb-note" style={{ color: total > cap ? '#ff8a93' : '#5fe39a' }}>{total > cap ? `Everyone is slowed to ${slow}% latency: noisy neighbour.` : 'All tenants served normally.'}</p>
+        <p className="pb-note" style={{ fontFamily: 'monospace' }}>{rls ? 'SELECT * FROM invoices;  → only Acme rows (policy applied)' : 'SELECT * FROM invoices;  → 💥 rows from ALL tenants (filter forgotten)'}</p>
+      </>}
+      controls={<>
+        <Check label="Row-level security" checked={rls} onChange={setRls} hint="DB enforces tenant_id on every query." />
+        <Check label="Per-tenant quota (150/s)" checked={quota} onChange={setQuota} />
+        <Slider label="Acme traffic spike" value={spike} min={50} max={800} step={10} onChange={setSpike} fmt={(v) => `${v}/s`} />
+      </>}
+      stats={<>
+        <Stat label="Data leak risk" value={rls ? 'contained' : 'HIGH'} tone={rls ? 'ok' : 'bad'} />
+        <Stat label="Others' latency" value={`${slow}%`} tone={slow > 100 ? 'bad' : 'ok'} />
+        <Stat label="Rejected from Acme" value={quota ? Math.max(0, spike - 150) : 0} tone={quota && spike > 150 ? 'warn' : 'ok'} />
+      </>}
+      note="Isolation needs two layers: data (RLS, schemas) and resources (quotas, fair queues). Without them, shared infrastructure shares failures too."
+    />
+  );
+}
+
+/* 57 · Edge & serverless */
+export function EdgeDemo() {
+  const [where, setWhere] = useState('edge');
+  const [cold, setCold] = useState(20);
+  const [prov, setProv] = useState(false);
+  const [dist, setDist] = useState(150);
+  const [rps, setRps] = useState(5);
+  const net = where === 'origin' ? dist * 2 : 15;
+  const coldMs = where === 'edge' ? 5 : 600;
+  const p95 = Math.round(net + 30 + (prov ? 0 : (cold / 100) * coldMs * 1.2));
+  const lambda = rps * 2592000 * 0.0000002 * 5;       // rough per-request pricing
+  const box = 70;
+  return (
+    <Demo
+      stage={<>
+        <p className="pb-hintline">User is <b>{dist} ms</b> from the origin region. Code runs {where === 'edge' ? 'at the nearest edge location' : 'in the origin region as a serverless function'}.</p>
+        <Meter value={net} max={400} label="Network round trip" right={`${net} ms`} />
+        <Meter value={p95} max={1200} label="p95 total latency" right={`${p95} ms`} />
+        <p className="pb-note">Monthly cost at {rps} req/s: serverless ≈ <b>${Math.round(lambda)}</b> vs one container ≈ <b>${box}</b>. {lambda > box ? 'Constant load favours containers.' : 'Spiky or low load favours serverless.'}</p>
+      </>}
+      controls={<>
+        <Seg label="Run code at" value={where} onChange={setWhere} options={[{ v: 'edge', l: 'Edge' }, { v: 'origin', l: 'Origin (serverless)' }]} />
+        <Slider label="Distance to origin" value={dist} min={20} max={300} step={10} onChange={setDist} fmt={(v) => `${v} ms`} />
+        <Slider label="Cold-start rate" value={cold} min={0} max={80} onChange={setCold} fmt={(v) => `${v}%`} />
+        <Check label="Provisioned concurrency" checked={prov} onChange={setProv} hint="Pre-warmed instances; costs money when idle." />
+        <Slider label="Steady traffic" value={rps} min={1} max={100} onChange={setRps} fmt={(v) => `${v} req/s`} />
+      </>}
+      stats={<>
+        <Stat label="p95" value={`${p95} ms`} tone={p95 > 500 ? 'bad' : 'ok'} />
+        <Stat label="Cold starts" value={prov ? 'none' : `${cold}%`} tone={prov ? 'ok' : cold > 30 ? 'warn' : ''} />
+        <Stat label="Serverless $/mo" value={`$${Math.round(lambda)}`} />
+      </>}
+      note="Edge slashes distance and cold starts; serverless removes idle cost. But constant high traffic and chatty database access push you back toward containers."
+    />
+  );
+}
+
+/* 58 · HTTP/2, HTTP/3 */
+export function HttpDemo() {
+  const [loss, setLoss] = useState(1);
+  const [rtt, setRtt] = useState(100);
+  const [res, setRes] = useState(null);
+  const model = (proto) => {
+    const hs = proto === 'h3' ? 1 : 3;
+    const conns = proto === 'h1' ? 6 : 1;
+    const rounds = proto === 'h1' ? Math.ceil(80 / conns) : 80 / 40;
+    const stall = loss * (proto === 'h2' ? 14 : proto === 'h1' ? 5 : 1.5) * (rtt / 100) * 10;
+    return Math.round(hs * rtt + rounds * rtt * (proto === 'h1' ? 0.5 : 0.35) + stall);
+  };
+  const run = () => setRes({ h1: model('h1'), h2: model('h2'), h3: model('h3') });
+  const max = res ? Math.max(res.h1, res.h2, res.h3) : 1;
+  return (
+    <Demo
+      stage={<>
+        <p className="pb-hintline">Load a page of 80 resources at <b>{rtt} ms</b> RTT and <b>{loss}%</b> packet loss.</p>
+        <Btn onClick={run} tone="primary">Load page</Btn>
+        {res && [['HTTP/1.1 (6 connections)', 'h1'], ['HTTP/2 (1 TCP connection)', 'h2'], ['HTTP/3 (QUIC)', 'h3']].map(([l, k]) => <Meter key={k} value={res[k]} max={max} tone={k === 'h3' ? 'ok' : k === 'h2' ? 'warn' : 'bad'} label={l} right={`${res[k]} ms`} />)}
+      </>}
+      controls={<>
+        <Slider label="Packet loss" value={loss} min={0} max={5} step={0.5} onChange={(v) => { setLoss(v); setRes(null); }} fmt={(v) => `${v}%`} />
+        <Slider label="Round-trip time" value={rtt} min={20} max={300} step={10} onChange={(v) => { setRtt(v); setRes(null); }} fmt={(v) => `${v} ms`} />
+      </>}
+      stats={<>
+        <Stat label="Handshake RTTs" value="3 / 3 / 1" sub="h1 / h2 / h3" />
+        <Stat label="Loss impact" value="all / all / one" sub="streams stalled" />
+      </>}
+      note="Multiplexing fixes HTTP-level queueing; QUIC fixes TCP-level head-of-line blocking and shortens the handshake. Gains grow with loss and latency."
+    />
+  );
+}
+
+/* 59 · Event sourcing */
+export function EventSourcingDemo() {
+  const [events, setEvents] = useState([{ t: 'Opened', a: 0 }]);
+  const [at, setAt] = useState(null);
+  const [snap, setSnap] = useState(false);
+  const add = (t, a) => { setEvents((e) => [...e, { t, a }]); setAt(null); };
+  const upto = at === null ? events.length : at;
+  const bal = events.slice(0, upto).reduce((s, e) => s + (e.t === 'Deposited' ? e.a : e.t === 'Withdrawn' ? -e.a : 0), 0);
+  const replay = snap ? Math.max(1, upto - 5) : upto;
+  return (
+    <Demo
+      stage={<>
+        <p className="pb-hintline">State is never stored — it is the <b>sum of events</b>. Click an event to travel back in time.</p>
+        <div className="pb-stages">{events.map((e, i) => <span key={i} className={i < upto ? 'lit' : 'off'} style={{ cursor: 'pointer' }} onClick={() => setAt(i + 1)}>#{i + 1} {e.t}{e.a ? ` ${e.a}` : ''}</span>)}</div>
+        <Btn onClick={() => add('Deposited', 50)} tone="primary">Deposit 50</Btn> <Btn onClick={() => add('Withdrawn', 20)}>Withdraw 20</Btn> <Btn onClick={() => add('Withdrawn', -20)} title="Compensating event">Correct: re-add 20</Btn> <Btn onClick={() => setAt(null)}>Now</Btn>
+      </>}
+      controls={<Check label="Use snapshots (every 5 events)" checked={snap} onChange={setSnap} />}
+      stats={<>
+        <Stat label={at === null ? 'Balance now' : `Balance at #${upto}`} value={bal} tone={bal < 0 ? 'bad' : 'ok'} />
+        <Stat label="Events stored" value={events.length} />
+        <Stat label="Events to replay" value={replay} sub={snap ? 'from snapshot' : 'from the start'} />
+      </>}
+      note="History is the source of truth: audit, time travel and new read models come free. Mistakes are fixed by appending a compensating event, never by editing the past."
+    />
+  );
+}
+
+/* 60 · LLM & RAG */
+const DOCS = [
+  { id: 1, t: 'Refunds are available within 30 days of purchase.', role: 'all' },
+  { id: 2, t: 'Enterprise plans include a 99.95% uptime SLA.', role: 'all' },
+  { id: 3, t: 'Internal: executive bonus pool is 12% of profit.', role: 'admin' },
+];
+export function RagDemo() {
+  const [q, setQ] = useState(0);
+  const [rag, setRag] = useState(true);
+  const [perm, setPerm] = useState(false);
+  const [role, setRole] = useState('all');
+  const qs = [{ q: 'What is the refund window?', d: 1, bad: 'Refunds are available for 90 days, no questions asked.' }, { q: 'Do enterprise plans have an SLA?', d: 2, bad: 'Yes, a 99.999% SLA with credits.' }, { q: 'What is the executive bonus pool?', d: 3, bad: 'I cannot say.' }];
+  const cur = qs[q];
+  const doc = DOCS.find((d) => d.id === cur.d);
+  const allowed = !perm || doc.role === 'all' || role === 'admin';
+  const retrieved = rag && allowed ? doc : null;
+  const leak = rag && !perm && doc.role === 'admin' && role !== 'admin';
+  const answer = retrieved ? `${retrieved.t} [${retrieved.id}]` : rag ? 'I do not know based on the documents you can access.' : cur.bad;
+  return (
+    <Demo
+      stage={<>
+        <p className="pb-hintline">Ask a question as a <b>{role === 'admin' ? 'admin' : 'regular user'}</b>.</p>
+        <Seg value={q} onChange={setQ} options={qs.map((x, i) => ({ v: i, l: `Q${i + 1}` }))} />
+        <p className="pb-note"><b>Q:</b> {cur.q}</p>
+        <p className="pb-note">🔎 Retrieved: {retrieved ? `[${retrieved.id}] “${retrieved.t}”` : rag ? 'nothing allowed' : '(retrieval off)'}</p>
+        <p className="pb-note" style={{ color: leak ? '#ff8a93' : !rag ? '#ffb454' : '#5fe39a' }}><b>A:</b> {answer}</p>
+        {leak && <p className="pb-note" style={{ color: '#ff8a93' }}>💥 Permission leak: a restricted document reached an unauthorised user.</p>}
+        {!rag && <p className="pb-note" style={{ color: '#ffb454' }}>⚠ Ungrounded answer: plausible but invented (hallucination).</p>}
+      </>}
+      controls={<>
+        <Check label="Retrieval (RAG)" checked={rag} onChange={setRag} />
+        <Check label="Enforce permissions at retrieval" checked={perm} onChange={setPerm} />
+        <Seg label="User role" value={role} onChange={setRole} options={[{ v: 'all', l: 'User' }, { v: 'admin', l: 'Admin' }]} />
+      </>}
+      stats={<>
+        <Stat label="Grounded" value={retrieved ? 'yes, cited' : 'no'} tone={retrieved ? 'ok' : 'warn'} />
+        <Stat label="Leak" value={leak ? 'YES' : 'no'} tone={leak ? 'bad' : 'ok'} />
+        <Stat label="Context tokens" value={retrieved ? '~40' : '0'} sub="cost scales with context" />
+      </>}
+      note="RAG grounds answers in your documents and lets you cite sources. Permissions must be applied in the retrieval query, because the model will repeat whatever it is shown."
     />
   );
 }

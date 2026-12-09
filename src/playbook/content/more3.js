@@ -1,275 +1,374 @@
 export const MORE3 = [
   {
-    id: 'rest-apis', n: 41, cat: 'design', icon: '🌐', title: 'REST APIs',
-    tagline: 'Nouns in the URL, verbs in the method, outcomes in the status code.',
-    problem: "Your team has `/getUser`, `/createNewUser`, `/user/delete?id=4` and an endpoint that returns 200 with `{\"error\": true}`. Every client guesses how things work, retries are unsafe, and caches can't help.",
+    id: 'transactions', n: 41, cat: 'database', icon: '🔒', title: 'Transactions & isolation levels',
+    tagline: 'Let many writers touch the same rows without corrupting each other.',
+    problem: "Two customers buy the last concert ticket at the same instant. Both read “1 left”, both write “0 left”, and you have sold one ticket twice.",
     idea: [
-      "**REST** models your system as **resources** (nouns: `/users/42`, `/orders/7/items`) that clients manipulate with a small, uniform set of **HTTP methods**. `GET` reads, `POST` creates, `PUT` replaces, `PATCH` partially updates, `DELETE` removes. The server is **stateless**: each request carries everything needed to process it (lesson 03), which is what lets load balancers (lesson 02) and caches (lesson 05) work.",
-      "Method semantics matter for reliability. **Safe** methods (`GET`) change nothing, so they can be cached and prefetched. **Idempotent** methods (`GET`, `PUT`, `DELETE`) can be repeated with the same effect, so clients can retry them (lesson 16). `POST` is neither, so retries need an idempotency key (lesson 25). Status codes carry the outcome: `201` created, `204` no content, `400` bad input, `401` not authenticated, `403` not allowed, `404` missing, `409` conflict, `429` slow down, `5xx` our fault.",
-      "Good APIs also **paginate** lists (lesson 13), **version** deliberately (`/v1/…` or headers), return consistent error bodies, and never break existing clients. REST isn't the only style — gRPC and GraphQL suit other needs — but it's the common language of the web.",
+      "A **transaction** groups statements into one unit with **ACID** guarantees: **A**tomic (all or nothing), **C**onsistent (constraints hold), **I**solated (concurrent transactions don't see each other's half-finished work) and **D**urable (committed data survives a crash).",
+      "Perfect isolation (**serializable**) is slow, so databases offer weaker **isolation levels**. *Read committed* blocks **dirty reads**. *Repeatable read* also blocks **non-repeatable reads**. *Serializable* also blocks **phantoms** and the **lost update** above. Most engines use **MVCC** (multi-version concurrency control): readers see a snapshot, so they never block writers.",
+      "Fixes for the ticket race: an **atomic update** (`UPDATE ... SET stock = stock - 1 WHERE stock > 0`), **pessimistic locking** (`SELECT ... FOR UPDATE`), or **optimistic locking** (a version column; retry if it changed). Keep transactions short — long ones hold locks, bloat MVCC history and cause **deadlocks**, which the DB resolves by aborting one transaction; your code must retry.",
     ],
     steps: [
-      { t: 'Name the resources', d: 'Plural nouns: /users, /users/42, /users/42/orders.' },
-      { t: 'Map actions to methods', d: 'Create = POST, read = GET, replace = PUT, remove = DELETE.' },
-      { t: 'Return honest status codes', d: '2xx success, 4xx the caller erred, 5xx the server did.' },
-      { t: 'Stay stateless and evolvable', d: 'Auth on every call; add fields, never silently change meaning.' },
+      { t: 'Begin', d: 'Open a transaction; reads get a snapshot.' },
+      { t: 'Read and compute', d: 'Another transaction may be doing the same.' },
+      { t: 'Write', d: 'Lock, version-check or use an atomic statement.' },
+      { t: 'Commit or retry', d: 'On conflict or deadlock, roll back and try again.' },
     ],
-    tryIt: ['Send `GET /users/1` repeatedly: nothing changes (safe).', 'Tick “Send each request twice”, then `POST /users`: two users appear — not idempotent!', 'Do the same with `PUT /users/1` and `DELETE /users/1` and compare.', 'Delete user 1, then `GET` it: watch the 404.'],
-    terms: [{ t: 'Idempotent', d: 'Repeating the call leaves the system in the same state as calling it once.' }, { t: 'Safe method', d: 'Read-only: GET and HEAD must not change state.' }, { t: 'Resource', d: 'A thing identified by a URL, such as /orders/7.' }],
-    use: ['Public and internal HTTP APIs consumed by many clients.', 'CRUD-style domains where resources map cleanly to tables.', 'Anything benefiting from HTTP caching and tooling.'],
-    watch: ['Verbs in URLs (/deleteUser) and 200-with-error responses.', 'Making POST retryable without idempotency keys.', 'Breaking changes without versioning.'],
-    code: { title: 'Express: resource routes with proper status codes', lang: 'js', src: `app.get('/users/:id', async (req, res) => {
-  const user = await db.users.find(req.params.id);
-  return user ? res.json(user) : res.status(404).json({ error: 'not_found' });
-});
+    tryIt: ['Run with the naive read-then-write strategy and count oversold tickets.', 'Switch to an atomic update: oversell drops to zero.', 'Try optimistic locking and watch the retry count climb.', 'Raise concurrency and see which strategy keeps throughput.'],
+    terms: [{ t: 'MVCC', d: 'Keeping row versions so readers and writers do not block each other.' }, { t: 'Lost update', d: 'Two writers overwrite each other based on the same stale read.' }, { t: 'Deadlock', d: 'Two transactions each wait for a lock the other holds.' }],
+    use: ['Payments, inventory and bookings.', 'Any read-modify-write on shared rows.', 'Multi-row invariants such as double-entry ledgers.'],
+    watch: ['Default isolation differs per database; check yours.', 'Long transactions hurt everyone.', 'Always retry on serialization failure or deadlock.'],
+    code: { title: 'Atomic stock decrement and optimistic locking (SQL)', lang: 'sql', src: `-- 1. Atomic: the check and the write are one statement
+UPDATE tickets SET stock = stock - 1
+WHERE event_id = 42 AND stock > 0;           -- 0 rows updated => sold out
 
-app.post('/users', async (req, res) => {
-  const user = await db.users.create(req.body);        // not idempotent
-  res.status(201).location('/users/' + user.id).json(user);
-});
+-- 2. Pessimistic: lock the row until commit
+BEGIN;
+SELECT stock FROM tickets WHERE event_id = 42 FOR UPDATE;
+UPDATE tickets SET stock = stock - 1 WHERE event_id = 42;
+COMMIT;
 
-app.put('/users/:id', async (req, res) => {              // idempotent: same body, same result
-  const user = await db.users.replace(req.params.id, req.body);
-  res.json(user);
-});
-
-app.delete('/users/:id', async (req, res) => {           // idempotent: gone is gone
-  await db.users.remove(req.params.id);
-  res.status(204).end();
-});` },
-    real: 'Stripe, GitHub and Twilio expose resource-oriented HTTP APIs; Roy Fielding defined REST in his 2000 dissertation, and Stripe popularised idempotency keys for safe POST retries.',
-    quiz: { q: 'A mobile client times out on `PUT /users/7` and wants to retry. Is that safe?', options: ['No, never retry writes', 'Yes — PUT is idempotent, so the repeat has the same effect', 'Only if you switch it to POST', 'Only with GraphQL'], answer: 1, why: 'PUT replaces the resource with the same representation, so applying it twice equals applying it once.' },
+-- 3. Optimistic: succeed only if nobody changed it since we read it
+UPDATE tickets SET stock = stock - 1, version = version + 1
+WHERE event_id = 42 AND version = 17;        -- 0 rows => reload and retry` },
+    real: 'PostgreSQL defaults to read committed and offers true serializable via SSI; MySQL InnoDB defaults to repeatable read; Google Spanner offers external consistency across the globe.',
+    quiz: { q: 'Which approach prevents two buyers taking the last ticket without holding a long lock?', options: ['Read stock, then write stock - 1', 'A single atomic UPDATE with WHERE stock > 0', 'Bigger servers', 'Caching the stock count'], answer: 1, why: 'The check and the decrement happen as one atomic operation, so there is no gap for another writer.' },
   },
   {
-    id: 'microservices', n: 42, cat: 'architecture', icon: '🧩', title: 'Microservices architecture',
-    tagline: 'Split one big deployable into small independently owned services.',
-    problem: "Your monolith has 200 engineers. A one-line fix needs a full regression suite, release trains take two weeks, search traffic forces you to scale the whole app, and one memory leak in recommendations takes checkout down.",
+    id: 'consistent-hashing', n: 42, cat: 'database', icon: '💍', title: 'Consistent hashing',
+    tagline: 'Add or remove a node and move only a sliver of the data.',
+    problem: "With `hash(key) % N` routing (lesson 14), going from 4 to 5 nodes remaps about 80% of keys. Your cache goes cold and the database behind it drowns.",
     idea: [
-      "A **microservices** architecture splits the application into small services, each owning one business capability (Catalog, Cart, Payments) and **its own data**. Each is built, deployed and scaled independently, talks to others over the network (REST, gRPC, events) and can use the technology that suits it. Teams map to services, so they release without coordinating.",
-      "The wins: **independent scaling** (scale only hot services), **fault isolation** (bulkheads, lesson 26), **team autonomy**, and **faster, safer deploys**. The costs are real: network calls replace function calls (latency, timeouts, partial failure), data consistency becomes a distributed problem (sagas, lesson 32), and you now need service discovery, API gateways (22), tracing (28), CI/CD for dozens of pipelines and strong observability.",
-      "Don't start here. A well-structured **modular monolith** is often the right first step; split along **bounded contexts** once team size or scaling needs justify the operational tax. Avoid a *distributed monolith*: services that must deploy together or share a database get the cost of both worlds.",
+      "**Consistent hashing** places both nodes and keys on a circular hash space (a **ring**). A key belongs to the first node found clockwise from its position. Adding a node steals keys only from its neighbour; removing one hands its keys to the next node. On average only **K/N** keys move, not nearly all of them.",
+      "Plain rings can be lopsided. The fix is **virtual nodes**: each physical server owns many points (100–256) on the ring, which evens out load and lets stronger machines own more points. For replication, a key is stored on the next **R distinct nodes** clockwise.",
+      "Used by Dynamo, Cassandra, Riak, memcached clients and CDNs. A variant, **rendezvous (HRW) hashing**, picks the node with the highest hash(node, key) score and needs no ring. Hot keys still land on one node, so consistent hashing balances keys, not traffic.",
     ],
     steps: [
-      { t: 'Find the seams', d: 'Split by business capability / bounded context, not by technical layer.' },
-      { t: 'Give each service its data', d: 'No shared tables; share through APIs and events.' },
-      { t: 'Communicate over the network', d: 'Sync (REST/gRPC) for queries, async events for reactions.' },
-      { t: 'Automate everything', d: 'Per-service CI/CD, monitoring, tracing and scaling.' },
+      { t: 'Hash nodes onto a ring', d: 'Several virtual points per server.' },
+      { t: 'Hash the key', d: 'Same function, same ring.' },
+      { t: 'Walk clockwise', d: 'First node point you meet owns the key.' },
+      { t: 'Resize', d: 'Only keys between the changed point and its predecessor move.' },
     ],
-    tryIt: ['Raise search traffic to ×8 in monolith mode: the whole app multiplies.', 'Switch to microservices: only Search scales.', 'Tick “Search crashes (memory leak)” in each mode.', 'Compare relative cost and what stays available.'],
-    terms: [{ t: 'Bounded context', d: 'A boundary inside which a model and its language are consistent.' }, { t: 'Distributed monolith', d: 'Services so coupled they can only deploy together.' }, { t: 'Database per service', d: 'Each service privately owns its data store.' }],
-    use: ['Large organisations with many autonomous teams.', 'Parts of the system with very different scaling profiles.', 'Mixed technology needs or regulatory isolation.'],
-    watch: ['Premature splitting multiplies complexity for small teams.', 'Chatty calls and shared databases erase the benefits.', 'Distributed transactions and debugging are hard.'],
-    code: { title: 'docker-compose: independent services, own datastores', lang: 'yaml', src: `services:
-  catalog:   { build: ./catalog,   ports: ["8001:8000"], environment: { DB_URL: postgres://catalog-db/app } }
-  cart:      { build: ./cart,      ports: ["8002:8000"], environment: { REDIS_URL: redis://cart-cache } }
-  payments:  { build: ./payments,  ports: ["8003:8000"], environment: { DB_URL: postgres://pay-db/app } }
-  gateway:   { build: ./gateway,   ports: ["80:8080"],   depends_on: [catalog, cart, payments] }
-  catalog-db: { image: postgres:16 }
-  pay-db:     { image: postgres:16 }
-  cart-cache: { image: redis:7 }` },
-    real: 'Amazon and Netflix famously moved from monoliths to hundreds of services; Shopify, Basecamp and Segment later publicised retreating to a modular monolith (or consolidating) when the overhead outweighed the benefit.',
-    quiz: { q: 'Which is the clearest sign you have a “distributed monolith”?', options: ['Many small repos', 'Services share a database and must be deployed together', 'You use Kubernetes', 'Services communicate via events'], answer: 1, why: 'Shared data and lock-step deploys mean services are not independent, so you pay microservice costs without the benefits.' },
-  },
-  {
-    id: 'authn-authz', n: 43, cat: 'architecture', icon: '🔐', title: 'Authentication & authorization',
-    tagline: 'Who are you? And what are you allowed to do?',
-    problem: "Anyone who guesses `/admin/refund?order=991` can refund it. Another bug lets a logged-in customer view *someone else's* invoice by changing the ID. Both are the same mistake: treating “logged in” as “allowed”.",
-    idea: [
-      "**Authentication (AuthN)** proves *who* the caller is: a password, passkey, one-time code or a signed token (lesson 38). **Authorization (AuthZ)** decides *what that identity may do*. They are separate checks, and authorization must run on **every request, on the server**, close to the data. Failing authentication returns `401`; being authenticated but forbidden returns `403`.",
-      "Common models: **RBAC** (roles such as `admin`, `support`, each holding permissions), **ABAC / policy-based** (rules over attributes: *“a user may edit a document if they own it and it is not locked”*) and **ACLs / relationship-based** (Google Zanzibar style: *“Alice is an editor of this folder”*). Always apply **least privilege**, and beware **IDOR** (insecure direct object reference): checking the role but not the *ownership* of the specific resource is the number-one real-world authorization bug.",
-      "Keep sessions safe: hash passwords with a slow algorithm (argon2/bcrypt), use MFA, keep tokens short-lived, rotate refresh tokens, protect cookies (`HttpOnly`, `Secure`, `SameSite`) and log security-relevant events. Centralise policy so it is not re-implemented, subtly differently, in every endpoint.",
-    ],
-    steps: [
-      { t: 'Authenticate', d: 'Verify credentials or a token; establish an identity.' },
-      { t: 'Load permissions', d: 'Roles, scopes or relationships for that identity.' },
-      { t: 'Authorize the action on the resource', d: 'Role allows it? And does this user own/can access *this* object?' },
-      { t: 'Respond and audit', d: '401 / 403 / 200 — and log the decision.' },
-    ],
-    tryIt: ['Browse as “Anonymous” and press each action: 401 vs 200.', 'Switch to Alice (user) and try “Delete any user”: 403.', 'Tick “Target is someone else’s data”: Alice can no longer edit it, even though her role allows editing.', 'Admin can do all four — note the least-privilege risk.'],
-    terms: [{ t: 'RBAC', d: 'Permissions granted via roles.' }, { t: 'IDOR', d: 'Accessing an object by ID without an ownership check.' }, { t: 'Least privilege', d: 'Grant the minimum access required.' }],
-    use: ['Every endpoint that touches non-public data.', 'Multi-tenant SaaS needing per-tenant isolation.', 'Admin tools and sensitive operations.'],
-    watch: ['Checking the role but not resource ownership (IDOR).', 'Authorizing only in the UI; the API stays open.', 'Confusing 401 and 403 or leaking existence via error messages.'],
-    code: { title: 'Authorization middleware: role AND ownership', lang: 'js', src: `const can = (user, action, resource) => {
-  if (!user) return false;
-  if (user.role === 'admin') return true;
-  if (action === 'invoice:read') return resource.ownerId === user.id;   // ownership check!
-  if (action === 'profile:edit') return resource.id === user.id;
-  return false;
-};
+    tryIt: ['Add a node with modulo routing: note the % of keys moved.', 'Switch to a ring with 1 point per node and compare.', 'Raise virtual nodes to 100 and watch balance even out.', 'Remove a node and see where its keys go.'],
+    terms: [{ t: 'Ring', d: 'The circular hash space, wrapping at the top.' }, { t: 'Virtual node', d: 'One of many ring positions owned by a physical server.' }, { t: 'Rebalancing', d: 'Moving data when membership changes.' }],
+    use: ['Distributed caches.', 'Sharded and partitioned databases.', 'Load balancing with sticky keys.'],
+    watch: ['Too few virtual nodes causes hot spots.', 'Hot keys are not solved by hashing.', 'Moved keys still need a data migration.'],
+    code: { title: 'A consistent-hash ring with virtual nodes (JS)', lang: 'js', src: `import { createHash } from 'node:crypto';
+const h = (s) => parseInt(createHash('md5').update(s).digest('hex').slice(0, 8), 16);
 
-app.get('/invoices/:id', authenticate, async (req, res) => {
-  const invoice = await db.invoices.find(req.params.id);
-  if (!invoice) return res.sendStatus(404);
-  if (!can(req.user, 'invoice:read', invoice)) return res.sendStatus(403);
-  res.json(invoice);
-});` },
-    real: 'OWASP ranks Broken Access Control #1 in its Top 10; Google’s Zanzibar powers authorization across Drive and YouTube, and open-source descendants (SpiceDB, OpenFGA) bring relationship-based access control to everyone.',
-    quiz: { q: 'A logged-in user changes `/invoices/123` to `/invoices/124` and sees another customer’s invoice. What is missing?', options: ['Stronger password hashing', 'An authorization (ownership) check on the resource', 'A bigger server', 'HTTPS'], answer: 1, why: 'Authentication succeeded; the server never verified this user may access this particular invoice (an IDOR).' },
-  },
-  {
-    id: 'consistent-hashing', n: 44, cat: 'scale', icon: '💍', title: 'Consistent hashing',
-    tagline: 'Add or remove a node and only a small slice of keys moves.',
-    problem: "You spread cache keys over 4 servers with `hash(key) % 4`. Add a fifth and `% 5` remaps nearly every key — the whole cache goes cold and the database is flattened. Sharding has the same problem.",
-    idea: [
-      "**Consistent hashing** places both **nodes and keys on a circular hash space (the ring)**. A key belongs to the first node found clockwise from its position. When a node joins, it takes over only the keys between itself and its predecessor; when one leaves, only its keys move to the next node. On average just **K/N keys** relocate, instead of nearly all.",
-      "Plain rings can be lopsided, because few random points give uneven arcs. **Virtual nodes** fix that: each physical server owns many points (say 100–200) on the ring, smoothing the load and letting you weight bigger machines. Replication is easy too: store each key on the next *R* distinct nodes clockwise.",
-      "It underpins distributed caches (memcached clients), Dynamo-style databases (Cassandra, DynamoDB, Riak), CDNs and load balancers wanting stickiness. Related: *rendezvous hashing* and *jump hash* solve the same problem differently.",
-    ],
-    steps: [
-      { t: 'Hash nodes onto a ring', d: 'Each server (and its virtual nodes) gets positions 0…2³²-1.' },
-      { t: 'Hash the key', d: 'Same hash function, same ring.' },
-      { t: 'Walk clockwise', d: 'The first node you meet owns the key.' },
-      { t: 'Membership changes', d: 'Only the neighbouring arc is reassigned.' },
-    ],
-    tryIt: ['Press “Add node”: compare % moved for modulo vs ring.', 'Press “Remove node” a couple of times.', 'Set virtual nodes to 1, then 100 and watch the load balance (max/avg) improve.', 'Keep adding nodes: the ring moves ≈ 1/N of keys each time.'],
-    terms: [{ t: 'Ring', d: 'A circular hash space where the end wraps to the start.' }, { t: 'Virtual node', d: 'One of many ring points owned by a physical node.' }, { t: 'Rebalancing', d: 'Moving data when membership changes.' }],
-    use: ['Distributed caches and sharded stores that scale elastically.', 'Sticky routing and load balancing.', 'Peer-to-peer and Dynamo-style databases.'],
-    watch: ['Too few virtual nodes give hot spots.', 'A hot *key* is still hot — hashing doesn’t fix skew.', 'Moved keys still need data migration.'],
-    code: { title: 'A tiny consistent-hash ring with virtual nodes', lang: 'js', src: `class Ring {
-  constructor(vnodes = 100) { this.vnodes = vnodes; this.points = []; }   // sorted [{h, node}]
-  add(node)    { for (let i = 0; i < this.vnodes; i++) this.points.push({ h: hash(node + '#' + i), node });
-                 this.points.sort((a, b) => a.h - b.h); }
-  remove(node) { this.points = this.points.filter((p) => p.node !== node); }
+export class Ring {
+  constructor(vnodes = 128) { this.vnodes = vnodes; this.points = []; }   // sorted [hash, node]
+  add(node) {
+    for (let i = 0; i < this.vnodes; i++) this.points.push([h(node + '#' + i), node]);
+    this.points.sort((a, b) => a[0] - b[0]);
+  }
+  remove(node) { this.points = this.points.filter(([, n]) => n !== node); }
   get(key) {
-    const h = hash(key);
-    // first point clockwise from h (binary search in real code), wrap to the start
-    return (this.points.find((p) => p.h >= h) ?? this.points[0]).node;
+    const k = h(key);
+    let lo = 0, hi = this.points.length;                 // binary search: first point >= k
+    while (lo < hi) { const m = (lo + hi) >> 1; this.points[m][0] < k ? (lo = m + 1) : (hi = m); }
+    return this.points[lo % this.points.length][1];      // wrap around the ring
   }
 }` },
-    real: 'Amazon’s Dynamo paper (2007) popularised it; Cassandra, Riak, Akamai’s CDN and many memcached clients use it, and Discord uses consistent hashing to route guilds to servers.',
-    quiz: { q: 'With `hash(key) % N` you go from 9 to 10 servers. Roughly what fraction of keys move?', options: ['About 10%', 'About 50%', 'About 90%', 'None'], answer: 2, why: 'Changing the modulus remaps most keys. Consistent hashing would move only about 1/10 of them.' },
+    real: 'Amazon Dynamo and Apache Cassandra partition with it; Discord and Akamai-style CDNs use ring-based routing; Google’s Maglev and “bounded-load” variants fix hot spots.',
+    quiz: { q: 'Roughly how many keys move when you add one node to a ring of N nodes?', options: ['All of them', 'About 1/N of them', 'None', 'Half'], answer: 1, why: 'The new node takes over only the slice between itself and its predecessor, about K/N keys.' },
   },
   {
-    id: 'thread-pooling', n: 45, cat: 'scale', icon: '🧵', title: 'Thread pooling',
-    tagline: 'Reuse a bounded set of workers instead of spawning one per task.',
-    problem: "Your server starts a new thread for every request. At 50 requests per second it's fine; at 5,000, thousands of threads thrash the CPU with context switches, eat memory for stacks, and the process dies of out-of-memory.",
+    id: 'raft', n: 43, cat: 'architecture', icon: '🛶', title: 'Consensus & Raft',
+    tagline: 'Many machines agree on one log, even when some of them die.',
+    problem: "Three database replicas must agree on the order of writes. If the leader crashes mid-write, how do the survivors decide what was committed — without two of them each claiming leadership?",
     idea: [
-      "A **thread pool** keeps a fixed (or bounded) number of worker threads alive and feeds them tasks from a **queue**. Creating threads is expensive (stack memory, OS scheduling) and unbounded concurrency is dangerous: too many runnable threads means more time spent **context switching** than doing work. A pool caps concurrency, reuses threads and gives you a natural place to apply back-pressure (lesson 57).",
-      "Sizing depends on the work. **CPU-bound** tasks: about *cores (+1)* threads — more won't help. **I/O-bound** tasks spend most time waiting, so use more: roughly `cores × (1 + wait/compute)`. Always **bound the queue** and choose a rejection policy (block the caller, drop, run on the caller). Keep separate pools per dependency so a slow one can't starve the rest (bulkheads, lesson 26).",
-      "Event-loop runtimes (Node.js, Nginx) and async I/O or virtual threads (Go goroutines, Java 21) reduce the need for huge thread counts — but pools remain everywhere: web servers, database drivers, `ExecutorService`, worker processes.",
+      "**Consensus** lets a cluster agree on a single value or an ordered **log**, tolerating minority failures. **Raft** (and Paxos before it) is the algorithm behind etcd, Consul, CockroachDB and Kafka's KRaft. It needs a **majority quorum**: 3 nodes tolerate 1 failure, 5 tolerate 2.",
+      "Raft splits the problem. **Leader election**: nodes start as followers; if one hears no heartbeat for a random timeout it becomes a **candidate**, bumps the **term** and asks for votes; a majority makes it leader (lesson 34). **Log replication**: clients write to the leader, which appends the entry and sends it to followers; once a **majority** has stored it, the entry is **committed** and applied.",
+      "Safety rule: a candidate can only win if its log is at least as up to date as a majority's, so committed entries are never lost. A partitioned minority can't commit anything — it chooses **consistency over availability** (CAP, lesson 24). More nodes mean more fault tolerance but slower writes, because the quorum grows.",
     ],
     steps: [
-      { t: 'Create workers once', d: 'N threads start at boot and wait for work.' },
-      { t: 'Submit tasks to a queue', d: 'Requests enqueue instead of spawning threads.' },
-      { t: 'Workers pull and run', d: 'A free worker takes the next task; busy ones keep going.' },
-      { t: 'Bound and reject', d: 'A full queue triggers a rejection policy, protecting the process.' },
+      { t: 'Elect a leader', d: 'Randomised timeouts avoid split votes.' },
+      { t: 'Append and replicate', d: 'Leader sends the entry to followers.' },
+      { t: 'Commit on majority', d: 'Acknowledged by N/2 + 1 nodes.' },
+      { t: 'Survive failure', d: 'New election; the up-to-date node wins.' },
     ],
-    tryIt: ['Mode “Pool of 8”, tasks 0.5 s, rate 40/s: watch queue and rejects.', 'Switch to “Thread per request” at the same load.', 'Raise the rate to 120/s: unbounded threads thrash and then crash.', 'Try pool sizes 2, 8, 32 — more isn’t always better.'],
-    terms: [{ t: 'Context switch', d: 'The CPU swapping between threads, which costs time.' }, { t: 'Work queue', d: 'Buffer of tasks waiting for a free worker.' }, { t: 'Rejection policy', d: 'What to do when the queue is full.' }],
-    use: ['Servers handling many short tasks.', 'Isolating slow dependencies with dedicated pools.', 'Limiting parallelism to protect a downstream system.'],
-    watch: ['Unbounded queues hide overload until memory runs out.', 'Pools too small cause latency; too large cause thrashing.', 'Blocking calls inside event-loop or small pools can deadlock them.'],
-    code: { title: 'Java: bounded pool with a rejection policy', lang: 'java', src: `ExecutorService pool = new ThreadPoolExecutor(
-    8, 8,                                   // core / max threads
-    0L, TimeUnit.MILLISECONDS,
-    new ArrayBlockingQueue<>(200),          // BOUNDED queue
-    new ThreadPoolExecutor.CallerRunsPolicy() // back-pressure: caller does the work
-);
-pool.submit(() -> handle(request));` },
-    real: 'Tomcat defaults to ~200 request threads, Netty/Node keep few event-loop threads and offload blocking work to pools, and Java 21’s virtual threads make “thread per task” cheap again.',
-    quiz: { q: 'Why bound the work queue of a thread pool?', options: ['To make tasks run faster', 'So overload is rejected early instead of silently exhausting memory', 'Queues are illegal when unbounded', 'To use more threads'], answer: 1, why: 'An unbounded queue just converts overload into growing latency and eventually out-of-memory.' },
+    tryIt: ['Write with 5 nodes up: it commits.', 'Kill 2 nodes: still commits (3 of 5).', 'Kill a third: no majority, writes stall.', 'Kill the leader and watch a new term begin.'],
+    terms: [{ t: 'Quorum', d: 'A majority of nodes, N/2 + 1.' }, { t: 'Term', d: 'A logical election epoch; higher terms win.' }, { t: 'Replicated log', d: 'The ordered list of commands every node applies.' }],
+    use: ['Metadata and coordination stores (etcd, ZooKeeper).', 'Strongly consistent databases.', 'Leader election and distributed locks.'],
+    watch: ['Needs an odd number of nodes to be efficient.', 'Cross-region quorums add latency to every write.', 'Do not implement it yourself; use a proven library.'],
+    code: { title: 'Writing through a Raft-backed store (etcd, Node.js)', lang: 'js', src: `import { Etcd3 } from 'etcd3';
+const client = new Etcd3({ hosts: ['etcd-1:2379', 'etcd-2:2379', 'etcd-3:2379'] });
+
+// A write returns only after a majority of etcd nodes have persisted it (Raft commit)
+await client.put('config/feature-x').value('on');
+
+// Linearizable read: goes through the leader, so it never returns stale data
+const v = await client.get('config/feature-x').string();
+
+// Compare-and-swap built on the replicated log
+const ok = await client.if('config/owner', 'Create', '==', 0)
+  .then(client.put('config/owner').value(process.env.POD_NAME)).commit();` },
+    real: 'etcd (Kubernetes’ brain), Consul, TiKV, CockroachDB and Kafka’s KRaft all run Raft; Google Chubby and ZooKeeper (ZAB) solve the same problem.',
+    quiz: { q: 'In a 5-node Raft cluster, how many nodes can fail while writes still commit?', options: ['0', '1', '2', '4'], answer: 2, why: 'A majority of 5 is 3, so up to 2 nodes can be down and the remaining 3 can still commit.' },
   },
   {
-    id: 'design-patterns', n: 46, cat: 'design', icon: '🧰', title: 'Design patterns',
-    tagline: 'Named, reusable solutions to problems that keep coming back.',
-    problem: "Three teams each invented their own way to swap payment providers, notify listeners and add logging to calls. Code reviews devolve into arguments because nobody shares vocabulary for what they built.",
+    id: 'slo', n: 44, cat: 'reliability', icon: '🎯', title: 'SLIs, SLOs & error budgets',
+    tagline: 'Decide how reliable is reliable enough — then spend the difference.',
+    problem: "Product wants features weekly, ops wants zero risk, and nobody can say what “reliable” means. Every outage becomes an argument.",
     idea: [
-      "**Design patterns** are proven, named solutions to recurring design problems, popularised by the “Gang of Four”. They are a shared vocabulary: saying “use a Strategy here” conveys a structure in three words. They fall into **creational** (how objects are made: Factory, Builder, Singleton), **structural** (how they're composed: Adapter, Decorator, Facade, Proxy) and **behavioural** (how they interact: Strategy, Observer, Command, State) patterns.",
-      "Backend favourites: **Strategy** (swap algorithms at runtime — payment providers, pricing rules), **Observer** (publish events to listeners — the in-process version of pub/sub, lesson 67), **Decorator** (wrap behaviour — logging, caching, retries, auth middleware), **Adapter** (wrap a third-party API behind your interface), **Factory** (create the right implementation) and **Repository** (hide persistence).",
-      "Patterns are tools, not goals. Reach for one when you feel the pain (a growing `if/else` on type, copy-pasted wrappers); don't pre-apply them. Over-engineered pattern soup is worse than a simple function. Many patterns shrink to a function or a closure in modern languages.",
+      "An **SLI** (service level indicator) is a measurement: the fraction of requests that succeed or finish under 300 ms. An **SLO** (objective) is the target for it: 99.9% over 30 days. An **SLA** is the contractual promise with penalties, usually looser than the SLO.",
+      "The gap to 100% is the **error budget**: at 99.9% over 30 days you may be bad for about 43 minutes. While budget remains, ship features and take risks; when it is spent, freeze launches and fix reliability. That turns the dev-vs-ops debate into a shared number. 100% is the wrong target — it is unaffordable, and users' own networks fail more often.",
+      "Alert on **burn rate** (how fast the budget is being consumed) instead of raw errors: a fast burn pages someone now, a slow burn opens a ticket. Pick SLIs users feel (availability, latency, freshness), measure at the edge, and keep SLOs few and meaningful.",
     ],
     steps: [
-      { t: 'Spot the recurring pain', d: 'Branching on type, tangled notifications, duplicated wrappers.' },
-      { t: 'Recall the pattern', d: 'Strategy, Observer, Decorator, Adapter...' },
-      { t: 'Apply the smallest version', d: 'Often an interface plus a map, or a higher-order function.' },
-      { t: 'Name it in code and docs', d: 'So the next reader recognises it instantly.' },
+      { t: 'Choose SLIs', d: 'What the user experiences.' },
+      { t: 'Set SLOs', d: 'A target and a window.' },
+      { t: 'Track the budget', d: 'Allowed bad minutes or requests, and how much is left.' },
+      { t: 'Act on burn', d: 'Page on fast burn; freeze risky changes when exhausted.' },
     ],
-    tryIt: ['**Strategy:** switch the shipping strategy and re-quote the same cart.', '**Observer:** subscribe/unsubscribe listeners, then publish an event.', '**Decorator:** stack Logging, Cache and Retry around one call.', 'Notice the caller never changed in any of them.'],
-    terms: [{ t: 'Strategy', d: 'Interchangeable algorithms behind one interface.' }, { t: 'Observer', d: 'Subjects notify subscribers without knowing who they are.' }, { t: 'Decorator', d: 'Wrap an object to add behaviour while keeping its interface.' }],
-    use: ['Provider-swappable integrations (payments, email, storage).', 'Cross-cutting concerns like caching and retries.', 'Event hooks and plugin systems.'],
-    watch: ['Pattern-itis: abstraction without a real need.', 'Singletons as hidden global state hurt testing.', 'Misapplied patterns make code harder to read.'],
-    code: { title: 'Strategy + Decorator in a few lines', lang: 'js', src: `// Strategy: interchangeable pricing rules
-const pricing = {
-  standard: (cart) => cart.total,
-  member:   (cart) => cart.total * 0.9,
-  blackFri: (cart) => cart.total * 0.7,
-};
-const price = (cart, kind) => pricing[kind](cart);
-
-// Decorator: add behaviour without changing the function
-const withLogging = (fn) => async (...a) => { console.time(fn.name); try { return await fn(...a); } finally { console.timeEnd(fn.name); } };
-const withRetry   = (fn, n = 3) => async (...a) => { for (let i = 0; ; i++) { try { return await fn(...a); } catch (e) { if (i >= n) throw e; } } };
-const getUser = withLogging(withRetry(fetchUser));` },
-    real: 'The 1994 book *Design Patterns* named 23 of them; Express/Koa middleware is a Decorator chain, Spring’s AOP and Python decorators are the same idea, and every pub/sub client is an Observer.',
-    quiz: { q: 'You have a long `if (provider === "stripe") … else if (provider === "paypal") …` block. Which pattern fits?', options: ['Singleton', 'Strategy', 'Observer', 'Facade'], answer: 1, why: 'Strategy replaces branching on type with interchangeable implementations behind one interface.' },
+    tryIt: ['Move the SLO from 99% to 99.99% and watch the budget shrink.', 'Add an incident of 20 minutes and see how much budget is left.', 'Raise the burn rate and note when the page triggers.', 'Compare the budget for a 7-day and a 30-day window.'],
+    terms: [{ t: 'SLI', d: 'A measured ratio of good events to total events.' }, { t: 'Error budget', d: '100% minus the SLO: the allowed unreliability.' }, { t: 'Burn rate', d: 'Speed of budget use; 1 means exactly on target.' }],
+    use: ['Balancing feature velocity and stability.', 'Alerting that avoids noise.', 'Setting expectations with customers.'],
+    watch: ['SLOs too tight make teams ship nothing.', 'Measure from the user\'s side, not the server\'s.', 'An SLO nobody acts on is decoration.'],
+    code: { title: 'Multi-window burn-rate alert for a 99.9% SLO (Prometheus)', lang: 'yaml', src: `groups:
+  - name: slo-checkout
+    rules:
+      - alert: CheckoutErrorBudgetFastBurn
+        # 14.4x burn over 1h AND 5m => 2% of a 30-day budget gone in an hour
+        expr: |
+          (sum(rate(http_requests_total{job="checkout",code=~"5.."}[1h])) / sum(rate(http_requests_total{job="checkout"}[1h])) > (14.4 * 0.001))
+          and
+          (sum(rate(http_requests_total{job="checkout",code=~"5.."}[5m])) / sum(rate(http_requests_total{job="checkout"}[5m])) > (14.4 * 0.001))
+        labels: { severity: page }
+        annotations: { summary: "Checkout is burning its error budget 14x too fast" }` },
+    real: 'Google’s SRE books popularised SLOs and error budgets; Datadog, Nobl9 and Sloth productise them, and many teams freeze releases when the budget runs out.',
+    quiz: { q: 'A 99.9% SLO over 30 days allows roughly how much downtime?', options: ['~4 minutes', '~43 minutes', '~7 hours', '~3 days'], answer: 1, why: '0.1% of 30 days is 43.2 minutes — that is the error budget.' },
   },
   {
-    id: 'solid', n: 47, cat: 'design', icon: '🧱', title: 'SOLID principles',
-    tagline: 'Five habits that keep code easy to change.',
-    problem: "Adding one new discount type means editing six files, breaking two unrelated tests and redeploying the whole billing module. Every “small” change is scary because everything knows about everything.",
+    id: 'owasp', n: 45, cat: 'architecture', icon: '🛑', title: 'OWASP Top 10 essentials',
+    tagline: 'The handful of mistakes behind most real-world breaches.',
+    problem: "A search box, a profile page and an image-fetch feature. Each one looks harmless — and each is a classic way for attackers to read your database, hijack sessions or reach your internal network.",
     idea: [
-      "**SOLID** is five object-oriented design guidelines for code that stays flexible as it grows. **S — Single Responsibility:** a module has one reason to change. **O — Open/Closed:** extend behaviour by adding code, not editing tested code. **L — Liskov Substitution:** a subtype must be usable anywhere its parent is, without surprises. **I — Interface Segregation:** many small, focused interfaces beat one fat one. **D — Dependency Inversion:** depend on abstractions, not concrete details (lesson 48).",
-      "They all push toward the same goal: **low coupling, high cohesion**. A class that parses, validates, saves and emails (SRP violation) changes whenever any of those do. A big `switch` on type (OCP violation) must be opened for every new case. A `Penguin` inheriting `fly()` (LSP violation) breaks callers that trust birds to fly.",
-      "They are heuristics, not laws. Applied dogmatically they produce needless interfaces; applied with judgement — at the boundaries that actually change — they make systems cheaper to evolve and far easier to test. Many apply equally to functions and modules, not just classes.",
+      "The **OWASP Top 10** ranks the most common web risks. The recurring ones: **Injection** (untrusted input becomes code: SQL, shell), **Broken access control** (changing `/orders/17` to `/orders/18` shows someone else's data — an **IDOR**), **Cryptographic failures** (plaintext, weak hashes), **Security misconfiguration**, **Vulnerable dependencies**, **Authentication failures** and **SSRF** (the server is tricked into fetching internal URLs such as cloud metadata).",
+      "Defences are mostly discipline. Use **parameterised queries**, never string concatenation. Check **authorisation on every request on the server**, per object, not just login. **Escape output** (and set a CSP) to stop XSS; use **SameSite cookies** and CSRF tokens. Hash passwords with **argon2/bcrypt**. Allow-list outbound URLs. Keep dependencies patched and secrets out of code.",
+      "Think in layers (**defence in depth**): validate input, enforce least privilege, log and alert on anomalies, and assume one layer will fail. Security is a property of the whole system, so add automated scanning (SAST, dependency audit) to CI (lesson 27).",
     ],
     steps: [
-      { t: 'Find what changes together', d: 'Group code by reason to change (SRP).' },
-      { t: 'Put variation behind an interface', d: 'New behaviour = new implementation (OCP, DIP).' },
-      { t: 'Keep subtypes honest', d: 'Substitutable without surprising callers (LSP).' },
-      { t: 'Slim the interfaces', d: 'Clients depend only on what they use (ISP).' },
+      { t: 'Treat input as hostile', d: 'Validate and parameterise.' },
+      { t: 'Authorise every object', d: 'Check ownership server-side.' },
+      { t: 'Harden defaults', d: 'Headers, least privilege, no debug in prod.' },
+      { t: 'Monitor and patch', d: 'Scan dependencies; alert on abuse.' },
     ],
-    tryIt: ['Pick each letter and read the smell vs the fix.', 'Toggle “After refactor” and compare the code.', 'Press “Add a new requirement” and watch how many existing files must change.', 'Count: before vs after for every principle.'],
-    terms: [{ t: 'Cohesion', d: 'How strongly the things in a module belong together.' }, { t: 'Coupling', d: 'How much modules depend on each other’s details.' }, { t: 'Abstraction', d: 'An interface that hides implementation detail.' }],
-    use: ['Code that changes often (pricing rules, integrations).', 'Libraries and shared modules with many consumers.', 'Designing for testability.'],
-    watch: ['Over-abstracting code that never changes.', 'Inheritance used for reuse instead of substitutability.', 'Interface-per-class boilerplate with one implementation.'],
-    code: { title: 'Open/Closed: add a discount without editing existing code', lang: 'ts', src: `interface Discount { applies(cart: Cart): boolean; apply(total: number): number }
-
-class Member implements Discount { applies = (c: Cart) => c.isMember; apply = (t: number) => t * 0.9; }
-class Bulk   implements Discount { applies = (c: Cart) => c.items > 10; apply = (t: number) => t * 0.95; }
-// NEW requirement: just add a class and register it. checkout() is untouched.
-class Coupon implements Discount { applies = (c: Cart) => !!c.coupon;  apply = (t: number) => t - 5; }
-
-const checkout = (cart: Cart, rules: Discount[]) =>
-  rules.filter((r) => r.applies(cart)).reduce((t, r) => r.apply(t), cart.total);` },
-    real: 'Robert C. Martin collected the principles in the early 2000s; frameworks like Spring and ASP.NET Core are built around Dependency Inversion, and plugin architectures (VS Code extensions, ESLint rules) are Open/Closed in action.',
-    quiz: { q: 'Which principle says to add a new payment type by adding a class instead of editing a giant `switch`?', options: ['Single Responsibility', 'Open/Closed', 'Interface Segregation', 'Liskov Substitution'], answer: 1, why: 'Open/Closed: software entities should be open for extension but closed for modification.' },
+    tryIt: ['Submit the classic `\' OR 1=1 --` login against the vulnerable query.', 'Switch to parameterised queries and retry.', 'Change the order id in the URL with and without an ownership check.', 'Try an internal URL against the allow-listed fetcher.'],
+    terms: [{ t: 'Injection', d: 'Input interpreted as commands rather than data.' }, { t: 'IDOR', d: 'Insecure direct object reference: guessing ids to reach others’ data.' }, { t: 'SSRF', d: 'Tricking the server into making requests for the attacker.' }],
+    use: ['Every public-facing endpoint.', 'Code review checklists.', 'Compliance and penetration-test prep.'],
+    watch: ['Client-side checks are not security.', 'Verbose errors leak internals.', 'New features reintroduce old bugs; test them.'],
+    code: { title: 'Parameterised query plus ownership check (Express + pg)', lang: 'js', src: `app.get('/orders/:id', requireAuth, async (req, res) => {
+  // 1. Parameterised: the id is data, never SQL text
+  // 2. Ownership in the WHERE clause: user A can never read user B's order (no IDOR)
+  const { rows } = await pool.query(
+    'SELECT id, total, status FROM orders WHERE id = $1 AND user_id = $2',
+    [req.params.id, req.user.id],
+  );
+  if (!rows.length) return res.sendStatus(404);          // same answer for "missing" and "not yours"
+  res.json(rows[0]);
+});` },
+    real: 'Injection and broken access control top the OWASP list year after year; the 2019 Capital One breach was an SSRF reaching cloud metadata credentials.',
+    quiz: { q: 'What is the most reliable defence against SQL injection?', options: ['Blacklisting quote characters', 'Parameterised queries', 'Hiding the database', 'Client-side validation'], answer: 1, why: 'Parameters are sent separately from the SQL text, so input can never change the query structure.' },
   },
   {
-    id: 'dependency-injection', n: 48, cat: 'design', icon: '💉', title: 'Dependency injection',
-    tagline: "Don't build your collaborators — be handed them.",
-    problem: "`OrderService` does `new StripeGateway()` inside its constructor. Unit tests now charge real cards, take 800 ms, fail when Stripe is down, and switching providers means editing the service.",
+    id: 'cache-stampede', n: 46, cat: 'scale', icon: '🐘', title: 'Cache stampede & invalidation',
+    tagline: 'When one expired key sends a thousand requests to the database.',
+    problem: "A hot product page is cached for 60 seconds. The instant it expires, 5,000 concurrent requests all miss, all hit the database and all rebuild the same value. The database falls over.",
     idea: [
-      "**Dependency Injection (DI)** means a component receives the things it depends on (database, payment gateway, clock, logger) from the outside instead of creating them itself. It is the practical form of the *Dependency Inversion* principle (lesson 47): `OrderService` depends on a `PaymentGateway` **interface**, and the wiring code decides whether that is Stripe, PayPal or an in-memory fake.",
-      "The simplest form is **constructor injection**: pass dependencies as constructor (or function) parameters. A **composition root** — one place near `main()` — builds the object graph. An **IoC container** (Spring, .NET’s built-in DI, NestJS, Guice, Dagger) can automate that wiring and manage lifetimes (singleton, per-request, transient). You don't need a framework: manual injection is often clearest.",
-      "Benefits: **testability** (inject fakes — fast, deterministic), **flexibility** (swap implementations per environment), and **explicit dependencies** visible in the constructor. Watch for the *service locator* anti-pattern (reaching into a global registry), long constructors that signal a class doing too much, and over-using containers for trivial apps.",
+      "A **cache stampede** (thundering herd) happens when many requests miss the same key at once. Defences: **request coalescing / single-flight** (one request rebuilds, the others wait for it), a **lock or lease** on rebuild, **TTL jitter** so keys don't expire together, and **stale-while-revalidate** (serve the old value while one worker refreshes in the background).",
+      "Related failures: **cache penetration** (requests for keys that never exist bypass the cache every time — cache the “not found” result briefly or use a Bloom filter, lesson 35) and **cache avalanche** (many keys expiring together or the cache dying — add jitter and warm replicas).",
+      "**Invalidation** is the hard part: pick TTLs for tolerable staleness, **delete on write** (cache-aside), or publish **change events** to evict keys. Prefer deleting over updating the cache from the write path to avoid race conditions.",
     ],
     steps: [
-      { t: 'Define an abstraction', d: 'An interface for what the component needs (PaymentGateway).' },
-      { t: 'Accept it, don’t create it', d: 'Constructor or function parameter.' },
-      { t: 'Wire at the edge', d: 'A composition root picks real or fake implementations.' },
-      { t: 'Test with fakes', d: 'Inject an in-memory implementation; no network, no flakiness.' },
+      { t: 'Key expires', d: 'Many requests miss together.' },
+      { t: 'One request wins', d: 'Single-flight or a lock elects a rebuilder.' },
+      { t: 'Others wait or get stale', d: 'No duplicate database work.' },
+      { t: 'Refill with jitter', d: 'Spread the next expiry.' },
     ],
-    tryIt: ['Choose “Hard-coded dependency” and run the unit test.', 'Switch to “Injected” with the Fake gateway: instant and deterministic.', 'Inject the Real gateway in “Production” and see the same code charge for real.', 'Toggle “Stripe is down” — only the hard-coded version breaks tests.'],
-    terms: [{ t: 'Composition root', d: 'The one place where the object graph is assembled.' }, { t: 'IoC container', d: 'A framework that builds and injects dependencies for you.' }, { t: 'Test double', d: 'A fake, stub or mock standing in for a real dependency.' }],
-    use: ['Anything with external side effects: DB, HTTP, email, time.', 'Services that need different behaviour per environment.', 'Code you want to unit-test quickly.'],
-    watch: ['Service locators hide dependencies.', 'Constructors with 10 parameters: split the class.', 'Container magic can make wiring hard to trace.'],
-    code: { title: 'Constructor injection (no framework needed)', lang: 'ts', src: `interface PaymentGateway { charge(cents: number, token: string): Promise<string> }
+    tryIt: ['Expire the key with protection off: count database hits.', 'Turn on single-flight and repeat.', 'Enable stale-while-revalidate and watch latency stay flat.', 'Raise concurrency to see the unprotected spike grow.'],
+    terms: [{ t: 'Single-flight', d: 'Collapsing concurrent identical requests into one.' }, { t: 'Stale-while-revalidate', d: 'Serve old data while refreshing it asynchronously.' }, { t: 'Negative caching', d: 'Caching “does not exist” answers.' }],
+    use: ['Hot keys: home pages, product pages, leaderboards.', 'Expensive computed values.', 'Any cache in front of a database.'],
+    watch: ['Locks need timeouts so a crashed rebuilder does not block everyone.', 'Stale data must be acceptable for the use case.', 'Jitter every TTL, not just some.'],
+    code: { title: 'Single-flight cache fill with stale fallback (Node.js)', lang: 'js', src: `const inflight = new Map();                       // key -> Promise
 
-class OrderService {
-  constructor(private readonly pay: PaymentGateway, private readonly clock: () => Date) {}
-  async place(cents: number, token: string) {
-    const receipt = await this.pay.charge(cents, token);
-    return { receipt, at: this.clock() };
+export async function getCached(key, load, ttl = 60) {
+  const hit = await redis.get(key);
+  if (hit) return JSON.parse(hit);
+
+  if (!inflight.has(key)) {                       // only the first miss does the work
+    inflight.set(key, (async () => {
+      try {
+        const value = await load();
+        const jitter = Math.floor(Math.random() * ttl * 0.2);
+        await redis.set(key, JSON.stringify(value), 'EX', ttl + jitter);
+        await redis.set(key + ':stale', JSON.stringify(value), 'EX', ttl * 10);
+        return value;
+      } catch (e) {
+        const stale = await redis.get(key + ':stale'); // serve old data rather than fail
+        if (stale) return JSON.parse(stale);
+        throw e;
+      } finally { inflight.delete(key); }
+    })());
+  }
+  return inflight.get(key);                        // everyone else awaits the same promise
+}` },
+    real: 'Facebook’s memcache paper introduced leases to stop herds; Go’s singleflight package, Varnish “grace mode” and CDN stale-while-revalidate headers are the same idea.',
+    quiz: { q: 'Which technique lets only one request rebuild an expired hot key?', options: ['Longer TTL only', 'Single-flight / request coalescing', 'More cache nodes', 'Disabling the cache'], answer: 1, why: 'Concurrent misses share one in-flight rebuild instead of each querying the database.' },
+  },
+  {
+    id: 'zero-downtime-migrations', n: 47, cat: 'database', icon: '🚚', title: 'Zero-downtime migrations',
+    tagline: 'Change the schema while the application keeps serving traffic.',
+    problem: "You need to rename a column on a 500-million-row table. `ALTER TABLE` locks it for 20 minutes — and old and new app versions run side by side during every deploy.",
+    idea: [
+      "Safe migrations follow **expand → migrate → contract**. **Expand**: add the new column or table (nullable, no default rewrite) — old code ignores it. **Migrate**: deploy code that **writes to both**, **backfill** old rows in small batches, then switch reads to the new column. **Contract**: once nothing uses the old one, drop it in a later release.",
+      "Every step must be compatible with the **previous** and **next** app version, because deploys are rolling (lesson 27). Never rename or drop in one step; avoid operations that take long locks (adding an index → `CREATE INDEX CONCURRENTLY`; adding a constraint → add `NOT VALID`, then validate).",
+      "Backfill with small batches and pauses to protect replicas and replication lag (lesson 12). Use tools such as gh-ost or pt-online-schema-change for huge MySQL tables. Keep migrations in version control, run them separately from code deploys, and always have a rollback plan.",
+    ],
+    steps: [
+      { t: 'Expand', d: 'Add the new structure alongside the old.' },
+      { t: 'Dual-write + backfill', d: 'New and old stay in sync.' },
+      { t: 'Switch reads', d: 'Verify, then flip with a flag.' },
+      { t: 'Contract', d: 'Remove the old column in a later release.' },
+    ],
+    tryIt: ['Run the naive one-step rename and watch requests fail.', 'Run the 4-phase plan and see errors stay at zero.', 'Raise table size: the naive lock grows, the phased plan does not.', 'Roll back after the switch phase.'],
+    terms: [{ t: 'Expand/contract', d: 'Add new, move traffic, then remove old.' }, { t: 'Backfill', d: 'Copying historical data into the new structure.' }, { t: 'Online schema change', d: 'Altering a table without blocking reads or writes.' }],
+    use: ['Renaming or splitting columns.', 'Changing data types.', 'Adding constraints and indexes to big tables.'],
+    watch: ['Never combine schema change and dependent code in one deploy.', 'Backfills can spike load; throttle them.', 'Remember to actually do the contract step.'],
+    code: { title: 'Expand/contract: rename users.fullname to users.name (PostgreSQL)', lang: 'sql', src: `-- Release 1 (expand): additive, instant
+ALTER TABLE users ADD COLUMN name text;
+
+-- App now writes BOTH columns; then backfill in small batches
+UPDATE users SET name = fullname
+WHERE id BETWEEN 1 AND 10000 AND name IS NULL;   -- repeat per range, sleep between
+
+-- Release 2: reads switch to "name" behind a feature flag (lesson 38)
+ALTER TABLE users ADD CONSTRAINT name_nn CHECK (name IS NOT NULL) NOT VALID;
+ALTER TABLE users VALIDATE CONSTRAINT name_nn;   -- scans without blocking writes
+
+-- Release 3 (contract): nothing reads fullname any more
+ALTER TABLE users DROP COLUMN fullname;` },
+    real: 'GitHub’s gh-ost, Stripe’s online migrations and Shopify’s Ghostferry all exist because large tables cannot be locked; Rails’ strong_migrations gem blocks unsafe changes.',
+    quiz: { q: 'Why must a column rename be done in several releases?', options: ['SQL forbids renames', 'Old and new app versions run at the same time during rollout', 'It is faster', 'Indexes require it'], answer: 1, why: 'During a rolling deploy both code versions are live, so each schema state must work for both.' },
+  },
+  {
+    id: 'feed-fanout', n: 48, cat: 'architecture', icon: '📰', title: 'News feed: fan-out on write vs read',
+    tagline: 'How a social feed shows your friends’ posts in milliseconds.',
+    problem: "A user with 200 followers posts, and a celebrity with 50 million followers posts. Building every follower's feed on demand is too slow; pre-building 50 million feeds on every post is too heavy.",
+    idea: [
+      "**Fan-out on read (pull)**: store posts once; when you open the app, fetch the latest posts of everyone you follow and merge them. Writes are cheap, reads are expensive — and slow for users who follow many accounts.",
+      "**Fan-out on write (push)**: when someone posts, insert the post id into a precomputed **feed list** (a Redis sorted set, lesson 6) for each follower. Reads become a single fast lookup, but one post by a celebrity triggers millions of writes and delays.",
+      "The industry answer is **hybrid**: push for normal users, **pull for celebrities** — at read time, merge your precomputed feed with posts from the few huge accounts you follow. Feed lists hold only ids; content is fetched from a cache. Ranking, pagination (lesson 13) and deleting posts add more moving parts, and fan-out jobs run through queues (lesson 8).",
+    ],
+    steps: [
+      { t: 'User posts', d: 'Saved once in the post store.' },
+      { t: 'Fan out', d: 'Worker pushes the id to followers’ feeds — unless celebrity.' },
+      { t: 'Read', d: 'Fetch the feed list plus celebrity posts.' },
+      { t: 'Hydrate and rank', d: 'Load post bodies from cache and order them.' },
+    ],
+    tryIt: ['Set followers to 200 and compare write and read cost per strategy.', 'Raise followers to 5 million: push write cost explodes.', 'Switch to hybrid with a celebrity threshold.', 'Increase feed reads per user and see pull get expensive.'],
+    terms: [{ t: 'Fan-out', d: 'Delivering one event to many recipients.' }, { t: 'Hydration', d: 'Turning ids into full post objects.' }, { t: 'Hybrid model', d: 'Push for most, pull for outliers.' }],
+    use: ['Social timelines and activity feeds.', 'Notification inboxes.', 'Any one-to-many delivery.'],
+    watch: ['Celebrity writes can swamp the queue.', 'Inactive users: skip pre-building their feeds.', 'Deletes and blocks must propagate to precomputed feeds.'],
+    code: { title: 'Hybrid fan-out with a celebrity threshold (Node.js + Redis)', lang: 'js', src: `const CELEB = 100_000;
+
+export async function onPost(post) {
+  await db.posts.insert(post);
+  const n = await followerCount(post.authorId);
+  if (n >= CELEB) return;                              // celebrities are pulled at read time
+  for await (const batch of followersBatches(post.authorId, 1000)) {
+    const pipe = redis.pipeline();
+    for (const uid of batch) {
+      pipe.zadd('feed:' + uid, post.ts, post.id);
+      pipe.zremrangebyrank('feed:' + uid, 0, -801);    // keep newest 800 ids
+    }
+    await pipe.exec();                                 // run through a queue worker in production
   }
 }
 
-// composition root
-const prod = new OrderService(new StripeGateway(process.env.STRIPE_KEY!), () => new Date());
+export async function readFeed(uid) {
+  const ids = await redis.zrevrange('feed:' + uid, 0, 49);
+  const celeb = await recentPostsOf(await followedCelebrities(uid));   // pull side
+  return rank(await hydrate([...ids, ...celeb.map((p) => p.id)]));
+}` },
+    real: 'Twitter used fan-out on write into Redis timelines and handled very large accounts separately; Instagram and Facebook use ranking pipelines on top of similar hybrids.',
+    quiz: { q: 'Why do large feeds usually use a hybrid fan-out?', options: ['It is simpler', 'Pushing a celebrity post to millions of feeds is too costly; pull it at read time', 'Redis cannot store lists', 'To avoid caching'], answer: 1, why: 'Push is great for most users, but outliers with huge follower counts are cheaper to merge at read time.' },
+  },
+  {
+    id: 'outbox-cdc', n: 49, cat: 'architecture', icon: '📤', title: 'Transactional outbox & CDC',
+    tagline: 'Save to the database and publish an event — without losing either.',
+    problem: "Your service writes an order to the database, then publishes “OrderPlaced” to Kafka. The process crashes in between. The order exists but no one ever hears about it — or, in the other order, the event goes out for an order that never saved.",
+    idea: [
+      "You can't atomically update a database and a message broker (no shared transaction — lesson 32). The **transactional outbox** fixes this: in the **same local transaction** that writes the order, insert an event row into an **outbox** table. Commit makes both durable together.",
+      "A separate **relay** publishes outbox rows to the broker and marks them sent. Either it **polls** the table or, better, uses **change data capture (CDC)** — tools like Debezium read the database's write-ahead log and stream changes with low latency and no extra queries.",
+      "Delivery is **at-least-once**: the relay may publish twice after a crash, so consumers must be **idempotent** (lesson 25) — dedupe on the event id. Order is preserved per aggregate if you partition by key. CDC is also how you keep search indexes (lesson 37), caches and warehouses in sync without dual writes.",
+    ],
+    steps: [
+      { t: 'Write business row + outbox row', d: 'One atomic transaction.' },
+      { t: 'Relay reads outbox', d: 'Polling or CDC from the WAL.' },
+      { t: 'Publish to the broker', d: 'At least once, keyed for ordering.' },
+      { t: 'Consumers dedupe', d: 'Idempotent handling by event id.' },
+    ],
+    tryIt: ['Crash between the DB write and publish with dual-write: an event is lost.', 'Turn on the outbox and repeat: nothing is lost.', 'Enable relay retries and watch duplicates appear.', 'Turn on consumer dedupe: effects happen once.'],
+    terms: [{ t: 'Outbox', d: 'A table of events written in the same transaction as the data.' }, { t: 'CDC', d: 'Streaming database changes from its log.' }, { t: 'Dual write', d: 'Writing two systems separately — the bug the outbox avoids.' }],
+    use: ['Microservices publishing domain events.', 'Keeping search, cache and analytics in sync.', 'Sagas and event sourcing.'],
+    watch: ['Outbox tables need cleanup.', 'Relay lag delays events.', 'Duplicates are normal; design for them.'],
+    code: { title: 'Outbox write plus a polling relay (Node.js + pg)', lang: 'js', src: `// 1. Business write and event in ONE transaction
+await db.tx(async (t) => {
+  const order = await t.one('INSERT INTO orders(user_id,total) VALUES($1,$2) RETURNING id', [uid, total]);
+  await t.none('INSERT INTO outbox(id,topic,key,payload) VALUES(gen_random_uuid(),$1,$2,$3)',
+    ['orders.placed', String(order.id), JSON.stringify({ orderId: order.id, total })]);
+});
 
-// test
-const fake: PaymentGateway = { charge: async () => 'rcpt_test' };
-const svc = new OrderService(fake, () => new Date('2025-01-01'));
-expect(await svc.place(500, 'tok')).toEqual({ receipt: 'rcpt_test', at: new Date('2025-01-01') });` },
-    real: 'Spring (Java), ASP.NET Core, NestJS, Angular and Dagger/Hilt (Android) are built around DI; in Go and Node, passing dependencies as function/struct parameters is the idiomatic equivalent.',
-    quiz: { q: 'The main reason `OrderService` should receive its `PaymentGateway` instead of calling `new StripeGateway()`:', options: ['Constructors are slow', 'It can be swapped or faked without changing the service, making it testable', 'Stripe forbids `new`', 'It reduces memory'], answer: 1, why: 'Injecting an abstraction decouples the service from a concrete provider, enabling fakes in tests and easy swaps.' },
+// 2. Relay (or let Debezium tail the WAL instead of polling)
+setInterval(async () => {
+  const rows = await db.any('SELECT * FROM outbox WHERE sent_at IS NULL ORDER BY created_at LIMIT 100 FOR UPDATE SKIP LOCKED');
+  for (const r of rows) {
+    await producer.send({ topic: r.topic, messages: [{ key: r.key, value: r.payload, headers: { id: r.id } }] });
+    await db.none('UPDATE outbox SET sent_at = now() WHERE id = $1', [r.id]);   // crash before this => duplicate, so dedupe downstream
+  }
+}, 500);` },
+    real: 'Debezium streams MySQL/Postgres changes into Kafka; Uber, Shopify and many banks use outbox patterns for reliable events; DynamoDB Streams offers the same idea natively.',
+    quiz: { q: 'Why does the outbox pattern still require idempotent consumers?', options: ['The database is slow', 'The relay can publish an event twice after a crash (at-least-once)', 'Kafka drops messages', 'Events are encrypted'], answer: 1, why: 'A crash after publish but before marking sent causes a resend, so consumers must tolerate duplicates.' },
+  },
+  {
+    id: 'backpressure', n: 50, cat: 'reliability', icon: '🚰', title: 'Backpressure & load shedding',
+    tagline: 'When work arrives faster than you can finish it, say no early.',
+    problem: "Traffic spikes to 3× capacity. Queues grow without bound, latency climbs to minutes, memory runs out and the service crashes — after wasting effort on requests whose users already gave up.",
+    idea: [
+      "A system is stable only when average input ≤ throughput. Beyond that, **queues grow without limit** (Little's law: latency = queue length ÷ throughput). **Backpressure** pushes the pressure back to producers: bounded queues, blocking or slowing writers, TCP windows, `429` / `503` with `Retry-After`, consumer-driven pull (lesson 8) and reactive streams.",
+      "**Load shedding** deliberately drops work to protect the rest: reject the excess immediately, prefer **LIFO** (newest first, because older requests are likely abandoned), drop **low-priority** traffic first and enforce **deadlines** (don't process a request whose timeout has passed — lesson 17). A fast “no” is better than a slow “yes”.",
+      "Pair it with **admission control** (limit concurrency per server — bulkheads, lesson 26), **autoscaling** (lesson 4, which is slow, so shedding covers the gap), and **client retries with jitter** so the shed traffic doesn't return as a storm. Monitor queue depth and age, not just CPU.",
+    ],
+    steps: [
+      { t: 'Detect overload', d: 'Queue depth, latency or concurrency crosses a limit.' },
+      { t: 'Bound the queue', d: 'Fixed size; never unbounded.' },
+      { t: 'Shed or push back', d: 'Reject fast, lowest priority first.' },
+      { t: 'Recover', d: 'Scale out; clients back off with jitter.' },
+    ],
+    tryIt: ['Send 3× capacity with an unbounded queue: latency explodes.', 'Bound the queue and shed the excess: latency stays flat.', 'Switch the policy to LIFO and compare the useful work done.', 'Enable priority shedding and see checkout survive.'],
+    terms: [{ t: 'Backpressure', d: 'A signal that slows producers to match consumers.' }, { t: 'Load shedding', d: 'Intentionally rejecting work to stay healthy.' }, { t: 'Admission control', d: 'Deciding at the door whether to accept work.' }],
+    use: ['Spiky public APIs.', 'Queue consumers and stream pipelines.', 'Protecting databases from upstream surges.'],
+    watch: ['Unbounded queues hide the problem until the crash.', 'Shedding the wrong traffic hurts revenue; prioritise.', 'Aggressive client retries can undo your protection.'],
+    code: { title: 'Bounded concurrency with fast rejection (Express middleware)', lang: 'js', src: `const MAX_INFLIGHT = 200;
+let inflight = 0;
+
+export function shed(req, res, next) {
+  const critical = req.path.startsWith('/checkout');
+  const limit = critical ? MAX_INFLIGHT : MAX_INFLIGHT * 0.7;       // low priority sheds first
+  if (inflight >= limit) {
+    res.set('Retry-After', '2');
+    return res.status(503).json({ error: 'overloaded, retry shortly' });   // fast no
+  }
+  const deadline = Number(req.get('x-deadline-ms') || 0);
+  if (deadline && Date.now() > deadline) return res.sendStatus(504);     // caller already gave up
+  inflight++;
+  res.on('finish', () => { inflight--; });
+  res.on('close', () => { if (!res.writableFinished) inflight--; });
+  next();
+}` },
+    real: 'Google’s SRE book describes client-side throttling and criticality-based shedding; Netflix’s concurrency limits library adapts limits automatically; Envoy and gRPC expose load-shedding hooks.',
+    quiz: { q: 'Why is a fast 503 often better than letting requests queue during overload?', options: ['503 is cheaper to log', 'It keeps latency bounded and protects capacity for requests that can still succeed', 'Users prefer errors', 'It avoids autoscaling'], answer: 1, why: 'Queued requests become slow and often abandoned; rejecting early preserves capacity for work that can still finish in time.' },
   },
 ];

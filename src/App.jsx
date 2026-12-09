@@ -8,11 +8,17 @@ import BookingLab from './booking/Lab.jsx';
 import Playbook from './playbook/Playbook.jsx';
 import AwsGuide from './aws/AwsGuide.jsx';
 import Architectures from './arch/Architectures.jsx';
+import DesignPatterns from './patterns/DesignPatterns.jsx';
+import Security from './security/Security.jsx';
+import NodeGuide from './node/NodeGuide.jsx';
 
 const MENU = [
-  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '68 lessons · scale, data, reliability, architecture, design' },
+  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '98 lessons · scale, data, reliability, architecture' },
   { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated · with real examples' },
+  { id: 'node', icon: '🟢', name: 'Node.js Visual Guide', tag: '8 lessons · event loop, events, middleware, JWT, CORS' },
   { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
+  { id: 'patterns', icon: '🧩', name: 'Design Patterns', tag: '32 patterns · classic GoF + modern, with code' },
+  { id: 'security', icon: '🔐', name: 'Cyber Security', tag: '20 lessons · attacks, crypto, identity, defence' },
   { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe & ticketing' },
 ];
 const CASES = [
@@ -21,7 +27,7 @@ const CASES = [
   { id: 'phonepe', icon: '💸', name: 'PhonePe', tag: 'UPI payments at scale' },
   { id: 'booking', icon: '🎟️', name: 'Ticket Booking', tag: 'BookMyShow / redBus style' },
 ];
-const ALL = ['playbook', 'arch', 'aws', ...CASES.map((c) => c.id)];
+const ALL = ['playbook', 'arch', 'node', 'aws', 'patterns', 'security', ...CASES.map((c) => c.id)];
 
 export default function App() {
   const [ep, setEp] = useState(() => {
@@ -62,7 +68,7 @@ export default function App() {
         )}
       </div>
 
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : <NetflixLab key="nf" />}
+      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'node' ? <NodeGuide key="nd" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : <NetflixLab key="nf" />}
 
       <footer className="footer">
         ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Meta, PhonePe, NPCI, BookMyShow, redBus or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.

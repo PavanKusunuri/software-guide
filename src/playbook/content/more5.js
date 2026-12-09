@@ -1,354 +1,365 @@
 export const MORE5 = [
   {
-    id: 'event-sourcing', n: 59, cat: 'architecture', icon: '📜', title: 'Event sourcing',
-    tagline: 'Store what happened, not just what is.',
-    problem: "A customer disputes a charge. Your `accounts` table says the balance is $42, but not *how* it got there. Updates overwrote history, so you can't audit, replay, or answer “what was the balance last Tuesday?”",
+    id: 'secrets', n: 61, cat: 'architecture', icon: '🗝️', title: 'Secrets management',
+    tagline: 'Keep passwords and keys out of code, logs and screenshots.',
+    problem: "A developer commits a database password to Git. Bots find it within minutes, and rotating it means redeploying every service that copied it into a config file.",
     idea: [
-      "In **event sourcing** the source of truth is an **append-only log of immutable events** (`AccountOpened`, `Deposited(50)`, `Withdrawn(30)`), not the current state. The current state is derived by **folding** (replaying) the events: `state = events.reduce(apply, initial)`. Nothing is updated in place or deleted; corrections are new events (`DepositReversed`).",
-      "You get a perfect **audit trail**, **time travel** (rebuild state at any moment), the ability to build **new read models** retroactively by replaying history (pair it with CQRS, lesson 24) and natural integration through events (lesson 29). To keep reads fast you store **snapshots** every N events and replay only the tail, and keep derived **projections** in whichever store suits the query.",
-      "The costs are real: a different mental model, **event schema evolution** (old events live forever — version and upcast them), eventual consistency for projections, harder ad-hoc queries and GDPR erasure (crypto-shredding is one answer). Use it where history *is* the business — finance, orders, logistics, collaborative editing — not as a default for CRUD.",
+      "A **secret** is any credential: passwords, API keys, tokens, private keys. Never store them in source code, container images or plain environment files. Keep them in a **secrets manager** (HashiCorp Vault, AWS Secrets Manager, GCP Secret Manager) that encrypts at rest, controls access with **least-privilege policies** and writes an **audit log** of every read.",
+      "Applications fetch secrets at startup or on demand using their **workload identity** (an IAM role or Kubernetes service account), so no bootstrap password is needed. Better still, use **dynamic secrets**: Vault creates a database user valid for one hour, so a leak expires by itself. Support **rotation** without downtime by accepting the old and new value during an overlap.",
+      "Add layers: **envelope encryption** (a KMS master key wraps per-record data keys), secret scanning in CI and pre-commit hooks, redaction in logs, and short-lived tokens everywhere. If a secret leaks, **assume compromise**: rotate first, investigate second.",
     ],
     steps: [
-      { t: 'Validate the command', d: 'Check current state: can this withdrawal happen?' },
-      { t: 'Append an event', d: 'Record the fact in the log; never edit past events.' },
-      { t: 'Project state', d: 'Fold events (from the latest snapshot) into current state and read models.' },
-      { t: 'Replay when needed', d: 'Rebuild, audit or create a new view from history.' },
+      { t: 'Store centrally', d: 'Encrypted, versioned, access-controlled.' },
+      { t: 'Authenticate by identity', d: 'The workload proves who it is; no shared password.' },
+      { t: 'Fetch and cache briefly', d: 'In memory only, never written to disk or logs.' },
+      { t: 'Rotate and audit', d: 'Short lifetimes, overlap windows, read logs.' },
     ],
-    tryIt: ['Deposit and withdraw a few times: events append, balance is derived.', 'Drag “Replay up to event” back: state at that moment.', 'Try overdrawing: the command is rejected, no event is written.', 'Change snapshot interval: fewer events replayed per read.'],
-    terms: [{ t: 'Event', d: 'An immutable fact that happened, named in the past tense.' }, { t: 'Projection', d: 'A read model built by folding events.' }, { t: 'Snapshot', d: 'A saved state at event N to avoid replaying everything.' }],
-    use: ['Financial ledgers and anything audit-heavy.', 'Domains with rich history (orders, shipments).', 'Systems needing many different read views.'],
-    watch: ['Event schema evolution is permanent.', 'Replaying huge streams without snapshots.', 'Treating it as a general-purpose CRUD replacement.'],
-    code: { title: 'Fold events into state', lang: 'js', src: `const apply = (state, e) => {
-  switch (e.type) {
-    case 'Deposited': return { ...state, balance: state.balance + e.amount };
-    case 'Withdrawn': return { ...state, balance: state.balance - e.amount };
-    default:          return state;
-  }
-};
+    tryIt: ['Commit a secret to the repo and see how fast it is found.', 'Move it to a manager and compare exposure.', 'Switch to dynamic secrets and shorten the lifetime.', 'Leak a secret and compare time-to-safe for static vs dynamic.'],
+    terms: [{ t: 'Dynamic secret', d: 'A credential created on demand with a short life.' }, { t: 'Envelope encryption', d: 'Encrypting data with a data key that a master key protects.' }, { t: 'Rotation', d: 'Replacing a credential on a schedule or after exposure.' }],
+    use: ['Database and API credentials.', 'TLS private keys and signing keys.', 'Third-party tokens.'],
+    watch: ['Secrets in logs, crash dumps and error pages.', 'Rotation that needs a redeploy is rotation nobody does.', 'Broad read policies defeat the purpose.'],
+    code: { title: 'Read a secret by workload identity (AWS, Node.js)', lang: 'js', src: `import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 
-const load = (events, snapshot = { balance: 0, version: 0 }) =>
-  events.slice(snapshot.version).reduce(apply, snapshot);       // replay only the tail
+const sm = new SecretsManagerClient({});          // credentials come from the pod/task IAM role
+let cache;                                        // in memory only, refreshed on a timer
 
-function withdraw(events, amount) {
-  if (load(events).balance < amount) throw new Error('insufficient funds');   // command check
-  return [...events, { type: 'Withdrawn', amount, at: Date.now() }];          // append only
+export async function dbPassword() {
+  if (cache && Date.now() - cache.at < 5 * 60_000) return cache.value;
+  const out = await sm.send(new GetSecretValueCommand({ SecretId: 'prod/orders/db' }));
+  cache = { value: JSON.parse(out.SecretString).password, at: Date.now() };
+  return cache.value;                             // never log this
 }` },
-    real: 'Banks’ ledgers, Git (a DAG of commits), Kafka-based pipelines and EventStoreDB follow this model; Greg Young coined the pairing with CQRS, and Axon and Marten are popular frameworks.',
-    quiz: { q: 'In event sourcing, how do you fix a wrongly recorded deposit?', options: ['Update the old event', 'Delete the event from the log', 'Append a compensating/correcting event', 'Truncate the table'], answer: 2, why: 'Events are immutable facts; corrections are new events, preserving a complete history.' },
+    real: 'Vault popularised dynamic secrets; GitHub scans pushes for known token formats; the 2022 CircleCI incident showed why every exposed secret must be rotated at once.',
+    quiz: { q: 'Why are dynamic, short-lived secrets safer than static ones?', options: ['They are longer', 'A leaked credential expires on its own', 'They need no storage', 'They skip auditing'], answer: 1, why: 'The exposure window is bounded by the lifetime, so a leak stops being useful quickly.' },
   },
   {
-    id: 'transactional-outbox', n: 60, cat: 'architecture', icon: '📤', title: 'Transactional outbox pattern',
-    tagline: 'Save the data and the event in one transaction, then publish reliably.',
-    problem: "The Orders service saves an order, then publishes `OrderPlaced` to Kafka. If it crashes between the two, the order exists but no one hears about it. Publish first and the event can exist for an order that was rolled back. You can't atomically write to a DB and a broker.",
+    id: 'disaster-recovery', n: 62, cat: 'reliability', icon: '🌪️', title: 'Disaster recovery: RPO & RTO',
+    tagline: 'Decide how much data you can lose and how long you can be down.',
+    problem: "A region goes offline, or someone runs `DROP TABLE` in production. The business asks two questions: how much data did we lose, and when will we be back? Nobody has an answer.",
     idea: [
-      "This is the **dual-write problem**: two systems can't be updated in one atomic step, so some failure window always leaves them inconsistent. The **transactional outbox** removes it. In the *same database transaction* that changes business data, insert a row into an **outbox** table describing the event. Both commit or neither does (ACID, lesson 49).",
-      "A separate **relay** (a polling publisher, or CDC reading the log — lesson 61, such as Debezium) reads unsent outbox rows, publishes them to the broker and marks them sent. If the relay crashes after publishing but before marking, the event is sent again — so delivery is **at-least-once**, and consumers must be **idempotent** (lessons 25, 68). Order can be preserved per aggregate by key/sequence.",
-      "It's the standard way to make “update DB *and* notify others” reliable without 2PC (lesson 58), and a building block for sagas (lesson 32) and event-driven systems (lesson 29). Clean up processed rows periodically and monitor the outbox backlog.",
+      "**RPO** (recovery point objective) is the maximum acceptable **data loss**, measured in time: an RPO of 5 minutes means you may lose the last 5 minutes. **RTO** (recovery time objective) is the maximum acceptable **downtime**. Smaller numbers cost far more, so set them per system from business impact, not from habit.",
+      "Four common strategies, cheapest to most expensive: **backup and restore** (RPO hours, RTO hours), **pilot light** (core data replicated, servers off), **warm standby** (scaled-down copy running), and **active-active** multi-region (lesson 30; RPO and RTO near zero). Backups protect against deletion and corruption; replication protects against hardware and region loss, but replicates mistakes too.",
+      "A plan you have never run is a hope. Automate the infrastructure (lesson 31 style IaC), keep **immutable, off-account backups**, test restores on a schedule, run **game days** (lesson 40), and write a **runbook**. Measure real RTO during exercises, not the one on the slide.",
     ],
     steps: [
-      { t: 'One local transaction', d: 'INSERT the order and the outbox event together.' },
-      { t: 'Commit', d: 'Both are durable, or neither is.' },
-      { t: 'Relay polls / tails the log', d: 'Reads unpublished outbox rows.' },
-      { t: 'Publish and mark sent', d: 'At-least-once; consumers dedupe by event id.' },
+      { t: 'Classify systems', d: 'Business impact sets the RPO and RTO.' },
+      { t: 'Pick a strategy', d: 'Backup, pilot light, warm standby or active-active.' },
+      { t: 'Automate recovery', d: 'Infrastructure as code and scripted failover.' },
+      { t: 'Test regularly', d: 'Restore drills and game days; record real numbers.' },
     ],
-    tryIt: ['Mode “Dual write”, crash chance 20%, place 100 orders: events are lost.', 'Switch to “Outbox”: lost events = 0.', 'Raise “relay failure” to see duplicates appear (not losses).', 'Idempotent consumers turn at-least-once into exactly-once effects.'],
-    terms: [{ t: 'Dual write', d: 'Writing to two systems without a shared transaction.' }, { t: 'Relay', d: 'Process that moves outbox rows to the broker.' }, { t: 'At-least-once', d: 'Messages may be redelivered, never lost.' }],
-    use: ['Publishing events after DB changes.', 'Saga steps that must emit reliably.', 'Keeping search/cache/analytics in sync.'],
-    watch: ['Duplicates: consumers must dedupe.', 'Outbox table growth without cleanup.', 'Relay lag adds latency to events.'],
-    code: { title: 'Write data + outbox atomically; relay publishes', lang: 'js', src: `await db.tx(async (t) => {
-  const order = await t.one('INSERT INTO orders(user_id,total) VALUES($1,$2) RETURNING id', [userId, total]);
-  await t.none(
-    'INSERT INTO outbox(id, aggregate, type, payload) VALUES (gen_random_uuid(), $1, $2, $3)',
-    ['order:' + order.id, 'OrderPlaced', JSON.stringify({ orderId: order.id, total })]);
-});                                                      // committed together
-
-// relay (separate process)
-setInterval(async () => {
-  const rows = await db.any('SELECT * FROM outbox WHERE sent_at IS NULL ORDER BY seq LIMIT 100 FOR UPDATE SKIP LOCKED');
-  for (const r of rows) {
-    await kafka.send({ topic: 'orders', key: r.aggregate, value: JSON.stringify({ id: r.id, ...r.payload }) });
-    await db.none('UPDATE outbox SET sent_at = now() WHERE id = $1', [r.id]);   // crash before this = duplicate, not loss
-  }
-}, 500);` },
-    real: 'Described on microservices.io and implemented via Debezium’s Outbox Event Router; used widely with Kafka and by frameworks such as MassTransit and Axon.',
-    quiz: { q: 'The relay publishes an event but crashes before marking it as sent. What happens?', options: ['The event is lost', 'The event may be published again, so consumers must be idempotent', 'The order is rolled back', 'Kafka rejects it'], answer: 1, why: 'The outbox guarantees at-least-once delivery; duplicates are possible, so consumers deduplicate.' },
-  },
-  {
-    id: 'cdc', n: 61, cat: 'database', icon: '🛰️', title: 'Change data capture (CDC)',
-    tagline: 'Turn your database’s own log into a stream of changes.',
-    problem: "Your product search index, cache and analytics warehouse must mirror the orders table. Developers sprinkle `updateSearch()` and `invalidateCache()` calls through the code; each missed or failed call leaves the copies quietly out of sync.",
-    idea: [
-      "**Change data capture** reads a database's **transaction log** (PostgreSQL WAL/logical decoding, MySQL binlog, MongoDB oplog — lesson 62) and emits every committed `INSERT`, `UPDATE` and `DELETE` as an ordered stream of events. Downstream systems consume that stream to stay in sync: search indexes, caches, data warehouses, other services, audit logs.",
-      "Compared with the alternatives, log-based CDC is **complete** (captures every change, even from scripts and other apps), **low-impact** (no extra queries on hot tables), **ordered** and **low-latency**. Polling `updated_at` misses deletes and intermediate states; triggers add write overhead; dual writes in the application can fail half-way (lesson 60). Tools: **Debezium** (on Kafka Connect), AWS DMS, Fivetran, Postgres logical replication.",
-      "Considerations: initial **snapshot** then streaming, **schema changes**, **at-least-once** delivery (consumers dedupe), log retention (a stalled consumer can make the database retain WAL and fill the disk), and the fact that events expose *table shape* — wrap them with an outbox (lesson 60) when you want clean domain events.",
-    ],
-    steps: [
-      { t: 'Database commits a change', d: 'It is written to the transaction log first (WAL).' },
-      { t: 'Connector reads the log', d: 'Debezium tails it from a stored position.' },
-      { t: 'Publish change events', d: 'before/after row images go to Kafka topics.' },
-      { t: 'Consumers apply them', d: 'Search, cache and warehouse update — idempotently.' },
-    ],
-    tryIt: ['In “App writes each copy” mode, edit rows: some copies miss updates (25% failure).', 'Switch to CDC mode and repeat: copies always match.', 'Press “Resync” in app mode to see how costly manual repair is.', 'Delete a row in each mode: polling-style copies keep ghosts.'],
-    terms: [{ t: 'Logical decoding', d: 'Turning the raw log into row-level change events.' }, { t: 'Snapshot', d: 'Initial full copy before streaming changes.' }, { t: 'Debezium', d: 'Open-source CDC platform built on Kafka Connect.' }],
-    use: ['Keeping search, cache and warehouse in sync.', 'Migrating databases with zero downtime.', 'Feeding event streams and audit trails.'],
-    watch: ['Stalled consumers bloating WAL retention.', 'Schema changes breaking downstream.', 'Leaking internal table design as a public contract.'],
-    code: { title: 'Debezium connector for PostgreSQL (Kafka Connect)', lang: 'json', src: `{
-  "name": "orders-cdc",
-  "config": {
-    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
-    "database.hostname": "orders-db",
-    "database.dbname": "shop",
-    "plugin.name": "pgoutput",
-    "table.include.list": "public.orders,public.order_items",
-    "topic.prefix": "shop",
-    "snapshot.mode": "initial",
-    "tombstones.on.delete": "true"
-  }
-}` },
-    real: 'LinkedIn’s Databus and Netflix’s DBLog pioneered log-based CDC; Debezium, AWS DMS and Google Datastream make it common for search indexing, cache invalidation (lesson 64) and warehouse pipelines.',
-    quiz: { q: 'Why is log-based CDC usually more reliable than application dual writes?', options: ['It is cheaper to code', 'It captures every committed change from the transaction log, independent of app code', 'It encrypts data', 'It avoids all duplicates'], answer: 1, why: 'The log is the authoritative record of commits, so no change can be missed by a forgotten or failed application call.' },
-  },
-  {
-    id: 'wal', n: 62, cat: 'database', icon: '🪵', title: 'Write-ahead logging (WAL)',
-    tagline: 'Log the change first; apply it later — that’s how databases survive crashes.',
-    problem: "Updating a table means changing scattered pages on disk. Flushing each page on every commit is slow, and a crash halfway through a multi-page change leaves the database corrupt. How do you get durability *and* speed?",
-    idea: [
-      "**Write-ahead logging** has one rule: **a change must be written to the log on durable storage before the data pages are modified on disk.** The log is **sequential append-only** — much faster than random page writes — and on `COMMIT` the database only needs to `fsync` the log. The modified pages stay in memory (the buffer pool) and are written lazily in the background.",
-      "On a crash, **recovery** replays the log: **redo** committed changes whose pages never reached disk and **undo** (or ignore) work from transactions that never committed (this is the ARIES family of algorithms). **Checkpoints** periodically flush dirty pages and record a point from which recovery can start, letting old log segments be recycled. This is how **atomicity and durability** (lesson 49) are implemented.",
-      "The same log powers more than recovery: **replication** (ship WAL to replicas — lesson 11), **point-in-time recovery** (base backup + archived WAL — lesson 14) and **CDC** (lesson 61). Append-only logs also underlie Kafka, LSM-tree stores and event sourcing (lesson 59).",
-    ],
-    steps: [
-      { t: 'Append to the log', d: 'Record the change sequentially.' },
-      { t: 'fsync on commit', d: 'The commit is acknowledged only once the log is durable.' },
-      { t: 'Apply to pages lazily', d: 'Memory pages are flushed later (checkpoint).' },
-      { t: 'Replay after a crash', d: 'Redo committed, ignore uncommitted, resume.' },
-    ],
-    tryIt: ['With WAL off: write some keys, then “Crash”: unflushed writes vanish.', 'Turn WAL on, write keys, crash, recover: nothing acknowledged is lost.', 'Press “Checkpoint” to flush pages and shorten the log.', 'Watch how many records recovery must replay.'],
-    terms: [{ t: 'fsync', d: 'Forces buffered data to physical storage.' }, { t: 'Checkpoint', d: 'Flush dirty pages and mark a recovery start point.' }, { t: 'Redo / undo', d: 'Reapply committed work / roll back uncommitted work.' }],
-    use: ['Understanding durability trade-offs (synchronous_commit).', 'Replication and point-in-time recovery.', 'Designing storage engines and queues.'],
-    watch: ['Disabling fsync trades safety for speed.', 'Huge WAL from long transactions or idle replication slots.', 'Slow log disks throttle every commit.'],
-    code: { title: 'PostgreSQL WAL settings that matter', lang: 'sql', src: `-- durability knob: wait for the WAL flush before acknowledging COMMIT
-SHOW synchronous_commit;            -- on (default). 'off' = faster, may lose last ms of commits on crash
-
--- how often to checkpoint (flush dirty pages, bound recovery time)
-ALTER SYSTEM SET checkpoint_timeout = '5min';
-ALTER SYSTEM SET max_wal_size = '4GB';
-
--- physical/streaming replication is just shipping WAL to replicas
-ALTER SYSTEM SET wal_level = 'replica';
-SELECT pg_current_wal_lsn();        -- the current position in the log` },
-    real: 'Every serious database (PostgreSQL, MySQL redo log, SQLite WAL mode, Oracle, SQL Server) uses WAL; ARIES (IBM, 1992) is the classic recovery algorithm, and Kafka is essentially a distributed commit log.',
-    quiz: { q: 'Why must the log be written to disk before the data pages are changed?', options: ['Logs are smaller', 'So that after a crash the database can redo or undo any change using the log', 'To make queries faster', 'To compress data'], answer: 1, why: 'If a page changes without a log record, recovery has no way to know what to redo or undo.' },
-  },
-  {
-    id: 'mvcc', n: 63, cat: 'database', icon: '🎞️', title: 'MVCC (multi-version concurrency control)',
-    tagline: 'Readers don’t block writers: each transaction sees its own snapshot.',
-    problem: "A long report query reads millions of rows while orders keep being updated. With plain locking either the report blocks all writes, or writes block the report. Neither is acceptable for a busy system.",
-    idea: [
-      "**MVCC** keeps **multiple versions** of each row. A write doesn't overwrite in place; it creates a **new version** stamped with the writer's transaction ID, leaving the old one for transactions that started earlier. Each transaction reads from a **snapshot**: it sees only versions committed before it began. So **readers never block writers and writers never block readers** — only writer-vs-writer conflicts on the same row need to wait.",
-      "In PostgreSQL each row version has `xmin` (the creating transaction) and `xmax` (the deleting/updating one); visibility is decided by comparing them against the snapshot. Old versions that no active snapshot can see are *dead* and must be reclaimed — by **VACUUM** in PostgreSQL, or **purge** of the undo log in MySQL/InnoDB and Oracle. Long-running transactions pin old versions, causing **bloat**.",
-      "MVCC is how Repeatable Read / snapshot isolation (lesson 50) is implemented cheaply, and why consistent backups and analytics queries can run beside OLTP traffic. Trade-offs: extra storage, vacuum/purge overhead, and **write skew** possible under snapshot isolation unless you use Serializable.",
-    ],
-    steps: [
-      { t: 'Begin → take a snapshot', d: 'Remember which transactions are committed right now.' },
-      { t: 'Write creates a new version', d: 'The old version remains for older snapshots.' },
-      { t: 'Reads pick the visible version', d: 'Newest version committed before my snapshot.' },
-      { t: 'Vacuum dead versions', d: 'Reclaim versions no snapshot can see.' },
-    ],
-    tryIt: ['Start a reader, then run two writer updates: the reader still sees the old value.', 'Start a new reader: it sees the latest.', 'Press Vacuum: dead versions held by the old reader can’t be removed — bloat.', 'Tick “Locking (no MVCC)”: the writer now blocks while a reader is open.'],
-    terms: [{ t: 'Snapshot', d: 'A consistent view of committed data at a point in time.' }, { t: 'xmin / xmax', d: 'PostgreSQL’s creating and expiring transaction IDs per row version.' }, { t: 'Vacuum', d: 'Cleanup of row versions invisible to everyone.' }],
-    use: ['Mixed OLTP + reporting workloads.', 'Understanding why long transactions hurt.', 'Consistent backups and exports.'],
-    watch: ['Long-running transactions cause table bloat.', 'Snapshot isolation allows write skew.', 'Heavy update workloads need autovacuum tuning.'],
-    code: { title: 'PostgreSQL: peeking at row versions', lang: 'sql', src: `-- hidden system columns show which transaction created / expired each version
-SELECT xmin, xmax, id, balance FROM accounts WHERE id = 1;
-
--- session A (reader)                      -- session B (writer)
-BEGIN ISOLATION LEVEL REPEATABLE READ;
-SELECT balance FROM accounts WHERE id=1;    -- 100
-                                            UPDATE accounts SET balance = 70 WHERE id=1; COMMIT;
-SELECT balance FROM accounts WHERE id=1;    -- still 100: A reads its snapshot, nobody blocked
-COMMIT;
-
--- find dead tuples waiting for cleanup
-SELECT relname, n_dead_tup FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 5;
-VACUUM (VERBOSE) accounts;` },
-    real: 'PostgreSQL, Oracle, MySQL InnoDB, CockroachDB and Spanner all use MVCC; Uber famously cited PostgreSQL’s write amplification (new tuple per update) in its move to MySQL.',
-    quiz: { q: 'In an MVCC database, a long report transaction is running while rows are updated. What is the effect on writers?', options: ['They block until the report finishes', 'They proceed and create new row versions; the report keeps seeing its snapshot', 'They are rejected', 'They overwrite the report’s data'], answer: 1, why: 'MVCC lets readers use old versions while writers create new ones, so neither blocks the other.' },
-  },
-  {
-    id: 'cache-invalidation', n: 64, cat: 'scale', icon: '🧹', title: 'Cache invalidation',
-    tagline: 'One of the two hard things in computer science.',
-    problem: "A product price changes in the database, but the cache still serves the old price for an hour. Or you delete the cache key and a concurrent reader immediately re-caches the *old* value. Users see stale or wrong data and nobody can reproduce it.",
-    idea: [
-      "Caching (lesson 6) trades freshness for speed, so you need a policy for when cached data is no longer valid. The simplest is a **TTL**: entries expire after N seconds — easy and self-healing, but data is stale for up to N seconds. For data that must be fresher you **invalidate on write**: after updating the database, delete (or overwrite) the cache key so the next read repopulates it. **Write-through** updates cache and database together; **write-behind** batches DB writes later (risking loss).",
-      "Subtle races lurk. In **cache-aside**, a slow reader can read the old value from the DB, then an update + invalidation happens, *then* the reader writes the old value into the cache — stale until the TTL. Mitigate with **short TTLs as a safety net**, **versioned keys** (`product:7:v12`), delete-after-write plus a delayed second delete, or **CDC-driven invalidation** (lesson 61) that follows the database log.",
-      "Practical rules: always set a TTL; cache immutable things aggressively; use **versioned/fingerprinted URLs** for CDN assets (lesson 5); keep invalidation logic in one place; and accept that some data can be slightly stale — decide *how* stale per data type (prices: seconds; blog posts: hours).",
-    ],
-    steps: [
-      { t: 'Choose freshness per data', d: 'Seconds for prices, hours for blog posts.' },
-      { t: 'Pick a strategy', d: 'TTL, invalidate on write, or write-through.' },
-      { t: 'Close the races', d: 'Versioned keys, delayed delete, CDC.' },
-      { t: 'Keep a TTL backstop', d: 'Even “perfect” invalidation has bugs.' },
-    ],
-    tryIt: ['TTL-only: update the price and keep reading — stale until expiry.', 'Switch to “Invalidate on write”: next read is fresh.', 'Tick “Slow reader races the invalidation”, update, then read: stale value re-cached!', 'Shorten the TTL to limit how long the damage lasts.'],
-    terms: [{ t: 'Cache-aside', d: 'App reads cache, falls back to DB, then fills the cache.' }, { t: 'Write-through', d: 'Writes go to cache and DB together.' }, { t: 'Versioned key', d: 'A key containing a version so old entries are never read.' }],
-    use: ['Any read-heavy data served from Redis/CDN/browser caches.', 'Prices, profiles, catalogue data.', 'Static assets with fingerprinted filenames.'],
-    watch: ['No TTL: stale data forever after one missed invalidation.', 'Invalidate-then-refill race.', 'Invalidating many keys at once causes a stampede (lesson 65).'],
-    code: { title: 'Cache-aside with invalidate-on-write and TTL backstop', lang: 'js', src: `async function getProduct(id) {
-  const key = 'product:' + id;
-  const hit = await redis.get(key);
-  if (hit) return JSON.parse(hit);
-  const row = await db.products.find(id);
-  await redis.set(key, JSON.stringify(row), { EX: 300 });     // TTL = safety net
-  return row;
+    tryIt: ['Choose RPO 1 hour and RTO 4 hours: see the cheapest fit.', 'Tighten both to minutes and watch cost jump.', 'Trigger a regional disaster and read the outcome per strategy.', 'Simulate a bad deploy that deletes data: which strategies help?'],
+    terms: [{ t: 'RPO', d: 'Maximum tolerable data loss, as time.' }, { t: 'RTO', d: 'Maximum tolerable downtime.' }, { t: 'Runbook', d: 'Step-by-step recovery instructions.' }],
+    use: ['Setting targets with the business.', 'Choosing backup and replication tiers.', 'Compliance and audit evidence.'],
+    watch: ['Untested backups often fail to restore.', 'Replication copies corruption and deletes.', 'Dependencies (DNS, auth) can block recovery.'],
+    code: { title: 'Cross-region backup with immutability (Terraform)', lang: 'hcl', src: `resource "aws_backup_vault" "dr" {
+  name     = "orders-dr"
+  provider = aws.eu_west_1                       # different region from production
 }
-
-async function updateProduct(id, patch) {
-  await db.products.update(id, patch);       // 1) write the source of truth
-  await redis.del('product:' + id);          // 2) THEN invalidate (never the other way round)
-  setTimeout(() => redis.del('product:' + id), 500);   // 3) delayed double-delete closes the race window
-}` },
-    real: 'Phil Karlton’s quip (“two hard things: cache invalidation and naming things”) is famous; Facebook’s “Scaling Memcache” paper details lease tokens to avoid stale sets and stampedes, and CDNs offer purge APIs and surrogate keys.',
-    quiz: { q: 'Which ordering is correct for cache-aside updates?', options: ['Delete the cache key, then update the database', 'Update the database, then delete the cache key', 'Update only the cache', 'Do both at once with no ordering'], answer: 1, why: 'Deleting first lets a reader repopulate the cache from the not-yet-updated database; update-then-invalidate narrows the stale window.' },
-  },
-  {
-    id: 'cache-stampede', n: 65, cat: 'scale', icon: '🐘', title: 'Cache stampede',
-    tagline: 'A hot key expires and every request hits the database at once.',
-    problem: "A popular page is cached for 60 seconds with 10,000 requests per second. At the instant it expires, thousands of requests all miss, all recompute the same expensive query and flatten the database — which makes the recompute even slower.",
-    idea: [
-      "A **cache stampede** (a.k.a. *dog-piling* or *thundering herd*) happens when many requests simultaneously find a hot entry missing and all go to the origin to rebuild it. It's worst when the recompute is slow or when **many keys share the same TTL** and expire together (after a deploy or cache flush).",
-      "Defences: **request coalescing / single-flight** — one request recomputes while the rest wait for its result (a per-key lock, or lease token). **TTL jitter** — add a random ±10–20% to expirations so keys don't expire in lockstep. **Stale-while-revalidate** — serve the stale value while one background refresh runs. **Probabilistic early refresh** (XFetch) — refresh *before* expiry with increasing probability. **Pre-warming** hot keys and **negative caching** of misses (lesson 34) help too.",
-      "Measure it: a repeating spike in database QPS at fixed intervals is the signature. Pair these with rate limiting (lesson 7) and circuit breakers (lesson 17) on the origin as a last line of defence.",
-    ],
-    steps: [
-      { t: 'Hot key expires', d: 'The next request finds it missing.' },
-      { t: 'Elect one rebuilder', d: 'Lock / single-flight, or serve stale.' },
-      { t: 'Others wait or use stale', d: 'No duplicate expensive queries.' },
-      { t: 'Spread expirations', d: 'Jitter TTLs so they never align.' },
-    ],
-    tryIt: ['Strategy “None”: watch DB queries/s spike above capacity each time keys expire.', 'Pick “Single-flight lock”: spikes shrink to ~1 query per key.', 'Pick “Jitter + stale-while-revalidate”: expirations spread out.', 'Raise traffic and recompute time to stress each strategy.'],
-    terms: [{ t: 'Single-flight', d: 'Collapse concurrent identical requests into one.' }, { t: 'TTL jitter', d: 'Random variation in expiry times.' }, { t: 'Stale-while-revalidate', d: 'Serve old data while refreshing in the background.' }],
-    use: ['Hot keys with expensive recomputation.', 'After deploys or cache flushes (cold start).', 'Homepages, leaderboards, aggregates.'],
-    watch: ['Locks without timeouts can stall requests forever.', 'Identical TTLs across keys expire together.', 'Cold caches after restart: pre-warm.'],
-    code: { title: 'Single-flight + jittered TTL in Node', lang: 'js', src: `const inflight = new Map();
-
-async function getCached(key, compute, ttl = 60) {
-  const hit = await redis.get(key);
-  if (hit) return JSON.parse(hit);
-
-  if (inflight.has(key)) return inflight.get(key);           // coalesce concurrent callers in this process
-  const p = (async () => {
-    const value = await compute();                           // only ONE caller does the expensive work
-    const jitter = 1 + (Math.random() * 0.2 - 0.1);          // +/-10%
-    await redis.set(key, JSON.stringify(value), { EX: Math.round(ttl * jitter) });
-    return value;
-  })().finally(() => inflight.delete(key));
-
-  inflight.set(key, p);
-  return p;
-}` },
-    real: 'Facebook’s memcache leases, Instagram’s and Twitter’s hot-key handling, Varnish’s request coalescing and HTTP’s `stale-while-revalidate` directive all exist to defeat stampedes.',
-    quiz: { q: 'Which change most directly prevents thousands of keys from expiring at the same moment?', options: ['Longer TTL for every key', 'Adding random jitter to each key’s TTL', 'Disabling the cache', 'Using bigger keys'], answer: 1, why: 'Randomising expiry staggers recomputation so load on the origin is spread out.' },
-  },
-  {
-    id: 'n-plus-one', n: 66, cat: 'database', icon: '🐌', title: 'The N+1 query problem',
-    tagline: 'One query for the list, then one more for every item.',
-    problem: "A page lists 50 posts with their authors. The ORM runs 1 query for the posts and then 50 separate queries for each author. It's fast on your laptop with 5 rows and painfully slow in production with a network hop per query.",
-    idea: [
-      "The **N+1 problem** occurs when code fetches a list (1 query) and then, in a loop, triggers a query per row for related data (N queries). Each query pays a **network round trip** plus planning/parsing overhead, so latency scales linearly with the list size and hammers the database with chatty traffic. ORMs with **lazy loading** (Hibernate, ActiveRecord, Django, Sequelize) hide it behind innocent property access: `post.author.name`.",
-      "Fixes: **JOIN / eager loading** (`JOIN FETCH`, `includes`, `select_related`) to fetch everything in one query; **batching** with `WHERE id IN (…)` (two queries total); or a **DataLoader** that collects the keys requested in one tick and issues a single batched query (essential in GraphQL resolvers). Choose join for small to-one relations, batching for large or to-many ones (to avoid row explosion).",
-      "Detect it by counting queries per request in tests (assert a maximum), enabling slow-query and query-count logs, using APM traces that show repeated identical statements (lesson 28), or tools like Bullet (Rails) and `django-debug-toolbar`. Also paginate (lesson 13) so N stays bounded.",
-    ],
-    steps: [
-      { t: 'Spot the loop', d: 'A query or lazy-load inside a loop over results.' },
-      { t: 'Count the queries', d: 'Log queries per request; 1 + N is the signature.' },
-      { t: 'Batch or join', d: 'IN (…), JOIN FETCH or a DataLoader.' },
-      { t: 'Guard with tests', d: 'Assert maximum query counts for hot endpoints.' },
-    ],
-    tryIt: ['Strategy “N+1” with 50 posts: count the queries and total time.', 'Switch to “JOIN” then “Batch IN”: 1–2 queries.', 'Raise posts to 200 and the per-query latency to 5 ms.', 'See how the gap grows with list size and network latency.'],
-    terms: [{ t: 'Lazy loading', d: 'Related data is fetched on first access.' }, { t: 'Eager loading', d: 'Related data is fetched up front with the parent.' }, { t: 'DataLoader', d: 'Batches and caches loads within a single tick.' }],
-    use: ['Any list view with related entities.', 'GraphQL resolvers and ORMs.', 'APIs returning nested resources.'],
-    watch: ['Joining several to-many relations multiplies rows.', 'Over-fetching columns you don’t need.', 'Hidden lazy loads in templates and serializers.'],
-    code: { title: 'Fix N+1: batch with IN, or JOIN', lang: 'js', src: `// N+1 (bad): 1 + N queries
-const posts = await db.query('SELECT * FROM posts LIMIT 50');
-for (const p of posts) p.author = await db.query('SELECT * FROM users WHERE id = $1', [p.author_id]);
-
-// Batched (good): 2 queries
-const authorIds = [...new Set(posts.map((p) => p.author_id))];
-const authors = await db.query('SELECT * FROM users WHERE id = ANY($1)', [authorIds]);
-const byId = new Map(authors.map((a) => [a.id, a]));
-posts.forEach((p) => { p.author = byId.get(p.author_id); });
-
-// or one JOIN
-// SELECT p.*, u.name AS author_name FROM posts p JOIN users u ON u.id = p.author_id LIMIT 50;` },
-    real: 'Rails’ `includes`/Bullet, Django’s `select_related`/`prefetch_related`, Hibernate’s `JOIN FETCH`, and Facebook’s DataLoader for GraphQL exist specifically to eliminate N+1 queries.',
-    quiz: { q: 'A list endpoint returns 100 rows and issues 101 queries. The quickest typical fix is to:', options: ['Add more RAM', 'Fetch related rows in bulk with a JOIN or a single `IN (…)` query', 'Use a bigger page size', 'Disable the ORM cache'], answer: 1, why: 'Replacing N per-row queries with one batched or joined query removes N network round trips.' },
-  },
-  {
-    id: 'pub-sub', n: 67, cat: 'architecture', icon: '📣', title: 'Publish–subscribe pattern',
-    tagline: 'Publishers announce; any number of subscribers listen — without knowing each other.',
-    problem: "When an order is placed, Orders calls Email, Inventory, Analytics, Fraud and Loyalty directly. Adding a sixth consumer means changing and redeploying Orders, and if Loyalty is slow, order placement is slow too.",
-    idea: [
-      "In **publish–subscribe** a producer publishes messages to a **topic** (or channel) on a broker; every **subscription** to that topic receives its own copy. Publishers don't know who listens, and subscribers don't know who published. This **decouples** services in time, space and implementation: add a new subscriber with zero changes to the publisher, and a slow subscriber doesn't slow the producer.",
-      "Contrast with a **work queue** (lesson 8) where each message goes to **one** of several competing consumers for load sharing. Real systems combine both: a topic fans out to several *subscriptions* (one per service), and each subscription is a queue shared by that service's instances — Kafka **consumer groups**, SNS→SQS fan-out, Google Pub/Sub, RabbitMQ topic exchanges.",
-      "Mind the details: delivery guarantees (lesson 68), ordering (usually per key/partition only), **schema contracts** for events, **idempotent consumers**, replay/retention (Kafka keeps messages; Redis pub/sub does not), and the loss of the call stack — a failure in a subscriber is no longer visible to the publisher, so you need monitoring, DLQs (lesson 56) and tracing (lesson 28).",
-    ],
-    steps: [
-      { t: 'Publish to a topic', d: 'The producer emits “OrderPlaced” once.' },
-      { t: 'Broker fans out', d: 'Each subscription gets a copy.' },
-      { t: 'Consumers process independently', d: 'At their own pace, with their own retries.' },
-      { t: 'Evolve freely', d: 'Subscribers come and go; the publisher is unchanged.' },
-    ],
-    tryIt: ['Publish 3 events in “Pub/Sub fan-out”: every subscriber gets all 3.', 'Switch to “Work queue”: the same events are split among workers.', 'Press “Add Fraud subscriber” and publish: no publisher change needed.', 'Take a subscriber offline, publish, bring it back: it catches up from its backlog.'],
-    terms: [{ t: 'Topic', d: 'A named stream that publishers write to.' }, { t: 'Subscription', d: 'A consumer’s own view/cursor on a topic.' }, { t: 'Consumer group', d: 'Instances sharing one subscription’s work.' }],
-    use: ['Notifying many services about one business event.', 'Integrating teams without tight coupling.', 'Activity feeds, notifications, analytics pipelines.'],
-    watch: ['Hidden coupling via event schemas.', 'No ordering guarantee across partitions.', 'Redis pub/sub drops messages for offline subscribers.'],
-    code: { title: 'Fan-out with Kafka consumer groups', lang: 'js', src: `// Publisher: knows nothing about consumers
-await producer.send({ topic: 'orders.placed', messages: [{ key: String(order.id), value: JSON.stringify(order) }] });
-
-// Each service uses its OWN groupId => each gets every message
-const email = kafka.consumer({ groupId: 'email-service' });
-const loyalty = kafka.consumer({ groupId: 'loyalty-service' });   // add later, no publisher change
-for (const c of [email, loyalty]) {
-  await c.subscribe({ topic: 'orders.placed' });
-  await c.run({ eachMessage: async ({ message }) => handle(JSON.parse(message.value)) });
+resource "aws_backup_vault_lock_configuration" "dr" {
+  backup_vault_name  = aws_backup_vault.dr.name
+  min_retention_days = 30                        # cannot be deleted early, even by admins
 }
-// Instances sharing the same groupId SPLIT the work (competing consumers).` },
-    real: 'Google Cloud Pub/Sub, AWS SNS + SQS, Apache Kafka, RabbitMQ and NATS provide the pattern; in-process event emitters and browser DOM events are the same idea at small scale.',
-    quiz: { q: 'You add a new service that must react to every order. In pub/sub, what changes in the publisher?', options: ['It must call the new service', 'Nothing — the new service subscribes to the topic', 'It must restart the broker', 'It must batch messages'], answer: 1, why: 'Pub/sub decouples producers from consumers; a new subscription simply starts receiving the topic’s messages.' },
+resource "aws_backup_plan" "orders" {
+  name = "orders"
+  rule {
+    rule_name         = "every-15-min"           # RPO about 15 minutes
+    target_vault_name = aws_backup_vault.prod.name
+    schedule          = "cron(0/15 * * * ? *)"
+    copy_action { destination_vault_arn = aws_backup_vault.dr.arn }
+  }
+}` },
+    real: 'AWS documents the four DR strategies; GitLab’s 2017 database deletion found that five backup methods had silently failed, which is why restore tests matter.',
+    quiz: { q: 'What does an RPO of 15 minutes mean?', options: ['Systems return within 15 minutes', 'You may lose up to 15 minutes of data', 'Backups take 15 minutes', 'Alerts fire after 15 minutes'], answer: 1, why: 'RPO measures acceptable data loss as a time window before the failure.' },
   },
   {
-    id: 'delivery-semantics', n: 68, cat: 'architecture', icon: '✉️', title: 'Message delivery semantics',
-    tagline: 'At-most-once, at-least-once, exactly-once — what each really promises.',
-    problem: "A payment message was sent. The acknowledgement got lost. Should the producer resend and risk charging twice, or give up and risk never charging? The network can't tell you whether the first attempt arrived.",
+    id: 'sql-vs-nosql', n: 63, cat: 'database', icon: '⚖️', title: 'SQL vs NoSQL: choosing a store',
+    tagline: 'Pick the data model that fits the access pattern, not the trend.',
+    problem: "A team picks a document database because it is \"web scale\", then spends a year hand-writing joins and fighting inconsistent data. Another forces everything into SQL and cannot handle a firehose of sensor readings.",
     idea: [
-      "Over an unreliable network a sender can't distinguish “message lost” from “ack lost”, so systems pick a guarantee. **At-most-once:** send once, never retry — messages may be **lost**, never duplicated (fire-and-forget, metrics, UDP). **At-least-once:** retry until acknowledged — never lost, but may be **duplicated** (the default in SQS, RabbitMQ, Kafka consumers with manual commits). **Exactly-once delivery** is impossible in general (two generals problem).",
-      "What *is* achievable is **exactly-once processing (effects)**: at-least-once delivery + an **idempotent consumer** (lesson 25) that deduplicates by a message ID or applies naturally idempotent updates. Kafka's “exactly-once semantics” combines idempotent producers, transactions and atomic offset commits within Kafka; once you touch an external side effect (an email, a card charge) you still need idempotency keys.",
-      "Be deliberate about **when to acknowledge**: ack *after* processing (at-least-once, safe) rather than before (at-most-once). Pair with the outbox (lesson 60) on the producer side, DLQs (lesson 56) for poison messages and ordering keys when sequence matters. Default to **at-least-once + idempotency**.",
+      "**Relational (SQL)** databases give a flexible schema-on-write, **joins**, constraints and strong **ACID transactions** (lesson 41). They are the right default for most business data, and Postgres scales a long way with indexes (lesson 9), replicas (lesson 11) and sharding when needed.",
+      "NoSQL is a family, each optimised for one access pattern. **Key-value** (Redis, DynamoDB): fastest lookups by key. **Document** (MongoDB): nested, self-contained records with varied shape. **Wide-column** (Cassandra): huge write volume, queries designed up front. **Graph** (Neo4j): relationships and traversals. **Time-series** (Timescale, InfluxDB): metrics and sensor data. **Search** (Elasticsearch, lesson 37) for text relevance.",
+      "Decide by questions: what are the **access patterns**, how much **consistency** do you need (lesson 24), how big will it be, and how will you query it tomorrow? NoSQL often means **denormalising** and designing around queries; you give up ad-hoc joins. Many systems use **polyglot persistence**: SQL as the source of truth, with Redis, search and analytics stores fed from it (lesson 49).",
     ],
     steps: [
-      { t: 'Producer sends', d: 'The message may be lost on the way.' },
-      { t: 'Consumer processes', d: 'Then acknowledges (or the ack is lost).' },
-      { t: 'Retry policy decides', d: 'None → at-most-once. Retry → at-least-once.' },
-      { t: 'Deduplicate', d: 'Idempotent handling turns duplicates into one effect.' },
+      { t: 'List access patterns', d: 'Reads, writes, joins, scale.' },
+      { t: 'Pick consistency needs', d: 'Transactions or eventual is fine?' },
+      { t: 'Match the model', d: 'Relational, key-value, document, wide-column, graph.' },
+      { t: 'Combine', d: 'One source of truth, specialised copies.' },
     ],
-    tryIt: ['At-most-once with 20% loss: messages vanish.', 'At-least-once: nothing lost, but duplicates appear.', 'Tick “Idempotent consumer”: duplicates have no extra effect.', 'Raise the loss rate and compare the three columns.'],
-    terms: [{ t: 'Ack', d: 'Acknowledgement that a message was processed.' }, { t: 'Deduplication', d: 'Ignoring a message whose ID was already handled.' }, { t: 'Two generals problem', d: 'Why certainty over an unreliable channel is impossible.' }],
-    use: ['Choosing queue/stream consumer settings.', 'Payments, orders and anything with side effects.', 'Metrics/logging (at-most-once is fine).'],
-    watch: ['Acking before processing loses messages on crash.', 'Assuming “exactly-once” covers external side effects.', 'Dedup stores growing without bounds (use TTL).'],
-    code: { title: 'At-least-once consumer with idempotent processing', lang: 'js', src: `await consumer.run({
-  autoCommit: false,
-  eachMessage: async ({ topic, partition, message }) => {
-    const id = message.headers.eventId.toString();
-    await db.tx(async (t) => {
-      const fresh = await t.result('INSERT INTO processed(id) VALUES($1) ON CONFLICT DO NOTHING', [id]);
-      if (fresh.rowCount === 0) return;                 // duplicate: already handled, skip
-      await applyBusinessLogic(t, JSON.parse(message.value));   // effect + dedupe record commit together
+    tryIt: ['Choose a workload and see the recommended stores.', 'Raise write volume and watch SQL fit weaken.', 'Require multi-row transactions and see NoSQL options shrink.', 'Add relationship-heavy queries and note the graph fit.'],
+    terms: [{ t: 'Denormalisation', d: 'Duplicating data so a query needs no join.' }, { t: 'Polyglot persistence', d: 'Using several database types, each for its strength.' }, { t: 'Access pattern', d: 'How data will be read and written.' }],
+    use: ['Choosing a database for a new service.', 'Splitting workloads across stores.', 'Migration planning.'],
+    watch: ['Choosing for hype, not requirements.', 'Too many databases multiplies operational cost.', 'Schemaless still has a schema; it just lives in code.'],
+    code: { title: 'Same data, two shapes (SQL vs DynamoDB)', lang: 'js', src: `// SQL: normalised, join at read time, transactional
+// SELECT o.id, o.total, c.name FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = $1;
+
+// DynamoDB: designed around the query "get an order and its items" in ONE read
+await ddb.put({ TableName: 'shop', Item: {
+  pk: 'ORDER#1001', sk: 'META',  total: 59.9, customerName: 'Asha',     // duplicated on purpose
+}});
+await ddb.put({ TableName: 'shop', Item: { pk: 'ORDER#1001', sk: 'ITEM#1', sku: 'tee-m', qty: 2 } });
+const order = await ddb.query({ TableName: 'shop', KeyConditionExpression: 'pk = :p',
+  ExpressionAttributeValues: { ':p': 'ORDER#1001' } });                // one partition, one round trip` },
+    real: 'Amazon runs DynamoDB for shopping-cart scale while Postgres still backs countless business systems; Discord moved messages from MongoDB to Cassandra and later ScyllaDB as access patterns grew.',
+    quiz: { q: 'What should drive the choice between SQL and NoSQL?', options: ['Which is newer', 'Access patterns, consistency needs and scale', 'Vendor logos', 'Team size only'], answer: 1, why: 'Each model optimises for specific query shapes and consistency trade-offs.' },
+  },
+  {
+    id: 'clocks', n: 64, cat: 'architecture', icon: '⏱️', title: 'Clocks & ordering',
+    tagline: 'In a distributed system, "which happened first?" has no easy answer.',
+    problem: "Two servers each save an edit. Server B's clock runs 80 ms ahead, so its older edit looks newer and overwrites the real latest change. Using wall-clock time lost data.",
+    idea: [
+      "Physical clocks **drift** and jump (NTP corrections, leap seconds), so timestamps from different machines cannot be compared safely. What usually matters is **causality**: did A influence B? That is captured by **logical clocks**.",
+      "A **Lamport clock** is a counter: increment on each event, and on receiving a message set it to max(local, received) + 1. It orders events consistently with causality but cannot tell concurrent events apart. **Vector clocks** keep one counter per node, so you can tell \"A happened before B\" from \"A and B are concurrent\" (a conflict to resolve). **Hybrid logical clocks** combine wall time and a counter, giving readable, monotonic timestamps (CockroachDB).",
+      "Google **Spanner** takes the opposite route: **TrueTime** exposes clock uncertainty and waits it out before committing, achieving global ordering. For most systems: never rely on wall-clock **last-write-wins** for important data, use monotonic clocks for durations, version rows (lesson 41), and use sequence numbers or consensus (lesson 43) when order must be exact.",
+    ],
+    steps: [
+      { t: 'Event happens', d: 'Increment the local counter.' },
+      { t: 'Send a message', d: 'Attach the clock value.' },
+      { t: 'Receive', d: 'Merge: take max, then advance.' },
+      { t: 'Compare', d: 'Before, after or concurrent?' },
+    ],
+    tryIt: ['Skew server B\'s clock and watch last-write-wins pick the wrong edit.', 'Switch to vector clocks: the real conflict is detected.', 'Send messages between nodes and watch Lamport values merge.', 'Remove skew and see wall clocks agree again.'],
+    terms: [{ t: 'Happens-before', d: 'A causal relationship between events.' }, { t: 'Vector clock', d: 'A per-node counter vector that detects concurrency.' }, { t: 'Clock skew', d: 'Difference between two machines\' clocks.' }],
+    use: ['Conflict detection in replicated stores.', 'Ordering events and logs.', 'Cache and version validation.'],
+    watch: ['Wall-clock last-write-wins silently loses data.', 'Use monotonic clocks to measure elapsed time.', 'Vector clocks grow with node count.'],
+    code: { title: 'Lamport and vector clocks (JS)', lang: 'js', src: `// Lamport: one counter
+let L = 0;
+const tick = () => ++L;                                  // local event
+const send = () => ({ ts: ++L });                        // attach to the message
+const recv = (msg) => { L = Math.max(L, msg.ts) + 1; };  // merge on receive
+
+// Vector clock: one counter per node
+const vc = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [i, 0]));
+export const bump = (v, i) => ({ ...v, [i]: v[i] + 1 });
+export const merge = (a, b, i) => bump(Object.fromEntries(Object.keys(a).map((k) => [k, Math.max(a[k], b[k])])), i);
+export function compare(a, b) {                          // 'before' | 'after' | 'equal' | 'concurrent'
+  const keys = Object.keys(a);
+  const le = keys.every((k) => a[k] <= b[k]), ge = keys.every((k) => a[k] >= b[k]);
+  return le && ge ? 'equal' : le ? 'before' : ge ? 'after' : 'concurrent';
+}` },
+    real: 'Amazon Dynamo used vector clocks; Cassandra’s last-write-wins relies on timestamps, a known data-loss risk; Spanner uses atomic clocks and GPS; CockroachDB uses hybrid logical clocks.',
+    quiz: { q: 'What can a vector clock detect that a Lamport clock cannot?', options: ['Network latency', 'That two events were concurrent', 'The current time', 'Clock drift'], answer: 1, why: 'Per-node counters reveal when neither event causally precedes the other.' },
+  },
+  {
+    id: 'observability', n: 65, cat: 'reliability', icon: '🔭', title: 'Observability: logs, metrics & traces',
+    tagline: 'Ask new questions about a running system without shipping new code.',
+    problem: "Checkout is slow for some users. CPU graphs look fine, logs show thousands of lines, and nobody can tell which service, customer or deploy is responsible.",
+    idea: [
+      "**Monitoring** (lesson 18) answers known questions with alerts. **Observability** lets you explore unknown ones from the data a system emits, built on three signals. **Metrics** are cheap numeric time series (rates, errors, latency percentiles) for dashboards and alerts. **Logs** are detailed event records, best as **structured JSON** with a request id. **Traces** (lesson 28) follow one request across services.",
+      "Their power is in **correlation**: the trace id appears in every log line and links to the metric spike. Use **high-cardinality** attributes (user id, build version, tenant) on events so you can slice by anything, but keep metric labels low-cardinality, since every distinct label combination creates a new time series and a cost explosion.",
+      "Instrument with **OpenTelemetry** (vendor-neutral), define **SLOs** (lesson 44) to decide what deserves an alert, **sample** traces (keep errors and slow ones), set **retention** and budgets, and scrub personal data. Aim for the **golden signals**: latency, traffic, errors and saturation.",
+    ],
+    steps: [
+      { t: 'Instrument', d: 'Emit metrics, structured logs and spans.' },
+      { t: 'Correlate', d: 'Share trace and request ids across all three.' },
+      { t: 'Alert on symptoms', d: 'SLO burn and user-facing errors.' },
+      { t: 'Investigate', d: 'Slice by version, region, tenant to find the cause.' },
+    ],
+    tryIt: ['Spot the problem with only a CPU metric.', 'Add logs, then traces, and watch the culprit appear.', 'Raise label cardinality and see metric cost explode.', 'Enable trace sampling and compare cost and coverage.'],
+    terms: [{ t: 'Cardinality', d: 'The number of distinct values a label or field can take.' }, { t: 'Golden signals', d: 'Latency, traffic, errors, saturation.' }, { t: 'Sampling', d: 'Keeping only a subset of traces to control cost.' }],
+    use: ['Debugging production incidents.', 'Capacity and performance work.', 'Release verification.'],
+    watch: ['High-cardinality metric labels are expensive.', 'Unstructured logs are hard to query.', 'Collecting everything forever is unaffordable.'],
+    code: { title: 'Structured log with trace correlation (Node.js, pino)', lang: 'js', src: `import pino from 'pino';
+import { trace } from '@opentelemetry/api';
+const log = pino();
+
+export function requestLogger(req, res, next) {
+  const start = process.hrtime.bigint();
+  res.on('finish', () => {
+    const span = trace.getActiveSpan()?.spanContext();
+    log.info({
+      msg: 'request', method: req.method, route: req.route?.path, status: res.statusCode,
+      ms: Number(process.hrtime.bigint() - start) / 1e6,
+      traceId: span?.traceId, userId: req.user?.id, build: process.env.GIT_SHA,   // slice by anything
     });
-    await consumer.commitOffsets([{ topic, partition, offset: String(Number(message.offset) + 1) }]); // ack AFTER success
+  });
+  next();
+}` },
+    real: 'Honeycomb popularised the term for event-based debugging; OpenTelemetry is the CNCF standard; Grafana, Datadog and Prometheus cover the metrics side.',
+    quiz: { q: 'Why keep metric labels low-cardinality?', options: ['They look cleaner', 'Each unique label combination creates a new time series, driving cost and slowness', 'Logs require it', 'Traces break otherwise'], answer: 1, why: 'Series count multiplies with label values, so unbounded labels like user id explode storage and queries.' },
   },
-});` },
-    real: 'AWS SQS standard queues are at-least-once (FIFO queues dedupe within a window); Kafka offers idempotent producers and transactions; Stripe’s idempotency keys make payment retries safe.',
-    quiz: { q: 'Which combination gives exactly-once *effects* on an unreliable network?', options: ['At-most-once delivery', 'At-least-once delivery plus an idempotent consumer', 'No acknowledgements', 'Sending faster'], answer: 1, why: 'Retries guarantee delivery; deduplication ensures duplicates don’t repeat the side effect.' },
+  {
+    id: 'crdt-offline', n: 66, cat: 'architecture', icon: '📴', title: 'CRDTs & offline-first',
+    tagline: 'Let people edit offline and merge without a central referee.',
+    problem: "Two people edit the same shared list on a plane and on a train. When both reconnect, last-write-wins throws away one person's work, and a server round trip for every keystroke feels sluggish.",
+    idea: [
+      "**Offline-first** apps keep a local copy, apply changes immediately (**optimistic UI**), queue them, and **sync** when a connection returns. The hard part is **conflicts**: concurrent edits to the same data on different devices.",
+      "A **CRDT** (conflict-free replicated data type) is built so replicas can merge in any order and always converge, with no coordination. A **G-counter** keeps one count per replica and merges with max; a **PN-counter** adds decrements; an **OR-Set** handles add/remove; sequence CRDTs (RGA, Yjs, Automerge) power collaborative text. Merge must be **commutative, associative and idempotent**.",
+      "Alternatives: **operational transformation** (Google Docs) uses a server to order operations; **last-write-wins** is simplest but lossy (lesson 64). CRDTs trade extra metadata and memory (tombstones) for availability, matching AP choices in CAP (lesson 24). Sync should use version vectors or deltas, retry with idempotency (lesson 25), and give users visible status.",
+    ],
+    steps: [
+      { t: 'Write locally', d: 'Instant, works with no network.' },
+      { t: 'Queue operations', d: 'Stored durably on the device.' },
+      { t: 'Exchange state', d: 'Peers or server send deltas.' },
+      { t: 'Merge deterministically', d: 'All replicas converge to the same result.' },
+    ],
+    tryIt: ['Go offline on both devices and add items.', 'Reconnect with last-write-wins: one edit is lost.', 'Switch to a CRDT set: both edits survive.', 'Increment a counter on both sides and merge.'],
+    terms: [{ t: 'CRDT', d: 'A data type whose replicas always merge to the same state.' }, { t: 'Optimistic UI', d: 'Showing the result before the server confirms.' }, { t: 'Tombstone', d: 'A marker for a deleted item so deletes merge correctly.' }],
+    use: ['Collaborative editors.', 'Mobile apps with poor connectivity.', 'Multi-region active-active data.'],
+    watch: ['Metadata and tombstones grow over time.', 'Not every business rule is mergeable.', 'Users need clear sync and conflict feedback.'],
+    code: { title: 'G-counter and OR-set merge (JS)', lang: 'js', src: `// G-counter: each replica only increments its own slot
+export const inc = (c, id) => ({ ...c, [id]: (c[id] ?? 0) + 1 });
+export const merge = (a, b) => Object.fromEntries(
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, Math.max(a[k] ?? 0, b[k] ?? 0)]));
+export const value = (c) => Object.values(c).reduce((s, n) => s + n, 0);
+
+// OR-set: add wins over a concurrent remove of an older tag
+export const add = (s, x, tag) => ({ ...s, adds: [...s.adds, [x, tag]] });
+export const remove = (s, x) => ({ ...s, removed: [...s.removed, ...s.adds.filter(([v]) => v === x).map(([, t]) => t)] });
+export const items = (s) => [...new Set(s.adds.filter(([, t]) => !s.removed.includes(t)).map(([v]) => v))];
+export const mergeSet = (a, b) => ({ adds: [...new Set([...a.adds, ...b.adds].map(String))].map((x) => x.split(',')), removed: [...new Set([...a.removed, ...b.removed])] });` },
+    real: 'Figma and Linear use CRDT-style sync; Yjs and Automerge power collaborative editors; Riak and Redis Enterprise offer CRDT data types; Apple Notes syncs offline edits similarly.',
+    quiz: { q: 'What property lets CRDT replicas merge in any order and still agree?', options: ['A central server', 'Merge is commutative, associative and idempotent', 'Synchronised clocks', 'Locking'], answer: 1, why: 'Those algebraic properties make the result independent of message order and duplicates.' },
+  },
+  {
+    id: 'kubernetes-internals', n: 67, cat: 'scale', icon: '☸️', title: 'Kubernetes internals',
+    tagline: 'A control loop that keeps reality matching what you declared.',
+    problem: "You tell Kubernetes you want 5 replicas. A node dies and replicas vanish, yet minutes later 5 are running again. Nobody ran a command. How?",
+    idea: [
+      "Kubernetes is built on **declarative state and control loops**. You submit desired state (a Deployment with 5 replicas) to the **API server**, which stores it in **etcd** (a Raft-backed store, lesson 43). **Controllers** continuously compare *desired* with *actual* and act to reduce the difference: the ReplicaSet controller creates missing pods.",
+      "The **scheduler** assigns unscheduled pods to nodes by filtering (resources, taints, affinity) and scoring. On each node, the **kubelet** starts containers through the runtime, runs probes (lesson 16) and reports status; **kube-proxy** or the CNI programs networking so a **Service** gives pods a stable virtual IP and load balancing (lesson 3).",
+      "Everything talks to the API server, and everything is **eventually consistent**: watches stream changes, controllers retry. This pattern lets you extend the platform with **operators** and CRDs: encode operational knowledge as a controller. Autoscalers (lesson 4) are controllers too. Set **resource requests and limits**, spread pods across zones, and use PodDisruptionBudgets so upgrades stay safe.",
+    ],
+    steps: [
+      { t: 'Declare', d: 'Submit desired state to the API server.' },
+      { t: 'Persist', d: 'etcd stores it durably.' },
+      { t: 'Schedule', d: 'Scheduler picks a node for each pod.' },
+      { t: 'Reconcile forever', d: 'Controllers repair any drift.' },
+    ],
+    tryIt: ['Set 5 replicas and kill a node.', 'Watch the controller recreate the missing pods.', 'Remove CPU requests and see scheduling pile onto one node.', 'Break the API server and note running pods keep serving.'],
+    terms: [{ t: 'Controller', d: 'A loop that drives actual state toward desired state.' }, { t: 'Scheduler', d: 'Chooses a node for each pod.' }, { t: 'Operator', d: 'A custom controller encoding operational knowledge.' }],
+    use: ['Running containerised services at scale.', 'Self-healing and rolling updates.', 'Platform engineering with custom resources.'],
+    watch: ['Missing resource requests cause noisy neighbours.', 'Control plane outages block changes, not running pods.', 'Complexity: use managed offerings where possible.'],
+    code: { title: 'A Deployment with spread and safe rollouts', lang: 'yaml', src: `apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api }
+spec:
+  replicas: 5                                     # desired state; controllers enforce it
+  strategy: { rollingUpdate: { maxUnavailable: 1, maxSurge: 1 } }
+  selector: { matchLabels: { app: api } }
+  template:
+    metadata: { labels: { app: api } }
+    spec:
+      topologySpreadConstraints:
+        - { maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app: api } } }
+      containers:
+        - name: api
+          image: registry.example.com/api:1.8.2
+          resources: { requests: { cpu: 250m, memory: 256Mi }, limits: { memory: 512Mi } }
+          readinessProbe: { httpGet: { path: /ready, port: 8080 } }` },
+    real: 'Born from Google’s Borg; the CNCF project runs on every major cloud; operators manage databases like Postgres and Kafka on top of it.',
+    quiz: { q: 'What brings 5 replicas back after a node fails?', options: ['A person re-running a command', 'A controller reconciling desired and actual state', 'DNS', 'The load balancer'], answer: 1, why: 'The ReplicaSet controller sees fewer pods than desired and creates new ones, which the scheduler places.' },
+  },
+  {
+    id: 'api-design', n: 68, cat: 'architecture', icon: '🔌', title: 'API design: REST, GraphQL & gRPC',
+    tagline: 'Choose the contract style that fits who calls it.',
+    problem: "A mobile app calls 7 REST endpoints to draw one screen, over-fetching fields it never shows. Meanwhile internal services need fast, strictly typed calls, and partners need a stable public contract.",
+    idea: [
+      "**REST** models resources over HTTP verbs and status codes; it is cacheable (lesson 6), simple and universal, ideal for public APIs. Design well: nouns, plural resources, correct status codes, **pagination** (lesson 13), **idempotency keys** (lesson 25), **versioning** and consistent errors. Weakness: fixed response shapes cause **over- and under-fetching**.",
+      "**GraphQL** has one endpoint where the client asks for exactly the fields it needs across related objects: great for varied clients like mobile and web. Costs: harder HTTP caching, the **N+1 query** problem (fix with batching, DataLoader), and the need for **query depth/cost limits** (lesson 54) to prevent abusive queries.",
+      "**gRPC** uses **Protocol Buffers** over HTTP/2 (lesson 58): compact binary, strict schemas, code generation and streaming, ideal for **service-to-service** traffic. Poor fit for browsers without a proxy. Whatever the style: evolve contracts **backwards-compatibly** (add fields, never repurpose), document with OpenAPI or schemas, and treat the API as a product.",
+    ],
+    steps: [
+      { t: 'Know the consumer', d: 'Public partner, own frontend, or internal service?' },
+      { t: 'Pick the style', d: 'REST, GraphQL or gRPC.' },
+      { t: 'Define the contract', d: 'Schema first; generate docs and clients.' },
+      { t: 'Evolve safely', d: 'Additive changes, deprecation windows.' },
+    ],
+    tryIt: ['Render a screen with REST and count requests and bytes.', 'Switch to GraphQL and compare payload.', 'Try gRPC for service calls and compare size.', 'Raise the number of fields and see over-fetching grow.'],
+    terms: [{ t: 'Over-fetching', d: 'Receiving more data than the client needs.' }, { t: 'N+1 problem', d: 'One query for a list plus one per item.' }, { t: 'Protobuf', d: 'A compact binary schema-based serialisation format.' }],
+    use: ['Public APIs: REST.', 'Diverse frontends: GraphQL.', 'Microservice calls: gRPC.'],
+    watch: ['Breaking changes without versioning.', 'GraphQL without cost limits.', 'Chatty APIs over slow networks.'],
+    code: { title: 'One screen, three styles', lang: 'js', src: `// REST: several round trips, fixed shapes
+const user = await get('/users/42');            // includes 30 fields
+const orders = await get('/users/42/orders?limit=5');
+const items = await Promise.all(orders.map((o) => get('/orders/' + o.id + '/items')));   // N+1 on the client
+
+// GraphQL: one request, exactly the fields the screen needs
+const { data } = await gql(\`{
+  user(id: 42) { name orders(first: 5) { id total items { name qty } } }
+}\`);
+
+// gRPC (proto): strict, compact, generated clients
+// service Orders { rpc GetUserOrders (UserRef) returns (stream Order); }` },
+    real: 'Stripe and GitHub expose REST; GitHub also offers GraphQL; Google, Netflix and Square use gRPC internally; Facebook created GraphQL for its mobile apps.',
+    quiz: { q: 'Which style best suits fast internal service-to-service calls?', options: ['GraphQL', 'gRPC with Protobuf', 'SOAP over email', 'HTML forms'], answer: 1, why: 'Binary schemas, HTTP/2 multiplexing and code generation make gRPC compact and quick between services.' },
+  },
+  {
+    id: 'zero-trust', n: 69, cat: 'architecture', icon: '🛂', title: 'Zero trust & mTLS',
+    tagline: 'Never trust the network; verify every caller, every time.',
+    problem: "Your firewall guards the perimeter, but one phished laptop or compromised pod now sits inside. From there it can call every internal service freely, because \"internal\" meant \"trusted\".",
+    idea: [
+      "**Zero trust** assumes the network is hostile: no request is trusted because of where it comes from. Every call is **authenticated** (who are you?), **authorised** (may you do this?) and **encrypted**, with least privilege and continuous verification, using device, identity and context signals.",
+      "For services, the building block is **mutual TLS (mTLS)**: both sides present certificates, so each proves its identity and the channel is encrypted. Certificates are **short-lived** and issued automatically by an internal CA, often through a service mesh (lesson 31) using standards like **SPIFFE** identities. Users get SSO with MFA and short-lived tokens (lesson 39); engineers reach systems via an identity-aware proxy instead of a VPN.",
+      "Add **authorisation policies**: payments may be called only by checkout, not by the image service. Combine with **network segmentation**, logging every decision, and assuming breach (limit blast radius, lesson 26). It is a journey: start with identity everywhere, then tighten policies gradually.",
+    ],
+    steps: [
+      { t: 'Issue identities', d: 'Short-lived certificates per workload.' },
+      { t: 'Authenticate both ways', d: 'mTLS on every connection.' },
+      { t: 'Authorise per request', d: 'Policy: who may call what.' },
+      { t: 'Monitor and revoke', d: 'Log decisions; rotate or revoke fast.' },
+    ],
+    tryIt: ['Compromise a pod in a perimeter-only network and see how far it reaches.', 'Turn on mTLS and watch unauthenticated calls fail.', 'Add an authorisation policy and limit the reach.', 'Shorten certificate lifetime and compare exposure.'],
+    terms: [{ t: 'mTLS', d: 'TLS where client and server both prove identity.' }, { t: 'SPIFFE', d: 'A standard for workload identities.' }, { t: 'Blast radius', d: 'How much a single compromise can affect.' }],
+    use: ['Microservices and service meshes.', 'Remote workforce access.', 'Regulated environments.'],
+    watch: ['Certificate expiry outages without automation.', 'Policies too broad to matter.', 'Complexity; roll out gradually.'],
+    code: { title: 'Require mTLS and restrict callers (Istio)', lang: 'yaml', src: `apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: { name: default, namespace: payments }
+spec: { mtls: { mode: STRICT } }                       # plaintext connections are rejected
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: payments-callers, namespace: payments }
+spec:
+  selector: { matchLabels: { app: payments } }
+  action: ALLOW
+  rules:
+    - from: [{ source: { principals: ["cluster.local/ns/checkout/sa/checkout"] } }]
+      to:   [{ operation: { methods: ["POST"], paths: ["/charge"] } }]` },
+    real: 'Google’s BeyondCorp pioneered zero trust for employees; SPIFFE/SPIRE and service meshes bring it to workloads; US federal guidance mandates the approach.',
+    quiz: { q: 'What does mTLS add beyond ordinary TLS?', options: ['Compression', 'Both client and server authenticate with certificates', 'Faster DNS', 'Caching'], answer: 1, why: 'Normal TLS authenticates only the server; mTLS proves the caller’s identity too.' },
+  },
+  {
+    id: 'ml-serving', n: 70, cat: 'scale', icon: '🤖', title: 'ML model serving',
+    tagline: 'Turn a trained model into a fast, reliable, affordable service.',
+    problem: "A model scores 98% in a notebook but takes 900 ms per prediction on a CPU, falls over at 200 requests a second, and silently gets worse as user behaviour changes.",
+    idea: [
+      "Serving is mostly systems work. Choose **online inference** (a low-latency API per request) or **batch inference** (precompute scores nightly; cheaper, but stale). Speed levers: **GPUs** or specialised chips, **quantisation** and smaller or **distilled** models, compiled runtimes (ONNX, TensorRT), and **dynamic batching**, which groups concurrent requests so the accelerator stays busy at the cost of a few milliseconds' wait.",
+      "Scale it like any service: stateless replicas behind a load balancer (lesson 3), **autoscaling** on queue depth or GPU utilisation (lesson 4, with slow cold starts for big models, lesson 57), **caching** repeated inputs (lesson 6), **timeouts and fallbacks** to a simple heuristic when the model is slow (lesson 20), and **canary** new model versions with shadow traffic (lesson 27).",
+      "Models decay: **data drift** and **concept drift** reduce accuracy. Monitor input distributions, prediction quality and business metrics, keep a **feature store** so training and serving compute features identically (avoiding training-serving skew), version models and data, and make rollback one click. Large language models add token streaming and cost per token (lesson 60).",
+    ],
+    steps: [
+      { t: 'Package', d: 'Versioned model, runtime and dependencies.' },
+      { t: 'Serve', d: 'Online API or batch job; batch requests dynamically.' },
+      { t: 'Scale and protect', d: 'Autoscale, cache, timeout, fall back.' },
+      { t: 'Monitor drift', d: 'Track inputs and accuracy; retrain; roll back safely.' },
+    ],
+    tryIt: ['Send load with batch size 1 and note GPU idle time.', 'Enable dynamic batching: throughput climbs, latency rises slightly.', 'Raise the batch window and find the sweet spot.', 'Add a cache and a fallback and watch p99 stabilise.'],
+    terms: [{ t: 'Dynamic batching', d: 'Grouping concurrent requests into one model call.' }, { t: 'Quantisation', d: 'Using lower-precision numbers for speed and size.' }, { t: 'Feature store', d: 'Shared, consistent feature computation for training and serving.' }],
+    use: ['Recommendations and ranking.', 'Fraud and risk scoring.', 'Vision, speech and language features.'],
+    watch: ['Training-serving skew.', 'Cold starts for large models.', 'Unmonitored drift quietly hurts users.'],
+    code: { title: 'Dynamic batching with a fallback (Node.js)', lang: 'js', src: `const MAX_BATCH = 16, MAX_WAIT_MS = 8;
+let queue = [], timer = null;
+
+export function predict(features) {
+  return new Promise((resolve, reject) => {
+    queue.push({ features, resolve, reject });
+    if (queue.length >= MAX_BATCH) flush();
+    else timer ??= setTimeout(flush, MAX_WAIT_MS);             // small wait to fill the batch
+  });
+}
+async function flush() {
+  clearTimeout(timer); timer = null;
+  const batch = queue.splice(0, MAX_BATCH);
+  try {
+    const scores = await withTimeout(model.run(batch.map((b) => b.features)), 150);   // one GPU call
+    batch.forEach((b, i) => b.resolve(scores[i]));
+  } catch {
+    batch.forEach((b) => b.resolve(heuristicScore(b.features)));   // graceful degradation
+  }
+}` },
+    real: 'NVIDIA Triton, TorchServe and TensorFlow Serving implement dynamic batching; Netflix and Uber run feature stores; Spotify and Meta retrain recommendation models continuously to fight drift.',
+    quiz: { q: 'What does dynamic batching trade for higher throughput?', options: ['Accuracy', 'A few milliseconds of added waiting per request', 'Security', 'Model size'], answer: 1, why: 'Requests wait briefly to be grouped, keeping the accelerator busy at slightly higher per-request latency.' },
   },
 ];
