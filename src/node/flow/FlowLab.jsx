@@ -35,17 +35,12 @@ function Quiz() {
 }
 
 export default function FlowLab() {
-  const [tab, setTab] = useState(() => {
-    try { return new URLSearchParams(location.search).get('n') === 'journey' ? 'journey' : 'middleware'; } catch { return 'middleware'; }
-  });
+  const [tab, setTab] = useState('journey');
   const [sid, setSid] = useState('happy');
   const sc = SCENARIOS.find((x) => x.id === sid);
   const scene = useMemo(() => buildScene(sc), [sc]);
 
-  const pickTab = (t) => {
-    setTab(t);
-    try { const u = new URL(location.href); u.searchParams.set('ep', 'node'); u.searchParams.set('n', t); history.replaceState(null, '', u); } catch { /* ignore */ }
-  };
+  const pickTab = setTab;
 
   return (
     <>
