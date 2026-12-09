@@ -1,0 +1,40 @@
+.nd-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; margin: 0 auto; }
+.nd-tabs button { display: grid; gap: 3px; text-align: left; font: inherit; color: var(--text); padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; transition: border-color .2s, background .2s; }
+.nd-tabs button span { font-size: 24px; }
+.nd-tabs button small { font-size: 12.5px; color: var(--muted); }
+.nd-tabs button:hover { border-color: rgba(255,255,255,.3); }
+.nd-tabs button.on { border-color: #3ddc84; background: rgba(61,220,132,.1); box-shadow: 0 0 28px -12px #3ddc84; }
+
+.nd-scen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+.nd-scen > span { font-size: 13px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+.nd-scen button { display: grid; text-align: left; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--text); padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+.nd-scen button small { font-weight: 400; font-size: 11.5px; color: var(--muted); }
+.nd-scen button:hover { border-color: rgba(255,255,255,.3); }
+.nd-scen button.on { border-color: var(--cc); background: color-mix(in srgb, var(--cc) 16%, transparent); }
+
+.nd-code { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 10px; margin-top: 10px; }
+.nd-file { border: 1px solid var(--line); border-radius: 12px; background: #090b15; overflow: hidden; min-width: 0; }
+.nd-file header { padding: 7px 12px; font-size: 12.5px; font-weight: 700; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.nd-file header small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.nd-file pre { margin: 0; padding: 10px 0; font: 12.5px/1.65 ui-monospace, Menlo, monospace; color: #b9c1d3; overflow-x: auto; min-height: 150px; }
+.nd-file pre span { display: block; padding: 0 12px; border-left: 3px solid transparent; white-space: pre; transition: background .25s; }
+.nd-file pre span.on { background: color-mix(in srgb, var(--cc) 22%, transparent); border-left-color: var(--cc); color: #fff; }
+.nd-file pre span.mute { color: #6b7691; }
+
+.nd-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.nd-rules > div { display: grid; gap: 6px; align-content: start; padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--cc); }
+.nd-rules span { font-size: 26px; }
+.nd-rules p { font-size: 13.8px; color: #b9c1d3; }
+
+.nd-quiz { display: grid; gap: 10px; }
+.nd-quiz > div { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.nd-quiz > div.on { border-color: var(--cc); }
+.nd-quiz button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 15px; color: var(--text); background: none; border: 0; padding: 14px 16px; cursor: pointer; }
+.nd-quiz button em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; color: var(--cc); white-space: nowrap; }
+.nd-quiz p { padding: 0 16px 14px 46px; font-size: 14.5px; color: #cdd3e1; }
+.ax-analogy code { font-size: .92em; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.1); }
+
+@media (max-width: 720px) {
+  .nd-code { grid-template-columns: 1fr; }
+  .nd-tabs { grid-template-columns: 1fr; }
+}
