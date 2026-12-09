@@ -3,6 +3,12 @@ import { DATABASE } from './database.js';
 import { RELIABILITY } from './reliability.js';
 import { MORE } from './more.js';
 import { MORE2 } from './more2.js';
+import { MORE3 } from './more3.js';
+import { MORE4 } from './more4.js';
+import { MORE5 } from './more5.js';
+import { MORE6 } from './more6.js';
+import { MORE7 } from './more7.js';
+import { MORE8 } from './more8.js';
 
 export const CATS = {
   scale: { id: 'scale', label: 'Scale', icon: '⚡', color: '#ff7a59', blurb: 'Handle more users by adding capacity, spreading load and avoiding repeated work.' },
@@ -17,6 +23,12 @@ export const LESSONS = [
   ...RELIABILITY.map((l) => ({ ...l, cat: 'reliability' })),
   ...MORE,
   ...MORE2,
+  ...MORE3,
+  ...MORE4,
+  ...MORE5,
+  ...MORE6,
+  ...MORE7,
+  ...MORE8,
 ].sort((a, b) => a.n - b.n);
 
-export const NEXT_UP = ['Consistent hashing', 'Two-phase commit & distributed locks', 'Kafka internals & log compaction', 'Gossip protocols', 'Rate-limit algorithms in depth', 'Zero-downtime DB migrations', 'Data lakes & stream processing', 'Multi-tenancy', 'Edge computing & serverless', 'SLOs, SLIs & error budgets'];
+export const NEXT_UP = ['Bulk import/export', 'Mobile app architecture', 'WebRTC & peer-to-peer', 'Message ordering & partitioning', 'Database internals: B-trees & LSM', 'Caching at the CPU & OS level', 'API rate plans & monetisation', 'Disaster-proof deploys', 'Blockchain basics', 'Capacity planning'];

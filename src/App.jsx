@@ -1,6 +1,6 @@
-import { lazy, Suspense, useState } from 'react';
-import { motion } from 'framer-motion';
-import Hero from './components/Hero.jsx';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Home from './components/Home.jsx';
+import Footer from './components/Footer.jsx';
 import NetflixLab from './NetflixLab.jsx';
 import WhatsAppLab from './whatsapp/Lab.jsx';
 import PhonePeLab from './phonepe/Lab.jsx';
@@ -8,79 +8,80 @@ import BookingLab from './booking/Lab.jsx';
 import Playbook from './playbook/Playbook.jsx';
 import AwsGuide from './aws/AwsGuide.jsx';
 import Architectures from './arch/Architectures.jsx';
-const JsGuide = lazy(() => import('./js/JsGuide.jsx'));
+import DesignPatterns from './patterns/DesignPatterns.jsx';
+import Security from './security/Security.jsx';
+import NodeGuide from './node/NodeGuide.jsx';
+import Navbar from './nav/Navbar.jsx';
+import SectionBar from './nav/SectionBar.jsx';
+import SearchPalette from './nav/SearchPalette.jsx';
+import { NavContext } from './nav/NavContext.jsx';
+import { SECTIONS, hrefFor, readRoute } from './nav/routes.js';
+import './nav/nav.css';
 
-const MENU = [
-  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
-  { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated · with real examples' },
-  { id: 'js', icon: '🟨', name: 'JavaScript', tag: '20 deep dives + ES6 → ES2026 · animated' },
-  { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
-  { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe & ticketing' },
-];
-const CASES = [
-  { id: 'netflix', icon: '🎬', name: 'Netflix', tag: 'Streaming at scale' },
-  { id: 'whatsapp', icon: '💬', name: 'WhatsApp', tag: 'Messaging at scale' },
-  { id: 'phonepe', icon: '💸', name: 'PhonePe', tag: 'UPI payments at scale' },
-  { id: 'booking', icon: '🎟️', name: 'Ticket Booking', tag: 'BookMyShow / redBus style' },
-];
-const JS_PARTS = [
-  { id: 'js', icon: '🧠', name: 'Core JavaScript', tag: 'hoisting → promises → classes' },
-  { id: 'jses', icon: '🕰️', name: 'ES6 → ES2026', tag: 'every edition, before & after' },
-];
-const ALL = ['playbook', 'arch', 'aws', 'js', 'jses', ...CASES.map((c) => c.id)];
+const JsCore = lazy(() => import('./js/JsGuide.jsx'));
+const withJs = (part) => function JsPage() { return <Suspense fallback={<p className="section">Loading…</p>}><JsCore part={part} /></Suspense>; };
+
+const PAGES = {
+  js: withJs('core'), jses: withJs('es'),
+  playbook: Playbook, arch: Architectures, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security,
+  netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab,
+};
+
+const toTop = () => { try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); } };
 
 export default function App() {
-  const [ep, setEp] = useState(() => {
-    try {
-      const p = new URLSearchParams(location.search).get('ep');
-      return ALL.includes(p) ? p : 'playbook';
-    } catch { return 'playbook'; }
-  });
-  const pick = (id) => {
-    setEp(id);
-    try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
-  };
+  const [route, setRoute] = useState(readRoute);
+  const [nonce, setNonce] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const cur = useRef(route);
+  cur.current = route;
 
-  const isCase = CASES.some((c) => c.id === ep);
-  const isJs = ep === 'js' || ep === 'jses';
-  const group = isCase ? 'cases' : isJs ? 'js' : ep;
-  const pickGroup = (g) => pick(g === 'cases' ? (isCase ? ep : 'netflix') : g === 'js' ? (isJs ? ep : 'js') : g);
+  /* Navigate to a section (and optionally a specific item inside it), keeping browser history usable. */
+  const go = useCallback((ep, item = null) => {
+    const here = cur.current;
+    if (!item && ep === here.ep) { toTop(); return; }
+    try { history.pushState(null, '', hrefFor(ep, item)); } catch { /* ignore */ }
+    setRoute({ ep, item });
+    setNonce((n) => n + 1);
+    if (!item) toTop();
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => { setRoute(readRoute()); setNonce((n) => n + 1); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  /* Ctrl/⌘+K or "/" opens search. */
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setSearchOpen((o) => !o); }
+      else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); setSearchOpen(true); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    document.title = route.ep === 'home' ? 'ScaleLab — Learn Software Engineering by Playing' : `${SECTIONS[route.ep].name} · ScaleLab`;
+  }, [route.ep]);
+
+  const ctx = useMemo(() => ({ go, openSearch: () => setSearchOpen(true) }), [go]);
+  const Page = PAGES[route.ep];
 
   return (
-    <div className="app">
-      <Hero onStart={() => document.getElementById('episodes')?.scrollIntoView({ behavior: 'smooth' })} />
-
-      <div id="episodes" className="menu">
-        <nav className="episodes" aria-label="Sections">
-          {MENU.map((e) => (
-            <button key={e.id} className={`episode ${group === e.id ? 'on' : ''}`} onClick={() => pickGroup(e.id)} aria-current={group === e.id}>
-              {group === e.id && <motion.span layoutId="ep-pill" className="ep-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-              <span className="ep-icon">{e.icon}</span>
-              <span className="ep-text"><b>{e.name}</b><small>{e.tag}</small></span>
-            </button>
-          ))}
-        </nav>
-        {group === 'js' && (
-          <nav className="subnav" aria-label="JavaScript sections">
-            {JS_PARTS.map((c) => (
-              <button key={c.id} className={ep === c.id ? 'on' : ''} onClick={() => pick(c.id)}>{c.icon} {c.name}<small>{c.tag}</small></button>
-            ))}
-          </nav>
-        )}
-        {group === 'cases' && (
-          <nav className="subnav" aria-label="Case studies">
-            {CASES.map((c) => (
-              <button key={c.id} className={ep === c.id ? 'on' : ''} onClick={() => pick(c.id)}>{c.icon} {c.name}<small>{c.tag}</small></button>
-            ))}
-          </nav>
-        )}
+    <NavContext.Provider value={ctx}>
+      <div className="app">
+        <a className="skip" href="#main">Skip to content</a>
+        <Navbar ep={route.ep} openSearch={ctx.openSearch} />
+        <SectionBar ep={route.ep} />
+        <main id="main">
+          {Page ? <Page key={`${route.ep}:${route.item || ''}:${nonce}`} /> : <Home key="home" />}
+        </main>
+        <Footer />
+        <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
       </div>
-
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'js' ? <Suspense fallback={<p className="section">Loading…</p>}><JsGuide key="js" part="core" /></Suspense> : ep === 'jses' ? <Suspense fallback={<p className="section">Loading…</p>}><JsGuide key="jses" part="es" /></Suspense> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : <NetflixLab key="nf" />}
-
-      <footer className="footer">
-        ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Meta, PhonePe, NPCI, BookMyShow, redBus or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
-      </footer>
-    </div>
+    </NavContext.Provider>
   );
 }
