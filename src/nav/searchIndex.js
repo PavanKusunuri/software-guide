@@ -1,0 +1,75 @@
+/* Builds one flat, searchable index over every lesson / pattern / service in the app. */
+import { LESSONS, CATS } from '../playbook/content/index.js';
+import { PATTERNS, PCATS } from '../patterns/index.js';
+import { SEC_LESSONS, SEC_CATS } from '../security/content.js';
+import { TOPICS as NODE_TOPICS, GROUPS as NODE_GROUPS } from '../node/content.js';
+import { TOPICS as AWS_TOPICS, AWS_CATS } from '../aws/content/index.js';
+import { ARCHS } from '../arch/content.js';
+import { SECTIONS, CASE_IDS } from './routes.js';
+
+const kw = (...parts) => parts.flat().filter(Boolean).join(' ').toLowerCase();
+const nice = (id) => id.replace(/-/g, ' ');
+const secCat = (id) => (Array.isArray(SEC_CATS) ? SEC_CATS.find((c) => c.id === id) : SEC_CATS[id]);
+
+const items = [];
+const add = (ep, item, title, sub, icon, keywords, badge) => items.push({ key: `${ep}:${item || ''}`, ep, item, title, sub: sub || '', icon, keywords: kw(title, keywords), badge });
+
+LESSONS.forEach((l) => add('playbook', l.id, l.title, l.tagline, l.icon, [nice(l.id), CATS[l.cat]?.label, l.terms?.map((t) => t.t)], `Playbook · ${String(l.n).padStart(2, '0')}`));
+PATTERNS.forEach((p) => add('patterns', p.id, p.title, p.tagline, p.icon, [nice(p.id), PCATS[p.cat]?.label, p.smell], 'Design pattern'));
+SEC_LESSONS.forEach((l) => add('security', l.id, l.title, l.tagline, l.icon, [nice(l.id), secCat(l.cat)?.label], `Security · ${String(l.n).padStart(2, '0')}`));
+NODE_TOPICS.forEach((t) => add('node', t.id, t.name, t.tagline, t.icon, [t.short, NODE_GROUPS.find((g) => g.id === t.group)?.name], 'Node.js'));
+AWS_TOPICS.forEach((t) => add('aws', t.id, t.name, t.tagline, t.icon, [t.full, nice(t.id), AWS_CATS.find((c) => c.id === t.cat)?.label], 'AWS'));
+ARCHS.forEach((a) => add('arch', a.id, a.name, a.tagline, a.icon, [a.short, nice(a.id)], 'Architecture'));
+CASE_IDS.forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['case study'], 'Case study'));
+
+export const INDEX = items;
+export const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
+
+export const COUNTS = {
+  playbook: LESSONS.length,
+  arch: ARCHS.length,
+  patterns: PATTERNS.length,
+  node: NODE_TOPICS.length,
+  aws: AWS_TOPICS.length,
+  security: SEC_LESSONS.length,
+  cases: CASE_IDS.length,
+};
+COUNTS.total = Object.values(COUNTS).reduce((a, b) => a + b, 0);
+
+/* Section-level counts shown in menus ("98 lessons"). */
+export const COUNT_LABEL = {
+  playbook: `${COUNTS.playbook} lessons`,
+  arch: `${COUNTS.arch} styles`,
+  patterns: `${COUNTS.patterns} patterns`,
+  node: `${COUNTS.node} lessons`,
+  aws: `${COUNTS.aws} services`,
+  security: `${COUNTS.security} lessons`,
+};
+
+/* ---------- search ---------- */
+const tokenise = (q) => q.toLowerCase().split(/[^a-z0-9+#.]+/).filter(Boolean);
+
+export function search(query, limit = 40) {
+  const tokens = tokenise(query);
+  if (!tokens.length) return [];
+  const out = [];
+  for (const it of items) {
+    const title = it.title.toLowerCase();
+    const words = title.split(/[^a-z0-9+#.]+/);
+    let score = 0;
+    let ok = true;
+    for (const t of tokens) {
+      let s = 0;
+      if (title === t) s = 12;
+      else if (title.startsWith(t)) s = 9;
+      else if (words.some((w) => w.startsWith(t))) s = 7;
+      else if (title.includes(t)) s = 5;
+      else if (it.keywords.includes(t)) s = 3;
+      else if (it.sub.toLowerCase().includes(t)) s = 1;
+      if (!s) { ok = false; break; }
+      score += s;
+    }
+    if (ok) out.push({ it, score: score - title.length * 0.01 });
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.it);
+}
