@@ -198,8 +198,15 @@ import netflix from './deep/netflix.js';
 import whatsapp from './deep/whatsapp.js';
 import phonepe from './deep/phonepe.js';
 import redbus from './deep/redbus.js';
+import twitter from './deep/twitter.js';
+import discord from './deep/discord.js';
+import dropbox from './deep/dropbox.js';
+import amazon from './deep/amazon.js';
+import razorpay from './deep/razorpay.js';
+import gdrive from './deep/gdrive.js';
+import spotify from './deep/spotify.js';
 
-const DEEP = { youtube, instagram, uber, netflix, whatsapp, phonepe, redbus };
+const DEEP = { youtube, instagram, uber, netflix, whatsapp, phonepe, redbus, twitter, discord, dropbox, amazon, razorpay, gdrive, spotify };
 
 /* Newest batch first so the topics from the latest request are easy to find; the earlier seven follow. */
-export const SYSTEMS = [...MORE.map((s) => ({ ...s, ...DEEP[s.id] })), ...BASE];
+export const SYSTEMS = [...MORE.map((s) => ({ ...s, ...DEEP[s.id] })), ...BASE.map((s) => ({ ...s, ...DEEP[s.id] }))];
