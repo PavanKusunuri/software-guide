@@ -71,10 +71,16 @@ function Stage({ method, kind }) {
 }
 
 export default function JsMethods() {
-  const [kind, setKind] = useState(() => {
-    try { return new URLSearchParams(location.search).get('t') === 'string' ? 'string' : 'array'; } catch { return 'array'; }
-  });
-  const [id, setId] = useState(GROUPS[kind].list[0].id);
+  // deep link: ?ep=jsmethods&t=array-map  or  t=string-split
+  const start = (() => {
+    try {
+      const [k, ...rest] = (new URLSearchParams(location.search).get('t') || '').split('-');
+      const list = GROUPS[k]?.list;
+      return list ? { kind: k, id: list.find((m) => m.id === rest.join('-'))?.id || list[0].id } : { kind: 'array', id: ARRAY_METHODS[0].id };
+    } catch { return { kind: 'array', id: ARRAY_METHODS[0].id }; }
+  })();
+  const [kind, setKind] = useState(start.kind);
+  const [id, setId] = useState(start.id);
   const g = GROUPS[kind];
   const method = g.list.find((m) => m.id === id) || g.list[0];
 
