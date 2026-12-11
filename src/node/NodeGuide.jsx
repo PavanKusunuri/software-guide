@@ -13,6 +13,7 @@ import '../playbook/playbook.css';
 import '../arch/arch.css';
 import FlowLab from './flow/FlowLab.jsx';
 import './node.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const SCENES = { callstack, microtask, macrotask, events, modules, streams, workers, errors, middleware, jwt, cors, microservices };
 const bold = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
@@ -20,7 +21,7 @@ const byId = (id) => TOPICS.find((t) => t.id === id);
 
 const readTopic = () => {
   try {
-    const t = new URLSearchParams(location.search).get('n');
+    const t = getParam('n');
     return byId(t) ? t : TOPICS[0].id;
   } catch { return TOPICS[0].id; }
 };
@@ -154,16 +155,13 @@ export default function NodeGuide() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href);
-      u.searchParams.set('ep', 'node');
-      u.searchParams.set('n', to);
-      history.replaceState(null, '', u);
+      replaceItem('node', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('node-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 
   useEffect(() => {
-    try { if (new URLSearchParams(location.search).get('n')) document.getElementById('node-top')?.scrollIntoView(); } catch { /* ignore */ }
+    try { if (getParam('n')) document.getElementById('node-top')?.scrollIntoView(); } catch { /* ignore */ }
   }, []);
 
   return (

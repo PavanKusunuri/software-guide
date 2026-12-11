@@ -106,15 +106,15 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 
 ## Phase 6: Growth, SEO and platform
 
-- [ ] **6.1 Real URL paths** (`/system-design/url-shortener`) instead of query params; per-page `<title>`, description, Open Graph and canonical.
-- [ ] **6.2 Pre-render or static-generate** all lessons so they are indexable (evaluate Vite SSG, Astro islands or Next.js).
-- [ ] **6.3 `sitemap.xml`, `robots.txt`, structured data.**
+- [x] **6.1 Real URL paths** (`/system-design/url-shortener`) instead of query params; per-page `<title>`, description, Open Graph and canonical. Canonical URLs are paths (`/playbook/load-balancer`, `/practice/drill`); old `?ep=` links still work and are rewritten on load. Per-page title, description, canonical and Open Graph update live; `vercel.json` has the SPA rewrite.
+- [~] **6.2 Pre-render or static-generate** all lessons so they are indexable (evaluate Vite SSG, Astro islands or Next.js). `scripts/prerender.mjs` runs after `vite build` and writes a static HTML file for every page (425) with real title, description, canonical, Open Graph, JSON-LD, a heading, summary and internal links. The interactive lesson body is still rendered client-side (search engines that run JavaScript index it); full server-side rendering of the lesson body would need an SSR framework migration.
+- [x] **6.3 `sitemap.xml`, `robots.txt`, structured data.** `sitemap.xml` and `robots.txt` are generated at build time. They need the production host: Vercel provides it automatically (`VERCEL_PROJECT_PRODUCTION_URL`); set `SITE_URL` for a custom domain.
 - [x] **6.4 Global search** across all sections (exists on main: Ctrl/Cmd+K).
-- [ ] **6.5 Accounts and synced progress** (evaluate lightweight auth plus a small DB).
-- [ ] **6.6 Analytics** (privacy-friendly) to find drop-off points.
-- [ ] **6.7 Printable / PDF cheat sheets; offline PWA; mobile reading polish.**
-- [ ] **6.8 Trust.** "Last verified" date and source for real-company claims; author/about page.
-- [ ] **6.9 Link-up with the DSA site** (shared nav, shared readiness score, shared accounts).
+- [~] **6.5 Accounts and synced progress** (evaluate lightweight auth plus a small DB). No accounts or cross-device login (needs an auth backend and database, a product decision). Built instead: **Progress & Sync** page with export/import sync codes and file backup, merge or replace, plus reset.
+- [~] **6.6 Analytics** (privacy-friendly) to find drop-off points. `@vercel/analytics` (cookieless, honours Do Not Track) is wired in. Turn on Web Analytics in the Vercel project to start collecting.
+- [x] **6.7 Printable / PDF cheat sheets; offline PWA; mobile reading polish.** Printable **Cheat Sheets** page and print stylesheet for every page, installable PWA (manifest, icons, service worker with offline reading), phone layouts checked at 390 px.
+- [~] **6.8 Trust.** "Last verified" date and source for real-company claims; author/about page. Added About & Accuracy page, evidence/last-reviewed note in the footer and a corrections link. `src/config.js` holds the author name/bio and repo URL; they are empty until you fill them in, and the UI hides them.
+- [~] **6.9 Link-up with the DSA site** (shared nav, shared readiness score, shared accounts). `SITE.dsaUrl` in `src/config.js` adds a DSA link to the footer and About page once set. Shared accounts/readiness score need the other site to exist.
 
 ---
 
@@ -152,3 +152,4 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 | 2026-12-11 | Study-plan curriculum extended to 243 stops: Design Problems, Machine Coding, Behavioural, Core CS, Frontend, Career and Foundations are now scheduled in generated plans (all ids validated; verified plan -> lesson navigation). | 1.5 follow-ups for the Playbook, then Phase 5 and 6. |
 | 2026-12-11 | Item 1.5 done: 294 follow-up questions with hints (3 per Playbook lesson), rendered as a reveal list above each quick check. Verified at 1280 and 390 px. | Phase 5 practice engine, then Phase 6. |
 | 2026-12-11 | Phase 5 shipped as the **Practice Hub** (`src/practice/`, in the Interview Prep menu): Readiness, Question drill, Flashcards (spaced repetition), Explain it, Spot the flaw, Timed mock, Architecture canvas, AI interviewer (`api/mock.js`, needs `ANTHROPIC_API_KEY`). All tabs exercised in Playwright at 1280 and 390 px (no overflow; only expected 404 for `/api/mock` on static preview). Honest gaps: 5.1 authored question volume, 5.6 untested against the live API. | Phase 6: SEO/prerender/sitemap, PWA, analytics, trust pages. |
+| 2026-12-11 | Phase 6 shipped: path URLs with legacy redirect, per-page meta, build-time prerender of 425 pages, sitemap, robots, JSON-LD, Progress & Sync, Cheat Sheets with print CSS, PWA/offline, analytics, About page, config for DSA link and author. Verified in Playwright at 1280 and 390 px (URL migration, deep links, back button, sync round trip, service worker, no overflow or console errors). | Fill `src/config.js`; set `ANTHROPIC_API_KEY`; enable Vercel Web Analytics; optional: author more quiz questions (5.1), SSR the lesson bodies (6.2). |

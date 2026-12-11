@@ -7,13 +7,14 @@ import '../playbook/playbook.css';
 import '../arch/arch.css';
 import { Link } from '../nav/NavContext.jsx';
 import './systems.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const bold = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith('`') ? <code key={i}>{p.slice(1, -1)}</code> : p));
 const byId = (id) => SYSTEMS.find((s) => s.id === id);
 
 const readSys = () => {
   try {
-    const a = new URLSearchParams(location.search).get('s');
+    const a = getParam('s');
     return byId(a) ? a : SYSTEMS[0].id;
   } catch { return SYSTEMS[0].id; }
 };
@@ -200,16 +201,13 @@ export default function Systems() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href);
-      u.searchParams.set('ep', 'systems');
-      u.searchParams.set('s', to);
-      history.replaceState(null, '', u);
+      replaceItem('systems', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('sys-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 
   useEffect(() => {
-    try { if (new URLSearchParams(location.search).get('s')) document.getElementById('sys-top')?.scrollIntoView(); } catch { /* ignore */ }
+    try { if (getParam('s')) document.getElementById('sys-top')?.scrollIntoView(); } catch { /* ignore */ }
   }, []);
 
   return (

@@ -34,6 +34,7 @@ Object.values(LDEFS).forEach((d) => d.lessons.forEach((l, i) => add(d.id, l.id, 
 LLD.forEach((p) => add('lld', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Machine coding · ${String(p.n).padStart(2, '0')}`));
 PROBLEMS.forEach((p) => add('problems', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Design problem · ${String(p.n).padStart(2, '0')}`));
 ['ready', 'drill', 'cards', 'explain', 'flaw', 'mock', 'canvas', 'ai'].forEach((t, i) => add('practice', t, ['Readiness score', 'Question drill', 'Flashcards (spaced repetition)', 'Explain it', 'Spot the flaw', 'Timed mock interview', 'Architecture canvas', 'AI mock interviewer'][i], 'Practice hub', '🏋️', ['practice', 'quiz', 'mock', 'flashcards'], 'Practice'));
+['cheatsheet', 'progress', 'about'].forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['print pdf revision sync export backup import'], 'Site'));
 CASE_IDS.forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['case study'], 'Case study'));
 
 export const INDEX = items;

@@ -137,7 +137,7 @@ kbd { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2p
 
 /* ---------- footer ---------- */
 .footer { color: var(--muted); font-size: 13px; padding: 56px 20px 40px; margin-top: 56px; border-top: 1px solid var(--line); background: rgba(255,255,255,.015); text-align: left; }
-.ft-in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 28px; }
+.ft-in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr repeat(5, 1fr); gap: 24px; }
 .ft-brand p { margin-top: 8px; max-width: 320px; }
 .ft-in nav { display: grid; gap: 7px; align-content: start; }
 .ft-in h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text); }

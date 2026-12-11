@@ -5,12 +5,13 @@ import { ChallengeCard, Playground, Schema, insertIntoPlayground, loadIntoPlaygr
 import { GroupVisual, JoinVisual, PipelineVisual } from './visuals.jsx';
 import Builder from './Builder.jsx';
 import './sql.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const KEY = 'sqllab.done.v1';
 const readDone = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
 
 function readLesson() {
-  try { const l = new URLSearchParams(location.search).get('l'); return BY_ID[l] ? l : 'select'; } catch { return 'select'; }
+  try { const l = getParam('l'); return BY_ID[l] ? l : 'select'; } catch { return 'select'; }
 }
 function readTab() {
   try { const t = new URLSearchParams(location.search).get('t'); return ['learn', 'build', 'practice', 'sandbox'].includes(t) ? t : 'learn'; } catch { return 'learn'; }
@@ -132,7 +133,7 @@ export default function SqlLab() {
 
   useEffect(() => { ready().then(() => setBoot('ok')).catch(() => setBoot('fail')); }, []);
 
-  const url = useCallback((t, l) => { try { history.replaceState(null, '', `?ep=sql&t=${t}${t === 'learn' ? `&l=${l}` : ''}`); } catch { /* ignore */ } }, []);
+  const url = useCallback((t, l) => { replaceItem('sql', l, t === 'learn' ? undefined : { t }) }, []);
   const pickTab = (t) => { setTab(t); url(t, lid); };
   const pickLesson = (id) => { setLid(id); setTab('learn'); url('learn', id); document.querySelector('.sq-tabs')?.scrollIntoView({ behavior: 'smooth' }); };
   const markDone = useCallback((id) => setDone((d) => {

@@ -1,6 +1,9 @@
 /* Single source of truth for sections, menu groups and URL handling. */
 
 export const SECTIONS = {
+  cheatsheet: { id: 'cheatsheet', icon: '🖨️', name: 'Cheat Sheets', short: 'Cheat sheets', blurb: 'Printable revision sheets: every key term and likely interview question, by section.' },
+  progress: { id: 'progress', icon: '🔄', name: 'Progress & Sync', short: 'Progress', blurb: 'Export, import and clear your saved progress. No account needed.' },
+  about: { id: 'about', icon: 'ℹ️', name: 'About & Accuracy', short: 'About', blurb: 'What ScaleLab is, how accurate it is, how your data is handled and how to report a mistake.' },
   practice: { id: 'practice', icon: '🏋️', name: 'Practice Hub', short: 'Practice', param: 't', blurb: 'Question drills, spaced-repetition flashcards, explain-it prompts, spot-the-flaw, timed mocks, an architecture canvas, an AI interviewer and your readiness score.' },
   behavioral: { id: 'behavioral', icon: '🗣️', name: 'Behavioural Interviews', short: 'Behavioural', param: 't', blurb: 'STAR, a story bank you can write in, conflict, failure, leadership, company values and questions to ask.' },
   cs: { id: 'cs', icon: '🧠', name: 'Core CS & APIs', short: 'Core CS', param: 'c', blurb: 'Operating systems, networking, database internals, concurrency and API design: the fundamentals interviewers still ask.' },
@@ -36,7 +39,7 @@ export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'y
 /* Mega-menu structure. Every section appears exactly once. */
 export const GROUPS = [
   { id: 'interview', label: 'Interview Prep', icon: '🧭', blurb: 'Plan your prep and structure every answer.', columns: [
-    { heading: 'Prepare', items: ['interview', 'practice', 'behavioral', 'career'] },
+    { heading: 'Prepare', items: ['interview', 'practice', 'behavioral', 'career', 'cheatsheet'] },
   ] },
   { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
     { heading: 'Learn', items: ['problems', 'playbook', 'foundations', 'arch', 'systems'] },
@@ -48,29 +51,69 @@ export const GROUPS = [
   { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [
     { heading: 'Learn', items: ['gitcicd', 'aws', 'security'] },
   ] },
+  { id: 'more', label: 'More', icon: '✨', blurb: 'Your progress and how the site works.', columns: [
+    { heading: 'Site', items: ['progress', 'about'] },
+  ] },
 ];
 
 export const groupOf = (ep) => GROUPS.find((g) => g.columns.some((c) => c.items.includes(ep)));
 
 export const isSection = (ep) => ep === 'home' || Boolean(SECTIONS[ep]);
 
-/* ---------- URLs ---------- */
+/* ---------- URLs ----------
+   Canonical form is a path: /playbook/load-balancer, /practice/drill, /  (home).
+   Legacy ?ep=playbook&t=load-balancer links still resolve and are rewritten to the path form on load. */
 export const hrefFor = (ep, item) => {
-  const q = new URLSearchParams();
-  if (ep && ep !== 'home') q.set('ep', ep);
-  const p = SECTIONS[ep]?.param;
-  if (item && p) q.set(p, item);
-  const s = q.toString();
-  return s ? `?${s}` : location.pathname;
+  if (!ep || ep === 'home') return '/';
+  return `/${ep}${item && SECTIONS[ep]?.param ? `/${encodeURIComponent(item)}` : ''}`;
 };
+
+const pathParts = () => location.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
 
 export const readRoute = () => {
   try {
     const q = new URLSearchParams(location.search);
-    const ep = q.get('ep');
-    if (!ep) return { ep: 'home', item: null };
-    if (!isSection(ep)) return { ep: 'home', item: null };
-    const p = SECTIONS[ep]?.param;
-    return { ep, item: p ? q.get(p) : null };
+    const legacy = q.get('ep');
+    if (legacy) {
+      if (!isSection(legacy)) return { ep: 'home', item: null };
+      const p = SECTIONS[legacy]?.param;
+      return { ep: legacy, item: p ? q.get(p) : null };
+    }
+    const [ep, item] = pathParts();
+    if (!ep || !SECTIONS[ep]) return { ep: 'home', item: null };
+    return { ep, item: SECTIONS[ep].param ? item || null : null };
   } catch { return { ep: 'home', item: null }; }
+};
+
+/* Read a section's own URL parameter (its item id) from either URL form. */
+export const getParam = (name) => {
+  try {
+    const q = new URLSearchParams(location.search).get(name);
+    if (q) return q;
+    const [ep, item] = pathParts();
+    return ep && SECTIONS[ep]?.param === name ? item || null : null;
+  } catch { return null; }
+};
+
+/* Update the address bar for the current section without adding a history entry. `extra` = other query params. */
+export const replaceItem = (ep, item, extra) => {
+  try {
+    const qs = extra && Object.keys(extra).length ? `?${new URLSearchParams(extra)}` : '';
+    history.replaceState(null, '', hrefFor(ep, item) + qs);
+    window.dispatchEvent(new Event('sl:url'));
+  } catch { /* ignore */ }
+};
+
+/* Rewrite an old ?ep= URL to the canonical path once, keeping any extra params. */
+export const canonicalise = () => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const ep = q.get('ep');
+    if (!ep) return;
+    const { item } = readRoute();
+    const p = SECTIONS[ep]?.param;
+    q.delete('ep'); if (p) q.delete(p);
+    const rest = q.toString();
+    history.replaceState(null, '', hrefFor(isSection(ep) ? ep : 'home', item) + (rest ? `?${rest}` : ''));
+  } catch { /* ignore */ }
 };
