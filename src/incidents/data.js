@@ -397,4 +397,159 @@ export const INCIDENTS = [
     lessons: ['Revoke first, investigate second.', 'Deleting a commit does not un-leak a secret.', 'Check audit logs for persistence; assume what the key could read is exposed.', 'Prefer short-lived credentials and least privilege; scan before push.'],
     concepts: ['Secrets management', 'Least privilege', 'Audit logs', 'Incident containment'],
   },
+
+  {
+    id: 'cert-expiry', icon: '📜', company: 'Certificates', year: 2026, cat: 'Network', level: 'Easy', ev: 'teaching',
+    title: 'The certificate that expired at midnight',
+    blurb: 'Every internal service call fails at once because one TLS certificate quietly expired.',
+    start: { label: 'Services failing' },
+    steps: [
+      {
+        at: '00:01', say: 'Service-to-service calls start failing with “certificate has expired”. Nothing was deployed. Customers see errors across the app.',
+        signals: [['Error', 'TLS handshake failed', 'bad'], ['Last deploy', 'none', 'good'], ['Time', 'midnight exactly', 'warn']],
+        opts: [
+          { t: 'Check the certificate expiry dates, then renew and roll out the new certificate', q: 2, i: -25, m: 20, o: 'The error message told you the answer. Read errors literally before theorising.' },
+          { t: 'Roll back the last deploy', q: 0, i: 5, m: 20, o: 'Nothing was deployed. Time-based failures have no deploy to blame.' },
+          { t: 'Disable certificate verification everywhere to get traffic flowing', q: 0, i: 10, m: 10, o: 'It works for a minute and opens every connection to impersonation. Never turn off verification as a fix.' },
+        ],
+      },
+      {
+        at: '00:25', say: 'Traffic is back. Where else might the same thing be waiting?',
+        signals: [['Certificates', 'hundreds, across teams', 'warn'], ['Inventory', 'incomplete', 'warn'], ['Renewal', 'manual', 'bad']],
+        opts: [
+          { t: 'Inventory all certificates, alert at 30/14/7 days before expiry, and automate renewal', q: 2, i: 0, m: 0, o: 'Automation (for example ACME) plus monitoring removes the human who forgets.' },
+          { t: 'Set a calendar reminder for the person who renewed it', q: 0, i: 0, m: 0, o: 'People leave and calendars get ignored.' },
+          { t: 'Issue certificates valid for ten years', q: 0, i: 0, m: 0, o: 'Long-lived certificates hide the problem and raise the damage if a key leaks.' },
+        ],
+      },
+    ],
+    real: 'Certificate expiry outages have hit large companies and even government services. They are among the most preventable incidents.',
+    lessons: ['Monitor expiry dates and alert well ahead.', 'Automate renewal; short-lived certificates make automation a must.', 'Never disable verification to fix an outage.'],
+    concepts: ['TLS', 'Automation', 'Monitoring', 'Expiry'],
+  },
+  {
+    id: 'bad-migration', icon: '🧱', company: 'Database', year: 2026, cat: 'Data', level: 'Medium', ev: 'teaching',
+    title: 'The migration that locked the orders table',
+    blurb: 'A schema change on a table with 400 million rows blocks every write during peak traffic.',
+    start: { label: 'Checkouts failing' },
+    steps: [
+      {
+        at: '11:05', say: 'A deploy ran “ALTER TABLE orders ADD COLUMN …”. Checkouts hang, connections pile up and the database is at its connection limit.',
+        signals: [['Order writes', 'blocked', 'bad'], ['DB connections', 'at limit', 'bad'], ['Migration', 'still running', 'warn']],
+        opts: [
+          { t: 'Kill the migration to release the lock, then check the app recovers', q: 2, i: -25, m: 10, o: 'Stop the thing holding the lock. Writes resume as soon as the transaction ends.' },
+          { t: 'Wait; it should finish soon', q: 0, i: 15, m: 30, o: 'On 400 million rows “soon” is hours, and every second blocks revenue.' },
+          { t: 'Increase the connection limit', q: 0, i: 10, m: 10, o: 'More connections just queue behind the same lock.' },
+        ],
+      },
+      {
+        at: '11:30', say: 'Service is back. You still need that column. How do you ship it safely?',
+        signals: [['Table size', '400 M rows', 'warn'], ['Traffic', 'high', 'warn'], ['Need', 'new nullable column', 'plain']],
+        opts: [
+          { t: 'Use an online, expand-and-contract migration: add the column nullable, backfill in batches, then switch code and tighten constraints', q: 2, i: 0, m: 0, o: 'Backwards-compatible steps mean old and new code both work at every moment.' },
+          { t: 'Run the same migration at 3 a.m.', q: 1, i: 0, m: 0, o: 'Lower traffic helps, but it can still block and you are alone when it does.' },
+          { t: 'Never change the schema again', q: 0, i: 0, m: 0, o: 'Products evolve; make changes safe instead.' },
+        ],
+      },
+    ],
+    real: 'Teaching scenario. Locking migrations are a classic cause of production incidents; tools such as online schema change utilities exist to avoid them.',
+    lessons: ['Test migrations against production-sized data.', 'Make schema changes backwards-compatible and run them in small steps.', 'Know how to cancel a long-running statement quickly.'],
+    concepts: ['Expand and contract', 'Locks', 'Online schema change', 'Connection limits'],
+  },
+  {
+    id: 'ransom-incident', icon: '🔒', company: 'Security', year: 2026, cat: 'Security', level: 'Hard', ev: 'teaching',
+    title: 'Ransomware on the file servers',
+    blurb: 'Files are being encrypted across the company network and a ransom note appears on screen.',
+    start: { label: 'Systems encrypted' },
+    steps: [
+      {
+        at: '08:40', say: 'Several users report files with a .locked extension. A ransom demand appears. The file server is encrypting quickly and nearby machines are showing the same symptom.',
+        signals: [['Encryption', 'in progress', 'bad'], ['Spread', 'across network', 'bad'], ['Backups', 'unknown', 'warn']],
+        opts: [
+          { t: 'Isolate affected machines and network segments immediately, then start incident response', q: 2, i: -10, m: 10, o: 'Containment first. Cutting the network stops the spread while you work out what happened.' },
+          { t: 'Pay the ransom quickly to get keys', q: 0, i: 15, m: 60, o: 'No guarantee of working keys, it funds attackers and marks you as a payer.' },
+          { t: 'Reboot affected machines and see if it stops', q: 0, i: 15, m: 20, o: 'Rebooting can destroy evidence and some strains restart encryption.' },
+        ],
+      },
+      {
+        at: '09:30', say: 'Contained. Now check what you can recover. Your backups run to a network share that the same admin account can reach.',
+        signals: [['Primary data', 'encrypted', 'bad'], ['Backup share', 'maybe encrypted too', 'warn'], ['Offline copy', 'weekly tapes', 'good']],
+        opts: [
+          { t: 'Verify backups in isolation, restore from the last clean copy, and rebuild affected machines from known-good images', q: 2, i: -30, m: 480, o: 'Restoring from clean, verified sources is slower than panic but works. Rebuild rather than clean infected hosts.' },
+          { t: 'Restore backups straight onto the infected network', q: 0, i: 10, m: 60, o: 'The malware is still there and may encrypt the restored data again.' },
+          { t: 'Skip investigating how they got in', q: 0, i: 10, m: 0, o: 'Without closing the entry point they will return.' },
+        ],
+      },
+      {
+        at: 'Next week', say: 'What gives the best protection next time?',
+        signals: [['Entry point', 'phishing + reused admin', 'warn'], ['Backups', 'reachable', 'bad'], ['Segmentation', 'flat network', 'warn']],
+        opts: [
+          { t: 'Immutable offline backups, network segmentation, MFA and EDR, plus a rehearsed recovery plan', q: 2, i: 0, m: 0, o: 'Layers: prevent entry, limit spread, detect early, and be able to restore.' },
+          { t: 'Buy cyber insurance and stop there', q: 0, i: 0, m: 0, o: 'It reduces money risk, not downtime or data loss.' },
+          { t: 'Train staff not to click', q: 1, i: 0, m: 0, o: 'Useful, but someone will always click. Assume it happens.' },
+        ],
+      },
+    ],
+    real: 'Teaching scenario modelled on how many real ransomware cases unfold. Tested, immutable backups are the most dependable defence.',
+    lessons: ['Contain first: isolate machines and segments.', 'Backups must be offline or immutable and tested.', 'Rebuild from known-good images; do not trust cleaned hosts.', 'Close the entry point or it will happen again.'],
+    concepts: ['Containment', 'Immutable backups', 'Segmentation', 'EDR'],
+  },
+  {
+    id: 'dns-outage', icon: '📛', company: 'DNS', year: 2026, cat: 'Network', level: 'Medium', ev: 'teaching',
+    title: 'Your DNS provider goes down',
+    blurb: 'Servers are healthy but nobody can reach you, because your domain no longer resolves.',
+    start: { label: 'Users who cannot reach you' },
+    steps: [
+      {
+        at: '16:10', say: 'Monitoring from outside the data centre shows total failure, yet every server is healthy and internal checks pass. Lookups for your domain return SERVFAIL. Your single DNS provider has a major outage.',
+        signals: [['Servers', 'healthy', 'good'], ['Public DNS', 'SERVFAIL', 'bad'], ['DNS providers', 'one', 'warn']],
+        opts: [
+          { t: 'Confirm it with an external DNS check, then switch nameservers to a secondary provider if you have one', q: 2, i: -15, m: 40, o: 'A second authoritative provider would have kept you up. Switching takes time to propagate because of TTLs.' },
+          { t: 'Restart all web servers', q: 0, i: 5, m: 20, o: 'The servers were never the problem.' },
+          { t: 'Tell customers to use your raw IP address', q: 1, i: -3, m: 10, o: 'A stopgap for technical users only, and certificates will not match.' },
+        ],
+      },
+      {
+        at: '17:00', say: 'You recover. How do you prevent a single point of failure in DNS?',
+        signals: [['TTL', '24 hours', 'warn'], ['Secondary DNS', 'none', 'bad'], ['Monitoring', 'internal only', 'warn']],
+        opts: [
+          { t: 'Use two independent DNS providers, sensible TTLs, and monitor resolution from outside your network', q: 2, i: 0, m: 0, o: 'Redundancy at a layer everyone forgets, plus outside-in checks that see what customers see.' },
+          { t: 'Set TTL to one second for everything', q: 0, i: 0, m: 0, o: 'Massively more DNS queries, higher latency and cost.' },
+          { t: 'Run your own single DNS server', q: 0, i: 0, m: 0, o: 'You swap one single point of failure for another, now your own.' },
+        ],
+      },
+    ],
+    real: 'Teaching scenario. Large DNS provider outages have taken many major sites offline even though their own servers were fine.',
+    lessons: ['DNS is a dependency; give it redundancy.', 'Monitor from outside your network.', 'Choose TTLs deliberately; they decide how fast you can change course.'],
+    concepts: ['DNS', 'Single point of failure', 'TTL', 'Synthetic monitoring'],
+  },
+  {
+    id: 'region-failover', icon: '🗺️', company: 'Cloud', year: 2026, cat: 'Capacity', level: 'Hard', ev: 'teaching',
+    title: 'A whole cloud region goes dark',
+    blurb: 'Your primary region is unavailable. Do you fail over, and how do you avoid crushing the standby?',
+    start: { label: 'Users offline' },
+    steps: [
+      {
+        at: '03:20', say: 'Your cloud provider reports a regional outage. Your primary region is unreachable. A warm standby region exists, with a database replica a few seconds behind.',
+        signals: [['Primary region', 'unreachable', 'bad'], ['Standby', 'warm, small', 'warn'], ['Replica lag', 'seconds', 'warn']],
+        opts: [
+          { t: 'Declare disaster, promote the standby database, and shift traffic gradually while scaling the standby up', q: 2, i: -35, m: 30, o: 'A deliberate, rehearsed failover accepts a few seconds of lost writes and avoids overloading the standby.' },
+          { t: 'Wait; the provider will fix it soon', q: 1, i: 10, m: 90, o: 'Sometimes right, but with no end time you are down indefinitely. Set a decision deadline.' },
+          { t: 'Flip 100% of traffic instantly to the small standby', q: 0, i: 15, m: 15, o: 'The cold, undersized standby falls over under full load, and now you have two outages.' },
+        ],
+      },
+      {
+        at: '04:10', say: 'You are live in the standby. The primary region returns two hours later with some data it never replicated. What now?',
+        signals: [['Standby', 'serving traffic', 'good'], ['Old primary', 'back, stale', 'warn'], ['Data', 'divergence risk', 'bad']],
+        opts: [
+          { t: 'Keep serving from the standby, rebuild the old primary as a replica, reconcile the unreplicated writes, and fail back later in a planned window', q: 2, i: -5, m: 0, o: 'Never auto-return. Reconcile first and pick a calm time to move back.' },
+          { t: 'Immediately switch back to the old primary', q: 0, i: 15, m: 20, o: 'You would lose everything written during the outage.' },
+          { t: 'Let both regions accept writes', q: 0, i: 20, m: 0, o: 'Split-brain: two truths that disagree.' },
+        ],
+      },
+    ],
+    real: 'Teaching scenario. Regional outages are rare but real; the winners are teams that rehearse failover and keep standby capacity honest.',
+    lessons: ['Rehearse failover; an untested standby is a guess.', 'Ramp traffic into the standby and scale it.', 'Decide RPO/RTO beforehand.', 'Fail back deliberately, never automatically.'],
+    concepts: ['Disaster recovery', 'RPO / RTO', 'Warm standby', 'Split-brain'],
+  },
 ];

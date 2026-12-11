@@ -153,7 +153,7 @@ export default function IncidentLab() {
         <div className="section-head">
           <span className="eyebrow">🚨 Incident Lab</span>
           <h2>You are the engineer on call</h2>
-          <p>Ten real and realistic outages. Read the signals, make the call, and see what it costs. <b>{INCIDENTS.length} scenarios</b> across networks, data, deploys, capacity and security. {cleared > 0 && <>You have played <b>{cleared}</b> so far.</>}</p>
+          <p>Real and realistic outages. Read the signals, make the call, and see what it costs. <b>{INCIDENTS.length} scenarios</b> across networks, data, deploys, capacity and security. {cleared > 0 && <>You have played <b>{cleared}</b> so far.</>}</p>
         </div>
         {incident ? (
           <Player key={incident.id} incident={incident} onExit={() => setOpenId(null)} onFinish={finish} />
