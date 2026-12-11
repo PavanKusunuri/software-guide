@@ -1,0 +1,48 @@
+import { BEHAVIORAL } from './behavioral.js';
+import { CS_OS, CS_NET } from './cs1.js';
+import { CS_DB, CS_CONC, CS_API } from './cs2.js';
+import { FRONTEND } from './frontend.js';
+import { CAREER, FOUNDATIONS } from './misc.js';
+
+export const DEFS = {
+  behavioral: {
+    id: 'behavioral', param: 't', eyebrow: '🗣️ Behavioural interviews', heading: '{n} lessons for the people side of the loop',
+    intro: 'STAR, a story bank you can write in, conflict, failure, leadership, ambiguity, company values and the questions to ask back.',
+    groups: [{ id: 'method', label: 'Behavioural toolkit', icon: '🗣️', color: '#ff7a59', blurb: 'Structure, stories and the themes interviewers score.' }],
+    lessons: BEHAVIORAL,
+  },
+  cs: {
+    id: 'cs', param: 'c', eyebrow: '🧠 Core computer science', heading: '{n} fundamentals interviewers still ask',
+    intro: 'Operating systems, networking, database internals, concurrency and API design: short, accurate refreshers with follow-up questions.',
+    groups: [
+      { id: 'os', label: 'Operating systems', icon: '🖥️', color: '#4cc9f0', blurb: 'Processes, deadlocks, memory, scheduling and durability.' },
+      { id: 'net', label: 'Networking', icon: '🌐', color: '#b57bff', blurb: 'URL to page, TCP/UDP, HTTP versions, TLS, DNS, load balancers, real-time.' },
+      { id: 'db', label: 'Database internals', icon: '🗄️', color: '#ffb84d', blurb: 'Indexes, LSM vs B-tree, transactions, planning, schema design, replication.' },
+      { id: 'conc', label: 'Concurrency', icon: '🧵', color: '#ff7a59', blurb: 'Races, locks, distributed locks and resilient async calls.' },
+      { id: 'api', label: 'API design', icon: '🔌', color: '#46d18c', blurb: 'REST, idempotency, auth, pagination and caching.' },
+    ],
+    lessons: [...CS_OS, ...CS_NET, ...CS_DB, ...CS_CONC, ...CS_API],
+  },
+  frontend: {
+    id: 'frontend', param: 'f', eyebrow: '🖥️ Frontend interviews', heading: '{n} frontend design and fundamentals lessons',
+    intro: 'A framework for frontend system design, the rendering pipeline, React, state, performance, a news-feed design, accessibility, security and offline.',
+    groups: [{ id: 'fsd', label: 'Frontend design & fundamentals', icon: '🖥️', color: '#4cc9f0', blurb: 'What frontend and full-stack loops actually test.' }],
+    lessons: FRONTEND,
+  },
+  career: {
+    id: 'career', param: 't', eyebrow: '🎯 Career', heading: '{n} lessons on resumes, loops, offers and study strategy',
+    intro: 'Make your projects defensible, understand each round, negotiate calmly and study in a way that sticks.',
+    groups: [{ id: 'prep', label: 'Before and after the interview', icon: '🎯', color: '#46d18c', blurb: 'The non-technical parts that decide outcomes.' }],
+    lessons: CAREER,
+  },
+  foundations: {
+    id: 'foundations', param: 't', eyebrow: '🧱 Data & infrastructure foundations', heading: '{n} building blocks for design interviews',
+    intro: 'Bloom filters, sketches, batch vs stream, object storage, containers, ACID vs BASE and consensus: the topics that come up as deep dives.',
+    groups: [
+      { id: 'ds', label: 'Probabilistic structures', icon: '🌸', color: '#b57bff', blurb: 'Approximate answers in tiny memory.' },
+      { id: 'data', label: 'Data systems', icon: '🌊', color: '#4cc9f0', blurb: 'Processing, storage and consistency choices.' },
+      { id: 'infra', label: 'Infrastructure', icon: '📦', color: '#ffb84d', blurb: 'Containers and orchestration.' },
+    ],
+    lessons: FOUNDATIONS,
+  },
+};

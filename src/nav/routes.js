@@ -1,0 +1,119 @@
+/* Single source of truth for sections, menu groups and URL handling. */
+
+export const SECTIONS = {
+  cheatsheet: { id: 'cheatsheet', icon: '🖨️', name: 'Cheat Sheets', short: 'Cheat sheets', blurb: 'Printable revision sheets: every key term and likely interview question, by section.' },
+  progress: { id: 'progress', icon: '🔄', name: 'Progress & Sync', short: 'Progress', blurb: 'Export, import and clear your saved progress. No account needed.' },
+  about: { id: 'about', icon: 'ℹ️', name: 'About & Accuracy', short: 'About', blurb: 'What ScaleLab is, how accurate it is, how your data is handled and how to report a mistake.' },
+  practice: { id: 'practice', icon: '🏋️', name: 'Practice Hub', short: 'Practice', param: 't', blurb: 'Question drills, spaced-repetition flashcards, explain-it prompts, spot-the-flaw, timed mocks, an architecture canvas, an AI interviewer and your readiness score.' },
+  behavioral: { id: 'behavioral', icon: '🗣️', name: 'Behavioural Interviews', short: 'Behavioural', param: 't', blurb: 'STAR, a story bank you can write in, conflict, failure, leadership, company values and questions to ask.' },
+  cs: { id: 'cs', icon: '🧠', name: 'Core CS & APIs', short: 'Core CS', param: 'c', blurb: 'Operating systems, networking, database internals, concurrency and API design: the fundamentals interviewers still ask.' },
+  frontend: { id: 'frontend', icon: '🖥️', name: 'Frontend Interviews', short: 'Frontend', param: 'f', blurb: 'Frontend system design, rendering, React, state, performance, accessibility, security and offline.' },
+  career: { id: 'career', icon: '🎯', name: 'Career & Offers', short: 'Career', param: 't', blurb: 'Resume deep dives, the interview loop, negotiation and a study strategy that works.' },
+  foundations: { id: 'foundations', icon: '🧱', name: 'Data & Infra Foundations', short: 'Foundations', param: 't', blurb: 'Bloom filters, sketches, batch vs stream, object storage, containers, ACID vs BASE and consensus.' },
+  lld: { id: 'lld', icon: '⌨️', name: 'Machine Coding', short: 'Machine Coding', param: 'k', blurb: 'Twenty-one low-level design problems with runnable code and tests in the browser: OOD, patterns, data structures, async concurrency and SOLID refactors.' },
+  problems: { id: 'problems', icon: '🧩', name: 'Design Problems', short: 'Design Problems', param: 'q', blurb: 'Twenty-two classic system-design interview problems, each solved step by step with estimates, diagrams, deep dives and follow-ups.' },
+  interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
+  playbook: { id: 'playbook', icon: '📘', name: 'Scaling Playbook', short: 'Playbook', param: 't', blurb: 'Scale, data, reliability and architecture lessons with a live simulator each.' },
+  arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
+  systems: { id: 'systems', icon: '🌍', name: 'System Designs', short: 'System Designs', param: 's', blurb: 'Twitter, Discord, Dropbox, Amazon, Razorpay, Google Drive and Spotify, animated, with every fact labelled by evidence.' },
+  patterns: { id: 'patterns', icon: '🧩', name: 'Design Patterns', short: 'Patterns', param: 'p', blurb: 'Classic GoF and modern patterns, explained with code and when to avoid them.' },
+  node: { id: 'node', icon: '🟢', name: 'Node.js Visual Guide', short: 'Node.js', param: 'n', blurb: 'Event loop, events, middleware, JWT and CORS — watched step by step.' },
+  js: { id: 'js', icon: '🟨', name: 'JavaScript Deep Dive', short: 'JavaScript', param: 't', blurb: 'Hoisting, closures, the event loop, promises, async/await, arrays, strings and classes, animated step by step.' },
+  jsprep: { id: 'jsprep', icon: '🎯', name: 'JavaScript Interviews', short: 'JS interviews', param: 'j', blurb: 'Closures, the event loop, async, CORS, Node and live-coding utilities, with output puzzles and a question bank.' },
+  jses: { id: 'jses', icon: '🕰️', name: 'ES6 → ES2026', short: 'ES versions', param: 't', blurb: 'Every ECMAScript edition since 2015, with before-and-after code and live labs.' },
+  aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'Why each AWS service exists, shown as animated before/after stories.' },
+  sql: { id: 'sql', icon: '🗄️', name: 'SQL Lab', short: 'SQL', param: 'l', blurb: 'Run real SQL in your browser: animated WHERE, joins and GROUP BY, a click-to-build query maker and challenges.' },
+  security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },
+  gitcicd: { id: 'gitcicd', icon: '🌿', name: 'Git & CI/CD', short: 'Git & CI/CD', param: 'l', blurb: 'Every Git command animated on a live commit graph, plus pipelines, gates and deployments you can break on purpose.' },
+  netflix: { id: 'netflix', icon: '🎬', name: 'Netflix', short: 'Netflix', blurb: 'Streaming at scale: CDN, encoding and a million concurrent viewers.' },
+  whatsapp: { id: 'whatsapp', icon: '💬', name: 'WhatsApp', short: 'WhatsApp', blurb: 'Messaging at scale: connections, relays and delivery receipts.' },
+  phonepe: { id: 'phonepe', icon: '💸', name: 'PhonePe', short: 'PhonePe', blurb: 'UPI payments at scale: ledgers, retries and exactly-once money.' },
+  uber: { id: 'uber', icon: '🚕', name: 'Uber', short: 'Uber', blurb: 'Ride hailing: change the rider count, take servers, zones or regions down, and see the impact.' },
+  youtube: { id: 'youtube', icon: '▶️', name: 'YouTube', short: 'YouTube', blurb: 'Video platform: upload, transcode, serve and break it server by server.' },
+  instagram: { id: 'instagram', icon: '📸', name: 'Instagram', short: 'Instagram', blurb: 'Photo feeds: fan-out, caches and what breaks when a region goes down.' },
+  booking: { id: 'booking', icon: '🎟️', name: 'Ticket Booking', short: 'Ticketing', blurb: 'BookMyShow / redBus style: sell every seat exactly once.' },
+};
+
+export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'youtube', 'instagram'];
+
+/* Mega-menu structure. Every section appears exactly once. */
+export const GROUPS = [
+  { id: 'interview', label: 'Interview Prep', icon: '🧭', blurb: 'Plan your prep and structure every answer.', columns: [
+    { heading: 'Prepare', items: ['interview', 'practice', 'behavioral', 'career', 'cheatsheet'] },
+  ] },
+  { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
+    { heading: 'Learn', items: ['problems', 'playbook', 'foundations', 'arch', 'systems'] },
+    { heading: 'Case studies', items: CASE_IDS },
+  ] },
+  { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
+    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jses', 'jsprep', 'sql', 'patterns', 'node'] },
+  ] },
+  { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [
+    { heading: 'Learn', items: ['gitcicd', 'aws', 'security'] },
+  ] },
+  { id: 'more', label: 'More', icon: '✨', blurb: 'Your progress and how the site works.', columns: [
+    { heading: 'Site', items: ['progress', 'about'] },
+  ] },
+];
+
+export const groupOf = (ep) => GROUPS.find((g) => g.columns.some((c) => c.items.includes(ep)));
+
+export const isSection = (ep) => ep === 'home' || Boolean(SECTIONS[ep]);
+
+/* ---------- URLs ----------
+   Canonical form is a path: /playbook/load-balancer, /practice/drill, /  (home).
+   Legacy ?ep=playbook&t=load-balancer links still resolve and are rewritten to the path form on load. */
+export const hrefFor = (ep, item) => {
+  if (!ep || ep === 'home') return '/';
+  return `/${ep}${item && SECTIONS[ep]?.param ? `/${encodeURIComponent(item)}` : ''}`;
+};
+
+const pathParts = () => location.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+
+export const readRoute = () => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const legacy = q.get('ep');
+    if (legacy) {
+      if (!isSection(legacy)) return { ep: 'home', item: null };
+      const p = SECTIONS[legacy]?.param;
+      return { ep: legacy, item: p ? q.get(p) : null };
+    }
+    const [ep, item] = pathParts();
+    if (!ep || !SECTIONS[ep]) return { ep: 'home', item: null };
+    return { ep, item: SECTIONS[ep].param ? item || null : null };
+  } catch { return { ep: 'home', item: null }; }
+};
+
+/* Read a section's own URL parameter (its item id) from either URL form. */
+export const getParam = (name) => {
+  try {
+    const q = new URLSearchParams(location.search).get(name);
+    if (q) return q;
+    const [ep, item] = pathParts();
+    return ep && SECTIONS[ep]?.param === name ? item || null : null;
+  } catch { return null; }
+};
+
+/* Update the address bar for the current section without adding a history entry. `extra` = other query params. */
+export const replaceItem = (ep, item, extra) => {
+  try {
+    const qs = extra && Object.keys(extra).length ? `?${new URLSearchParams(extra)}` : '';
+    history.replaceState(null, '', hrefFor(ep, item) + qs);
+    window.dispatchEvent(new Event('sl:url'));
+  } catch { /* ignore */ }
+};
+
+/* Rewrite an old ?ep= URL to the canonical path once, keeping any extra params. */
+export const canonicalise = () => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const ep = q.get('ep');
+    if (!ep) return;
+    const { item } = readRoute();
+    const p = SECTIONS[ep]?.param;
+    q.delete('ep'); if (p) q.delete(p);
+    const rest = q.toString();
+    history.replaceState(null, '', hrefFor(isSection(ep) ? ep : 'home', item) + (rest ? `?${rest}` : ''));
+  } catch { /* ignore */ }
+};
