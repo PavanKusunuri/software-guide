@@ -3,6 +3,22 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LESSONS, CATS, NEXT_UP } from './content/index.js';
 import { DEMOS } from './demos/index.js';
 import './playbook.css';
+import '../learn/learn.css';
+
+/* Interviewer follow-up questions with a revealable hint (own copy to avoid an import cycle with learn/parts). */
+function FollowUps({ items }) {
+  const [open, setOpen] = useState(null);
+  return (
+    <div className="ln-follow">
+      {items.map((f, i) => (
+        <div key={i} className={`ln-reveal ${open === i ? 'open' : ''}`}>
+          <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}><span className="q">{f.q}</span><i aria-hidden="true">{open === i ? '−' : '+'}</i></button>
+          {open === i ? <div className="a">{rich(f.hint)}</div> : <small>Show the hint</small>}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /* tiny inline formatter: **bold**, `code`, *italic* */
 export function rich(text) {
@@ -126,6 +142,14 @@ function Lesson({ lesson, done, onPass, go }) {
         <Code code={lesson.code} />
         <p className="pbl-real"><b>🌎 In the real world.</b> {rich(lesson.real)}</p>
       </section>
+
+      {lesson.followups?.length > 0 && (
+        <section className="pbl-sec">
+          <h3><span>🔁</span> Likely follow-up questions</h3>
+          <p className="pbl-real">Interviewers rarely stop at the first answer. Try answering each aloud before opening the hint.</p>
+          <FollowUps key={lesson.id} items={lesson.followups} />
+        </section>
+      )}
 
       <section className="pbl-sec">
         <h3><span>🧠</span> Quick check</h3>
