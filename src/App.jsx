@@ -20,6 +20,7 @@ import SqlLab from './sql/Sql.jsx';
 import Interview from './interview/Interview.jsx';
 import Problems from './problems/Problems.jsx';
 import Lld from './lld/Lld.jsx';
+import Practice from './practice/Practice.jsx';
 import { LESSON_PAGES } from './lessons/pages.jsx';
 import NodeGuide from './node/NodeGuide.jsx';
 import Navbar from './nav/Navbar.jsx';
@@ -36,6 +37,7 @@ const PAGES = {
   interview: Interview,
   problems: Problems,
   lld: Lld,
+  practice: Practice,
   ...LESSON_PAGES,
   js: withJs('core'), jses: withJs('es'),
   playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab,

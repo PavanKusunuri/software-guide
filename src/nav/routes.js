@@ -1,6 +1,7 @@
 /* Single source of truth for sections, menu groups and URL handling. */
 
 export const SECTIONS = {
+  practice: { id: 'practice', icon: '🏋️', name: 'Practice Hub', short: 'Practice', param: 't', blurb: 'Question drills, spaced-repetition flashcards, explain-it prompts, spot-the-flaw, timed mocks, an architecture canvas, an AI interviewer and your readiness score.' },
   behavioral: { id: 'behavioral', icon: '🗣️', name: 'Behavioural Interviews', short: 'Behavioural', param: 't', blurb: 'STAR, a story bank you can write in, conflict, failure, leadership, company values and questions to ask.' },
   cs: { id: 'cs', icon: '🧠', name: 'Core CS & APIs', short: 'Core CS', param: 'c', blurb: 'Operating systems, networking, database internals, concurrency and API design: the fundamentals interviewers still ask.' },
   frontend: { id: 'frontend', icon: '🖥️', name: 'Frontend Interviews', short: 'Frontend', param: 'f', blurb: 'Frontend system design, rendering, React, state, performance, accessibility, security and offline.' },
@@ -35,7 +36,7 @@ export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'y
 /* Mega-menu structure. Every section appears exactly once. */
 export const GROUPS = [
   { id: 'interview', label: 'Interview Prep', icon: '🧭', blurb: 'Plan your prep and structure every answer.', columns: [
-    { heading: 'Prepare', items: ['interview', 'behavioral', 'career'] },
+    { heading: 'Prepare', items: ['interview', 'practice', 'behavioral', 'career'] },
   ] },
   { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
     { heading: 'Learn', items: ['problems', 'playbook', 'foundations', 'arch', 'systems'] },

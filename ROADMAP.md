@@ -95,14 +95,14 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 
 ## Phase 5: Active-recall practice engine (the biggest differentiator)
 
-- [ ] **5.1 Question bank.** 8–10 questions per lesson (MCQ, multi-select, short answer), tagged by topic and difficulty.
-- [ ] **5.2 Flashcards with spaced repetition** (localStorage first).
-- [ ] **5.3 "Explain it" prompts** with a revealable rubric and model answer.
-- [ ] **5.4 "Spot the flaw" design drills.**
-- [ ] **5.5 Timed mock mode** (random problem, countdown, self-score against rubric).
-- [ ] **5.6 AI mock interviewer.** Claude API behind a Vercel serverless function; asks follow-ups, pushes back, grades against a rubric. Needs: API key in Vercel env vars, rate limiting, abuse protection, cost cap. Use the `claude-api` skill.
-- [ ] **5.7 Design-your-own-architecture canvas** that checks your answer against the reference.
-- [ ] **5.8 Readiness score** per topic and overall, with weak-area detection and "study next".
+- [~] **5.1 Question bank.** 8–10 questions per lesson (MCQ, multi-select, short answer), tagged by topic and difficulty. Partial: bank is derived at runtime from every lesson (about 214 multiple-choice questions, one per lesson, plus 1,228 recall cards from vocabulary and follow-ups). The 8-10 authored questions per lesson target is NOT met; adding more `quiz` entries to lessons grows the bank automatically.
+- [x] **5.2 Flashcards with spaced repetition** (localStorage first). Leitner boxes (1/3/7/21 days) over the 1,228 cards, stored in localStorage.
+- [x] **5.3 "Explain it" prompts** with a revealable rubric and model answer. 120 prompts (98 Playbook lessons plus 22 design problems) with model answer and self-score rubric.
+- [x] **5.4 "Spot the flaw" design drills.** 12 flawed designs with real flaws mixed with decoys and explanations (`practice/flaws.js`).
+- [x] **5.5 Timed mock mode** (random problem, countdown, self-score against rubric). Countdown, phase hints, rubric generated from each problem, saved history.
+- [~] **5.6 AI mock interviewer.** Claude API behind a Vercel serverless function; asks follow-ups, pushes back, grades against a rubric. Needs: API key in Vercel env vars, rate limiting, abuse protection, cost cap. Use the `claude-api` skill. Built: `api/mock.js` serverless function (Claude via the official SDK, per-IP rate limit, daily cap, input caps, graceful "not configured" state, scorecard on finish). NOT live until `ANTHROPIC_API_KEY` is set in Vercel project settings; it has not been exercised against the real API in this session (no key available).
+- [x] **5.7 Design-your-own-architecture canvas** that checks your answer against the reference. Palette of 26 blocks graded against each problem's `canvas` data.
+- [x] **5.8 Readiness score** per topic and overall, with weak-area detection and "study next". Per-section score (completion + drill accuracy), weak lessons and "study next".
 
 ## Phase 6: Growth, SEO and platform
 
@@ -151,3 +151,4 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 | 2026-12-11 | Phases 3.3-3.9 and Phase 4 done: shared data-driven `src/lessons/` engine (`LessonSection`, widgets) and five new sections: **Behavioural Interviews** (8), **Core CS & APIs** (25), **Frontend Interviews** (9), **Career & Offers** (4), **Data & Infra Foundations** (7). Interactive widgets: story bank (saved in browser), Bloom-filter sizing calculator, count-min sketch demo. All 53 lessons verified at 1280 and 390 px (no console errors, no overflow); fixed a mobile grid overflow in the shared Shell. Registered in nav, search and home. | 1.5 follow-ups for the Playbook, then Phase 5 (practice hub) and Phase 6 (SEO, PWA, trust). |
 | 2026-12-11 | Study-plan curriculum extended to 243 stops: Design Problems, Machine Coding, Behavioural, Core CS, Frontend, Career and Foundations are now scheduled in generated plans (all ids validated; verified plan -> lesson navigation). | 1.5 follow-ups for the Playbook, then Phase 5 and 6. |
 | 2026-12-11 | Item 1.5 done: 294 follow-up questions with hints (3 per Playbook lesson), rendered as a reveal list above each quick check. Verified at 1280 and 390 px. | Phase 5 practice engine, then Phase 6. |
+| 2026-12-11 | Phase 5 shipped as the **Practice Hub** (`src/practice/`, in the Interview Prep menu): Readiness, Question drill, Flashcards (spaced repetition), Explain it, Spot the flaw, Timed mock, Architecture canvas, AI interviewer (`api/mock.js`, needs `ANTHROPIC_API_KEY`). All tabs exercised in Playwright at 1280 and 390 px (no overflow; only expected 404 for `/api/mock` on static preview). Honest gaps: 5.1 authored question volume, 5.6 untested against the live API. | Phase 6: SEO/prerender/sitemap, PWA, analytics, trust pages. |
