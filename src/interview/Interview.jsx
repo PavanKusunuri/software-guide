@@ -8,6 +8,7 @@ import { ARCHS } from '../arch/content.js';
 import { ROLES, LEVELS, TIMELINES, CURRICULUM } from './plan.js';
 import Framework from './Framework.jsx';
 import Estimate from './Estimate.jsx';
+import { useNav } from '../nav/NavContext.jsx';
 import './interview.css';
 
 const KEY = 'scalelab.interview.plan';
@@ -42,7 +43,9 @@ function tabFromUrl() {
   try { const t = new URLSearchParams(location.search).get('t'); return ['plan', 'framework', 'estimate'].includes(t) ? t : 'plan'; } catch { return 'plan'; }
 }
 
-export default function Interview({ onGo }) {
+export default function Interview() {
+  const nav = useNav();
+  const onGo = (ep, _param, id) => (ep === 'cases' ? nav.go(id) : nav.go(ep, id));
   const [tab, setTab] = useState(tabFromUrl);
   const [cfg, setCfg] = useState(() => read());
   const [draft, setDraft] = useState(() => read() || { role: 'b', level: 2, days: 28 });
