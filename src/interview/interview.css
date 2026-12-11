@@ -112,3 +112,13 @@
   .iv-lat small { grid-column: 1 / -1; order: 4; }
   .iv-steps .body { padding-left: 16px; }
 }
+
+/* cheat sheets */
+.iv-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 6px; }
+.iv-opt { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); padding: 12px 14px; min-width: 0; font-size: 14px; color: #d6dbe8; }
+.iv-opt header { display: grid; gap: 2px; margin-bottom: 6px; }
+.iv-opt header small { color: var(--muted); font-size: 12.5px; }
+.iv-opt ul { margin: 0 0 4px; padding-left: 18px; display: grid; gap: 3px; }
+.iv-opt .lbl { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 3px; }
+.iv-opt .good { color: #6fe8a4; } .iv-opt .bad { color: #ff9aa2; } .iv-opt .warn { color: #f8dc8a; }
+.iv-learn { margin-top: 12px; font-size: 14px; color: var(--muted); display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; }

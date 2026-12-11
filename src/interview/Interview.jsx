@@ -5,9 +5,13 @@ import { PATTERNS } from '../patterns/index.js';
 import { TOPICS } from '../aws/content/index.js';
 import { SEC_LESSONS } from '../security/content.js';
 import { ARCHS } from '../arch/content.js';
+import { SYSTEMS } from '../systems/content.js';
+import { LESSONS as JSP } from '../jsprep/content/index.js';
+import { LESSONS as SQL } from '../sql/lessons.js';
 import { ROLES, LEVELS, TIMELINES, CURRICULUM } from './plan.js';
 import Framework from './Framework.jsx';
 import Estimate from './Estimate.jsx';
+import Cheats from './Cheats.jsx';
 import { useNav } from '../nav/NavContext.jsx';
 import './interview.css';
 
@@ -24,23 +28,36 @@ const TITLES = {
   security: Object.fromEntries(SEC_LESSONS.map((l) => [l.id, l.title])),
   arch: Object.fromEntries(ARCHS.map((a) => [a.id, a.title || a.name])),
   cases: CASES,
-  interview: { framework: 'System-design interview framework', estimate: 'Back-of-envelope estimation toolkit' },
+  systems: Object.fromEntries(SYSTEMS.map((s) => [s.id, `${s.name}: ${s.topic}`])),
+  jsprep: Object.fromEntries(JSP.map((l) => [l.id, l.title])),
+  sql: Object.fromEntries(SQL.map((l) => [l.id, l.title])),
+  interview: { framework: 'System-design interview framework', estimate: 'Back-of-envelope estimation toolkit', cheats: 'Trade-off cheat sheets' },
 };
-const SECTION = { playbook: 'Playbook', patterns: 'Pattern', aws: 'AWS', security: 'Security', arch: 'Architecture', cases: 'Case study', interview: 'Interview toolkit' };
+const SECTION = { playbook: 'Playbook', patterns: 'Pattern', aws: 'AWS', security: 'Security', arch: 'Architecture', cases: 'Case study', systems: 'System design', jsprep: 'JS interview', sql: 'SQL Lab', interview: 'Interview toolkit' };
 const DONE_KEYS = { playbook: 'scalelab.playbook.done', aws: 'scalelab.aws.done', security: 'scalelab.security.done' };
 const PARAM = { playbook: 't', aws: 't', security: 't', patterns: 'p', arch: 'a' };
 
-function buildPlan(role, level, days) {
-  const stops = CURRICULUM.filter((c) => c[2] <= level && c[3].includes(role));
-  const lastDay = days - 1; // final day is review + mock
-  const study = stops;
+/* Pick the topics that fit the time budget. Topics at the target level come first, then one level below, then the rest;
+   the chosen set is returned in curriculum order so the schedule still builds from basics to advanced. */
+function selectStops(role, level, days, hours) {
+  const pool = CURRICULUM.filter((c) => c[2] <= level && c[3].includes(role));
+  const budget = Math.max(1, days - 1) * hours * 60;
+  const ranked = pool.map((c, i) => ({ c, i, d: level - c[2] })).sort((x, y) => (x.d === 0 ? -1 : y.d === 0 ? 1 : x.d - y.d) || x.i - y.i);
+  let used = 0; const keep = new Set();
+  for (const r of ranked) { if (used + r.c[4] > budget) continue; used += r.c[4]; keep.add(r.i); }
+  return pool.filter((_, i) => keep.has(i));
+}
+
+function buildPlan(role, level, days, hours) {
+  const study = selectStops(role, level, days, hours);
   const perDay = Array.from({ length: days }, () => []);
-  study.forEach((s, i) => { perDay[Math.min(lastDay - 1 >= 0 ? lastDay - 1 : 0, Math.floor((i * (days > 1 ? days - 1 : 1)) / study.length))].push(s); });
+  const studyDays = Math.max(1, days - 1);
+  study.forEach((s, i) => perDay[Math.min(studyDays - 1, Math.floor((i * studyDays) / study.length))].push(s));
   return perDay;
 }
 
 function tabFromUrl() {
-  try { const t = new URLSearchParams(location.search).get('t'); return ['plan', 'framework', 'estimate'].includes(t) ? t : 'plan'; } catch { return 'plan'; }
+  try { const t = new URLSearchParams(location.search).get('t'); return ['plan', 'framework', 'estimate', 'cheats'].includes(t) ? t : 'plan'; } catch { return 'plan'; }
 }
 
 export default function Interview() {
@@ -48,7 +65,7 @@ export default function Interview() {
   const onGo = (ep, _param, id) => (ep === 'cases' ? nav.go(id) : nav.go(ep, id));
   const [tab, setTab] = useState(tabFromUrl);
   const [cfg, setCfg] = useState(() => read());
-  const [draft, setDraft] = useState(() => read() || { role: 'b', level: 2, days: 28 });
+  const [draft, setDraft] = useState(() => read() || { role: 'b', level: 2, days: 28, hours: 2 });
   const [editing, setEditing] = useState(() => !read());
 
   const setTabUrl = (t) => {
@@ -57,7 +74,7 @@ export default function Interview() {
   };
   useEffect(() => { const x = new URLSearchParams(location.search).get('t'); if (x) document.getElementById('iv-top')?.scrollIntoView(); }, []);
 
-  const start = () => { const c = { ...draft, done: cfg && cfg.role === draft.role && cfg.level === draft.level && cfg.days === draft.days ? cfg.done : [] }; setCfg(c); write(c); setEditing(false); };
+  const start = () => { const c = { ...draft, done: cfg ? cfg.done : [] }; setCfg(c); write(c); setEditing(false); };
   const toggle = (key) => {
     const done = cfg.done.includes(key) ? cfg.done.filter((k) => k !== key) : [...cfg.done, key];
     const c = { ...cfg, done }; setCfg(c); write(c);
@@ -71,15 +88,16 @@ export default function Interview() {
         <p>A day-by-day study plan, the framework to structure every answer, and the numbers to do estimation on the spot.</p>
       </div>
       <div className="iv-tabs" role="tablist">
-        {[['plan', '🗓️ Study plan'], ['framework', '🧭 Answer framework'], ['estimate', '🧮 Estimation toolkit']].map(([id, label]) => (
+        {[['plan', '🗓️ Study plan'], ['framework', '🧭 Answer framework'], ['estimate', '🧮 Estimation toolkit'], ['cheats', '⚖️ Trade-off cheat sheets']].map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTabUrl(id)}>{label}</button>
         ))}
       </div>
       {tab === 'framework' && <Framework />}
       {tab === 'estimate' && <Estimate />}
+      {tab === 'cheats' && <Cheats onGo={onGo} />}
       {tab === 'plan' && (editing || !cfg
         ? <Setup draft={draft} setDraft={setDraft} onStart={start} canCancel={!!cfg} onCancel={() => setEditing(false)} />
-        : <Plan cfg={cfg} onToggle={toggle} onEdit={() => { setDraft({ role: cfg.role, level: cfg.level, days: cfg.days }); setEditing(true); }} onGo={onGo} setTab={setTabUrl} />)}
+        : <Plan cfg={cfg} onToggle={toggle} onEdit={() => { setDraft({ role: cfg.role, level: cfg.level, days: cfg.days, hours: cfg.hours || 2 }); setEditing(true); }} onGo={onGo} setTab={setTabUrl} />)}
     </section>
   );
 }
@@ -99,16 +117,21 @@ function Pick({ label, items, value, onChange, render }) {
   );
 }
 
+const HOURS = [{ id: 1, name: '1 h / day', blurb: 'Busy schedule' }, { id: 2, name: '2 h / day', blurb: 'Balanced' }, { id: 3, name: '3 h / day', blurb: 'Intensive' }, { id: 5, name: '5 h / day', blurb: 'Full-time prep' }];
+
 function Setup({ draft, setDraft, onStart, canCancel, onCancel }) {
-  const count = CURRICULUM.filter((c) => c[2] <= draft.level && c[3].includes(draft.role));
-  const hours = Math.round(count.reduce((a, c) => a + c[4], 0) / 60 * 10) / 10;
+  const total = CURRICULUM.filter((c) => c[2] <= draft.level && c[3].includes(draft.role));
+  const picked = selectStops(draft.role, draft.level, draft.days, draft.hours);
+  const hours = Math.round(picked.reduce((a, c) => a + c[4], 0) / 60 * 10) / 10;
+  const trimmed = total.length - picked.length;
   return (
     <motion.div className="iv-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <h3>Build my plan</h3>
       <Pick label="1. Role" items={ROLES} value={draft.role} onChange={(role) => setDraft({ ...draft, role })} render={(r) => <><span>{r.icon}</span><b>{r.name}</b><small>{r.blurb}</small></>} />
       <Pick label="2. Level you are interviewing for" items={LEVELS} value={draft.level} onChange={(level) => setDraft({ ...draft, level })} render={(l) => <><b>{l.name}</b><small>{l.blurb}</small></>} />
       <Pick label="3. Time until the interview" items={TIMELINES} value={draft.days} onChange={(days) => setDraft({ ...draft, days })} render={(t) => <><b>{t.name}</b><small>{t.blurb}</small></>} />
-      <p className="iv-sum">That is <b>{count.length} topics</b> (about <b>{hours} hours</b> of study) spread over <b>{draft.days} days</b>, ending with a review and mock-interview day.</p>
+      <Pick label="4. Study time per day" items={HOURS} value={draft.hours} onChange={(h) => setDraft({ ...draft, hours: h })} render={(t) => <><b>{t.name}</b><small>{t.blurb}</small></>} />
+      <p className="iv-sum">That is <b>{picked.length} topics</b> (about <b>{hours} hours</b>) over <b>{draft.days} days</b>, ending with a review and mock-interview day.{trimmed > 0 && <> {trimmed} lower-priority topics did not fit your time budget; the plan keeps the ones closest to your level first. Add study time or days to include them.</>}</p>
       <div className="iv-actions">
         <button className="btn primary" onClick={onStart}>Create my plan</button>
         {canCancel && <button className="btn" onClick={onCancel}>Cancel</button>}
@@ -118,7 +141,7 @@ function Setup({ draft, setDraft, onStart, canCancel, onCancel }) {
 }
 
 function Plan({ cfg, onToggle, onEdit, onGo, setTab }) {
-  const plan = useMemo(() => buildPlan(cfg.role, cfg.level, cfg.days), [cfg.role, cfg.level, cfg.days]);
+  const plan = useMemo(() => buildPlan(cfg.role, cfg.level, cfg.days, cfg.hours || 2), [cfg.role, cfg.level, cfg.days, cfg.hours]);
   const external = useMemo(() => Object.fromEntries(Object.entries(DONE_KEYS).map(([ep, k]) => [ep, readDone(k)])), []);
   const keyOf = (s) => `${s[0]}:${s[1]}`;
   const all = plan.flat();
@@ -153,6 +176,7 @@ function Plan({ cfg, onToggle, onEdit, onGo, setTab }) {
               {isLast ? (
                 <ul>
                   <li className="iv-note">Re-run the <button className="link" onClick={() => setTab('framework')}>answer framework</button> out loud on two case studies you have not memorised. Time yourself.</li>
+                  <li className="iv-note">Skim the <button className="link" onClick={() => setTab('cheats')}>trade-off cheat sheets</button> and rehearse each "say it like this" line aloud.</li>
                   <li className="iv-note">Redo the quizzes you got wrong, then pick one case study and explain it to a friend (or the wall) in 35 minutes.</li>
                   <li className="iv-note">Practise estimation with the <button className="link" onClick={() => setTab('estimate')}>calculator</button>: do three problems with no tool, then check yourself.</li>
                 </ul>
