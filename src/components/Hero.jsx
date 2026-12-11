@@ -18,7 +18,7 @@ export default function Hero({ onStart }) {
         ))}
       </h1>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
-        Crank up millions of users, then add servers, queues, caches and relays to keep Netflix streaming, WhatsApp messaging and PhonePe-style UPI payments flowing, sell every concert seat exactly once, or break Uber-, YouTube- and Instagram-style systems server by server —
+        Crank up millions of users, then add servers, queues, caches and relays to keep Netflix streaming, WhatsApp messaging and PhonePe-style UPI payments flowing, sell every concert seat exactly once, break Uber-, YouTube- and Instagram-style systems server by server, or sit on call through 10 famous outages —
         work through the 40-lesson Scaling Playbook, watch 10 architecture styles come alive, see why each AWS service exists, learn 32 design patterns, or tackle 20 Cyber Security essentials. Break things, watch the packets turn red, and fix them.
       </motion.p>
       <motion.div className="hero-cta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }}>
