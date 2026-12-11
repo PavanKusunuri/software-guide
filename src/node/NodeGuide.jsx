@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import Player from '../arch/engine.jsx';
 import { callstack, microtask, macrotask } from './scenes/loopScenes.jsx';
 import events from './scenes/events.jsx';
+import { modules, streams, workers, errors } from './scenes/core.jsx';
 import middleware from './scenes/middleware.jsx';
 import jwt from './scenes/jwt.jsx';
 import cors from './scenes/cors.jsx';
@@ -13,7 +14,7 @@ import '../arch/arch.css';
 import FlowLab from './flow/FlowLab.jsx';
 import './node.css';
 
-const SCENES = { callstack, microtask, macrotask, events, middleware, jwt, cors, microservices };
+const SCENES = { callstack, microtask, macrotask, events, modules, streams, workers, errors, middleware, jwt, cors, microservices };
 const bold = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
 const byId = (id) => TOPICS.find((t) => t.id === id);
 

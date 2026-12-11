@@ -2,6 +2,7 @@
 
 export const GROUPS = [
   { id: 'runtime', name: 'How Node runs your code', icon: '⚙️' },
+  { id: 'core', name: 'Core Node.js toolkit', icon: '🧰' },
   { id: 'web', name: 'Building a web server', icon: '🌐' },
   { id: 'arch', name: 'Architecture', icon: '🏗️' },
 ];
@@ -161,6 +162,196 @@ console.log('end');`,
     dos: ['Always add an \'error\' listener to emitters that can fail (streams, sockets, your own).', 'Remove listeners you no longer need (off) so objects can be garbage-collected.', 'Document your event names and payload shapes, just like function parameters.'],
     donts: ['Don’t add listeners inside a loop or per request on a long-lived emitter: you get the “MaxListenersExceededWarning” leak.', 'Don’t do slow synchronous work inside a listener. It blocks emit() and its caller.', 'Don’t use events when a plain function call or a promise is clearer.'],
     remember: ['on = subscribe, emit = announce', 'Sync, in registration order', 'Always handle \'error\'', 'Streams & servers are emitters'],
+  },
+
+  /* ------------------------------------------------------------ */
+  {
+    id: 'modules', group: 'core', icon: '📦', name: 'Modules: require, import & the cache', short: 'Modules', color: '#4cc9f0',
+    tagline: 'How Node splits code into files, finds them, and loads each one only once.',
+    analogy: 'A library with a lending desk. Each book (file) keeps its pages private. You ask the desk for a book by name; the first time it fetches it from the shelf, afterwards it hands you the same copy that is already out.',
+    plain: [
+      '**Every file is a module** with its own scope. Variables are private unless you put them on module.exports (CommonJS) or use export (ESM).',
+      '**require(name) resolves in order:** built-in modules (fs, path…), then relative paths (./x, ../x), then node_modules folders going up the tree.',
+      '**Modules run once and are cached** in require.cache. Every later require returns the same object, so a module is effectively a singleton (handy for a DB connection).',
+      '**Circular requires** give the second file an incomplete exports object. Avoid them by extracting shared code or requiring inside the function.',
+      '**CommonJS vs ESM:** require is synchronous and dynamic. import is static (analysed before running), supports top-level await and tree shaking. Set "type": "module" in package.json to use ESM in .js files.',
+      '**Use the node: prefix** for built-ins (import fs from "node:fs") to make it obvious they are not npm packages.',
+    ],
+    code: {
+      title: 'Same module, two syntaxes',
+      src: `// math.cjs  (CommonJS)
+const add = (a, b) => a + b;
+module.exports = { add };
+
+// main.cjs
+const { add } = require('./math.cjs');
+console.log(add(2, 3));
+
+// math.mjs  (ES module)
+export const add = (a, b) => a + b;
+
+// main.mjs
+import { add } from './math.mjs';
+console.log(add(2, 3));`,
+      out: ['5', '5'],
+      note: 'Both print 5. In ESM there is no __dirname; use import.meta.url instead.',
+    },
+    predict: {
+      q: 'counter.js does `let n = 0; module.exports = () => ++n;`. Two different files each call `require("./counter")()` once. What do they get?',
+      src: `// counter.js
+let n = 0;
+module.exports = () => ++n;
+
+// a.js
+console.log(require('./counter')());
+// b.js (loaded after a.js in the same process)
+console.log(require('./counter')());`,
+      answer: ['1', '2'],
+      why: 'counter.js ran only once and was cached, so both files share the same n. The second call continues from 1. This is why modules behave like singletons.',
+    },
+    dos: ['Keep one responsibility per module and export a small, clear API.', 'Use the node: prefix for built-ins.', 'Share long-lived things (db pool, config) by exporting one instance from a module.', 'Pick one module system per package and stick to it.'],
+    donts: ['Don’t create circular dependencies; extract the shared part instead.', 'Don’t mutate require.cache in app code.', 'Don’t mix assumptions: __dirname and require don’t exist in ESM by default.', 'Don’t require inside hot loops. Load at the top unless you need lazy loading.'],
+    remember: ['One file = one scope', 'Run once, cached', 'Resolve: built-in → path → node_modules', 'ESM is static, CJS is dynamic'],
+  },
+
+  /* ------------------------------------------------------------ */
+  {
+    id: 'streams', group: 'core', icon: '🌊', name: 'Streams, Buffers & Backpressure', short: 'Streams', color: '#3ddc84',
+    tagline: 'Process big data a chunk at a time instead of loading it all into memory.',
+    analogy: 'Water through a pipe versus carrying a whole lake in a bucket. You only ever hold the water that is in the pipe right now. If the sink is slow, you close the tap a little (backpressure).',
+    plain: [
+      '**Four kinds:** Readable (source), Writable (destination), Duplex (both, like a socket) and Transform (changes data on the way, like gzip).',
+      '**Chunks, not files.** Data arrives in pieces (64 KB for fs streams), so memory use stays small even for multi-GB files.',
+      '**pipe / pipeline connect them.** Prefer stream.pipeline(): it forwards errors and destroys every stream when one fails, which pipe() does not.',
+      '**Backpressure:** write() returns false when the writable’s buffer (highWaterMark) is full. The source must pause until “drain”. pipe/pipeline handle this automatically.',
+      '**Buffers are raw bytes** (Buffer.from, buf.toString). Streams emit Buffers unless you call setEncoding.',
+      '**Streams are EventEmitters:** data, end, error, finish, drain. Remember to handle “error”.',
+    ],
+    code: {
+      title: 'Compress a huge file without loading it',
+      src: `const fs = require('node:fs');
+const zlib = require('node:zlib');
+const { pipeline } = require('node:stream/promises');
+
+await pipeline(
+  fs.createReadStream('big.log'),
+  zlib.createGzip(),
+  fs.createWriteStream('big.log.gz'),
+);
+console.log('done');`,
+      out: ['done'],
+      note: 'A 5 GB log compresses using roughly the same small amount of memory as a 5 MB one. Serving a file in an HTTP response works the same way: createReadStream(file).pipe(res).',
+    },
+    predict: {
+      q: 'You loop over a million rows calling `writable.write(row)` and ignore its return value, while the destination is slow. What happens to memory?',
+      src: `for (const row of rows) {
+  out.write(row);   // return value ignored
+}`,
+      answer: ['write() returns false', 'data piles up in memory', 'memory grows until crash'],
+      why: 'Each write is accepted and buffered even after the highWaterMark is reached, so the process keeps queuing data faster than the destination drains it. Respect the return value (wait for “drain”), or use pipeline / for await…of with stream.Readable.',
+    },
+    dos: ['Use streams for files, uploads, downloads, logs, CSV/JSON lines and proxying.', 'Use stream.pipeline (or stream/promises) so errors are handled and resources are closed.', 'Respect backpressure: if write() is false, wait for “drain”.', 'Use for await (const chunk of readable) for readable code.'],
+    donts: ['Don’t fs.readFile big files inside request handlers.', 'Don’t forget error handlers on every stream.', 'Don’t ignore write()’s return value.', 'Don’t concatenate chunks into one string/Buffer if you only need to forward them.'],
+    remember: ['Chunks, not whole files', 'pipeline > pipe', 'write() false = pause', 'Buffer = bytes'],
+  },
+
+  /* ------------------------------------------------------------ */
+  {
+    id: 'workers', group: 'core', icon: '🧵', name: 'Worker Threads, Cluster & Child Processes', short: 'Threads & Cluster', color: '#b57bff',
+    tagline: 'How to use more than one CPU core without freezing the event loop.',
+    analogy: 'A restaurant with one chef at the pass. If he spends ten minutes carving one huge roast, every other order waits. Fix: a prep cook for heavy jobs (worker thread), or open more kitchens, one per stove (cluster).',
+    plain: [
+      '**Async I/O is not the problem.** Waiting on a DB or network does not block the loop. CPU work (hashing, image resize, big JSON, loops) does.',
+      '**worker_threads** run JS in a separate thread with its own V8 and event loop. Communicate with postMessage; share memory only through SharedArrayBuffer.',
+      '**cluster** forks full Node processes (one per core) that share a server port. Great for throughput and resilience, but no shared memory between workers.',
+      '**child_process** (spawn, execFile, fork) runs another program or script and talks over pipes/IPC: ffmpeg, git, Python…',
+      '**A worker pool** (e.g. piscina) is better than creating a thread per request; starting one has a cost.',
+      '**In containers/Kubernetes** you usually run one process per container and scale containers instead of using cluster.',
+    ],
+    code: {
+      title: 'Offload CPU work to a worker thread',
+      src: `// main.js
+const { Worker } = require('node:worker_threads');
+function hash(data) {
+  return new Promise((resolve, reject) => {
+    const w = new Worker('./hash-worker.js', { workerData: data });
+    w.once('message', resolve);
+    w.once('error', reject);
+  });
+}
+console.log(await hash('hello'));
+
+// hash-worker.js
+const { parentPort, workerData } = require('node:worker_threads');
+parentPort.postMessage(heavyHash(workerData));`,
+      out: ['2cf24dba5fb0a30e…'],
+      note: 'While the worker computes, the main thread keeps answering other requests. Wrap it in a pool in real apps.',
+    },
+    predict: {
+      q: 'A route runs `for (let i = 0; i < 5e9; i++) {}` inside the handler. A health-check request arrives one second later. When is it answered?',
+      src: `app.get('/slow', (req, res) => {
+  for (let i = 0; i < 5e9; i++) {}
+  res.send('done');
+});
+app.get('/health', (req, res) => res.send('ok'));`,
+      answer: ['/slow loop finishes', '/slow replied', '/health answered'],
+      why: 'The loop holds the call stack, so the event loop cannot take /health from the queue. It is answered only after /slow finishes, and your load balancer may already have marked the server dead. Move the loop to a worker thread.',
+    },
+    dos: ['Measure first: confirm the loop is blocked (event-loop lag, profiler).', 'Reuse workers with a pool.', 'Use cluster, PM2 or multiple containers to use every core.', 'Handle worker “error” and “exit” events.'],
+    donts: ['Don’t use worker threads for I/O waits; async already handles that.', 'Don’t keep session data in a cluster worker’s memory (other workers can’t see it). Use Redis or a DB.', 'Don’t spawn a thread/process per request.', 'Don’t run sync APIs (execSync, readFileSync, crypto.pbkdf2Sync) in handlers.'],
+    remember: ['CPU work blocks the loop', 'Worker thread = offload', 'Cluster = one process per core', 'Pool, don’t spawn per request'],
+  },
+
+  /* ------------------------------------------------------------ */
+  {
+    id: 'errors', group: 'core', icon: '🛟', name: 'Error Handling & Graceful Shutdown', short: 'Errors & Shutdown', color: '#ff4d5e',
+    tagline: 'Catch what you can, crash cleanly when you can’t, and always close the door politely.',
+    analogy: 'A fire drill. Small spills get mopped up on the spot (try/catch). A real fire means everyone leaves in an orderly way (graceful shutdown), and the building manager (PM2, Docker) reopens with a fresh floor.',
+    plain: [
+      '**Operational errors** (bad input, DB down, timeouts) are expected: handle them and return a proper response. **Programmer errors** (undefined is not a function) are bugs: fix them.',
+      '**Sync code:** try / catch. **Callbacks:** the error-first style, cb(err, data). **Promises:** .catch() or await in try / catch. A throw inside a callback is NOT caught by an outer try.',
+      '**Throw Error objects** (or subclasses with a code/status), never plain strings, so you keep a stack trace.',
+      '**Express:** a middleware with four arguments (err, req, res, next) is the central error handler. In Express 4 forward async errors with next(err).',
+      '**unhandledRejection / uncaughtException** are last-resort hooks: log, then exit. The process may be in a bad state.',
+      '**Graceful shutdown:** on SIGTERM / SIGINT, stop accepting connections, finish in-flight work, close DB and queues, then exit. Add a timeout.',
+    ],
+    code: {
+      title: 'Central handler + graceful shutdown',
+      src: `app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.message });
+});
+
+const server = app.listen(3000);
+
+process.on('unhandledRejection', (e) => { console.error(e); process.exit(1); });
+
+function shutdown(signal) {
+  console.log(signal + ' received');
+  server.close(async () => {
+    await db.end();
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT',  () => shutdown('SIGINT'));`,
+      out: ['SIGTERM received'],
+      note: 'server.close() stops new connections but lets active requests finish. The unref()’d timer is the safety net.',
+    },
+    predict: {
+      q: 'Does the catch block run? Say yes or no, then reveal.',
+      src: `try {
+  setTimeout(() => { throw new Error('late'); }, 0);
+} catch (e) {
+  console.log('caught');
+}`,
+      answer: ['catch does NOT run', 'error is uncaught', 'process crashes'],
+      why: 'The callback runs later from the event loop on a fresh call stack, after the try block has already finished. Handle errors inside the callback, or wrap the async work in a promise and await it inside try / catch.',
+    },
+    dos: ['Create a central error handler and use error classes with status codes.', 'Always attach .catch or await inside try/catch to promises.', 'Log with context (request id, stack).', 'Handle SIGTERM so deploys don’t drop requests; set a shutdown timeout.'],
+    donts: ['Don’t swallow errors with an empty catch.', 'Don’t keep running after uncaughtException; exit and restart.', 'Don’t leak stack traces or internals to API clients.', 'Don’t throw strings or plain objects.'],
+    remember: ['Operational vs programmer errors', 'try/catch can’t see the future', 'Log, then exit', 'SIGTERM → drain → exit'],
   },
 
   /* ------------------------------------------------------------ */
