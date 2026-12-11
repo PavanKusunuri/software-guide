@@ -22,8 +22,11 @@ export const SECTIONS = {
 
 import XA from './extra/playbookA.js';
 import XB from './extra/playbookB.js';
+import XSJ from './extra/secJs.js';
+import XDL from './extra/designLld.js';
+import XCS from './extra/csEtc.js';
 
-const EXTRA = { playbook: { ...XA, ...XB } };
+const EXTRA = { playbook: { ...XA, ...XB }, ...XSJ, ...XDL, ...XCS };
 /* Deterministic shuffle so correct answers are not always in the same slot, and keys stay stable. */
 const seeded = (str) => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; }; };
 function extraMcq(ep, l) {
