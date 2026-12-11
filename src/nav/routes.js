@@ -1,6 +1,7 @@
 /* Single source of truth for sections, menu groups and URL handling. */
 
 export const SECTIONS = {
+  lld: { id: 'lld', icon: '⌨️', name: 'Machine Coding', short: 'Machine Coding', param: 'k', blurb: 'Twenty-one low-level design problems with runnable code and tests in the browser: OOD, patterns, data structures, async concurrency and SOLID refactors.' },
   problems: { id: 'problems', icon: '🧩', name: 'Design Problems', short: 'Design Problems', param: 'q', blurb: 'Twenty-two classic system-design interview problems, each solved step by step with estimates, diagrams, deep dives and follow-ups.' },
   interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
   playbook: { id: 'playbook', icon: '📘', name: 'Scaling Playbook', short: 'Playbook', param: 't', blurb: 'Scale, data, reliability and architecture lessons with a live simulator each.' },
@@ -36,7 +37,7 @@ export const GROUPS = [
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
-    { heading: 'Learn', items: ['js', 'jses', 'jsprep', 'sql', 'patterns', 'node'] },
+    { heading: 'Learn', items: ['lld', 'js', 'jses', 'jsprep', 'sql', 'patterns', 'node'] },
   ] },
   { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [
     { heading: 'Learn', items: ['gitcicd', 'aws', 'security'] },
