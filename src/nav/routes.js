@@ -1,6 +1,11 @@
 /* Single source of truth for sections, menu groups and URL handling. */
 
 export const SECTIONS = {
+  behavioral: { id: 'behavioral', icon: '🗣️', name: 'Behavioural Interviews', short: 'Behavioural', param: 't', blurb: 'STAR, a story bank you can write in, conflict, failure, leadership, company values and questions to ask.' },
+  cs: { id: 'cs', icon: '🧠', name: 'Core CS & APIs', short: 'Core CS', param: 'c', blurb: 'Operating systems, networking, database internals, concurrency and API design: the fundamentals interviewers still ask.' },
+  frontend: { id: 'frontend', icon: '🖥️', name: 'Frontend Interviews', short: 'Frontend', param: 'f', blurb: 'Frontend system design, rendering, React, state, performance, accessibility, security and offline.' },
+  career: { id: 'career', icon: '🎯', name: 'Career & Offers', short: 'Career', param: 't', blurb: 'Resume deep dives, the interview loop, negotiation and a study strategy that works.' },
+  foundations: { id: 'foundations', icon: '🧱', name: 'Data & Infra Foundations', short: 'Foundations', param: 't', blurb: 'Bloom filters, sketches, batch vs stream, object storage, containers, ACID vs BASE and consensus.' },
   lld: { id: 'lld', icon: '⌨️', name: 'Machine Coding', short: 'Machine Coding', param: 'k', blurb: 'Twenty-one low-level design problems with runnable code and tests in the browser: OOD, patterns, data structures, async concurrency and SOLID refactors.' },
   problems: { id: 'problems', icon: '🧩', name: 'Design Problems', short: 'Design Problems', param: 'q', blurb: 'Twenty-two classic system-design interview problems, each solved step by step with estimates, diagrams, deep dives and follow-ups.' },
   interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
@@ -30,14 +35,14 @@ export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'y
 /* Mega-menu structure. Every section appears exactly once. */
 export const GROUPS = [
   { id: 'interview', label: 'Interview Prep', icon: '🧭', blurb: 'Plan your prep and structure every answer.', columns: [
-    { heading: 'Prepare', items: ['interview'] },
+    { heading: 'Prepare', items: ['interview', 'behavioral', 'career'] },
   ] },
   { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
-    { heading: 'Learn', items: ['problems', 'playbook', 'arch', 'systems'] },
+    { heading: 'Learn', items: ['problems', 'playbook', 'foundations', 'arch', 'systems'] },
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
-    { heading: 'Learn', items: ['lld', 'js', 'jses', 'jsprep', 'sql', 'patterns', 'node'] },
+    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jses', 'jsprep', 'sql', 'patterns', 'node'] },
   ] },
   { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [
     { heading: 'Learn', items: ['gitcicd', 'aws', 'security'] },

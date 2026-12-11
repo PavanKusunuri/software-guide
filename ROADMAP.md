@@ -73,25 +73,25 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 
 - [x] **3.1 Low-Level Design / machine coding.** 12–15 problems with class diagram, runnable code and tests, linked to existing patterns: parking lot, elevator, LRU cache, Splitwise, vending machine, tic-tac-toe, BookMyShow LLD, rate limiter code, logger, file system, chess, ATM.
 - [x] **3.2 SOLID and OOP fundamentals** with before/after refactors.
-- [ ] **3.3 Behavioral and leadership.** STAR method, story-bank builder, Amazon-style principles, conflict, failure, ambiguity, prompts with sample strong answers.
-- [ ] **3.4 Core CS fundamentals.** OS (processes, threads, memory, scheduling, deadlocks), networking (TCP, TLS, HTTP/1.1–3, DNS, what happens when you type a URL), DBMS internals.
-- [~] **3.5 SQL and transactions.** (exists on main: SQL Lab, Playbook `acid`, `isolation-levels`, `mvcc`, `locking`; remaining: interview question set) Joins, window functions, indexing puzzles, ACID, isolation levels with animated anomalies (dirty read, phantom, write skew).
-- [~] **3.6 Concurrency.** (Playbook `race-conditions`, `deadlocks`, `thread-pooling` exist; remaining: producer-consumer, async interview set) Races, locks, async, thread pools, producer-consumer, with interactive demos.
-- [~] **3.7 API design.** (Playbook `api-design` exists; remaining: interview set) Resource modelling, versioning, pagination, idempotency, error shapes, auth.
-- [~] **3.8 Frontend system design and JS/React interview prep.** (JS Interviews section exists on main; remaining: frontend system design, React)
-- [ ] **3.9 Resume and project deep-dive guide.** Plus offer, negotiation and process.
+- [x] **3.3 Behavioral and leadership.** STAR method, story-bank builder, Amazon-style principles, conflict, failure, ambiguity, prompts with sample strong answers. Shipped as `Behavioural Interviews` (`src/lessons/`, 8 lessons incl. a localStorage story bank).
+- [x] **3.4 Core CS fundamentals.** OS (processes, threads, memory, scheduling, deadlocks), networking (TCP, TLS, HTTP/1.1–3, DNS, what happens when you type a URL), DBMS internals. Shipped as `Core CS & APIs` (25 lessons: OS 5, networking 7, DB internals 6, concurrency 4, API design 3).
+- [x] **3.5 SQL and transactions.** (exists on main: SQL Lab, Playbook `acid`, `isolation-levels`, `mvcc`, `locking`; remaining: interview question set) Joins, window functions, indexing puzzles, ACID, isolation levels with animated anomalies (dirty read, phantom, write skew). Interview-level DB internals added in Core CS (`btree-index`, `transactions-acid`, `query-planning`, `normalisation`, `replication-consistency`). Window-function drills remain in SQL Lab on main.
+- [x] **3.6 Concurrency.** (Playbook `race-conditions`, `deadlocks`, `thread-pooling` exist; remaining: producer-consumer, async interview set) Races, locks, async, thread pools, producer-consumer, with interactive demos. Added races, locks/memory model, distributed locks, async resilience (Core CS) and 3 runnable async problems (Machine Coding).
+- [x] **3.7 API design.** (Playbook `api-design` exists; remaining: interview set) Resource modelling, versioning, pagination, idempotency, error shapes, auth. Added REST checklist, idempotency/auth/rate limits and pagination/caching lessons (Core CS, API group).
+- [x] **3.8 Frontend system design and JS/React interview prep.** (JS Interviews section exists on main; remaining: frontend system design, React) Shipped as `Frontend Interviews` (9 lessons: RADIO framework, rendering pipeline, React, state, performance, news-feed UI, a11y, security, offline).
+- [x] **3.9 Resume and project deep-dive guide.** Plus offer, negotiation and process. Shipped as `Career & Offers` (resume/project deep dive, interview loop, negotiation, study strategy).
 
 ## Phase 4: Missing system-design foundations
 
-- [x] Transactions, ACID, isolation levels (exists on main); [ ] ACID vs BASE comparison page
-- [ ] Storage engines: LSM tree vs B-tree
+- [x] Transactions, ACID, isolation levels (exists on main); [x] ACID vs BASE comparison page (`foundations`)
+- [x] Storage engines: LSM tree vs B-tree (`cs`: `lsm-vs-btree`)
 - [x] Consensus: Raft, 2PC, saga (exist on main)
 - [x] CRDTs and clocks (exist on main: `crdt-offline`, `clocks`)
-- [ ] Probabilistic structures: HyperLogLog, count-min sketch
-- [~] Batch vs stream processing (`data-lakes`, `kafka-internals` exist)
-- [~] Object storage and time-series databases (`time-series` exists; object storage via AWS S3 only)
+- [x] Probabilistic structures: Bloom filter calculator, count-min sketch demo, HyperLogLog (`foundations`)
+- [x] Batch vs stream processing (`foundations`: `batch-vs-stream`)
+- [x] Object storage and time-series databases (`foundations`: `object-storage`; `time-series` exists)
 - [x] Geospatial indexing (`geospatial` exists on main)
-- [~] Forward vs reverse proxy; Docker and Kubernetes basics (`kubernetes-internals` exists)
+- [x] Forward vs reverse proxy (`cs`: `load-balancing-l4-l7`); Docker and Kubernetes basics (`foundations`: `containers-k8s`)
 
 ## Phase 5: Active-recall practice engine (the biggest differentiator)
 
@@ -148,3 +148,5 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 | 2026-12-11 | 1.1b: curriculum now 164 topics (Playbook 41-98, System Designs, JS Interviews, SQL Lab folded into `plan.js`); added a "study time per day" picker (1/2/3/5 h) so plans fit the budget, prioritising topics at the target level. 1.4: new **Trade-off cheat sheets** tab with 11 sheets (SQL vs NoSQL, which DB for which job, Kafka/RabbitMQ/SQS, Redis vs Memcached, caching strategies, REST/GraphQL/gRPC, real-time options, load balancing, replication, sharding, monolith/microservices/serverless), each with pick/avoid/watch-out cards, a "say it like this" line and lesson links. Build + Playwright checked at 1280 and 390 px. Known gap: frontend track is thin at Senior+ (about 15 h); needs React/frontend system-design content (3.8). | 1.5 follow-up questions per lesson, then Phase 2 walkthroughs (URL shortener, rate limiter first). |
 | 2026-12-11 | Phase 2 done: new **Design Problems** section (`src/problems/`) with 22 full walkthroughs (requirements, estimates, API, data model, step-through architecture diagram with request flows, deep dives, failure modes, trade-offs, scaling evolution, 3-minute answer, follow-ups, quiz, plus `canvas` grading data for item 5.7). Registered in nav, search and home. Verified all 22 render at 1280 and 390 px. | Phase 3: LLD engine (3.1, 3.2), then 3.3-3.9, Phase 4, Phase 5, Phase 6. |
 | 2026-12-11 | Phase 3.1 + 3.2 done: new **Machine Coding** section (`src/lld/`, param `k`, in the Code menu group) with 21 problems: 6 OOD (parking lot, elevator, tic-tac-toe, chess, seat booking, Splitwise), 3 patterns (vending machine, ATM, logger), 4 libraries (LRU cache, rate limiter, file system, pub/sub), 3 async concurrency (bounded queue, concurrency limiter, mutex/semaphore) and 5 SOLID before/after refactors. Each has requirements, questions to ask, class cards, decisions, runnable solution plus tests in an in-browser Web Worker sandbox (editable, with timeout), follow-ups, mistakes and a quiz. All 21 solutions pass their tests in Node and in the browser (Playwright, 1280 and 390 px, no console errors or overflow). | 3.3 behavioral, 3.4 core CS, 3.5-3.9, then Phases 4-6. |
+| 2026-12-11 | Phases 3.3-3.9 and Phase 4 done: shared data-driven `src/lessons/` engine (`LessonSection`, widgets) and five new sections: **Behavioural Interviews** (8), **Core CS & APIs** (25), **Frontend Interviews** (9), **Career & Offers** (4), **Data & Infra Foundations** (7). Interactive widgets: story bank (saved in browser), Bloom-filter sizing calculator, count-min sketch demo. All 53 lessons verified at 1280 and 390 px (no console errors, no overflow); fixed a mobile grid overflow in the shared Shell. Registered in nav, search and home. | 1.5 follow-ups for the Playbook, then Phase 5 (practice hub) and Phase 6 (SEO, PWA, trust). |
+| 2026-12-11 | Study-plan curriculum extended to 243 stops: Design Problems, Machine Coding, Behavioural, Core CS, Frontend, Career and Foundations are now scheduled in generated plans (all ids validated; verified plan -> lesson navigation). | 1.5 follow-ups for the Playbook, then Phase 5 and 6. |

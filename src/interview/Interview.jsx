@@ -20,6 +20,10 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'
 const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
 const readDone = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
 
+import { PROBLEMS as DESIGN_PROBLEMS } from '../problems/content.js';
+import { PROBLEMS as LLD_PROBLEMS } from '../lld/content.js';
+import { DEFS as LESSON_DEFS } from '../lessons/defs.js';
+
 const CASES = { netflix: 'Netflix', whatsapp: 'WhatsApp', phonepe: 'PhonePe', booking: 'Ticket Booking', uber: 'Uber', youtube: 'YouTube', instagram: 'Instagram' };
 const TITLES = {
   playbook: Object.fromEntries(LESSONS.map((l) => [l.id, l.title])),
@@ -31,9 +35,12 @@ const TITLES = {
   systems: Object.fromEntries(SYSTEMS.map((s) => [s.id, `${s.name}: ${s.topic}`])),
   jsprep: Object.fromEntries(JSP.map((l) => [l.id, l.title])),
   sql: Object.fromEntries(SQL.map((l) => [l.id, l.title])),
+  problems: Object.fromEntries(DESIGN_PROBLEMS.map((l) => [l.id, l.title])),
+  lld: Object.fromEntries(LLD_PROBLEMS.map((l) => [l.id, l.title])),
+  ...Object.fromEntries(Object.values(LESSON_DEFS).map((d) => [d.id, Object.fromEntries(d.lessons.map((l) => [l.id, l.title]))])),
   interview: { framework: 'System-design interview framework', estimate: 'Back-of-envelope estimation toolkit', cheats: 'Trade-off cheat sheets' },
 };
-const SECTION = { playbook: 'Playbook', patterns: 'Pattern', aws: 'AWS', security: 'Security', arch: 'Architecture', cases: 'Case study', systems: 'System design', jsprep: 'JS interview', sql: 'SQL Lab', interview: 'Interview toolkit' };
+const SECTION = { playbook: 'Playbook', patterns: 'Pattern', aws: 'AWS', security: 'Security', arch: 'Architecture', cases: 'Case study', systems: 'System design', jsprep: 'JS interview', sql: 'SQL Lab', interview: 'Interview toolkit', problems: 'Design problem', lld: 'Machine coding', behavioral: 'Behavioural', cs: 'Core CS', frontend: 'Frontend', career: 'Career', foundations: 'Foundations' };
 const DONE_KEYS = { playbook: 'scalelab.playbook.done', aws: 'scalelab.aws.done', security: 'scalelab.security.done' };
 const PARAM = { playbook: 't', aws: 't', security: 't', patterns: 'p', arch: 'a' };
 

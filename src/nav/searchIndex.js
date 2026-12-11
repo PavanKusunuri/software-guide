@@ -10,6 +10,7 @@ import { CORE as JS_CORE, ES as JS_ES } from '../js/content/index.js';
 import { LESSONS as JSP_LESSONS, JCATS as JSP_CATS } from '../jsprep/content/index.js';
 import { PROBLEMS } from '../problems/content.js';
 import { PROBLEMS as LLD } from '../lld/content.js';
+import { DEFS as LDEFS } from '../lessons/defs.js';
 import { SECTIONS, CASE_IDS } from './routes.js';
 
 const kw = (...parts) => parts.flat().filter(Boolean).join(' ').toLowerCase();
@@ -29,6 +30,7 @@ JS_ES.forEach((t) => add('jses', t.id, t.title, t.tagline, t.icon, [nice(t.id), 
 JSP_LESSONS.forEach((t) => add('jsprep', t.id, t.title, t.tagline, t.icon, [nice(t.id), JSP_CATS[t.cat]?.label, t.ask], `JS interviews · ${String(t.n).padStart(2, '0')}`));
 ARCHS.forEach((a) => add('arch', a.id, a.name, a.tagline, a.icon, [a.short, nice(a.id)], 'Architecture'));
 SYSTEMS.forEach((s) => add('systems', s.id, `${s.name}: ${s.topic}`, s.tagline, s.icon, [s.short, s.name, s.topic, nice(s.id)], 'System design'));
+Object.values(LDEFS).forEach((d) => d.lessons.forEach((l, i) => add(d.id, l.id, l.title, l.tagline, l.icon, [l.intro, l.terms?.map((t) => t[0])], `${SECTIONS[d.id].short} · ${String(i + 1).padStart(2, '0')}`)));
 LLD.forEach((p) => add('lld', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Machine coding · ${String(p.n).padStart(2, '0')}`));
 PROBLEMS.forEach((p) => add('problems', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Design problem · ${String(p.n).padStart(2, '0')}`));
 CASE_IDS.forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['case study'], 'Case study'));
@@ -42,6 +44,7 @@ export const COUNTS = {
   systems: SYSTEMS.length,
   problems: PROBLEMS.length,
   lld: LLD.length,
+  ...Object.fromEntries(Object.values(LDEFS).map((d) => [d.id, d.lessons.length])),
   patterns: PATTERNS.length,
   node: NODE_TOPICS.length,
   js: JS_CORE.length,
@@ -61,6 +64,11 @@ export const COUNT_LABEL = {
   systems: `${COUNTS.systems} systems`,
   problems: `${COUNTS.problems} problems`,
   lld: `${COUNTS.lld} coding problems`,
+  behavioral: `${COUNTS.behavioral} lessons`,
+  cs: `${COUNTS.cs} lessons`,
+  frontend: `${COUNTS.frontend} lessons`,
+  career: `${COUNTS.career} lessons`,
+  foundations: `${COUNTS.foundations} lessons`,
   patterns: `${COUNTS.patterns} patterns`,
   node: `${COUNTS.node} lessons`,
   js: `${COUNTS.js} lessons`,
