@@ -287,6 +287,7 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .ep-icon { font-size: 20px; line-height: 1.2; }
   .ep-text b { font-size: 12px; line-height: 1.25; }
   .ep-text small { display: none; }
+  .episode:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
   .subnav { padding-left: 8px; padding-right: 8px; gap: 6px; }
   .subnav button { padding: 6px 12px; }
   .subnav button small { display: none; }

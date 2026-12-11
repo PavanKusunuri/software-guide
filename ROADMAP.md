@@ -31,9 +31,9 @@ Strength: animated, interactive explanation. Weakness: it teaches understanding 
 
 ## Phase 1: Interview front door and toolkit (quick wins, reuses existing content)
 
-- [ ] **1.1 Interview Mode landing.** New menu section. Visitor picks role (backend / frontend / full-stack / data), level (SDE-1 / SDE-2 / Senior / Staff) and timeline (1 week / 4 weeks / 8 weeks). Output is a day-by-day plan linking to existing lessons, with per-day checkboxes. Persist choice and progress in localStorage.
-- [ ] **1.2 System-design interview framework page.** Requirements, estimation, API, data model, high-level design, deep dive, trade-offs. Time budget per step, list of clarifying questions, what interviewers score, common mistakes.
-- [ ] **1.3 Back-of-envelope toolkit.** Latency numbers table, powers of two, interactive QPS / storage / bandwidth / server-count calculator, worked examples.
+- [x] **1.1 Interview Mode landing.** (done: `src/interview/`, curriculum in `plan.js`) New menu section. Visitor picks role (backend / frontend / full-stack / data), level (SDE-1 / SDE-2 / Senior / Staff) and timeline (1 week / 4 weeks / 8 weeks). Output is a day-by-day plan linking to existing lessons, with per-day checkboxes. Persist choice and progress in localStorage.
+- [x] **1.2 System-design interview framework page.** Requirements, estimation, API, data model, high-level design, deep dive, trade-offs. Time budget per step, list of clarifying questions, what interviewers score, common mistakes.
+- [x] **1.3 Back-of-envelope toolkit.** Latency numbers table, powers of two, interactive QPS / storage / bandwidth / server-count calculator, worked examples.
 - [ ] **1.4 Trade-off cheat sheets.** SQL vs NoSQL, Kafka vs RabbitMQ vs SQS, Redis vs Memcached, REST vs GraphQL vs gRPC, "which database for which job", polling vs long-poll vs SSE vs WebSocket.
 - [ ] **1.5 Wire a "likely follow-up questions" block into every existing lesson** (start with the Playbook): 3–5 follow-ups plus a one-line strong-answer hint.
 
@@ -137,3 +137,4 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 | Date | Done | Next |
 |---|---|---|
 | 2026-12-11 | Analysis completed and this roadmap created. No code changed. | Start Phase 1: items 1.1, 1.2, 1.3. |
+| 2026-12-11 | Phase 1 items 1.1-1.3 shipped: new `Interview Prep` section (`src/interview/`) with study-plan builder (role x level x timeline, 80-stop curriculum in `plan.js`, per-stop checkboxes, deep links into lessons), 7-step answer framework with pacing timer and self-scorecard, and estimation toolkit (capacity calculator with 5 presets, latency table, powers of two, nines, rules of thumb). It is now the default landing section. Verified with `npm run build` and a Playwright pass at 1280 and 390 px (no console errors, no overflow). | 1.4 trade-off cheat sheets, then 1.5 follow-up questions per lesson; then Phase 2 (URL shortener, rate limiter, news feed). |
