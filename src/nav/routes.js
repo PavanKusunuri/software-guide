@@ -1,6 +1,7 @@
 /* Single source of truth for sections, menu groups and URL handling. */
 
 export const SECTIONS = {
+  problems: { id: 'problems', icon: '🧩', name: 'Design Problems', short: 'Design Problems', param: 'q', blurb: 'Twenty-two classic system-design interview problems, each solved step by step with estimates, diagrams, deep dives and follow-ups.' },
   interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
   playbook: { id: 'playbook', icon: '📘', name: 'Scaling Playbook', short: 'Playbook', param: 't', blurb: 'Scale, data, reliability and architecture lessons with a live simulator each.' },
   arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
@@ -31,7 +32,7 @@ export const GROUPS = [
     { heading: 'Prepare', items: ['interview'] },
   ] },
   { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
-    { heading: 'Learn', items: ['playbook', 'arch', 'systems'] },
+    { heading: 'Learn', items: ['problems', 'playbook', 'arch', 'systems'] },
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [

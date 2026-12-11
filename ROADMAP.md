@@ -46,28 +46,28 @@ Strength: animated, interactive explanation. Weakness: it teaches understanding 
 
 Target 15–20. Each needs requirements, estimates, API, schema, high-level diagram, deep dives, failure modes, trade-offs and an "interview answer" summary.
 
-- [ ] URL shortener
-- [~] Rate limiter (Playbook `rate-limiting`, `rate-limit-algos` exist; needs full walkthrough + code)
-- [~] News feed / Twitter timeline (exists on main: System Designs `twitter`, Playbook `feed-fanout`; needs interview framing)
-- [~] Notification system (Playbook `notifications` exists; needs full walkthrough)
-- [ ] Typeahead / autocomplete
-- [ ] Web crawler
-- [ ] Distributed cache
-- [ ] Key-value store
-- [ ] Distributed message queue
-- [ ] Unique ID generator (Snowflake-style)
-- [~] Dropbox / Google Drive (exists on main: System Designs)
-- [~] Google Docs (collaborative editing, CRDT/OT) (Playbook `crdt-offline` exists)
-- [~] Proximity search (Yelp / Maps) (Playbook `geospatial` exists; needs full walkthrough)
-- [ ] Ad-click aggregation
-- [ ] Metrics and monitoring system
-- [ ] Job scheduler
-- [ ] Leaderboard
-- [ ] Hotel / Airbnb reservation
-- [~] E-commerce checkout (System Designs `amazon`, `razorpay` exist)
-- [ ] Food delivery
-- [ ] Zoom / video conferencing
-- [ ] Stock exchange / order matching
+- [x] URL shortener (`src/problems/`)
+- [x] Rate limiter (`src/problems/`)
+- [x] News feed / Twitter timeline (`src/problems/`)
+- [x] Notification system (`src/problems/`)
+- [x] Typeahead / autocomplete (`src/problems/`)
+- [x] Web crawler (`src/problems/`)
+- [x] Distributed cache (`src/problems/`)
+- [x] Key-value store (`src/problems/`)
+- [x] Distributed message queue (`src/problems/`)
+- [x] Unique ID generator (`src/problems/`)
+- [x] Dropbox / Google Drive (`src/problems/`)
+- [x] Google Docs (`src/problems/`)
+- [x] Proximity search (`src/problems/`)
+- [x] Ad-click aggregation (`src/problems/`)
+- [x] Metrics and monitoring system (`src/problems/`)
+- [x] Job scheduler (`src/problems/`)
+- [x] Leaderboard (`src/problems/`)
+- [x] Hotel / Airbnb reservation (`src/problems/`)
+- [x] E-commerce checkout (`src/problems/`)
+- [x] Food delivery (`src/problems/`)
+- [x] Zoom / video conferencing (`src/problems/`)
+- [x] Stock exchange / order matching (`src/problems/`)
 
 ## Phase 3: Missing interview rounds
 
@@ -146,3 +146,4 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 | 2026-12-11 | Phase 1 items 1.1-1.3 shipped: new `Interview Prep` section (`src/interview/`) with study-plan builder (role x level x timeline, 80-stop curriculum in `plan.js`, per-stop checkboxes, deep links into lessons), 7-step answer framework with pacing timer and self-scorecard, and estimation toolkit (capacity calculator with 5 presets, latency table, powers of two, nines, rules of thumb). It is now the default landing section. Verified with `npm run build` and a Playwright pass at 1280 and 390 px (no console errors, no overflow). | 1.4 trade-off cheat sheets, then 1.5 follow-up questions per lesson; then Phase 2 (URL shortener, rate limiter, news feed). |
 | 2026-12-11 | Merged `main` into the work branch (nav rewrite, many new sections); registered Interview Prep in `nav/routes.js` (own menu group) and `App.jsx` page map; reconciled this roadmap with content that already exists on main. Pushed to `main`. | 1.1b refresh curriculum with new lessons, 1.4 trade-off cheat sheets, 1.5 follow-up questions. |
 | 2026-12-11 | 1.1b: curriculum now 164 topics (Playbook 41-98, System Designs, JS Interviews, SQL Lab folded into `plan.js`); added a "study time per day" picker (1/2/3/5 h) so plans fit the budget, prioritising topics at the target level. 1.4: new **Trade-off cheat sheets** tab with 11 sheets (SQL vs NoSQL, which DB for which job, Kafka/RabbitMQ/SQS, Redis vs Memcached, caching strategies, REST/GraphQL/gRPC, real-time options, load balancing, replication, sharding, monolith/microservices/serverless), each with pick/avoid/watch-out cards, a "say it like this" line and lesson links. Build + Playwright checked at 1280 and 390 px. Known gap: frontend track is thin at Senior+ (about 15 h); needs React/frontend system-design content (3.8). | 1.5 follow-up questions per lesson, then Phase 2 walkthroughs (URL shortener, rate limiter first). |
+| 2026-12-11 | Phase 2 done: new **Design Problems** section (`src/problems/`) with 22 full walkthroughs (requirements, estimates, API, data model, step-through architecture diagram with request flows, deep dives, failure modes, trade-offs, scaling evolution, 3-minute answer, follow-ups, quiz, plus `canvas` grading data for item 5.7). Registered in nav, search and home. Verified all 22 render at 1280 and 390 px. | Phase 3: LLD engine (3.1, 3.2), then 3.3-3.9, Phase 4, Phase 5, Phase 6. |

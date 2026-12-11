@@ -1,0 +1,281 @@
+export const BATCH5 = [
+  {
+    id: 'food-delivery', cat: 'money', icon: '🛵', title: 'Food delivery (Swiggy / DoorDash)', tagline: 'Match orders, restaurants and couriers, and track every delivery live.',
+    freq: 'Common', level: 'Senior', minutes: 45,
+    prompt: 'Design a food-delivery platform. Customers browse restaurants, place orders; restaurants accept and prepare; couriers are assigned and delivery is tracked live with an accurate ETA.',
+    req: {
+      functional: ['Browse nearby restaurants and menus', 'Place an order and pay', 'Restaurant accepts and updates preparation status', 'Assign a courier; live location and ETA to the customer', 'Ratings and order history'],
+      nonfunctional: ['Handle a lunch/dinner peak 10× the average', 'Order placement must be reliable and not double-charge', 'Courier location updates at high frequency, tolerant of loss', 'Dispatch decisions within a couple of seconds'],
+      out: ['Restaurant onboarding and payouts', 'Courier shift scheduling'],
+    },
+    estimate: {
+      assume: ['5M orders/day; peak hour carries 15% of the day', '300K couriers online at peak sending a location every 5 s', '30M customers browsing at peak'],
+      rows: [
+        ['Order rate', '~58/s average, ~210/s at the peak hour', '5M ÷ 86,400; peak = 15% ÷ 3,600'],
+        ['Courier location updates', '~60K/s', '300K ÷ 5 s'],
+        ['Tracking reads', '~100K/s', 'Customers polling or streaming 2–3 live orders each'],
+        ['Browse (search) QPS', 'Tens of thousands/s', 'Cache-heavy catalogue reads'],
+      ],
+      takeaway: 'Order volume is modest but **location traffic is heavy and ephemeral**: use an in-memory geo store, not the transactional DB. The interesting parts are **dispatch matching** and a reliable **order state machine**.',
+    },
+    api: [
+      { m: 'GET', p: '/v1/restaurants?lat=&lng=&cuisine=', d: 'Nearby restaurants with ETA and delivery fee, served from a geo/search index and cache.' },
+      { m: 'POST', p: '/v1/orders', d: 'Idempotent. Creates an order (PLACED), takes payment, and notifies the restaurant.' },
+      { m: 'PUT', p: '/v1/couriers/{id}/location', d: 'High-frequency location pings (often over a persistent connection) from the courier app.' },
+      { m: 'GET', p: '/v1/orders/{id}/track', d: 'Order status, courier position and ETA, via streaming or short polling.' },
+    ],
+    data: [
+      { name: 'orders', store: 'SQL (sharded by city/user)', fields: 'order_id, customer, restaurant, items, total, status, courier_id, timestamps', why: 'Transactional state machine: PLACED → ACCEPTED → PREPARING → READY → PICKED_UP → DELIVERED (or CANCELLED).' },
+      { name: 'courier locations', store: 'In-memory geo store (Redis GEO / grid)', fields: 'courier_id → lat, lng, status, updated_at', why: 'Constantly overwritten, queried by proximity; durability is unnecessary.' },
+      { name: 'menus & restaurants', store: 'DB + cache + search index', fields: 'restaurant, location, hours, menu items, prices', why: 'Read-heavy, changes rarely; cached heavily.' },
+    ],
+    arch: {
+      intro: 'An order service owns the state machine. A dispatch service finds and offers the order to nearby couriers using an in-memory location index. A tracking service streams location and ETA to customers.',
+      tiers: [
+        { n: 'Clients', nodes: [['cust', 'Customer app'], ['rest', 'Restaurant app'], ['cour', 'Courier app']] },
+        { n: 'Edge', nodes: [['gw', 'API gateway'], ['ws', 'Realtime gateway', 'websockets']] },
+        { n: 'Services', nodes: [['order', 'Order service'], ['disp', 'Dispatch service'], ['loc', 'Location service'], ['eta', 'ETA / routing service'], ['pay', 'Payment service']] },
+        { n: 'Data', nodes: [['odb', 'Orders DB'], ['geo', 'Geo store', 'courier positions'], ['cache', 'Menu / restaurant cache']] },
+        { n: 'Async', nodes: [['bus', 'Event bus'], ['notify', 'Notifications']] },
+      ],
+      paths: [
+        { name: 'Order to delivery', steps: [
+          { nodes: ['cust', 'gw', 'order', 'pay'], text: 'The customer places an order. The order service stores it as **PLACED** and charges payment (idempotent).' },
+          { nodes: ['order', 'bus', 'rest'], text: 'An event notifies the **restaurant**, which accepts and estimates a prep time; the order moves to ACCEPTED, then PREPARING.' },
+          { nodes: ['bus', 'disp'], text: 'The **dispatch service** starts looking for a courier a little before the food will be ready, so pickup lines up with prep.' },
+          { nodes: ['disp', 'geo'], text: 'It queries the geo store for **available couriers near the restaurant** and scores them (distance, current load, rating).' },
+          { nodes: ['disp', 'cour'], text: 'It **offers** the order to the best courier with a short timeout; on decline or timeout it offers to the next.' },
+          { nodes: ['cour', 'loc', 'ws', 'cust'], text: 'Once assigned, the courier streams location; the tracking path pushes position and a recomputed **ETA** to the customer in real time.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Courier location at scale', body: ['60K location updates a second is write-heavy and ephemeral. Keep positions in an **in-memory geo index** (Redis GEO or a grid keyed by geohash/H3 cell) partitioned by city. Overwrite on every update with a TTL, so offline couriers disappear automatically. Persist only sampled trails for analytics, and never write every ping to the primary database.'] },
+      { t: 'Dispatch and matching', body: ['Matching is an assignment problem. Simple version: find couriers in nearby cells, score by distance to the restaurant, current load and acceptance history, and offer sequentially. Better systems **batch** orders over a few seconds and solve a global assignment (minimise total pickup time) rather than greedily taking the nearest courier for each order.', 'Handle a rejected or timed-out offer by re-offering; keep an idempotent assignment (one courier per order) using a conditional update.'] },
+      { t: 'Order state machine and reliability', body: ['The order moves through a strict state machine with allowed transitions enforced in the database. Every external call (payment, notifying the restaurant, assigning a courier) is **idempotent and retried**; failures trigger compensations (refund, cancel). The restaurant may not respond: use timeouts and auto-cancel or reroute.'] },
+      { t: 'ETA and tracking', body: ['ETA = prep time remaining + courier travel time to restaurant + travel time to the customer. Use a routing service with live traffic and recompute periodically; blend with historical data per restaurant (prep times vary by hour). Push updates to customers through WebSockets or SSE; fall back to short polling.'] },
+    ],
+    failures: [
+      ['No courier accepts', 'Order stuck', 'Widen search radius, raise incentive, notify the customer, cancel with refund after a limit'],
+      ['Location service overload', 'Stale positions', 'Partition by city, drop old pings, degrade tracking not ordering'],
+      ['Restaurant does not respond', 'Order stuck in PLACED', 'Timeout, retry channels (call), auto-cancel and refund'],
+      ['Payment succeeds but order write fails', 'Charge without order', 'Idempotent create plus reconciliation'],
+    ],
+    tradeoffs: [
+      ['In-memory geo store for couriers', 'Database writes per ping', 'Throughput and the data is ephemeral'],
+      ['Batched global assignment', 'Greedy nearest courier', 'Lower total wait; a few seconds of added delay'],
+      ['Eventual consistency for tracking', 'Strong consistency', 'A stale location by seconds is acceptable'],
+      ['Partition by city', 'Global shared index', 'Locality: orders and couriers rarely cross cities'],
+    ],
+    evolve: [
+      ['Start', 'One database, polling location every 30 s, manual dispatch.'],
+      ['Growth', 'In-memory location store, dispatch service, WebSocket tracking, caches.'],
+      ['Scale', 'Per-city cells, batched optimisation, demand forecasting and surge, ML ETA.'],
+    ],
+    answer: [
+      'Three flows: **browse and order**, **dispatch**, and **live tracking**. Menus and restaurants are cached and searched by geo and cuisine. Orders go through an **order service** with a strict state machine in a sharded SQL database; payment is idempotent and every step publishes events.',
+      'Courier positions (~60K updates/s) never touch the main database. They are written to an **in-memory geo index partitioned by city** with TTLs. When an order is accepted, the **dispatch service** queries couriers near the restaurant, scores them and offers the order with a timeout, optionally batching orders to solve a better global assignment.',
+      'Customers get live position and **ETA** (prep time + travel legs, from a routing service) over WebSockets. Failures are handled with timeouts and compensations: re-offer, widen radius, cancel and refund. I would monitor dispatch time, acceptance rate and ETA error.',
+    ],
+    mistakes: ['Persisting every location ping in the transactional DB', 'Greedy dispatch only, ignoring batching', 'No handling for a restaurant or courier not responding', 'Treating tracking as strongly consistent'],
+    followups: [
+      { q: 'How do you handle surge demand at the lunch peak?', hint: 'Autoscale stateless services, dynamic pricing and incentives to attract couriers, queue and throttle new orders per area, and degrade non-critical features first.' },
+      { q: 'How would you estimate preparation time?', hint: 'Per-restaurant historical prep times by hour and order size, updated by restaurant signals ("ready"), blended into ETA.' },
+      { q: 'How do you prevent one order being assigned to two couriers?', hint: 'A conditional update on the order row (`courier_id IS NULL`) when accepting an offer; only one succeeds.' },
+      { q: 'How would you shard the system globally?', hint: 'By city or region: location indexes and dispatch are local; orders sharded by region; global services handle identity and payments.' },
+    ],
+    quiz: { q: 'Why should courier location pings usually bypass the primary relational database?', options: ['Relational databases cannot store coordinates', 'They are very high-volume, ephemeral and constantly overwritten, so an in-memory geo store fits better', 'Couriers do not have GPS', 'To save the cost of an API gateway'], answer: 1, why: 'Only the latest position matters. Writing every ping durably would waste throughput and add latency; an in-memory index with TTLs is cheaper and faster.' },
+    canvas: { needs: [['gateway', 'Entry point for the three apps'], ['app', 'Order, dispatch, location and ETA services'], ['sqldb', 'Transactional orders'], ['geo', 'Spatial index of courier positions'], ['ws', 'Live tracking to customers'], ['queue', 'Order events to restaurants, dispatch, notifications'], ['cache', 'Menus and restaurants are read-heavy'], ['notify', 'Push notifications for order updates']], good: ['client', 'lb', 'cdn', 'search', 'worker', 'nosql', 'replica', 'shard', 'monitor', 'stream', 'ratelimit'] },
+    related: [['systems', 'uber', 'System design: Uber'], ['playbook', 'geospatial', 'Geospatial indexing'], ['playbook', 'realtime', 'WebSockets and real-time']],
+  },
+
+  {
+    id: 'video-conferencing', cat: 'money', icon: '🎥', title: 'Video conferencing (Zoom / Meet)', tagline: 'Route live audio and video between many people with under 300 ms of delay.',
+    freq: 'Moderate', level: 'Senior to Staff', minutes: 45,
+    prompt: 'Design a video conferencing service supporting meetings of 2 to 100 participants with audio, video and screen sharing, working across networks, firewalls and varying bandwidth.',
+    req: {
+      functional: ['Create and join meetings', 'Real-time audio, video and screen sharing', 'Mute, chat, and participant list', 'Optional cloud recording'],
+      nonfunctional: ['Glass-to-glass latency < 300 ms (< 150 ms for good conversation)', 'Adapt to changing bandwidth and packet loss', 'Prioritise audio over video', 'Scale to millions of concurrent participants'],
+      out: ['Webinars with 10,000 viewers (mention as an extension)', 'Transcription features'],
+    },
+    estimate: {
+      assume: ['1M concurrent participants, average meeting of 5 people', 'Each sends 1 Mbps video + audio (simulcast layers ~1.5 Mbps total uplink)', 'Each receives about 3 streams averaging 0.8 Mbps'],
+      rows: [
+        ['Concurrent meetings', '~200K', '1M ÷ 5'],
+        ['Uplink to media servers', '~1.5 Tbps', '1M × 1.5 Mbps'],
+        ['Downlink from media servers', '~2.4 Tbps', '1M × 3 × 0.8 Mbps'],
+        ['Media servers', '~300–500 nodes', 'At roughly 10 Gbps useful throughput each'],
+        ['Mesh alternative (5 people)', 'Each uploads 4 copies', 'Why peer-to-peer mesh does not scale'],
+      ],
+      takeaway: 'Bandwidth, not CPU or storage, dominates. The architecture choice is **SFU (selective forwarding)**: each participant uploads once and the server forwards streams to others without decoding, enabling **simulcast** and bandwidth adaptation. Signalling is a small, separate control plane.',
+    },
+    api: [
+      { m: 'POST', p: '/v1/meetings', d: 'Creates a meeting, returns an id and a join token.' },
+      { m: 'GET', p: 'wss://signal/meetings/{id}', d: 'Signalling over WebSocket: join, offer/answer (SDP), ICE candidates, mute, participant events.' },
+      { m: 'POST', p: '/v1/meetings/{id}/recordings', d: 'Starts a cloud recording by attaching a recorder participant.' },
+    ],
+    data: [
+      { name: 'meetings', store: 'SQL / KV', fields: 'meeting_id, host, schedule, settings, region', why: 'Small, transactional control data.' },
+      { name: 'room state', store: 'In-memory on the signalling/media node + Redis', fields: 'participants, media server assignment, mute state', why: 'Ephemeral live state tied to the meeting\'s lifetime.' },
+      { name: 'recordings', store: 'Object storage', fields: 'meeting_id → segments', why: 'Large sequential media files.' },
+    ],
+    arch: {
+      intro: 'A control plane (signalling) sets up sessions; a media plane (SFUs) carries the audio and video. Clients connect to the nearest SFU; large meetings cascade across several SFUs.',
+      tiers: [
+        { n: 'Clients', nodes: [['a', 'Participant A'], ['b', 'Participant B']] },
+        { n: 'Connectivity', nodes: [['stun', 'STUN / TURN servers', 'NAT traversal, relay']] },
+        { n: 'Control plane', nodes: [['sig', 'Signalling servers', 'WebSocket'], ['meet', 'Meeting service'], ['assign', 'SFU allocator', 'nearest, least loaded']] },
+        { n: 'Media plane', nodes: [['sfu1', 'SFU (region 1)'], ['sfu2', 'SFU (region 2)']] },
+        { n: 'Storage', nodes: [['rec', 'Recorder'], ['obj', 'Object storage']] },
+      ],
+      paths: [
+        { name: 'Join and talk', steps: [
+          { nodes: ['a', 'sig', 'meet'], text: 'A joins via a link. The signalling server authenticates the token and finds the meeting.' },
+          { nodes: ['sig', 'assign'], text: 'The **allocator** picks an SFU close to A with spare capacity (and the same one as other participants if possible).' },
+          { nodes: ['a', 'stun'], text: 'A discovers its public address with **STUN** (ICE). If a direct UDP path is blocked by a firewall, traffic is relayed through **TURN**.' },
+          { nodes: ['a', 'sfu1'], text: 'A establishes a **WebRTC** connection (DTLS/SRTP) to the SFU and uploads **simulcast layers** (for example 720p, 360p, 180p).' },
+          { nodes: ['sfu1', 'b'], text: 'The SFU **forwards** the layer each receiver can handle without decoding: B on a poor network gets the 180p layer while a laptop on fibre gets 720p.' },
+        ] },
+        { name: 'Large meeting', steps: [
+          { nodes: ['sfu1', 'sfu2'], text: 'Participants in different regions connect to **different SFUs**, and SFUs forward streams between each other (cascading).' },
+          { nodes: ['sfu1', 'rec', 'obj'], text: 'A recorder joins as a hidden participant, writes media segments to object storage and a worker muxes them into a file.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Mesh vs MCU vs SFU', body: ['The media topology is the key decision.'], options: [
+        ['Peer-to-peer mesh', 'No servers, lowest latency for 2 people', 'Each client uploads N−1 copies; breaks past ~4 people'],
+        ['MCU (mixing server)', 'One composited stream per client; light clients', 'Server decodes and re-encodes everyone: very expensive, adds latency'],
+        ['SFU (selective forwarding)', 'One upload per client; server forwards; supports simulcast', 'Receiver decodes several streams; server still needs lots of bandwidth'],
+      ], pick: '**SFU** with simulcast: scalable and flexible, and it is what modern conferencing uses. Use direct peer-to-peer only for 1-to-1 calls.' },
+      { t: 'NAT traversal: STUN, TURN, ICE', body: ['Most devices are behind NAT or firewalls. **ICE** gathers candidate network paths: local addresses, public addresses discovered by **STUN**, and **TURN** relay addresses. It tries the best path first (direct), and falls back to a relay when needed. TURN relays are expensive (they carry all the media) so they are the last resort, but a meaningful fraction of users need them.'] },
+      { t: 'Real-time transport and adaptation', body: ['Media runs over **UDP with RTP/SRTP**, because retransmitting late packets is worse than losing them. Use **forward error correction**, jitter buffers and congestion control (receiver bandwidth estimation). Prioritise **audio** (small, essential) and drop video quality first. With simulcast or scalable video coding the SFU switches a receiver between layers as bandwidth changes, without involving the sender.'] },
+      { t: 'Scaling and placement', body: ['Meetings are independent, so scale horizontally by assigning each meeting to an SFU. Place by **geography and load** and keep a meeting on as few SFUs as practical. Very large meetings and webinars use **cascaded SFUs**, and passive viewers can be served by a CDN-like broadcast tier (HLS/low-latency) at the cost of a few seconds of delay.'] },
+    ],
+    failures: [
+      ['SFU crashes', 'Meeting media drops', 'Clients detect and rejoin through signalling to a new SFU; state is small and rebuilt'],
+      ['Poor network at a participant', 'Frozen video for that person', 'Lower simulcast layer, audio-only fallback, FEC'],
+      ['TURN capacity exhausted', 'Some users cannot connect', 'Autoscale TURN, prefer TCP/443 relay for strict firewalls, monitor relay ratio'],
+      ['Signalling outage', 'Cannot join; existing calls continue', 'Separate control and media planes; redundant signalling'],
+    ],
+    tradeoffs: [
+      ['SFU', 'MCU or mesh', 'Scales with moderate server cost and gives per-receiver quality'],
+      ['UDP media', 'TCP', 'Latency beats reliability in live media'],
+      ['Simulcast', 'Single encoded stream', 'Lets the SFU adapt per receiver without transcoding'],
+      ['Separate control and media planes', 'Single service', 'Independent scaling and failure isolation'],
+    ],
+    evolve: [
+      ['1:1 calls', 'Pure peer-to-peer WebRTC with STUN and a TURN fallback.'],
+      ['Group meetings', 'SFU cluster, signalling service, allocator, simulcast.'],
+      ['Global scale', 'Regional SFU fleets, cascading, webinar broadcast tier, cloud recording and transcription pipeline.'],
+    ],
+    answer: [
+      'I separate a **control plane** (WebSocket signalling, meeting service, SFU allocator) from a **media plane** (SFUs). Clients exchange **SDP and ICE candidates** through signalling, use **STUN** to learn their public address and fall back to **TURN** relays when firewalls block direct UDP.',
+      'For group calls I choose an **SFU** with **simulcast**: each participant uploads a few quality layers once, and the SFU forwards to each receiver the layer that fits their bandwidth, without decoding. A mesh would multiply uploads, and an MCU would need expensive server-side transcoding. Media rides **UDP (SRTP)** with congestion control, FEC and jitter buffers, and audio is prioritised over video.',
+      'Meetings are independent so I scale horizontally, placing each on a nearby, least-loaded SFU and cascading SFUs for large or multi-region meetings. Recording attaches a hidden participant that writes segments to object storage. If an SFU dies, clients rejoin through signalling to another one.',
+    ],
+    mistakes: ['Peer-to-peer mesh for large meetings', 'Using TCP for media', 'Forgetting NAT traversal and TURN', 'Transcoding everything on the server'],
+    followups: [
+      { q: 'How do you support a webinar with 50,000 viewers?', hint: 'Presenters use SFUs; viewers get a one-way broadcast through a CDN using HLS or low-latency HLS, accepting a few seconds of delay, with interactive features through a side channel.' },
+      { q: 'What is the role of the jitter buffer?', hint: 'It holds packets briefly to reorder them and smooth variable arrival times, trading a little latency for smooth playback.' },
+      { q: 'How do you detect who is speaking?', hint: 'Clients send audio level in RTP header extensions; the SFU picks the loudest speakers and forwards their video at higher quality.' },
+      { q: 'How would you make recording reliable?', hint: 'A recorder participant writes short segments continuously to durable storage; a post-processing job stitches them, so a crash loses at most one segment.' },
+    ],
+    quiz: { q: 'Why is a full peer-to-peer mesh a poor choice for a 10-person meeting?', options: ['WebRTC cannot do peer-to-peer', 'Each participant would have to upload 9 copies of their video, saturating uplinks', 'It needs more STUN servers', 'Audio cannot be sent peer-to-peer'], answer: 1, why: 'Upload bandwidth grows with N−1 per participant. An SFU lets each client upload once and the server fan out.' },
+    canvas: { needs: [['ws', 'Signalling connections for join, offers and ICE'], ['app', 'Meeting service and SFU media servers'], ['lb', 'Routes clients to signalling and the nearest SFU'], ['coord', 'Allocator tracks SFU capacity and meeting placement'], ['blob', 'Recordings stored as segments'], ['cache', 'Ephemeral room state'], ['monitor', 'Packet loss, relay ratio and SFU load']], good: ['client', 'gateway', 'dns', 'sqldb', 'queue', 'worker', 'cdn', 'notify', 'stream'] },
+    related: [['playbook', 'realtime', 'WebSockets and real-time'], ['playbook', 'http-quic', 'HTTP/2, HTTP/3 and QUIC'], ['playbook', 'video-streaming', 'Video streaming']],
+  },
+
+  {
+    id: 'stock-exchange', cat: 'money', icon: '📊', title: 'Stock exchange / order matching', tagline: 'Match buy and sell orders in microseconds, fairly and deterministically.',
+    freq: 'Moderate', level: 'Staff', minutes: 45,
+    prompt: 'Design the core of a stock exchange: accept buy and sell orders, match them by price-time priority, publish trades and market data, and never lose or reorder an order.',
+    req: {
+      functional: ['Place, cancel and modify limit and market orders', 'Match orders with price-time priority', 'Publish executions to participants and market data to subscribers', 'Maintain an order book per symbol'],
+      nonfunctional: ['Latency in tens of microseconds for matching, low milliseconds end to end', '**Determinism and fairness**: same inputs, same output; strict ordering', 'Zero data loss; full audit trail', 'High availability with fast failover'],
+      out: ['Clearing and settlement', 'Regulatory reporting', 'Derivatives pricing'],
+    },
+    estimate: {
+      assume: ['10,000 symbols; 100,000 orders per second at peak overall, 1,000,000 per second on the hottest few symbols combined', 'Order message ~100 bytes', 'Market data fan-out to 10,000 subscribers'],
+      rows: [
+        ['Order throughput', '~100K/s sustained, bursts to 1M/s', 'Per-symbol rates much lower'],
+        ['Matching cost', '~1 µs per order (in memory)', 'One thread can do ~1M matches/s'],
+        ['Journal bandwidth', '~10 MB/s', '100K × 100 B'],
+        ['Order book memory', 'Small (hundreds of MB)', 'Resting orders only'],
+      ],
+      takeaway: 'Throughput is **not** huge, but **latency and determinism** are extreme. The classic answer is a **single-threaded, in-memory matching engine per symbol**, fed by a **sequencer** that gives every event a global order, with an **event journal** and **hot standby** replicas that replay the same sequence.',
+    },
+    api: [
+      { m: 'POST', p: 'FIX / binary: NewOrderSingle {clOrdId, symbol, side, qty, price, type}', d: 'Participants connect through gateways using FIX or a binary protocol, not REST.' },
+      { m: 'DELETE', p: 'FIX: OrderCancelRequest {origClOrdId}', d: 'Cancels a resting order; must be sequenced like any other event.' },
+      { m: 'GET', p: 'multicast: market data feed (L1 quotes, L2 depth, trades)', d: 'One-to-many UDP multicast or a streaming feed; participants cannot be polled.' },
+    ],
+    data: [
+      { name: 'Order book (per symbol)', store: 'In-memory', fields: 'bids: price levels (descending) → FIFO queue; asks: price levels (ascending) → FIFO queue; order id → order index', why: 'Price-time priority: best price first, and within a price the oldest order first. A sorted map of FIFO queues gives O(log P) insert and O(1) best price.' },
+      { name: 'Event journal', store: 'Append-only log (replicated)', fields: 'seq, timestamp, event (order, cancel, trade)', why: 'The single source of truth: replaying it rebuilds the book exactly (event sourcing).' },
+      { name: 'Trade / reference data', store: 'Database', fields: 'trades, accounts, instruments', why: 'Persisted asynchronously for reporting and clearing.' },
+    ],
+    arch: {
+      intro: 'Orders pass through gateways and risk checks into a **sequencer** that stamps a global order. The matching engine consumes the ordered stream deterministically; its outputs fan out to participants and market data, and everything is journaled and replicated to a hot standby.',
+      tiers: [
+        { n: 'Participants', nodes: [['p', 'Brokers / traders']] },
+        { n: 'Gateways', nodes: [['gw', 'Order gateways', 'auth, validate, rate limit'], ['risk', 'Pre-trade risk', 'limits, fat-finger']] },
+        { n: 'Core', nodes: [['seq', 'Sequencer', 'global order + journal'], ['me', 'Matching engine', 'single thread per symbol'], ['stby', 'Hot standby', 'replays same stream']] },
+        { n: 'Outputs', nodes: [['exec', 'Execution reports'], ['md', 'Market data publisher']] },
+        { n: 'Back office', nodes: [['db', 'Trade DB'], ['clear', 'Clearing / reporting']] },
+      ],
+      paths: [
+        { name: 'Match an order', steps: [
+          { nodes: ['p', 'gw', 'risk'], text: 'A participant sends a limit buy for 100 shares at 50.10. The gateway authenticates it and **risk checks** validate limits.' },
+          { nodes: ['risk', 'seq'], text: 'The **sequencer** assigns a monotonically increasing sequence number and **writes it to the journal** (replicated) before anything else happens.' },
+          { nodes: ['seq', 'me', 'stby'], text: 'The matching engine and the hot standby both consume the **same ordered stream**.' },
+          { nodes: ['me'], text: 'The engine looks at the best ask. If a resting sell at ≤ 50.10 exists, it **matches by price-time priority**, produces trades, and rests any remainder on the book.' },
+          { nodes: ['me', 'exec', 'md'], text: 'It emits execution reports to both parties and publishes the trade and book changes on the **market data feed** (all subscribers get the same sequence).' },
+          { nodes: ['md', 'db', 'clear'], text: 'Trades are persisted asynchronously for clearing and reporting.' },
+        ] },
+        { name: 'Failover', steps: [
+          { nodes: ['me', 'stby'], text: 'The primary engine fails. The standby has processed **the same events in the same order**, so its book is identical.' },
+          { nodes: ['stby', 'seq'], text: 'The standby is promoted; the sequencer continues from the last journaled sequence number. Gateways reconnect and resend unacknowledged orders using client order ids (deduped).' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Why single-threaded and in-memory', body: ['Locks and thread scheduling add microseconds of jitter and non-determinism. Matching within a symbol is inherently sequential (each order depends on the book state left by the previous one), so one thread per symbol that never blocks, with the book entirely in RAM and no disk or network calls in the hot path, delivers both **speed** and **determinism**. Scale by assigning symbols to different cores or machines.'] },
+      { t: 'The order book data structure', body: ['Keep two sorted structures: bids (highest first) and asks (lowest first). Each price level holds a **FIFO queue** of orders (time priority). A hash map from order id to its queue node makes **cancel O(1)**. Matching repeatedly takes the head of the best opposite level while prices cross, partially filling as needed.'] },
+      { t: 'Sequencing, event sourcing and recovery', body: ['A single **sequencer** defines the global order of events. Everything downstream is a pure function of that ordered log, so the matching engine is **deterministic** and can be rebuilt or mirrored by replay. Snapshot the book periodically; recovery = load the last snapshot and replay the journal tail.', 'Replicate the journal synchronously to a standby (using consensus or a replicated log) **before** acknowledging an order, so an acknowledged order is never lost.'] },
+      { t: 'Fairness, market data and risk', body: ['Fairness means **identical latency** for everyone at the same connection tier and strict timestamping at the sequencer; keep co-location cable lengths equal. Market data is published once to all subscribers (multicast) with sequence numbers so receivers can detect gaps and request retransmission.', 'Pre-trade risk checks (credit limits, price bands, maximum order size, circuit breakers) must be fast and happen before sequencing so invalid orders never reach the book.'] },
+    ],
+    failures: [
+      ['Matching engine crash', 'Trading halts for that symbol', 'Hot standby already in sync; automatic promotion within milliseconds'],
+      ['Journal write failure', 'Cannot safely accept orders', 'Reject (fail closed), fail over the journal replica'],
+      ['Gap in market data', 'Subscribers miss updates', 'Sequence numbers and a retransmission service'],
+      ['Runaway algorithm floods orders', 'System overload, market disruption', 'Per-participant rate limits, kill switch, circuit breakers'],
+    ],
+    tradeoffs: [
+      ['Single thread per symbol', 'Multithreaded locking', 'Determinism and latency over parallelism within a symbol'],
+      ['Sequencer as a single ordering point', 'Distributed ordering', 'A total order is required for fairness; throughput is sufficient'],
+      ['Synchronous journal replication', 'Async replication', 'Never lose an acknowledged order; costs microseconds'],
+      ['Binary protocol and multicast', 'HTTP / JSON', 'Latency and efficient one-to-many distribution'],
+    ],
+    evolve: [
+      ['Prototype', 'A single process with a sorted-map order book and a log file.'],
+      ['Production', 'Sequencer + journal, hot standby, per-symbol engines across cores, market data multicast.'],
+      ['Multi-asset', 'Symbol sharding across machines, cross-venue gateways, regulated audit and replay tooling.'],
+    ],
+    answer: [
+      'The design optimises **latency and determinism**, not raw throughput. Orders enter through **gateways**, pass **pre-trade risk checks**, and reach a **sequencer** that assigns a global sequence number and writes the event to a **replicated journal** before anything else.',
+      'The **matching engine** is a **single-threaded, in-memory process per symbol** consuming the ordered stream. Each book has price levels with **FIFO queues** (price-time priority) plus an id index for O(1) cancels. It emits executions and market data. Because the engine is a deterministic function of the journal, a **hot standby** replays the same stream and can be promoted instantly, and the book can be rebuilt from snapshot plus replay.',
+      'Market data is published with sequence numbers (multicast) so subscribers detect gaps; trades are persisted asynchronously for clearing. I would add rate limits, circuit breakers, a kill switch and equal-latency access for fairness.',
+    ],
+    mistakes: ['Using a database in the matching path', 'Multithreading one order book with locks', 'Acknowledging an order before it is journaled', 'Ignoring determinism and replay'],
+    followups: [
+      { q: 'How would you scale to many more symbols?', hint: 'Partition symbols across engines (each symbol on exactly one engine); the sequencer can be per partition since there is no cross-symbol ordering requirement.' },
+      { q: 'How do you prevent duplicate orders after a gateway reconnect?', hint: 'Client order ids deduped by the sequencer or gateway; resend is idempotent.' },
+      { q: 'How do you implement market orders and partial fills?', hint: 'A market order sweeps the best prices until filled or the book is exhausted; unfilled remainder is cancelled (or rests if a limit order), and each match emits a trade.' },
+      { q: 'What happens at market open, when there is a huge burst?', hint: 'An opening auction collects orders for a window and computes a single clearing price that maximises matched volume, avoiding a latency race.' },
+    ],
+    quiz: { q: 'Why is a matching engine usually single-threaded per symbol?', options: ['Multi-core CPUs are not available', 'Matching is inherently sequential and locks add jitter and non-determinism; one fast thread gives predictable low latency', 'Orders arrive one per second', 'To save memory'], answer: 1, why: 'Each match depends on the state left by the previous order. A single non-blocking thread removes locking overhead and makes the outcome a deterministic function of the ordered input.' },
+    canvas: { needs: [['gateway', 'Authentication, validation and protocol handling'], ['app', 'Risk, sequencer and matching engine services'], ['stream', 'Replicated event journal is the source of truth'], ['replica', 'Hot standby replays the same stream'], ['monitor', 'Latency, sequence gaps and circuit breakers'], ['ratelimit', 'Per-participant order limits']], good: ['client', 'lb', 'queue', 'sqldb', 'cache', 'coord', 'batch', 'blob', 'notify'] },
+    related: [['playbook', 'event-sourcing', 'Event sourcing'], ['playbook', 'raft', 'Consensus and Raft'], ['playbook', 'clocks', 'Clocks and ordering']],
+  },
+];

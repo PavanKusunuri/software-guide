@@ -18,6 +18,7 @@ import GitCICD from './gitcicd/GitCICD.jsx';
 import JsPrep from './jsprep/JsPrep.jsx';
 import SqlLab from './sql/Sql.jsx';
 import Interview from './interview/Interview.jsx';
+import Problems from './problems/Problems.jsx';
 import NodeGuide from './node/NodeGuide.jsx';
 import Navbar from './nav/Navbar.jsx';
 import SectionBar from './nav/SectionBar.jsx';
@@ -31,6 +32,7 @@ const withJs = (part) => function JsPage() { return <Suspense fallback={<p class
 
 const PAGES = {
   interview: Interview,
+  problems: Problems,
   js: withJs('core'), jses: withJs('es'),
   playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab,
   netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab,
