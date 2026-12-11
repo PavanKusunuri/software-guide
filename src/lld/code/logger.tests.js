@@ -1,0 +1,14 @@
+const root = rootLogger(); const sink = new MemoryAppender(); root.appenders.push(sink);
+root.info('hello'); root.debug('hidden');
+check('default level is INFO (debug is dropped)', JSON.stringify(sink.lines) === JSON.stringify(['INFO [root] hello']));
+const pay = root.child('payments'); pay.level = LEVELS.DEBUG;
+pay.debug('card charged');
+check('child level overrides the parent and still reaches parent appenders', sink.lines.at(-1) === 'DEBUG [payments] card charged');
+const api = root.child('api'); const apiSink = new MemoryAppender('ERROR'); api.appenders.push(apiSink);
+api.warn('slow'); api.error('boom');
+check('each appender filters by its own minimum level', apiSink.lines.length === 1 && sink.lines.length === 4);
+let calls = 0; root.debug(() => { calls++; return 'expensive'; });
+check('lazy message functions are not evaluated when the level is off', calls === 0);
+root.format = jsonFormat; root.warn('json now', { user: 7 });
+check('formatter can be swapped (Strategy)', sink.lines.at(-1) === '{"level":"WARN","logger":"root","msg":"json now","user":7}');
+check('children inherit the formatter', (api.error('x'), sink.lines.at(-1).startsWith('{"level":"ERROR"')));

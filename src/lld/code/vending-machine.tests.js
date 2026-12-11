@@ -1,0 +1,14 @@
+const vm = new VendingMachine({ A1: { price: 150, qty: 1 }, B2: { price: 100, qty: 5 } });
+const err = (f) => { try { f(); return null; } catch (e) { return e.message; } };
+check('cannot select before inserting money (IDLE state)', err(() => vm.select('A1')) === 'insert money first');
+vm.insert(100);
+check('inserting money moves to HAS_MONEY', vm.state.name === 'HAS_MONEY');
+check('insufficient money is rejected with the shortfall', err(() => vm.select('A1')) === 'need 50 more');
+vm.insert(100);
+const r = vm.select('A1');
+check('dispenses and returns the right change', r.dispensed === 'A1' && r.change === 50);
+check('returns to IDLE after a sale', vm.state.name === 'IDLE' && vm.balance === 0);
+vm.insert(200);
+check('sold-out item is rejected, money kept', err(() => vm.select('A1')) === 'sold out or unknown' && vm.balance === 200);
+check('cancel refunds everything', vm.cancel() === 200 && vm.state.name === 'IDLE');
+check('unknown code is rejected', (vm.insert(100), err(() => vm.select('Z9'))) === 'sold out or unknown');

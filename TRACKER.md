@@ -1,0 +1,108 @@
+# Playbook Tracker (single source of truth)
+
+> Read THIS file first. Do not scan `src/` to find out what exists.
+> Update it in the same commit as any lesson change. Last updated: 2026-12-09 (batch 81-98).
+
+## State
+- Branch: `main` only. Lessons done: **98** (n=1..98). Next lesson number: **99**.
+- Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
+
+## File map (where each batch lives)
+| n | Content file (`src/playbook/content/`) | Demo file (`src/playbook/demos/`) |
+|---|---|---|
+| 1-8 | scale.js | scale1.jsx, scale2.jsx |
+| 9-14 | database.js | db1.jsx, db2.jsx |
+| 15-20 | reliability.js | rel1.jsx, rel2.jsx |
+| 21-30 | more.js | more1.jsx, more2.jsx |
+| 31-40 | more2.js | more3.jsx |
+| 41-50 | more3.js | more4.jsx |
+| 51-60 | more4.js | more5.jsx |
+| 61-70 | more5.js | more6.jsx |
+| 71-80 | more6.js | more7.jsx |
+| 81-90 | more7.js | more8.jsx |
+| 91-98 | more8.js | more9.jsx |
+
+JavaScript sections (separate from playbook numbering): `src/js/` — `content/core1-3.js` (20 core lessons, section `js`), `content/es1-2.js` (14 ES lessons, section `jses`), `scenes.js` + `Trace.jsx` (step-through player), `Labs.jsx` (interactive labs), `demos.jsx` (demo id map), `JsGuide.jsx`. Registered in `nav/routes.js`, `nav/searchIndex.js`, `components/Home.jsx`, lazy page in `App.jsx`.
+
+Interview Prep (study plan, answer framework, estimation toolkit): `src/interview/` (`plan.js` = curriculum of lesson ids, so keep ids valid when renaming lessons). Roadmap: `ROADMAP.md`.
+
+Navigation/home: `src/nav/` (routes.js = menu structure, searchIndex.js = global search, Navbar, SectionBar, SearchPalette, NavContext, nav.css) + `components/Home.jsx`, `Footer.jsx`. New sections: add to `nav/routes.js` SECTIONS/GROUPS; search auto-indexes content.
+
+Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), `demos/index.js` (import + map ids), counts in App.jsx / Hero.jsx, this file.
+
+## Lessons
+| n | id | cat | title | status |
+|---|----|-----|-------|--------|
+| 31-40 | service-mesh, saga, leader-election, bloom-filters, realtime, search, feature-flags, oauth-jwt, chaos, finops | mixed | previous batch | done |
+| 41 | transactions | database | Transactions & isolation levels | done |
+| 42 | consistent-hashing | database | Consistent hashing | done |
+| 43 | raft | architecture | Consensus & Raft | done |
+| 44 | slo | reliability | SLIs, SLOs & error budgets | done |
+| 45 | owasp | architecture | OWASP Top 10 essentials | done |
+| 46 | cache-stampede | scale | Cache stampede & invalidation | done |
+| 47 | zero-downtime-migrations | database | Zero-downtime migrations | done |
+| 48 | feed-fanout | architecture | News feed fan-out | done |
+| 49 | outbox-cdc | architecture | Transactional outbox & CDC | done |
+| 50 | backpressure | reliability | Backpressure & load shedding | done |
+| 51 | two-phase-commit | architecture | Two-phase commit & distributed locks | done |
+| 52 | kafka-internals | architecture | Kafka internals & log compaction | done |
+| 53 | gossip | architecture | Gossip protocols | done |
+| 54 | rate-limit-algos | scale | Rate-limit algorithms in depth | done |
+| 55 | data-lakes | database | Data lakes, warehouses & stream processing | done |
+| 56 | multi-tenancy | architecture | Multi-tenancy | done |
+| 57 | edge-serverless | scale | Edge computing & serverless | done |
+| 58 | http-quic | scale | HTTP/2, HTTP/3 & QUIC | done |
+| 59 | event-sourcing | architecture | Event sourcing | done |
+| 60 | llm-rag | architecture | LLM & RAG system design | done |
+| 61 | secrets | architecture | Secrets management | done |
+| 62 | disaster-recovery | reliability | Disaster recovery: RPO & RTO | done |
+| 63 | sql-vs-nosql | database | SQL vs NoSQL: choosing a store | done |
+| 64 | clocks | architecture | Clocks & ordering | done |
+| 65 | observability | reliability | Observability: logs, metrics & traces | done |
+| 66 | crdt-offline | architecture | CRDTs & offline-first | done |
+| 67 | kubernetes-internals | scale | Kubernetes internals | done |
+| 68 | api-design | architecture | API design: REST, GraphQL & gRPC | done |
+| 69 | zero-trust | architecture | Zero trust & mTLS | done |
+| 70 | ml-serving | scale | ML model serving | done |
+| 71 | schema-evolution | architecture | Schema evolution & compatibility | done |
+| 72 | search-ranking | database | Search relevance & ranking | done |
+| 73 | time-series | database | Time-series databases | done |
+| 74 | graph-databases | database | Graph databases | done |
+| 75 | payment-ledger | architecture | Payment systems & ledgers | done |
+| 76 | notifications | architecture | Notification systems | done |
+| 77 | geospatial | database | Geospatial indexing | done |
+| 78 | video-streaming | scale | Video streaming pipelines | done |
+| 79 | platform-iac | reliability | Platform engineering & IaC | done |
+| 80 | data-privacy | architecture | Data privacy & GDPR engineering | done |
+| 81 | microservices | architecture | Microservices architecture | done |
+| 82 | authn-authz | architecture | Authentication & authorization | done |
+| 83 | thread-pooling | scale | Thread pooling | done |
+| 84 | design-patterns | architecture | Design patterns | done |
+| 85 | solid | architecture | SOLID principles | done |
+| 86 | dependency-injection | architecture | Dependency injection | done |
+| 87 | acid | database | ACID properties | done |
+| 88 | isolation-levels | database | Transaction isolation levels | done |
+| 89 | deadlocks | database | Database deadlocks | done |
+| 90 | race-conditions | reliability | Race conditions | done |
+| 91 | locking | database | Optimistic vs pessimistic locking | done |
+| 92 | eventual-consistency | database | Eventual consistency | done |
+| 93 | dead-letter-queue | reliability | Dead letter queue (DLQ) | done |
+| 94 | wal | database | Write-ahead logging (WAL) | done |
+| 95 | mvcc | database | MVCC | done |
+| 96 | n-plus-one | database | The N+1 query problem | done |
+| 97 | pub-sub | architecture | Publish-subscribe pattern | done |
+| 98 | delivery-semantics | architecture | Message delivery semantics | done |
+
+## Backlog (pick next batch from here, 10 at a time; mirror in `NEXT_UP`)
+Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & partitioning · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Service discovery · Distributed file systems · Workflow engines
+
+Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Stripe, Dropbox, Ticketmaster.
+
+Shipped interactive case labs: Incident Lab (`src/incidents`, 15 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
+
+## Batch log
+- 41-50 · main · transactions, consistent hashing, Raft, SLOs, OWASP, stampede, migrations, feed fan-out, outbox, backpressure · build ok, demos smoke-tested
+- 51-60 · main · 2PC/locks, Kafka, gossip, rate-limit algos, data lakes, multi-tenancy, edge/serverless, HTTP/QUIC, event sourcing, LLM/RAG · build ok, demos smoke-tested
+- 61-70 · main · secrets, DR, SQL vs NoSQL, clocks, observability, CRDTs, Kubernetes, API design, zero trust, ML serving · build ok, demos smoke-tested
+- 71-80 · main · schema evolution, search ranking, time-series, graph DBs, payments/ledger, notifications, geospatial, video streaming, platform/IaC, data privacy · build ok, demos smoke-tested
+- 81-98 · branch ccr-3366fd0e-8f0oji (rebased on main) · deep dives: microservices, authZ, thread pools, patterns/SOLID/DI, ACID, isolation, deadlocks, races, locking, eventual consistency, DLQ, WAL, MVCC, N+1, pub/sub, delivery semantics · 18 lessons (two files, 10+8); build ok, demos smoke-tested. Skipped as already covered by main: REST, consistent hashing, backpressure, 2PC/locks, event sourcing, outbox, CDC, cache invalidation/stampede.

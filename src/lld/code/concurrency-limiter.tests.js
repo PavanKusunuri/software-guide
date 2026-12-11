@@ -1,0 +1,15 @@
+const l = new Limiter(2);
+let running = 0, maxSeen = 0;
+const work = (ms, v) => () => new Promise((r) => { running++; maxSeen = Math.max(maxSeen, running); setTimeout(() => { running--; r(v); }, ms); });
+const res = await Promise.all([l.run(work(30, 'a')), l.run(work(10, 'b')), l.run(work(10, 'c')), l.run(work(10, 'd'))]);
+check('never more than the limit run at once', maxSeen === 2 && l.peak === 2);
+check('results come back in input order', res.join('') === 'abcd');
+const mapped = await mapLimit([1, 2, 3, 4, 5], 2, async (x) => { await sleep(5 * (6 - x)); return x * 10; });
+check('mapLimit preserves order even when tasks finish out of order', mapped.join() === '10,20,30,40,50');
+const l2 = new Limiter(1);
+const bad = l2.run(() => Promise.reject(new Error('x'))).catch((e) => e.message);
+const after = l2.run(() => 'ok');
+check('a failed task releases its slot', (await bad) === 'x' && (await after) === 'ok' && l2.active === 0);
+const settled = await settleLimit([1, 2, 3], 2, async (x) => { if (x === 2) throw new Error('no'); return x; });
+check('allSettled variant reports each outcome', settled.map((s) => s.status).join() === 'fulfilled,rejected,fulfilled');
+check('a synchronous throw is converted to a rejection', await l2.run(() => { throw new Error('sync'); }).catch((e) => e.message) === 'sync');

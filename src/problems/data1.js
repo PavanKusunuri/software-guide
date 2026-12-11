@@ -1,0 +1,481 @@
+/* Design problems, batch 1. Numbers are teaching estimates; state your own assumptions in an interview. */
+export const BATCH1 = [
+  {
+    id: 'url-shortener', cat: 'apps', icon: '🔗', title: 'URL shortener', tagline: 'Turn long links into short ones and redirect billions of clicks.',
+    freq: 'Very common', level: 'SDE-1 to SDE-2', minutes: 45,
+    prompt: 'Design a service like Bitly. Users submit a long URL and get a short one; anyone opening the short URL is redirected to the original. Support optional custom aliases and expiry.',
+    req: {
+      functional: ['Create a short URL from a long URL', 'Redirect a short URL to the original (fast)', 'Optional custom alias and expiry date', 'Basic click analytics (count per link)'],
+      nonfunctional: ['Redirects are extremely read-heavy and must be low latency (< 50 ms server time)', 'High availability: a dead redirect is a broken link on someone else\'s page', 'Short codes must be unique and hard to enumerate', 'Durable: links live for years'],
+      out: ['User accounts and billing UI', 'Detailed analytics dashboards', 'Link editing after creation'],
+    },
+    estimate: {
+      assume: ['100M new URLs per month', 'Read:write ratio 100:1', 'Average record ~500 bytes, kept 10 years'],
+      rows: [
+        ['Write QPS', '~40/s', '100M ÷ (30 × 86,400 s)'],
+        ['Read QPS (avg / peak)', '~4K/s, ~12K/s', '40 × 100, peak about 3×'],
+        ['URLs after 10 years', '~12 billion', '100M × 12 × 10'],
+        ['Storage', '~6 TB raw, ~18 TB replicated', '12B × 500 B, three copies'],
+        ['Code length needed', '7 characters', 'base62^7 ≈ 3.5 trillion combinations'],
+        ['Hot cache size', '~35 GB', '20% of one day of reads: 4K × 86,400 × 500 B × 0.2'],
+      ],
+      takeaway: 'Writes are trivial (~40/s). The design is about **cheap, fast reads**: a cache in front of a key-value store absorbs almost all traffic, and the hard part is generating unique short codes without a bottleneck.',
+    },
+    api: [
+      { m: 'POST', p: '/v1/urls', d: 'Body `{ longUrl, customAlias?, expiresAt? }`. Returns `201 { shortUrl, code }`. Idempotent if the client sends an `Idempotency-Key`. Returns `409` if the alias is taken.' },
+      { m: 'GET', p: '/{code}', d: 'Returns `301` or `302` with a `Location` header. `404` if unknown, `410` if expired.' },
+      { m: 'GET', p: '/v1/urls/{code}/stats', d: 'Click counts by day (served from an aggregate, not by scanning raw clicks).' },
+      { m: 'DELETE', p: '/v1/urls/{code}', d: 'Owner deletes a link; also invalidates the cache entry.' },
+    ],
+    data: [
+      { name: 'urls', store: 'Key-value (or SQL with PK)', fields: 'code (PK), long_url, owner_id, created_at, expires_at', why: 'Access is always by `code`, so a key-value store shards cleanly on it. SQL works fine until the table outgrows one node.' },
+      { name: 'clicks (events)', store: 'Log / stream, then aggregates', fields: 'code, ts, country, referrer, user_agent', why: 'Do not update a counter row per click: that creates a hot row. Append events, then aggregate asynchronously.' },
+    ],
+    arch: {
+      intro: 'Reads dominate, so the redirect path is as short as possible: load balancer, stateless redirect service, cache, then the store. Link creation is a separate, low-traffic path that needs a unique-code source.',
+      tiers: [
+        { n: 'Clients', nodes: [['client', 'Browser / API client']] },
+        { n: 'Edge', nodes: [['lb', 'Load balancer']] },
+        { n: 'Services', nodes: [['redirect', 'Redirect service', 'stateless'], ['create', 'Create service', 'stateless'], ['kgs', 'Key generator', 'unique codes']] },
+        { n: 'Data', nodes: [['cache', 'Redis cache', 'hot codes'], ['store', 'Key-value store', 'sharded by code'], ['events', 'Click event stream']] },
+        { n: 'Async', nodes: [['agg', 'Aggregator', 'counts per link']] },
+      ],
+      paths: [
+        { name: 'Redirect (read)', steps: [
+          { nodes: ['client', 'lb'], text: 'The browser requests `GET /aZ3kP9x`. The load balancer sends it to any redirect instance (they are stateless).' },
+          { nodes: ['redirect', 'cache'], text: 'The service looks up the code in **Redis**. Hot links hit here in under a millisecond.' },
+          { nodes: ['cache', 'store'], text: 'On a miss it reads the key-value store, then **fills the cache** with a TTL so the next request is a hit.' },
+          { nodes: ['redirect', 'client'], text: 'It returns `302` with the long URL (a `301` would be cached by browsers and hide future clicks from analytics).' },
+          { nodes: ['redirect', 'events'], text: 'The click is published to the **event stream** without blocking the redirect. The aggregator turns it into counts later.' },
+        ] },
+        { name: 'Create (write)', steps: [
+          { nodes: ['client', 'lb', 'create'], text: 'A client posts a long URL. The create service validates it (scheme, length, safe-browsing check).' },
+          { nodes: ['create', 'kgs'], text: 'It asks the **key generator** for a unique 7-character code, or uses the custom alias after a uniqueness check.' },
+          { nodes: ['create', 'store'], text: 'The record is written with a **conditional put** ("insert if absent") so two writers can never claim the same code.' },
+          { nodes: ['create', 'cache', 'client'], text: 'It optionally warms the cache and returns `201` with the short URL.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Generating unique short codes', body: ['The code must be unique, short and ideally unguessable. There are four common approaches, and interviewers want you to compare them.', 'A **counter** encoded in base62 is collision-free but sequential (guessable) and needs a distributed counter. **Pre-generated keys** from a Key Generation Service remove the coordination from the hot path.'], options: [
+        ['Hash the URL and take 7 chars', 'Stateless, same URL gives same code', 'Collisions; needs retry with salt; reveals nothing but wastes tries as table fills'],
+        ['Global counter + base62', 'No collisions, shortest codes', 'Single point of contention; sequential codes are enumerable'],
+        ['Pre-generated key service (ranges)', 'No coordination per request, fast', 'Another service to run; lost ranges on crash are fine'],
+        ['Random 7 chars + conditional insert', 'Simple, unguessable', 'Retry on collision; collision rate rises as space fills'],
+      ], pick: 'Each create-service instance leases a **range of counter values** from a small coordination service (e.g. 1M at a time), encodes them in base62 and shuffles bits so codes are not sequential. Few coordination calls, no collisions, and a crash only wastes an unused range.' },
+      { t: '301 vs 302 redirects', body: ['A **301 (permanent)** is cached by browsers, which cuts load but means later clicks never reach you, so analytics undercount and you cannot change or disable the target quickly. A **302 (temporary)** keeps every click flowing through your service.', 'Most shorteners use 302 (or 301 with short `Cache-Control`) because link control and analytics are the product.'], pick: '302 by default; offer 301 only for links the owner marks as permanent.' },
+      { t: 'Caching the hot set', body: ['Traffic is heavily skewed: a few viral links get most of the clicks. A cache-aside Redis tier with an LRU policy captures this naturally. About 35 GB covers the hot 20% of a day, which fits a small Redis cluster.', 'Protect against a **cache stampede** when a viral link expires: use request coalescing or a short lock so only one request refills the entry.'] },
+      { t: 'Expiry, abuse and deletion', body: ['Store `expires_at` and check it on read; delete lazily on access and sweep expired rows with a background job. Never reuse a code immediately: a stale link in a printed flyer could redirect to a stranger\'s page.', 'Shorteners attract phishing. Scan submitted URLs against a safe-browsing list, rate-limit creation per user and IP, and support takedown that also invalidates the cache.'] },
+    ],
+    failures: [
+      ['Cache cluster down', 'All reads hit the store; latency and load spike', 'Store sized for degraded mode; circuit breaker; warm restart; replicas of the cache'],
+      ['Key generator unavailable', 'Cannot create links (reads unaffected)', 'Each instance holds a buffer of unused keys; run KGS with replicas'],
+      ['Hot partition from a viral link', 'One shard overloaded', 'Cache absorbs it; replicate the hot key in cache across nodes'],
+      ['Region outage', 'Redirects fail for that region', 'Multi-region reads with replicated store; DNS failover'],
+    ],
+    tradeoffs: [
+      ['Key-value store', 'Relational DB', 'Access is by key only and the table will outgrow one node'],
+      ['302 redirect', '301 redirect', 'Analytics and control matter more than saved requests'],
+      ['Async click counting', 'Synchronous counter update', 'Avoids a hot row and keeps redirects fast'],
+      ['Range-leased counters', 'Random codes with retries', 'Predictable cost per create, no collision storms'],
+    ],
+    evolve: [
+      ['Day 1', 'One service, one Postgres table with a unique index on `code`, base62 from a sequence.'],
+      ['100× reads', 'Add Redis in front and read replicas; keep creates on the primary.'],
+      ['1000× / global', 'Shard the store by code (hash), range-leased key generation, multi-region reads with CDN-edge redirects for the very hottest links.'],
+    ],
+    answer: [
+      'I will build a **read-heavy redirect service**. We create about 40 links a second and serve about 4,000 redirects a second, 12,000 at peak, so the design optimises reads.',
+      'A client posts a long URL; the create service gets a unique **7-character base62 code** from range-leased counters, so there are no collisions and no per-request coordination, and writes it with a conditional put into a **sharded key-value store**.',
+      'A redirect request goes to a stateless service that checks a **Redis cache** first (about 35 GB covers the hot set), falls back to the store and returns a **302** so every click is countable. Clicks go to a stream and are aggregated asynchronously.',
+      'The main risks are the key generator and the cache; I handle them with buffered key ranges, replicas, and a store sized to survive a cold cache. I would add abuse scanning and per-user rate limits at creation.',
+    ],
+    mistakes: ['Using an auto-increment ID directly as the code (guessable, hard to shard)', 'Updating a click counter in the same row on every redirect', 'Choosing 301 and then promising analytics', 'Skipping expiry and abuse handling'],
+    followups: [
+      { q: 'How would you support custom aliases without collisions?', hint: 'Conditional insert on the alias key; return 409 if it exists. Reserve a namespace so custom aliases cannot collide with generated codes (for example a different length or prefix).' },
+      { q: 'How do you prevent people enumerating all links?', hint: 'Do not expose sequential IDs: shuffle the counter bits or use random codes, and rate-limit lookups per IP.' },
+      { q: 'How would you do click analytics at 100K clicks per second?', hint: 'Publish click events to a partitioned log, aggregate in micro-batches into per-link per-minute counters, and serve stats from the aggregates.' },
+      { q: 'The same long URL is submitted twice. Same code or new code?', hint: 'Product decision. Per-user dedupe is cheap with a secondary index on (owner, long_url); global dedupe leaks that someone else saved it and complicates deletion.' },
+    ],
+    quiz: { q: 'Why does a URL shortener usually answer with HTTP 302 instead of 301?', options: ['302 is faster to process', 'Browsers do not cache 302, so every click reaches the service and can be counted or changed', '301 does not work with HTTPS', '302 uses less bandwidth'], answer: 1, why: 'A 301 is cacheable, so repeat visits skip your servers: clicks go uncounted and you cannot redirect elsewhere later. 302 keeps control and analytics.' },
+    canvas: { needs: [['lb', 'Spreads the redirect traffic across stateless instances'], ['app', 'Stateless redirect and create services'], ['cache', 'Reads are ~100× writes and skewed to hot links'], ['nosql', 'Lookups are always by short code; shards cleanly'], ['idgen', 'Unique short codes without per-request coordination']], good: ['client', 'cdn', 'stream', 'batch', 'replica', 'ratelimit', 'worker', 'monitor', 'sqldb', 'shard', 'coord'] },
+    related: [['playbook', 'redis-cache', 'Redis cache'], ['playbook', 'consistent-hashing', 'Consistent hashing'], ['playbook', 'idempotency', 'Idempotency keys']],
+  },
+
+  {
+    id: 'rate-limiter', cat: 'core', icon: '🚦', title: 'Rate limiter', tagline: 'Protect services from abuse and overload with fair, fast limits.',
+    freq: 'Very common', level: 'SDE-2', minutes: 45,
+    prompt: 'Design a distributed rate limiter that limits each client (user, API key or IP) to N requests per time window across many API servers, with minimal added latency.',
+    req: {
+      functional: ['Limit requests per identity (user, API key, IP) and per endpoint', 'Configurable rules, for example 100 req/min for free, 1,000 for paid', 'Tell the client when it is limited (429, `Retry-After`, remaining quota headers)'],
+      nonfunctional: ['Adds < 5 ms to each request', 'Accurate enough across many servers (small overshoot acceptable)', 'Highly available: if the limiter fails, the API should keep working (fail open) unless it is a security control', 'Works at hundreds of thousands of decisions per second'],
+      out: ['Billing and quotas over months', 'DDoS protection at the network layer (handled by edge/CDN)'],
+    },
+    estimate: {
+      assume: ['10M daily active users, 500K requests per second at peak across the fleet', 'Each limit key holds a few counters (~100 bytes)', '10M active keys at once'],
+      rows: [
+        ['Decisions per second', '~500K at peak', 'One check per request'],
+        ['Counter memory', '~1 GB', '10M keys × ~100 B'],
+        ['Latency budget', '< 5 ms (1 round trip to Redis ≈ 0.5 ms)', 'Same-datacentre round trip'],
+        ['Redis nodes', '5–10 shards', '~100K ops/s per node, with headroom'],
+      ],
+      takeaway: 'Memory is tiny; the challenge is **throughput and correctness under concurrency**. A sharded in-memory store with **atomic** check-and-increment (a Lua script) is enough, and a small local cache or batching reduces round trips.',
+    },
+    api: [
+      { m: 'GET', p: 'internal: allow(key, rule) → { allowed, remaining, resetAt }', d: 'Called by the API gateway or middleware on every request, not by end users.' },
+      { m: 'PUT', p: '/v1/rules/{ruleId}', d: 'Admin API to change limits; rules are cached by limiter nodes and refreshed periodically.' },
+    ],
+    data: [
+      { name: 'Counters', store: 'Redis (sharded by key)', fields: 'key = `rl:{identity}:{rule}:{window}` → count / tokens + last_refill', why: 'Needs atomic increments and automatic expiry (TTL), which Redis provides in one round trip.' },
+      { name: 'Rules', store: 'Config store + local cache', fields: 'rule_id, match (route, plan), limit, window, algorithm', why: 'Read on every request, changed rarely: cache locally with a short refresh interval.' },
+    ],
+    arch: {
+      intro: 'The limiter sits in the request path, usually inside the API gateway. It makes one atomic call to a sharded Redis tier and rejects excess traffic before it reaches the application.',
+      tiers: [
+        { n: 'Clients', nodes: [['client', 'Clients']] },
+        { n: 'Edge', nodes: [['gw', 'API gateway', 'limiter middleware'], ['rules', 'Rules cache', 'local, refreshed']] },
+        { n: 'State', nodes: [['redis', 'Redis cluster', 'atomic counters, sharded by key']] },
+        { n: 'Backend', nodes: [['api', 'API servers']] },
+        { n: 'Control plane', nodes: [['cfg', 'Rule config store'], ['mon', 'Metrics and alerts']] },
+      ],
+      paths: [
+        { name: 'Allowed request', steps: [
+          { nodes: ['client', 'gw'], text: 'A request arrives with an API key. The gateway extracts the **identity** and matches a rule (for example `paid: 1000/min`).' },
+          { nodes: ['gw', 'rules'], text: 'The rule comes from a **local cache**, so no network call is needed to find the limit.' },
+          { nodes: ['gw', 'redis'], text: 'One **atomic Lua script** runs on the shard that owns the key: refill tokens, take one, return the remaining count.' },
+          { nodes: ['gw', 'api'], text: 'Allowed. The request is forwarded with `X-RateLimit-Remaining` headers added to the response.' },
+        ] },
+        { name: 'Rejected request', steps: [
+          { nodes: ['client', 'gw', 'redis'], text: 'The bucket is empty, so the script returns `allowed = false` and the reset time.' },
+          { nodes: ['gw', 'client'], text: 'The gateway returns **429 Too Many Requests** with `Retry-After`. The backend never sees the request.' },
+          { nodes: ['gw', 'mon'], text: 'The rejection is counted in metrics so abuse patterns trigger alerts.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Choosing the algorithm', body: ['Each algorithm trades accuracy, memory and burst behaviour. Name them and pick one with a reason.'], options: [
+        ['Fixed window counter', 'Simplest, tiny memory', 'Boundary burst: 2× the limit across a window edge'],
+        ['Sliding window log', 'Exact', 'Stores a timestamp per request: memory heavy'],
+        ['Sliding window counter', 'Good accuracy, tiny memory', 'Approximation using weighted previous window'],
+        ['Token bucket', 'Allows bursts up to bucket size, smooth average', 'Two values per key; needs atomic refill'],
+        ['Leaky bucket', 'Smooths output to a constant rate', 'Bursts are queued or dropped, adds latency'],
+      ], pick: '**Token bucket** for APIs: it permits short bursts (good for real clients) while enforcing a long-run average, and costs two numbers per key.' },
+      { t: 'Race conditions across servers', body: ['A naive "GET count, check, SET count+1" lets two servers both read 99 and both allow request 100. Make the check-and-update **atomic**: a Redis Lua script runs as one step, or use `INCR` and compare the returned value (INCR is atomic) for fixed windows.', 'Never do the read-modify-write in application code across a network.'] },
+      { t: 'Centralised vs local limiting', body: ['A central Redis gives accurate global limits but adds a network hop and a dependency. Local in-memory counters on each gateway are fast and resilient but each node sees only part of the traffic.', 'A common hybrid is to allow each gateway a **local allowance** (for example 10% of the limit) and sync with Redis in batches, accepting a small overshoot in exchange for fewer round trips.'] },
+      { t: 'Where to enforce and what to key on', body: ['Enforce at the edge or gateway so rejected traffic is cheap. Key by API key or user id for authenticated traffic and by IP for anonymous traffic (careful with shared NATs). Layer limits: per-second burst, per-minute sustained, per-endpoint for expensive calls.', 'Return clear headers so well-behaved clients back off instead of retrying immediately.'] },
+    ],
+    failures: [
+      ['Redis shard down', 'Limits for keys on that shard unavailable', 'Fail open with local fallback limits, replicas for failover, alert loudly'],
+      ['Hot key (one huge customer)', 'One shard saturates', 'Split the key into sub-counters, or move large customers to local limiting with periodic sync'],
+      ['Clock skew between nodes', 'Window boundaries differ', 'Use Redis server time inside the script, not client clocks'],
+      ['Rule misconfiguration', 'Legitimate users blocked', 'Staged rollout of rules, dry-run (log-only) mode before enforcing'],
+    ],
+    tradeoffs: [
+      ['Token bucket', 'Fixed window', 'Burst tolerance without the boundary double-spend'],
+      ['Fail open', 'Fail closed', 'Availability of the product beats perfect limiting (except for security-critical limits such as login)'],
+      ['Redis Lua atomic script', 'Distributed lock', 'One round trip, no lock contention'],
+      ['Slight overshoot with local batching', 'Exact global count', 'Latency and load matter more than perfect accuracy'],
+    ],
+    evolve: [
+      ['Single service', 'In-process token buckets per instance (limit = N ÷ instances). Fine for a handful of servers.'],
+      ['Many servers', 'Central Redis with Lua scripts; rules cached locally.'],
+      ['Global scale', 'Regional Redis clusters, local allowances with async sync, per-tenant limits in the gateway, dry-run and observability tooling.'],
+    ],
+    answer: [
+      'I would put the limiter in the **API gateway** so excess traffic is rejected before it hits the backend. Each request is identified by API key, user or IP and matched to a rule held in a local cache.',
+      'For the algorithm I choose a **token bucket**: it allows short bursts but enforces the average rate, and it needs only two numbers per key. State lives in a **sharded Redis cluster** and the refill-and-take step is a single **atomic Lua script**, which avoids the read-modify-write race between servers.',
+      'Rejected calls return **429 with Retry-After**. If Redis is unavailable we **fail open** with conservative local limits, because blocking every customer is worse than briefly over-admitting. The system is observable with metrics on allowed, rejected and per-rule usage, and new rules ship in dry-run mode first.',
+    ],
+    mistakes: ['Read-then-write counters without atomicity', 'Using a fixed window and ignoring the boundary burst', 'Forgetting what happens when the limiter itself is down', 'Keying only by IP behind a shared NAT'],
+    followups: [
+      { q: 'How would you rate limit per user across multiple data centres?', hint: 'Either route a user to a home region, or give each region a share of the quota and rebalance asynchronously. Accept small overshoot.' },
+      { q: 'How does a sliding window counter approximate a sliding log?', hint: 'Weight the previous window\'s count by the fraction of it that still overlaps the sliding window: count = prev × overlap + current.' },
+      { q: 'How do you protect login endpoints specifically?', hint: 'Stricter keys (account + IP), exponential backoff, fail closed, and CAPTCHA after repeated failures.' },
+      { q: 'A big customer legitimately needs 10× the limit. What do you do?', hint: 'Per-tenant rules (data, not code), dedicated limiter capacity or local limiting for that tenant, and burst allowances.' },
+    ],
+    quiz: { q: 'Two API servers both read a counter value of 99 (limit 100), both increment, and both allow the request. What is the standard fix?', options: ['Add more servers', 'Make check-and-increment atomic in the shared store (for example a Redis Lua script)', 'Use longer time windows', 'Cache the counter locally'], answer: 1, why: 'The bug is a read-modify-write race. An atomic script (or atomic INCR) makes the decision a single step so concurrent requests cannot both see 99.' },
+    canvas: { needs: [['gateway', 'Central enforcement point before the backend'], ['cache', 'Fast shared counters with atomic operations and TTL (Redis)'], ['app', 'The protected API servers'], ['monitor', 'Visibility into rejections and misconfigured rules']], good: ['client', 'lb', 'ratelimit', 'coord', 'replica', 'shard', 'nosql'] },
+    related: [['playbook', 'rate-limiting', 'Rate limiting'], ['playbook', 'rate-limit-algos', 'Rate-limit algorithms'], ['playbook', 'api-gateway', 'API gateway']],
+  },
+
+  {
+    id: 'news-feed', cat: 'apps', icon: '📰', title: 'News feed / home timeline', tagline: 'Show each user a fast, ranked feed of posts from people they follow.',
+    freq: 'Very common', level: 'SDE-2 to Senior', minutes: 45,
+    prompt: 'Design the home feed of a social network. Users post, follow others, and see a reverse-chronological or ranked feed of posts from the accounts they follow.',
+    req: {
+      functional: ['Publish a post (text, media link)', 'Follow and unfollow users', 'Fetch the home feed, paginated, newest or ranked first', 'Posts appear in followers\' feeds within a few seconds'],
+      nonfunctional: ['Feed reads are extremely hot: p99 < 200 ms', 'Highly available; slightly stale is fine (eventual consistency)', 'Handle celebrities with tens of millions of followers', 'Scales to hundreds of millions of users'],
+      out: ['Ranking model details', 'Ads', 'Comments and reactions pipeline'],
+    },
+    estimate: {
+      assume: ['300M daily active users, each opens the feed 10 times a day', '100M posts per day', 'Average user follows 200 accounts, a few celebrities have 50M followers'],
+      rows: [
+        ['Feed reads', '~35K/s avg, ~100K/s peak', '300M × 10 ÷ 86,400'],
+        ['Post writes', '~1.2K/s avg', '100M ÷ 86,400'],
+        ['Fan-out writes (push model)', '~230K/s avg', '1.2K posts/s × 200 followers'],
+        ['Celebrity post (push)', '50M timeline writes', 'One post × 50M followers: unacceptable burst'],
+        ['Feed cache per user', '~1 KB × 800 IDs ≈ 6 KB', 'Store post IDs only, not full posts'],
+      ],
+      takeaway: 'Reads outnumber posts ~30:1, so **precompute feeds** (fan-out on write). But a push for a celebrity is a 50-million-write storm, so the standard answer is a **hybrid**: push for normal users, pull and merge for celebrities at read time.',
+    },
+    api: [
+      { m: 'POST', p: '/v1/posts', d: 'Body `{ text, mediaIds[] }`. Returns `201 { postId }`. Triggers fan-out asynchronously.' },
+      { m: 'GET', p: '/v1/feed?cursor=&limit=20', d: 'Returns post summaries and a `nextCursor`. Cursor-based (keyset) pagination, never offset, so new posts do not shift pages.' },
+      { m: 'POST', p: '/v1/follow/{userId}', d: 'Creates a follow edge; DELETE to unfollow.' },
+    ],
+    data: [
+      { name: 'posts', store: 'Sharded KV / wide-column', fields: 'post_id (time-sortable), author_id, text, media_refs, created_at', why: 'Looked up by id; time-sortable ids give cheap ordering.' },
+      { name: 'follows (graph)', store: 'Sharded by follower and by followee', fields: 'follower_id, followee_id, created_at', why: 'Needs both "who do I follow" (read feed) and "who follows me" (fan-out); store both directions.' },
+      { name: 'feed cache', store: 'Redis sorted set per user', fields: 'user_id → [(post_id, score)] capped at ~800', why: 'Hot reads served from memory; only IDs stored, posts hydrated from a post cache.' },
+    ],
+    arch: {
+      intro: 'A post is written once, then a fan-out service pushes its ID into followers\' cached feeds. Reading a feed merges the cached IDs with posts from celebrities the user follows, then hydrates them.',
+      tiers: [
+        { n: 'Clients', nodes: [['client', 'Mobile / web']] },
+        { n: 'Edge', nodes: [['lb', 'Load balancer / gateway']] },
+        { n: 'Services', nodes: [['post', 'Post service'], ['feed', 'Feed service'], ['graph', 'Social graph service']] },
+        { n: 'Async', nodes: [['bus', 'Message queue'], ['fan', 'Fan-out workers']] },
+        { n: 'Data', nodes: [['posts', 'Post store'], ['fcache', 'Feed cache', 'Redis, IDs per user'], ['pcache', 'Post cache'], ['gstore', 'Follow graph']] },
+      ],
+      paths: [
+        { name: 'Publish a post', steps: [
+          { nodes: ['client', 'lb', 'post'], text: 'The author posts. The post service stores it in the **post store** and returns success immediately.' },
+          { nodes: ['post', 'bus'], text: 'It publishes a `PostCreated` event to a queue. Fan-out is **asynchronous** so posting stays fast.' },
+          { nodes: ['bus', 'fan', 'graph'], text: 'A fan-out worker asks the graph service for the author\'s followers. **Celebrities are skipped here** (hybrid model).' },
+          { nodes: ['fan', 'fcache'], text: 'For each normal follower it adds the post ID to their **feed cache** (a capped sorted set).' },
+        ] },
+        { name: 'Read the feed', steps: [
+          { nodes: ['client', 'lb', 'feed'], text: 'The client asks for page one of the feed with a cursor.' },
+          { nodes: ['feed', 'fcache'], text: 'The feed service reads the user\'s precomputed list of post IDs from the **feed cache**.' },
+          { nodes: ['feed', 'graph', 'posts'], text: 'It also fetches recent posts from the **celebrities** this user follows (pull) and merges them by time or score.' },
+          { nodes: ['feed', 'pcache', 'posts'], text: 'It **hydrates** the IDs into full posts from the post cache (falling back to the store), applies privacy filters and returns the page.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Fan-out on write vs on read', body: ['**Fan-out on write (push)** precomputes feeds: reads are O(1) cache lookups, but each post costs one write per follower and is wasted for inactive users. **Fan-out on read (pull)** stores posts only once and builds the feed at read time: cheap writes, expensive reads.'], options: [
+        ['Push (on write)', 'Very fast reads; simple read path', 'Write amplification; celebrity storm; wasted work for inactive users'],
+        ['Pull (on read)', 'Cheap writes; always fresh', 'Slow reads; heavy fan-in queries at peak'],
+        ['Hybrid', 'Fast reads and bounded write cost', 'Two code paths; merge logic; threshold tuning'],
+      ], pick: '**Hybrid.** Push for accounts under a follower threshold (for example 10K), pull for celebrities at read time, and skip pushing to users who have been inactive for weeks (rebuild their feed on return).' },
+      { t: 'Storing and paginating the feed', body: ['Keep only **post IDs** (capped to the latest ~800) in a Redis sorted set per user, scored by time or rank. Full posts live in a shared post cache, so a viral post is stored once, not millions of times.', 'Paginate with a **cursor** (last seen score + id). Offset pagination shifts when new posts arrive and gets slow deep in the list.'] },
+      { t: 'Ranking', body: ['A reverse-chronological feed is a sort. A ranked feed adds a scoring stage: fetch candidates (the ~500 from cache plus pulled posts), score them with a model using features like recency, affinity with the author and engagement, then return the top page.', 'Do ranking in a separate service so the model can evolve without changing storage.'] },
+      { t: 'Consistency and edge cases', body: ['Feeds are eventually consistent: a post can appear a few seconds late. Make sure an author sees their own post immediately (read-your-writes) by merging their recent posts into their own feed.', 'Handle deletes and blocks at read time (filter) and lazily clean caches. Unfollow should remove the user\'s posts from the cache asynchronously.'] },
+    ],
+    failures: [
+      ['Fan-out queue backs up', 'Feeds are stale', 'Autoscale workers, prioritise active users, alert on queue age, degrade to pull for lagging users'],
+      ['Feed cache node lost', 'Users see empty or old feeds', 'Rebuild from the post store on miss (pull), replicate cache, rate-limit rebuilds'],
+      ['Celebrity posts at peak', 'Thundering herd on one post', 'Cache the post and its hydrated form; CDN for media'],
+      ['Graph service slow', 'Fan-out and feed merge slow', 'Cache follower lists, shard by user, timeouts with partial results'],
+    ],
+    tradeoffs: [
+      ['Hybrid push/pull', 'Pure push', 'Avoids 50M-write bursts for celebrities'],
+      ['Store IDs in the feed cache', 'Store full posts', 'Memory and consistency: one copy of each post'],
+      ['Eventual consistency', 'Strong consistency', 'A few seconds of staleness is invisible, availability matters'],
+      ['Cursor pagination', 'Offset pagination', 'Stable pages and constant cost as the feed grows'],
+    ],
+    evolve: [
+      ['Day 1', 'One database: `SELECT ... FROM posts WHERE author IN (follows) ORDER BY created_at DESC LIMIT 20`. Fine to ~thousands of users.'],
+      ['Growth', 'Cache feeds per user, fan-out on write via a queue, shard posts and the graph.'],
+      ['Scale', 'Hybrid model, ranking service, regional feed caches, media on a CDN.'],
+    ],
+    answer: [
+      'Reads outnumber posts about 30 to 1, so I **precompute feeds**. When someone posts, the post service stores it and emits an event; **fan-out workers** push the post ID into each follower\'s feed, a capped Redis sorted set.',
+      'Pure push breaks for celebrities (one post, 50 million writes), so I use a **hybrid**: push for normal accounts, and at read time merge in recent posts from the celebrities that user follows.',
+      'Reading a feed is then: get IDs from the feed cache, merge celebrity posts, **hydrate** from a post cache, filter for privacy, optionally rank, return a page with a **cursor**. The system is eventually consistent, with read-your-writes for the author. I would monitor fan-out lag and fall back to pull if it grows.',
+    ],
+    mistakes: ['Storing full posts in every follower\'s feed', 'Ignoring the celebrity problem', 'Offset pagination on a live feed', 'Doing fan-out synchronously inside the post request'],
+    followups: [
+      { q: 'How do you decide who counts as a celebrity?', hint: 'A follower-count threshold (say 10K to 100K) tuned by the cost of fan-out, possibly dynamic per account and based on posting frequency.' },
+      { q: 'How would you handle a user following thousands of accounts?', hint: 'Cap the feed cache size, push only for under-threshold authors, and pull from the rest, limiting how many sources are merged per request.' },
+      { q: 'How do you keep a deleted post from showing up?', hint: 'Check a tombstone or deleted flag during hydration, invalidate the post cache, and clean feed caches lazily.' },
+      { q: 'How would you add "new posts available" real-time updates?', hint: 'A WebSocket or SSE channel per active user, notified by the fan-out worker or by a lightweight "new posts exist" counter that the client polls.' },
+    ],
+    quiz: { q: 'Why do many feed systems use a hybrid of push and pull?', options: ['Pull is always faster to read', 'Push is cheap for normal users but a celebrity post would cause tens of millions of writes, so those are pulled at read time', 'It avoids using a cache', 'It removes the need for a queue'], answer: 1, why: 'Push gives fast reads but multiplies each write by follower count. Hybrid keeps reads fast and bounds write cost for huge accounts.' },
+    canvas: { needs: [['lb', 'Distribute feed reads and post writes'], ['app', 'Post, feed and graph services'], ['cache', 'Precomputed per-user feeds and hot posts'], ['queue', 'Asynchronous fan-out so posting stays fast'], ['worker', 'Fan-out workers pushing IDs into feeds'], ['nosql', 'Sharded posts and follow graph at huge scale'], ['blob', 'Media is stored as objects, not in the database']], good: ['client', 'cdn', 'gateway', 'shard', 'replica', 'search', 'stream', 'monitor', 'ws', 'batch', 'sqldb'] },
+    related: [['systems', 'twitter', 'System design: Twitter'], ['playbook', 'feed-fanout', 'News feed fan-out'], ['playbook', 'queues', 'Queues']],
+  },
+
+  {
+    id: 'notification-system', cat: 'apps', icon: '🔔', title: 'Notification system', tagline: 'Deliver push, SMS and email reliably without spamming users or duplicating sends.',
+    freq: 'Common', level: 'SDE-2', minutes: 45,
+    prompt: 'Design a notification service that other teams use to send push notifications, SMS and email to millions of users, respecting preferences, rate limits and delivery reliability.',
+    req: {
+      functional: ['Send notifications over push (APNs/FCM), SMS and email', 'Templates and localisation', 'User preferences and opt-out per channel and category', 'Scheduled and bulk (campaign) sends', 'Delivery status tracking'],
+      nonfunctional: ['Transactional messages (OTP, payment) delivered within seconds', 'At-least-once delivery with **deduplication** so users are not spammed', 'Scales to 10M+ messages per hour in campaign spikes', 'Isolation: a marketing blast must not delay OTPs'],
+      out: ['The apps that decide *when* to notify (business logic)', 'Building the SMS or email provider itself'],
+    },
+    estimate: {
+      assume: ['50M users, average 3 notifications a day = 150M/day', 'Campaigns can send 20M messages in an hour', 'Mix: 70% push, 20% email, 10% SMS'],
+      rows: [
+        ['Average send rate', '~1.7K/s', '150M ÷ 86,400'],
+        ['Campaign peak', '~5.5K/s sustained, bursts higher', '20M ÷ 3,600'],
+        ['Queue retention for retries', '~24 h of messages', 'Retries with backoff over a day'],
+        ['Status records', '~150M/day × 200 B ≈ 30 GB/day', 'Keep 30 days hot, archive the rest'],
+      ],
+      takeaway: 'Throughput is modest; the hard parts are **reliability, deduplication, ordering of priorities and third-party limits**. Separate queues per channel and priority are the key structural decision.',
+    },
+    api: [
+      { m: 'POST', p: '/v1/notifications', d: 'Body `{ userId, template, params, channels?, priority, dedupeKey, sendAt? }`. Returns `202 { id }` (accepted, not yet delivered). `dedupeKey` makes retries safe.' },
+      { m: 'GET', p: '/v1/notifications/{id}', d: 'Delivery status per channel: queued, sent, delivered, failed, opened.' },
+      { m: 'PUT', p: '/v1/users/{id}/preferences', d: 'Opt in or out per channel and category; quiet hours and timezone.' },
+    ],
+    data: [
+      { name: 'preferences', store: 'SQL or KV, cached', fields: 'user_id, channel, category, enabled, quiet_hours, locale', why: 'Read on every send, so cache aggressively; strong consistency is not required except for legal opt-outs.' },
+      { name: 'devices / contacts', store: 'KV by user_id', fields: 'user_id, device_token, platform, email, phone, last_seen', why: 'Tokens expire; provider feedback must prune invalid tokens.' },
+      { name: 'notification log', store: 'Wide-column / time-series', fields: 'id, user_id, channel, status, attempts, provider_msg_id, timestamps', why: 'Append-mostly, queried by id and user; TTL for old data.' },
+    ],
+    arch: {
+      intro: 'Producers call one API. The service validates and de-duplicates, applies preferences, renders the template, and puts a message on a per-channel, per-priority queue. Channel workers talk to external providers and report back status.',
+      tiers: [
+        { n: 'Producers', nodes: [['src', 'Internal services / campaigns']] },
+        { n: 'Ingress', nodes: [['api', 'Notification API', 'validate, dedupe, 202'], ['rl', 'Rate limiter']] },
+        { n: 'Processing', nodes: [['prefs', 'Preference + template service'], ['sched', 'Scheduler', 'delayed sends']] },
+        { n: 'Queues', nodes: [['qhi', 'High-priority queues', 'OTP, payments'], ['qlo', 'Bulk queues', 'marketing']] },
+        { n: 'Workers', nodes: [['wpush', 'Push workers'], ['wsms', 'SMS workers'], ['wmail', 'Email workers']] },
+        { n: 'Providers', nodes: [['prov', 'APNs / FCM / SMS gateway / email provider']] },
+        { n: 'State', nodes: [['log', 'Status log'], ['dlq', 'Dead-letter queue']] },
+      ],
+      paths: [
+        { name: 'Send an OTP', steps: [
+          { nodes: ['src', 'api'], text: 'A service calls the API with a **dedupeKey** and `priority: high`. The API stores the key (a retry of the same key is ignored) and returns **202** immediately.' },
+          { nodes: ['api', 'prefs'], text: 'Preferences and the template are resolved. Transactional categories ignore marketing opt-outs but respect legal ones.' },
+          { nodes: ['prefs', 'qhi'], text: 'The rendered message goes on the **high-priority queue**, isolated from campaign traffic.' },
+          { nodes: ['qhi', 'wsms', 'prov'], text: 'An SMS worker sends it through the provider and records the provider message id.' },
+          { nodes: ['prov', 'log'], text: 'A provider **delivery receipt** webhook updates the status log (sent, delivered or failed).' },
+        ] },
+        { name: 'Failure and retry', steps: [
+          { nodes: ['wpush', 'prov'], text: 'The provider returns a transient error (timeout or 5xx).' },
+          { nodes: ['wpush', 'qlo'], text: 'The worker re-queues the message with **exponential backoff and jitter**, up to a maximum number of attempts.' },
+          { nodes: ['wpush', 'dlq'], text: 'After the limit, the message goes to the **dead-letter queue** for inspection; permanent errors (invalid token) are never retried and the device is deleted.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Reliability: at-least-once plus deduplication', body: ['A queue gives at-least-once delivery, so a worker may process a message twice (crash after send, before ack). Prevent double-sends with an **idempotency key**: before sending, atomically record `dedupeKey + channel` (a conditional write in Redis or the log). If it already exists, skip.', 'Some providers accept your own message id and deduplicate for you; use it when available.'] },
+      { t: 'Priority and isolation', body: ['Use separate queues (and worker pools) for **transactional** and **bulk** traffic. A 20M-message campaign must never sit in front of a login OTP. Rate-limit campaigns per provider so you do not exhaust their quota or get throttled.', 'Throttle per user too: cap marketing messages per day and respect quiet hours in the user\'s timezone.'] },
+      { t: 'Provider failures and fallbacks', body: ['Providers go down. Keep two for critical channels (two SMS routes) and fail over automatically with a circuit breaker. Track provider success rates and route by health.', 'Push tokens go stale: process provider feedback and remove invalid tokens so you do not keep sending to dead devices.'] },
+      { t: 'Scheduling and campaigns', body: ['Scheduled sends go to a delay store (for example a sorted set or a delayed-message queue) polled by a scheduler. Campaigns are expanded in batches by a job that reads the audience in chunks and enqueues messages at a controlled rate, so the system sees a smooth stream rather than a 20M-message spike.'] },
+    ],
+    failures: [
+      ['Provider outage', 'Messages pile up or fail', 'Circuit breaker, secondary provider, queue absorbs backlog with backoff'],
+      ['Duplicate sends after worker crash', 'User receives two OTPs', 'Idempotency key written before the send and checked on retry'],
+      ['Campaign floods the system', 'OTPs delayed', 'Separate queues, per-class worker pools, campaign rate limit'],
+      ['Queue loses messages', 'Missed notifications', 'Durable replicated queue, producer acknowledgements, reconciliation job'],
+    ],
+    tradeoffs: [
+      ['At-least-once + dedupe', 'Exactly-once', 'True exactly-once is impractical across external providers'],
+      ['Async (202 Accepted)', 'Synchronous send', 'Producers must not be blocked by slow providers'],
+      ['Per-priority queues', 'One shared queue', 'Isolation protects critical messages'],
+      ['Eventual delivery status', 'Real-time status', 'Receipts arrive asynchronously from providers'],
+    ],
+    evolve: [
+      ['Start', 'A single worker pulling from one queue, one provider per channel.'],
+      ['Growth', 'Per-channel and per-priority queues, templates, preferences, retry with backoff and a DLQ.'],
+      ['Scale', 'Multi-provider routing, campaign orchestration, analytics (open and click tracking), per-user frequency capping.'],
+    ],
+    answer: [
+      'Producers call a single **notification API** that validates the request, checks a **dedupe key**, returns **202** and enqueues. That keeps callers fast and makes retries safe.',
+      'The message is enriched with user preferences, a locale-specific template and channel choice, then placed on a **per-channel, per-priority queue**. OTPs go to a high-priority queue with its own workers so a marketing campaign can never delay them.',
+      'Channel workers call push, SMS and email providers. Delivery is **at-least-once**; I prevent duplicates by recording an idempotency key before sending. Failures retry with **exponential backoff and jitter**, and permanent failures go to a dead-letter queue. Provider receipts update a status log. I add circuit breakers with a fallback provider, per-user frequency caps and quiet hours.',
+    ],
+    mistakes: ['Sending synchronously from the producer\'s request', 'One queue for OTPs and marketing', 'No idempotency, so retries double-send', 'Ignoring user preferences and quiet hours'],
+    followups: [
+      { q: 'How do you guarantee a notification is not lost if the queue or worker crashes?', hint: 'Durable replicated queue with acks after processing; a reconciliation job compares accepted ids against terminal statuses and re-enqueues stragglers.' },
+      { q: 'How do you send to 20M users without overloading providers?', hint: 'Batch the audience, enqueue at a controlled rate, rate-limit per provider, spread over time and by timezone.' },
+      { q: 'How would you add open and click tracking?', hint: 'Tracking pixel and redirect links that log events to a stream, aggregated asynchronously and joined to the notification id.' },
+      { q: 'How do you handle a user in a different timezone with quiet hours?', hint: 'Store the timezone with preferences; the scheduler delays non-urgent messages until the window opens.' },
+    ],
+    quiz: { q: 'A worker sends an SMS, then crashes before acknowledging the queue message. What prevents the user getting a duplicate?', options: ['Nothing; duplicates are unavoidable', 'Recording an idempotency key before sending so the retry detects the earlier attempt', 'Using a faster queue', 'Sending each message twice on purpose'], answer: 1, why: 'Queues are at-least-once, so the retry will happen. A dedupe record keyed by message and channel makes the retry a no-op.' },
+    canvas: { needs: [['gateway', 'A single ingestion API with validation and dedupe'], ['queue', 'Decouple producers from slow external providers; absorb spikes'], ['worker', 'Channel workers talk to push, SMS and email providers'], ['nosql', 'High-volume status log and device tokens'], ['cache', 'Preferences and templates are read on every send'], ['sched', 'Delayed sends and campaign pacing'], ['monitor', 'Delivery rates and queue age drive alerts']], good: ['client', 'lb', 'app', 'ratelimit', 'notify', 'sqldb', 'blob', 'stream', 'batch'] },
+    related: [['playbook', 'notifications', 'Notifications'], ['playbook', 'dead-letter-queue', 'Dead-letter queues'], ['playbook', 'idempotency', 'Idempotency keys']],
+  },
+
+  {
+    id: 'typeahead', cat: 'apps', icon: '⌨️', title: 'Typeahead / autocomplete', tagline: 'Suggest completions in milliseconds while the user types.',
+    freq: 'Common', level: 'SDE-2', minutes: 45,
+    prompt: 'Design the autocomplete for a search box. As the user types a prefix, return the top 5–10 most relevant suggestions within about 100 ms.',
+    req: {
+      functional: ['Return top-k suggestions for a typed prefix', 'Rank by popularity (and optionally personalisation or recency)', 'Suggestions update as new search trends appear'],
+      nonfunctional: ['Very low latency: < 100 ms end to end, ideally < 50 ms on the server', 'Extremely read-heavy: a request on nearly every keystroke', 'High availability; slightly stale suggestions are fine', 'Safe content: filter offensive suggestions'],
+      out: ['The search results page itself', 'Spell correction and query understanding (mention as an extension)'],
+    },
+    estimate: {
+      assume: ['10M daily active users, 10 searches each, ~5 keystrokes sent per search after debouncing', 'Average query 20 characters, 100M searches per day', '~50M distinct queries kept in the dictionary'],
+      rows: [
+        ['Typeahead requests', '~5B/day, ~58K/s avg, ~170K/s peak', '10M × 10 × 5 ÷ 86,400'],
+        ['Dictionary size', '~1 GB raw', '50M queries × ~20 B'],
+        ['Trie with top-k cached per node', '~5–10 GB', 'Compressed nodes with up to 10 suggestion ids each'],
+        ['Query log ingestion', '~1.2K/s', '100M searches ÷ 86,400'],
+      ],
+      takeaway: 'The data fits in memory on one machine, so the problem is **QPS and latency**, not storage. Serve from **precomputed top-k per prefix held in memory**, replicate it widely, and rebuild it offline from query logs.',
+    },
+    api: [
+      { m: 'GET', p: '/v1/suggest?q=how%20to&limit=8&lang=en', d: 'Returns `{ suggestions: [{ text, score }] }`. Cacheable by prefix; clients debounce (about 150 ms) and cancel stale requests.' },
+    ],
+    data: [
+      { name: 'Prefix index', store: 'In-memory trie or prefix → top-k map', fields: 'prefix → [(query, score)] top 10', why: 'Precomputing top-k per prefix makes a lookup a single hash or trie walk instead of a subtree search.' },
+      { name: 'Query logs / counts', store: 'Log stream + batch store', fields: 'query, timestamp, count, region', why: 'Source of truth for popularity; aggregated offline.' },
+    ],
+    arch: {
+      intro: 'Two separate paths. The **serving path** reads precomputed suggestions from memory behind a CDN and cache. The **build path** aggregates query logs offline and publishes a new index periodically.',
+      tiers: [
+        { n: 'Clients', nodes: [['client', 'Search box', 'debounce, cache, cancel']] },
+        { n: 'Edge', nodes: [['cdn', 'CDN / edge cache', 'popular prefixes'], ['lb', 'Load balancer']] },
+        { n: 'Serving', nodes: [['suggest', 'Suggestion servers', 'in-memory trie replicas']] },
+        { n: 'Build pipeline', nodes: [['logs', 'Query log stream'], ['agg', 'Aggregation job', 'counts, filters, ranking'], ['store', 'Index store', 'snapshots']] },
+      ],
+      paths: [
+        { name: 'Serve a suggestion', steps: [
+          { nodes: ['client'], text: 'The user types "ho". The client debounces keystrokes and checks its **local cache** for this prefix first.' },
+          { nodes: ['client', 'cdn'], text: 'On a miss the request goes to the **CDN**: short prefixes like "ho" are requested millions of times, so edge caching removes most traffic.' },
+          { nodes: ['cdn', 'lb', 'suggest'], text: 'A suggestion server answers from memory: look up the prefix, return its **precomputed top 10**. No ranking work at request time.' },
+        ] },
+        { name: 'Refresh the index', steps: [
+          { nodes: ['logs'], text: 'Every executed search is appended to a **query log stream**.' },
+          { nodes: ['logs', 'agg'], text: 'A periodic job (hourly or daily, plus a faster path for trends) counts queries, applies a **time decay**, removes offensive or low-quality terms and computes top-k for each prefix.' },
+          { nodes: ['agg', 'store'], text: 'The result is written as a versioned **snapshot**.' },
+          { nodes: ['store', 'suggest'], text: 'Suggestion servers load the new snapshot in the background and **swap it atomically**, so serving never pauses.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Trie with precomputed top-k', body: ['A **trie** stores each query along a path of characters. A naive lookup finds the prefix node then searches its whole subtree for the best completions, which is too slow for popular prefixes.', 'Instead store the **top-k suggestions at every node** (as references to query ids). A lookup becomes "walk to the node, read its list": O(length of prefix). The cost moves to the offline build, which is exactly where we want it.', 'Compress chains of single-child nodes (a radix tree) to save memory.'] },
+      { t: 'Freshness vs cost', body: ['Rebuilding everything on each query is wasteful. Use a layered approach: a **base index** rebuilt daily from full history, plus a small **trending overlay** rebuilt every few minutes from recent logs. Merge both at serve time.', 'Apply **time decay** (recent searches count more) so yesterday\'s news outranks last year\'s.'] },
+      { t: 'Scaling reads: caching and sharding', body: ['Most traffic is short, popular prefixes, so cache aggressively: client, CDN, then server memory. For longer prefixes the long tail is cheap.', 'The index fits on one node, so scale by **replicas** rather than shards. If it ever outgrows memory, shard by first character or hash of the prefix, and route the request accordingly.'] },
+      { t: 'Relevance, personalisation and safety', body: ['Blend global popularity with personal history and locale by fetching a small personal list and merging. Filter blocked terms at build time and again at serve time, since lists change. Do not suggest queries from private or sensitive history of other users; only aggregate queries above a minimum number of distinct users.'] },
+    ],
+    failures: [
+      ['Index build job fails', 'Suggestions become stale', 'Keep the previous snapshot, alert, serve stale rather than nothing'],
+      ['Bad snapshot loaded', 'Wrong or offensive suggestions', 'Validate before swap (size, sample checks), versioned rollback'],
+      ['Traffic spike from a trending event', 'Servers saturate', 'CDN absorbs, autoscale replicas, trending overlay refresh'],
+      ['Server restart', 'Cold in-memory index', 'Load snapshot from the store on boot before joining the load balancer'],
+    ],
+    tradeoffs: [
+      ['Precomputed top-k per prefix', 'Computing on request', 'Latency target is tens of milliseconds at huge QPS'],
+      ['Replicas', 'Sharding', 'The whole index fits in memory'],
+      ['Periodic rebuild + trending overlay', 'Real-time updates for every query', 'Freshness within minutes is enough and far cheaper'],
+      ['Debounce on the client', 'Request every keystroke', 'Cuts server load by 3 to 5× with no perceptible loss'],
+    ],
+    evolve: [
+      ['Small', 'A database `LIKE \'prefix%\'` query with an index on the query column and a count.'],
+      ['Medium', 'In-memory trie or sorted array with binary search; cache in Redis.'],
+      ['Large', 'Offline pipeline, snapshot distribution, CDN caching, personalisation overlay, multi-language indexes.'],
+    ],
+    answer: [
+      'Autocomplete is **latency-critical and read-heavy**: about 170K requests per second at peak, but the dictionary is only a few GB, so it fits in memory.',
+      'I split it into a **serving path** and a **build path**. Serving: the client debounces and caches; popular short prefixes are cached at the **CDN**; a fleet of replicated suggestion servers keeps a **trie with the top 10 suggestions precomputed at every node**, so a lookup is just a walk to the prefix and reading a list.',
+      'Building: search events flow into a log stream; an offline job aggregates counts with time decay, filters unsafe terms, computes top-k per prefix and publishes a versioned snapshot that servers hot-swap. A small trending overlay refreshed every few minutes keeps it fresh. If a build fails we serve the previous snapshot.',
+    ],
+    mistakes: ['Searching the full subtree for every request', 'Updating the live trie on every query', 'Forgetting client-side debounce and caching', 'Not filtering offensive or private suggestions'],
+    followups: [
+      { q: 'How do you support multiple languages?', hint: 'Separate index per language or locale chosen from the request, with Unicode normalisation; tokenisation differs for scripts without spaces.' },
+      { q: 'How would you add typo tolerance?', hint: 'A fuzzy layer (edit distance on a limited candidate set, or n-gram index) used when the exact prefix yields few results, never on the hot path for common prefixes.' },
+      { q: 'How would you personalise suggestions?', hint: 'Fetch a small per-user list of recent queries, merge with global top-k, and re-rank with a lightweight score.' },
+      { q: 'How do you update the trie without downtime?', hint: 'Build a new immutable snapshot, load it beside the old one, then atomically swap the pointer.' },
+    ],
+    quiz: { q: 'Why store the top-k suggestions at every trie node?', options: ['It uses less memory', 'A lookup becomes a walk to the prefix and reading a ready list, instead of searching the entire subtree', 'It removes the need for a build pipeline', 'It makes writes faster'], answer: 1, why: 'Ranking work is moved to the offline build, so serving is O(prefix length) with no subtree scan.' },
+    canvas: { needs: [['cdn', 'Short popular prefixes are cached at the edge'], ['lb', 'Spread requests over replicated suggestion servers'], ['app', 'In-memory prefix index servers'], ['cache', 'Hot prefixes and personalisation lookups'], ['stream', 'Query logs flow to the aggregation pipeline'], ['batch', 'Offline aggregation builds the top-k index'], ['blob', 'Versioned index snapshots to distribute']], good: ['client', 'gateway', 'nosql', 'search', 'worker', 'monitor', 'replica'] },
+    related: [['playbook', 'search', 'Search and inverted indexes'], ['playbook', 'bloom-filters', 'Bloom filters'], ['playbook', 'redis-cache', 'Caching']],
+  },
+];
