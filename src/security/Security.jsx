@@ -5,6 +5,7 @@ import { SEC_LESSONS, SEC_CATS } from './content.js';
 import { SEC_DEMOS } from './demos.js';
 import '../playbook/playbook.css';
 import './security.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const KEY = 'scalelab.security.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -13,7 +14,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function readTopic() {
   try {
-    const t = new URLSearchParams(location.search).get('t');
+    const t = getParam('t');
     if (!t) return SEC_LESSONS[0].id;
     return (SEC_LESSONS.find((l) => l.id === t || String(l.n) === t) || SEC_LESSONS[0]).id;
   } catch { return SEC_LESSONS[0].id; }
@@ -110,8 +111,7 @@ export default function Security() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'security'); u.searchParams.set('t', String(SEC_LESSONS.find((l) => l.id === to).n));
-      history.replaceState(null, '', u);
+      replaceItem('security', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('sec-lesson-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
@@ -120,7 +120,7 @@ export default function Security() {
   const lesson = SEC_LESSONS.find((l) => l.id === id);
   const groups = useMemo(() => Object.values(SEC_CATS).map((c) => ({ ...c, items: SEC_LESSONS.filter((l) => l.cat === c.id) })), []);
 
-  useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('sec-lesson-top')?.scrollIntoView(); }, []);
+  useEffect(() => { const t = getParam('t'); if (!t) return; document.getElementById('sec-lesson-top')?.scrollIntoView(); }, []);
 
   return (
     <>

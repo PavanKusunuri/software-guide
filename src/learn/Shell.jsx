@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import '../playbook/playbook.css';
 import './learn.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 export const pad = (n) => String(n).padStart(2, '0');
 
@@ -16,7 +17,7 @@ export default function Shell({ ep, param, eyebrow, heading, intro, groups, stor
   const topId = `${ep}-top`;
   const read = () => {
     try {
-      const t = new URLSearchParams(location.search).get(param);
+      const t = getParam(param);
       if (!t) return flat[0].id;
       return (flat.find((l) => l.id === t || String(l.n) === t) || flat[0]).id;
     } catch { return flat[0].id; }
@@ -26,12 +27,12 @@ export default function Shell({ ep, param, eyebrow, heading, intro, groups, stor
 
   const go = useCallback((to) => {
     setId(to);
-    try { const u = new URL(location.href); u.searchParams.set('ep', ep); u.searchParams.set(param, to); history.replaceState(null, '', u); } catch { /* ignore */ }
+    try { replaceItem(ep, to); } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById(topId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, [ep, param, topId]);
   const markDone = useCallback((lid) => setDone((d) => { if (d.includes(lid)) return d; const n = [...d, lid]; saveList(storeKey, n); return n; }), [storeKey]);
 
-  useEffect(() => { if (new URLSearchParams(location.search).get(param)) document.getElementById(topId)?.scrollIntoView(); }, [param, topId]);
+  useEffect(() => { if (getParam(param)) document.getElementById(topId)?.scrollIntoView(); }, [param, topId]);
 
   const idx = flat.findIndex((l) => l.id === id);
   const item = flat[idx];

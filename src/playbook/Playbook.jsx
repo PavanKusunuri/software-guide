@@ -4,6 +4,7 @@ import { LESSONS, CATS, NEXT_UP } from './content/index.js';
 import { DEMOS } from './demos/index.js';
 import './playbook.css';
 import '../learn/learn.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 /* Interviewer follow-up questions with a revealable hint (own copy to avoid an import cycle with learn/parts). */
 function FollowUps({ items }) {
@@ -37,7 +38,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function readTopic() {
   try {
-    const t = new URLSearchParams(location.search).get('t');
+    const t = getParam('t');
     if (!t) return LESSONS[0].id;
     return (LESSONS.find((l) => l.id === t || String(l.n) === t) || LESSONS[0]).id;
   } catch { return LESSONS[0].id; }
@@ -171,8 +172,7 @@ export default function Playbook() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'playbook'); u.searchParams.set('t', String(LESSONS.find((l) => l.id === to).n));
-      history.replaceState(null, '', u);
+      replaceItem('playbook', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('lesson-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
@@ -181,7 +181,7 @@ export default function Playbook() {
   const lesson = LESSONS.find((l) => l.id === id);
   const groups = useMemo(() => Object.values(CATS).map((c) => ({ ...c, items: LESSONS.filter((l) => l.cat === c.id) })), []);
 
-  useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('lesson-top')?.scrollIntoView(); }, []);
+  useEffect(() => { const t = getParam('t'); if (!t) return; document.getElementById('lesson-top')?.scrollIntoView(); }, []);
 
   return (
     <>

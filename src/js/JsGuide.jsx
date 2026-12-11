@@ -5,6 +5,7 @@ import { DEMOS } from './demos.jsx';
 import { Quiz, rich } from '../playbook/Playbook.jsx';
 import '../playbook/playbook.css';
 import './js.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const KEY = 'scalelab.js.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -145,7 +146,7 @@ export default function JsGuide({ part }) {
   const list = isEs ? ES : CORE;
   const cats = isEs ? ES_CATS : CORE_CATS;
   const ep = isEs ? 'jses' : 'js';
-  const fromUrl = () => { try { return new URLSearchParams(location.search).get('t'); } catch { return null; } };
+  const fromUrl = () => { try { return getParam('t'); } catch { return null; } };
   const [id, setId] = useState(() => (list.find((t) => t.id === fromUrl()) || list[0]).id);
   const [done, setDone] = useState(load);
 
@@ -153,8 +154,7 @@ export default function JsGuide({ part }) {
     if (!list.some((t) => t.id === to)) return;
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', ep); u.searchParams.set('t', to);
-      history.replaceState(null, '', u);
+      replaceItem(ep, to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('js-topic')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, [list, ep]);

@@ -6,6 +6,7 @@ import { EventLoopLab, DebounceLab, BubbleLab, ProtoLab } from './demos.jsx';
 import '../playbook/playbook.css';
 import '../patterns/patterns.css';
 import './jsprep.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 /* inline formatter: **bold**, `code`, *italic* */
 function rich(text) {
@@ -22,7 +23,7 @@ const DEMOS = { eventloop: EventLoopLab, debounce: DebounceLab, bubble: BubbleLa
 
 function readId() {
   try {
-    const p = new URLSearchParams(location.search).get('j');
+    const p = getParam('j');
     return BY_ID[p] || PRACTICE_IDS.includes(p) ? p : LESSONS[0].id;
   } catch { return LESSONS[0].id; }
 }
@@ -198,8 +199,7 @@ export default function JsPrep() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'jsprep'); u.searchParams.set('j', to);
-      history.replaceState(null, '', u);
+      replaceItem('jsprep', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('jsprep-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);

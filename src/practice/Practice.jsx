@@ -9,6 +9,7 @@ import Ai from './Ai.jsx';
 import Ready from './Ready.jsx';
 import '../learn/learn.css';
 import './practice.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const TABS = [
   ['ready', '📈', 'Readiness', Ready], ['drill', '❓', 'Question drill', Drill], ['cards', '🃏', 'Flashcards', Cards],
@@ -17,9 +18,9 @@ const TABS = [
 ];
 
 export default function Practice() {
-  const read = () => { try { const t = new URLSearchParams(location.search).get('t'); return TABS.some((x) => x[0] === t) ? t : 'ready'; } catch { return 'ready'; } };
+  const read = () => { try { const t = getParam('t'); return TABS.some((x) => x[0] === t) ? t : 'ready'; } catch { return 'ready'; } };
   const [tab, setTab] = useState(read);
-  const go = (t) => { setTab(t); try { const u = new URL(location.href); u.searchParams.set('ep', 'practice'); u.searchParams.set('t', t); history.replaceState(null, '', u); } catch { /* ignore */ } };
+  const go = (t) => { setTab(t); try { replaceItem('practice', t); } catch { /* ignore */ } };
   useEffect(() => { window.scrollTo?.(0, 0); }, []);
   const Body = TABS.find((x) => x[0] === tab)[3];
   return (

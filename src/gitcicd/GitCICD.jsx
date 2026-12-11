@@ -7,6 +7,7 @@ import { GIT } from './lessonsGit.js';
 import { CI } from './lessonsCI.js';
 import '../playbook/playbook.css';
 import './gitcicd.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const TRACKS = [
   { id: 'git', label: 'Git', icon: '🌿', color: '#3ddc84', blurb: 'Every everyday command, animated on a live commit graph.', lessons: GIT },
@@ -25,7 +26,7 @@ function rich(text) {
   });
 }
 const loadDone = () => { try { return new Set(JSON.parse(localStorage.getItem('gc-done') || '[]')); } catch { return new Set(); } };
-const readId = () => { try { const p = new URLSearchParams(location.search).get('l'); return BY[p] ? p : ALL[0].id; } catch { return ALL[0].id; } };
+const readId = () => { try { const p = getParam('l'); return BY[p] ? p : ALL[0].id; } catch { return ALL[0].id; } };
 
 function Quiz({ items, onPass }) {
   const [ans, setAns] = useState({});
@@ -127,7 +128,7 @@ export default function GitCICD() {
   const [done, setDone] = useState(loadDone);
   const go = useCallback((to) => {
     setId(to);
-    try { const u = new URL(location.href); u.searchParams.set('ep', 'gitcicd'); u.searchParams.set('l', to); history.replaceState(null, '', u); } catch { /* ignore */ }
+    try { replaceItem('gitcicd', to); } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('gc-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
   const markDone = useCallback((lid) => setDone((d) => { if (d.has(lid)) return d; const n = new Set(d); n.add(lid); try { localStorage.setItem('gc-done', JSON.stringify([...n])); } catch { /* ignore */ } return n; }), []);

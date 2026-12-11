@@ -37,7 +37,7 @@ import './nav/nav.css';
 const JsCore = lazy(() => import('./js/JsGuide.jsx'));
 const withJs = (part) => function JsPage() { return <Suspense fallback={<p className="section">Loading…</p>}><JsCore part={part} /></Suspense>; };
 
-const PAGES = {
+export const PAGES = {
   interview: Interview,
   problems: Problems,
   lld: Lld,

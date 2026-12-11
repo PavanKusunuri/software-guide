@@ -23,6 +23,7 @@ const readDone = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]
 import { PROBLEMS as DESIGN_PROBLEMS } from '../problems/content.js';
 import { PROBLEMS as LLD_PROBLEMS } from '../lld/content.js';
 import { DEFS as LESSON_DEFS } from '../lessons/defs.js';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const CASES = { netflix: 'Netflix', whatsapp: 'WhatsApp', phonepe: 'PhonePe', booking: 'Ticket Booking', uber: 'Uber', youtube: 'YouTube', instagram: 'Instagram' };
 const TITLES = {
@@ -64,7 +65,7 @@ function buildPlan(role, level, days, hours) {
 }
 
 function tabFromUrl() {
-  try { const t = new URLSearchParams(location.search).get('t'); return ['plan', 'framework', 'estimate', 'cheats'].includes(t) ? t : 'plan'; } catch { return 'plan'; }
+  try { const t = getParam('t'); return ['plan', 'framework', 'estimate', 'cheats'].includes(t) ? t : 'plan'; } catch { return 'plan'; }
 }
 
 export default function Interview() {
@@ -77,9 +78,9 @@ export default function Interview() {
 
   const setTabUrl = (t) => {
     setTab(t);
-    try { const u = new URL(location.href); u.searchParams.set('ep', 'interview'); u.searchParams.set('t', t); history.replaceState(null, '', u); } catch { /* ignore */ }
+    try { replaceItem('interview', t); } catch { /* ignore */ }
   };
-  useEffect(() => { const x = new URLSearchParams(location.search).get('t'); if (x) document.getElementById('iv-top')?.scrollIntoView(); }, []);
+  useEffect(() => { const x = getParam('t'); if (x) document.getElementById('iv-top')?.scrollIntoView(); }, []);
 
   const start = () => { const c = { ...draft, done: cfg ? cfg.done : [] }; setCfg(c); write(c); setEditing(false); };
   const toggle = (key) => {

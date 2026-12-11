@@ -20,6 +20,22 @@ export const SECTIONS = {
   foundations: { label: 'Foundations', icon: '🧱' },
 };
 
+import XA from './extra/playbookA.js';
+import XB from './extra/playbookB.js';
+
+const EXTRA = { playbook: { ...XA, ...XB } };
+/* Deterministic shuffle so correct answers are not always in the same slot, and keys stay stable. */
+const seeded = (str) => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; }; };
+function extraMcq(ep, l) {
+  return (EXTRA[ep]?.[l.id] || []).map(([q, options, answer, why], i) => {
+    const key = `${ep}:${l.id}:x${i}`;
+    const rnd = seeded(key);
+    const order = options.map((_, k) => k);
+    for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+    return { key, ep, id: l.id, title: l.title, q, options: order.map((k) => options[k]), answer: order.indexOf(answer), why };
+  });
+}
+
 const lessonSources = () => [
   ['playbook', PLAYBOOK], ['security', SEC_LESSONS], ['jsprep', JSP], ['problems', DESIGN], ['lld', LLD],
   ...Object.values(DEFS).map((d) => [d.id, d.lessons]),
@@ -34,6 +50,7 @@ export function getBank() {
     for (const l of list) {
       titles[`${ep}:${l.id}`] = l.title;
       if (l.quiz?.options?.length === 4) mcq.push({ key: `${ep}:${l.id}:quiz`, ep, id: l.id, title: l.title, ...l.quiz });
+      mcq.push(...extraMcq(ep, l));
       for (const t of l.terms || []) {
         const [term, def] = Array.isArray(t) ? t : [t.t, t.d];
         if (term && def) cards.push({ key: `${ep}:${l.id}:t:${term}`, ep, id: l.id, title: l.title, kind: 'Term', front: `What is "${term}"?`, back: def });

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { SHEETS } from './cheats.js';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 export default function Cheats({ onGo }) {
-  const [id, setId] = useState(() => { try { const h = new URLSearchParams(location.search).get('c'); return SHEETS.some((s) => s.id === h) ? h : SHEETS[0].id; } catch { return SHEETS[0].id; } });
+  const [id, setId] = useState(() => { try { const h = getParam('c'); return SHEETS.some((s) => s.id === h) ? h : SHEETS[0].id; } catch { return SHEETS[0].id; } });
   const pick = (v) => { setId(v); try { const u = new URL(location.href); u.searchParams.set('c', v); history.replaceState(null, '', u); } catch { /* ignore */ } };
   const s = SHEETS.find((x) => x.id === id);
   return (
