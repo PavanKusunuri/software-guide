@@ -24,7 +24,7 @@ export const SECTIONS = {
   aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'Why each AWS service exists, shown as animated before/after stories.' },
   sql: { id: 'sql', icon: '🗄️', name: 'SQL Lab', short: 'SQL', param: 'l', blurb: 'Run real SQL in your browser: animated WHERE, joins and GROUP BY, a click-to-build query maker and challenges.' },
   security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },
-  devstack: { id: 'devstack', icon: '🐍', name: 'Python, Django, FastAPI & Docker', short: 'Python & backend', param: 't', blurb: 'Generators, asyncio, the GIL, Django ORM, FastAPI dependencies, Docker images and CI/CD pipelines, with step-through tracers.' },
+  devstack: { id: 'devstack', icon: '🐍', name: 'Python, Django, FastAPI, Docker & APIs', short: 'Python & backend', param: 't', blurb: 'Generators, asyncio, the GIL, Django ORM, FastAPI dependencies, Docker, CI/CD, DRF, pytest, REST and GraphQL, with step-through tracers.' },
   gitcicd: { id: 'gitcicd', icon: '🌿', name: 'Git & CI/CD', short: 'Git & CI/CD', param: 'l', blurb: 'Every Git command animated on a live commit graph, plus pipelines, gates and deployments you can break on purpose.' },
   netflix: { id: 'netflix', icon: '🎬', name: 'Netflix', short: 'Netflix', blurb: 'Streaming at scale: CDN, encoding and a million concurrent viewers.' },
   whatsapp: { id: 'whatsapp', icon: '💬', name: 'WhatsApp', short: 'WhatsApp', blurb: 'Messaging at scale: connections, relays and delivery receipts.' },

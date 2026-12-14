@@ -2,13 +2,18 @@ import { PY } from './py.js';
 import { DJ } from './django.js';
 import { FA } from './fastapi.js';
 import { DOCKER, CICD } from './infra.js';
+import { DRF, TESTING, API, GQL } from './api.js';
 
 export const DEV_CATS = {
   python: { id: 'python', label: 'Python core', icon: '🐍', color: '#4cc9f0', blurb: 'Generators, decorators, the GIL, asyncio and the classic traps.' },
   django: { id: 'django', label: 'Django', icon: '🎸', color: '#3ddc84', blurb: 'ORM performance, transactions, request flow, safe migrations and Celery.' },
   fastapi: { id: 'fastapi', label: 'FastAPI', icon: '⚡', color: '#b57bff', blurb: 'Async vs sync, dependency injection, Pydantic and running it in production.' },
   docker: { id: 'docker', label: 'Docker', icon: '🐳', color: '#f5c542', blurb: 'Layers and caching, small secure images, Compose networking and volumes.' },
+  drf: { id: 'drf', label: 'Django REST Framework', icon: '🧰', color: '#2ec4b6', blurb: 'Serializers, viewsets, permissions, throttling and pagination.' },
+  testing: { id: 'testing', label: 'Testing with pytest', icon: '🧪', color: '#ff9f1c', blurb: 'Fixtures, mocking, and a test strategy that stays fast and trustworthy.' },
+  api: { id: 'api', label: 'REST API design', icon: '🧭', color: '#e07bff', blurb: 'Resources, status codes, errors, idempotency, versioning and caching headers.' },
+  graphql: { id: 'graphql', label: 'GraphQL', icon: '🕸️', color: '#e535ab', blurb: 'Schema and resolvers, REST trade-offs, DataLoader batching and query security.' },
   cicd: { id: 'cicd', label: 'CI/CD', icon: '🔁', color: '#ff7a59', blurb: 'Pipelines, deployment strategies, migrations and secrets in the release flow.' },
 };
 
-export const DEV_LESSONS = [...PY, ...DJ, ...FA, ...DOCKER, ...CICD].sort((a, b) => a.n - b.n);
+export const DEV_LESSONS = [...PY, ...DJ, ...FA, ...DOCKER, ...CICD, ...DRF, ...TESTING, ...API, ...GQL].sort((a, b) => a.n - b.n);
