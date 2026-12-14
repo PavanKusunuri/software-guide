@@ -5,6 +5,7 @@ import { DEV_LESSONS, DEV_CATS } from './content.js';
 import '../playbook/playbook.css';
 import '../security/security.css';
 import './devstack.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const KEY = 'scalelab.devstack.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -13,7 +14,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function readTopic() {
   try {
-    const t = new URLSearchParams(location.search).get('t');
+    const t = getParam('t');
     if (!t) return DEV_LESSONS[0].id;
     return (DEV_LESSONS.find((l) => l.id === t || String(l.n) === t) || DEV_LESSONS[0]).id;
   } catch { return DEV_LESSONS[0].id; }
@@ -121,8 +122,7 @@ export default function DevStack() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'devstack'); u.searchParams.set('t', String(DEV_LESSONS.find((l) => l.id === to).n));
-      history.replaceState(null, '', u);
+      replaceItem('devstack', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('ds-lesson-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);

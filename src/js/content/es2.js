@@ -1,0 +1,133 @@
+export const ES2 = [
+  /* ---------------------------------------------------------------- 2022 */
+  {
+    id: 'es2022', cat: 'es', year: 2022, icon: '🔒', title: 'ES2022',
+    edition: 'ES2022',
+    tagline: 'Class fields, #private, top-level await, .at(), Object.hasOwn, Error.cause.',
+    problem: 'ES2022 made classes feel complete and removed more boilerplate: private members, static blocks, and `await` at the top of a module.',
+    demos: ['new'],
+    tryIt: ['Replay the class trace, then read the class-field example below.'],
+    features: [
+      { n: 'Class fields', d: 'Declare instance and static properties right in the class body.', old: `class A {\n  constructor() { this.count = 0; }\n}\nA.version = '1';`, now: `class A {\n  count = 0;\n  static version = '1';\n}` },
+      { n: 'Private fields & methods (#)', d: 'Truly private: inaccessible outside the class, enforced by the engine.', old: `class A { constructor() { this._secret = 1; } } // just a convention`, now: `class A {\n  #secret = 1;\n  #hash() { return this.#secret * 31; }\n  has(o) { return #secret in o; }   // brand check\n}` },
+      { n: 'Static initialization blocks', d: 'Run setup code for static state.', now: `class Config {\n  static values;\n  static { Config.values = loadDefaults(); }\n}` },
+      { n: 'Top-level await', d: 'Use `await` directly in an ES module body; importers wait for it.', old: `(async () => {\n  const cfg = await load();\n})();`, now: `// config.js (ES module)\nexport const cfg = await (await fetch('/cfg.json')).json();` },
+      { n: '.at()', d: 'Index from the end with negative numbers (arrays, strings, typed arrays).', old: `arr[arr.length - 1];`, now: `arr.at(-1);\n'hello'.at(-2); // "l"` },
+      { n: 'Object.hasOwn', d: 'A safer `hasOwnProperty`.', old: `Object.prototype.hasOwnProperty.call(o, 'k');`, now: `Object.hasOwn(o, 'k');` },
+      { n: 'Error cause', d: 'Chain the underlying error when re-throwing.', now: `try { JSON.parse(s); }\ncatch (e) { throw new Error('Bad config', { cause: e }); }` },
+      { n: 'RegExp match indices (d flag)', d: 'Get start/end positions of each match and group.', now: `const m = /b(c)/d.exec('abcd');\nm.indices[0]; // [1, 3]\nm.indices[1]; // [2, 3]` },
+    ],
+    body: [
+      { h: 'Private fields vs closures vs underscore', p: ['`#private` fields are the first built-in way to get real encapsulation in classes. `_underscore` is only a naming convention; closures give privacy but create per-instance functions. Private names are checked at **parse** time: accessing `obj.#x` outside the class is a SyntaxError.'] },
+    ],
+    terms: [{ t: 'Class field', d: 'A property declared in the class body.' }, { t: '#name', d: 'A private member.' }, { t: 'TLA', d: 'Top-level await in modules.' }],
+    use: ['Fields and `#private` in all new classes; `.at(-1)` for last elements; `cause` when wrapping errors.'],
+    watch: ['Top-level await delays dependents of that module.', 'Private fields are not visible to subclasses.', 'Arrow-function fields allocate per instance.'],
+    quiz: [{ q: 'Which line returns the LAST element of arr in modern JS?', options: ['arr[-1]', 'arr.at(-1)', 'arr.last()', 'arr.end'], answer: 1, why: 'arr[-1] is undefined (it looks for the key "-1"). at(-1) counts from the end.' }],
+  },
+
+  /* ---------------------------------------------------------------- 2023 */
+  {
+    id: 'es2023', cat: 'es', year: 2023, icon: '🧊', title: 'ES2023',
+    edition: 'ES2023',
+    tagline: 'Immutable array methods and searching from the end.',
+    problem: '`sort()`, `reverse()` and `splice()` mutate in place, a constant source of bugs in React/Redux code. ES2023 added copy-returning twins.',
+    demos: ['arrays'],
+    tryIt: ['In the array lab, compare `sort(fn)` (mutates) with `toSorted` (does not).', 'Try `with` and `findLast`.'],
+    features: [
+      { n: 'findLast / findLastIndex', d: 'Like find/findIndex, from the end.', old: `[...arr].reverse().find(fn);`, now: `arr.findLast(fn);\narr.findLastIndex(fn);` },
+      { n: 'toSorted', d: 'Sorted COPY: the original is untouched.', old: `[...arr].sort(cmp);`, now: `arr.toSorted(cmp);` },
+      { n: 'toReversed', d: 'Reversed copy.', old: `[...arr].reverse();`, now: `arr.toReversed();` },
+      { n: 'toSpliced', d: 'Splice on a copy.', old: `const c = [...arr]; c.splice(1, 2); `, now: `arr.toSpliced(1, 2);` },
+      { n: 'with(index, value)', d: 'Copy with one element replaced (supports negative index).', old: `const c = [...arr]; c[1] = 'x';`, now: `arr.with(1, 'x');` },
+      { n: 'Hashbang (#!) support', d: 'Standardises `#!/usr/bin/env node` as a comment on line 1 of scripts.', now: `#!/usr/bin/env node\nconsole.log('CLI script');` },
+      { n: 'Symbols as WeakMap keys', d: 'Non-registered symbols can now be weak keys.', now: `const k = Symbol('k');\nconst wm = new WeakMap([[k, 1]]);` },
+    ],
+    body: [{ h: 'Why immutability matters', p: ['UI frameworks decide whether to re-render by comparing references. If you mutate an array in place, the reference does not change and nothing updates. The ES2023 methods return **new arrays**, so `setItems(items.toSorted())` works naturally. They also work on typed arrays (`toSorted`, `with`).'] }],
+    terms: [{ t: 'Immutable update', d: 'Return a changed copy instead of changing in place.' }],
+    use: ['State management, anywhere sharing arrays is risky.'],
+    watch: ['They are shallow: nested objects are still shared.', 'Support requires Node 20+ / current browsers: check before using.'],
+    quiz: [{ q: 'Which returns a new sorted array without changing the original?', options: ['sort', 'toSorted', 'reverse', 'splice'], answer: 1, why: 'toSorted (ES2023) copies first.' }],
+  },
+
+  /* ---------------------------------------------------------------- 2024 */
+  {
+    id: 'es2024', cat: 'es', year: 2024, icon: '🗂️', title: 'ES2024',
+    edition: 'ES2024',
+    tagline: 'Grouping, Promise.withResolvers, resizable buffers, better regex and strings.',
+    problem: 'More of the helpers everyone wrote by hand: group-by, an externally-resolvable promise, and Unicode-safe strings.',
+    demos: ['arrays'],
+    tryIt: ['Read the group-by example, then compare with the `reduce` version from the Arrays lesson.'],
+    features: [
+      { n: 'Object.groupBy / Map.groupBy', d: 'Group items by a key function. Object.groupBy returns a null-prototype object; Map.groupBy returns a Map (any key type).', old: `items.reduce(function (acc, x) {\n  (acc[x.type] = acc[x.type] || []).push(x); return acc;\n}, {});`, now: `Object.groupBy(items, (x) => x.type);\n// { fruit: [...], veg: [...] }\nMap.groupBy(items, (x) => x.price > 5);` },
+      { n: 'Promise.withResolvers', d: 'Get a promise and its resolve/reject functions without the executor wrapper.', old: `let resolve, reject;\nconst p = new Promise((res, rej) => { resolve = res; reject = rej; });`, now: `const { promise, resolve, reject } = Promise.withResolvers();\nsocket.onmessage = (e) => resolve(e.data);` },
+      { n: 'String isWellFormed / toWellFormed', d: 'Detect and fix lone surrogates (which break encodeURIComponent).', now: `'ab\\uD800'.isWellFormed();   // false\n'ab\\uD800'.toWellFormed();   // "ab\\uFFFD"` },
+      { n: 'Regex v flag', d: 'Unicode sets: set operations, string literals in classes, better case folding.', now: `/[\\p{L}--[a-z]]/v.test('A');   // letters minus a–z → true\n/[\\p{Emoji}&&\\p{ASCII}]/v;      // intersection` },
+      { n: 'Resizable & transferable ArrayBuffer', d: 'Grow a buffer in place and move it between owners with `transfer()` (zero-copy to workers).', now: `const buf = new ArrayBuffer(8, { maxByteLength: 16 });\nbuf.resize(12);\nconst moved = buf.transfer();   // buf is now detached (length 0)` },
+      { n: 'Atomics.waitAsync', d: 'Non-blocking wait on shared memory for the main thread.', now: `const { async, value } = Atomics.waitAsync(i32, 0, 0);` },
+    ],
+    body: [{ h: 'groupBy details', code: [{ t: 'Use the right one', src: `const people = [{ n: 'A', age: 17 }, { n: 'B', age: 30 }, { n: 'C', age: 41 }];\nObject.groupBy(people, (p) => (p.age >= 18 ? 'adult' : 'minor'));\n// { minor: [A], adult: [B, C] }\n\n// Object.groupBy keys become strings. Use Map.groupBy for object or numeric keys:\nMap.groupBy(people, (p) => Math.floor(p.age / 10) * 10);\n// Map { 10 => [A], 30 => [B], 40 => [C] }` }] }],
+    terms: [{ t: 'Lone surrogate', d: 'Half of a UTF-16 pair: malformed text.' }, { t: 'Detached buffer', d: 'An ArrayBuffer whose memory was transferred away.' }],
+    use: ['`Object.groupBy`, `Promise.withResolvers` immediately; transfer for worker performance.'],
+    watch: ['`Object.groupBy` result has no prototype: no `.hasOwnProperty` on it.', 'Check Node 21+/browser support.'],
+    quiz: [{ q: 'What does Promise.withResolvers() give you?', options: ['A resolved promise', '{ promise, resolve, reject }', 'An array of promises', 'A cancellation token'], answer: 1, why: 'It returns the promise together with its resolve and reject functions.' }],
+  },
+
+  /* ---------------------------------------------------------------- 2025 */
+  {
+    id: 'es2025', cat: 'es', year: 2025, icon: '🧩', title: 'ES2025',
+    edition: 'ES2025',
+    tagline: 'Iterator helpers, Set algebra, Promise.try, JSON modules, RegExp.escape.',
+    problem: 'Lazy iteration finally gets a standard toolbox, and Sets learn the maths they always should have had.',
+    demos: ['generator'],
+    tryIt: ['Notice how lazily a generator produces values: iterator helpers chain on top of exactly this.'],
+    features: [
+      { n: 'Iterator helpers', d: 'map / filter / take / drop / flatMap / reduce / toArray / some / every / find on ANY iterator: lazily, without building intermediate arrays.', old: `[...take(5, map(fn, naturals()))]; // hand-written helpers`, now: `naturals()\n  .filter((n) => n % 2)\n  .map((n) => n * n)\n  .take(3)\n  .toArray();   // [1, 9, 25]\n// Iterator.from(iterableOrIteratorLike)` },
+      { n: 'Set methods', d: 'union, intersection, difference, symmetricDifference, isSubsetOf, isSupersetOf, isDisjointFrom.', old: `new Set([...a].filter((x) => b.has(x)));`, now: `a.union(b);\na.intersection(b);\na.difference(b);\na.isSubsetOf(b);` },
+      { n: 'Promise.try', d: 'Start a promise chain from a function that may throw synchronously OR return a promise, with uniform handling.', old: `new Promise((resolve) => resolve(fn()));`, now: `Promise.try(() => mayThrowOrReturnPromise())\n  .then(use)\n  .catch(handle);` },
+      { n: 'JSON modules & import attributes', d: 'Import JSON directly with an explicit type assertion.', old: `const cfg = await (await fetch('./cfg.json')).json();`, now: `import cfg from './cfg.json' with { type: 'json' };` },
+      { n: 'RegExp.escape', d: 'Escape user text so it can be embedded literally inside a regex.', old: `s.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&');`, now: `new RegExp(RegExp.escape('1+1=2?'), 'g');` },
+      { n: 'Regex modifiers & duplicate named groups', d: 'Turn flags on/off for part of a pattern; reuse a group name in different alternatives.', now: `/(?i:hello) World/.test('HELLO World'); // inline ignore-case\n/(?<d>\\d{4})-\\d\\d|\\d\\d-(?<d>\\d{4})/;  // same name twice` },
+      { n: 'Float16Array & Math.f16round', d: 'Half-precision floats for graphics/ML data.', now: `const f = new Float16Array([1.5, 2.5]);\nMath.f16round(1.337);` },
+    ],
+    body: [{ h: 'Why iterator helpers matter', p: ['Array pipelines (`filter().map()`) allocate a full array at each step and need the whole data set up front. Iterator pipelines are **lazy and pull-based**: each item flows through all steps one at a time, so `take(3)` on an infinite stream stops the work early and big or infinite sources cost no memory.'], code: [{ t: 'Lazy vs eager', src: `function* naturals() { let n = 1; while (true) yield n++; }\n\n// eager: impossible on an infinite source\n// naturals().toArray().filter(...)   // never finishes\n\n// lazy: only computes what take(3) needs\nnaturals().filter((n) => n % 3 === 0).map((n) => n * 2).take(3).toArray();\n// [6, 12, 18]\n\n// works on Map/Set iterators too\nnew Set([1, 2, 3]).values().map((x) => x * 10).toArray(); // [10, 20, 30]` }] }],
+    terms: [{ t: 'Lazy evaluation', d: 'Compute values only when they are requested.' }, { t: 'Import attributes', d: '`with { type: "json" }` after an import.' }],
+    use: ['Set algebra for permissions/tags; iterator helpers for streams/generators.'],
+    watch: ['Iterator helpers return iterators, not arrays: end with `.toArray()` when you need one.', 'Check runtime support (Node 22+, current browsers) before relying on these.'],
+    quiz: [{ q: 'Why are iterator helpers more efficient than array chains on large data?', options: ['They use multiple threads', 'They process items lazily, without intermediate arrays', 'They compile to WebAssembly', 'They cache the result'], answer: 1, why: 'Items flow through the pipeline one at a time, and unneeded work is never done.' }],
+  },
+
+  /* ---------------------------------------------------------------- 2026 */
+  {
+    id: 'es2026', cat: 'es', year: 2026, icon: '🔮', title: 'ES2026 & what is next',
+    edition: 'ES2026 and beyond',
+    tagline: 'The newest edition, plus the big proposals everyone is watching.',
+    problem: 'Which features are in the most recent edition, and which famous proposals (Temporal, `using`, decorators) are close? Support lands at different times: always check a compatibility table.',
+    demos: [],
+    tryIt: [],
+    note: 'Edition membership is decided in each June\'s ratification. Features below were finished (Stage 4) for ES2026 at the time of writing, but a few are placed in the neighbouring year by some sources. Always confirm in the official TC39 finished-proposals list and on MDN/caniuse before shipping.',
+    features: [
+      { n: 'Error.isError', d: 'A reliable brand check for errors, even across realms (iframes, vm contexts) where `instanceof Error` fails.', old: `e instanceof Error   // false for errors from another iframe/realm`, now: `Error.isError(e)` },
+      { n: 'Array.fromAsync', d: 'Like Array.from but awaits async iterables and promises.', old: `const out = [];\nfor await (const x of asyncIterable) out.push(x);`, now: `const out = await Array.fromAsync(asyncIterable);` },
+      { n: 'Math.sumPrecise', d: 'Sum numbers without accumulating floating-point error.', old: `[0.1, 0.2, 0.3].reduce((a, b) => a + b); // 0.6000000000000001`, now: `Math.sumPrecise([0.1, 0.2, 0.3]); // 0.6` },
+      { n: 'Uint8Array ⇄ Base64 / hex', d: 'Built-in binary-to-text conversions (no more `btoa` hacks).', old: `btoa(String.fromCharCode(...bytes));`, now: `bytes.toBase64();\nUint8Array.fromBase64('SGk=');\nbytes.toHex();` },
+      { n: 'JSON.parse source text access', d: 'A reviver can see the raw source of each value: lets you preserve big integers precisely.', now: `JSON.parse('{"id":12345678901234567890}', (k, v, { source }) =>\n  typeof v === 'number' ? BigInt(source) : v);` },
+      { n: 'Iterator sequencing', d: 'Concatenate iterators lazily.', now: `Iterator.concat([1, 2], new Set([3])).toArray(); // [1, 2, 3]` },
+    ],
+    body: [
+      {
+        h: 'Big proposals on the horizon',
+        list: ['**Temporal**: a modern date/time API (immutable, time zones, calendars, 1-based months) to replace `Date`. It has reached Stage 4 and is shipping in engines; most sources place it in the 2027 edition.', '**Explicit resource management (`using`, `await using`)**: automatic cleanup at the end of a block via `Symbol.dispose`. Stage 4, expected in 2027.', '**Decorators**: `@logged` style annotations for classes and members (Stage 3, already used via TypeScript/Babel).', '**Pattern matching** (`match`), **pipeline operator** (`|>`), **Signals** (reactive primitives), **Records & Tuples** (withdrawn in favour of other approaches): earlier-stage ideas.'],
+        code: [{ t: 'A taste of Temporal and `using`', src: `// Temporal: no more 0-based months and DST bugs\nconst today = Temporal.Now.plainDateISO();\nconst due = today.add({ days: 30 });\nTemporal.ZonedDateTime.from('2026-12-09T09:00[Asia/Kolkata]').withTimeZone('Europe/London');\n\n// using: guaranteed cleanup\n{\n  using file = await openFile('log.txt');   // file[Symbol.dispose]() runs at block end\n  file.write('hello');\n}   // closed automatically, even if write() threw` }],
+      },
+      {
+        h: 'How to stay current',
+        list: ['Follow **github.com/tc39/proposals** (active and finished proposals).', 'Check **MDN** compatibility tables and **caniuse.com** for browsers, **node.green** for Node.', 'Use **TypeScript** or **Babel**/**esbuild** with a `browserslist`/`target` to compile new syntax down.', 'Use `core-js` for polyfilling library features.'],
+      },
+    ],
+    terms: [{ t: 'Temporal', d: 'The next-generation date/time API.' }, { t: 'using', d: 'Block-scoped automatic disposal of resources.' }, { t: 'Decorator', d: 'A function applied to a class member via @syntax.' }],
+    use: ['Use today (with checks): `Array.fromAsync`, base64 helpers, `Error.isError`.', 'Use Temporal via polyfill where date maths matters.'],
+    watch: ['Browser/Node support for newest features can lag the spec.', 'Do not ship Stage 2 syntax in production without a transpiler you control.'],
+    quiz: [{ q: 'What is the main goal of the Temporal proposal?', options: ['Faster loops', 'A modern, immutable date/time API replacing Date', 'Typed arrays', 'A new module system'], answer: 1, why: 'Temporal fixes the Date API: time zones, immutability, calendars, 1-based months.' }],
+  },
+];
