@@ -22,6 +22,15 @@ function Item({ id, ep, onPick }) {
   );
 }
 
+function ExtLink({ l, onPick }) {
+  return (
+    <a href={l.href} className="nb-item" onClick={onPick}>
+      <span className="nb-item-icon" aria-hidden="true">{l.icon}</span>
+      <span className="nb-item-text"><b>{l.name}<em>New</em></b><small>{l.blurb}</small></span>
+    </a>
+  );
+}
+
 export default function Navbar({ ep, openSearch }) {
   const [open, setOpen] = useState(null);
   const [drawer, setDrawer] = useState(false);
@@ -95,6 +104,7 @@ export default function Navbar({ ep, openSearch }) {
                         <div key={c.heading} className="nb-col">
                           {g.columns.length > 1 && <h4>{c.heading}</h4>}
                           {c.items.map((id) => <Item key={id} id={id} ep={ep} onPick={() => setOpen(null)} />)}
+                          {c.links?.map((l) => <ExtLink key={l.href} l={l} onPick={() => setOpen(null)} />)}
                         </div>
                       ))}
                     </div>
@@ -128,6 +138,7 @@ export default function Navbar({ ep, openSearch }) {
                   <div key={c.heading}>
                     {g.columns.length > 1 && <h4>{c.heading}</h4>}
                     {c.items.map((id) => <Item key={id} id={id} ep={ep} onPick={() => setDrawer(false)} />)}
+                    {c.links?.map((l) => <ExtLink key={l.href} l={l} onPick={() => setDrawer(false)} />)}
                   </div>
                 ))}
               </section>

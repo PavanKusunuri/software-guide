@@ -49,7 +49,8 @@ export const GROUPS = [
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
-    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jses', 'jsprep', 'sql', 'patterns', 'node'] },
+    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jses', 'jsprep', 'sql', 'patterns', 'node'],
+      links: [{ href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, concurrent React 19, with 10 live labs and 41 flip cards.' }] },
   ] },
   { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [
     { heading: 'Learn', items: ['gitcicd', 'devstack', 'aws', 'security'] },
