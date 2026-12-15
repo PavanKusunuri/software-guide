@@ -12,6 +12,7 @@ import { LESSONS as JSP_LESSONS, JCATS as JSP_CATS } from '../jsprep/content/ind
 import { PROBLEMS } from '../problems/content.js';
 import { PROBLEMS as LLD } from '../lld/content.js';
 import { DEFS as LDEFS } from '../lessons/defs.js';
+import { SQL_LESSONS, SQL_CATS } from '../sqlcourse/content.js';
 import { SECTIONS, CASE_IDS } from './routes.js';
 
 const kw = (...parts) => parts.flat().filter(Boolean).join(' ').toLowerCase();
@@ -24,6 +25,7 @@ const add = (ep, item, title, sub, icon, keywords, badge) => items.push({ key: `
 LESSONS.forEach((l) => add('playbook', l.id, l.title, l.tagline, l.icon, [nice(l.id), CATS[l.cat]?.label, l.terms?.map((t) => t.t)], `Playbook · ${String(l.n).padStart(2, '0')}`));
 PATTERNS.forEach((p) => add('patterns', p.id, p.title, p.tagline, p.icon, [nice(p.id), PCATS[p.cat]?.label, p.smell], 'Design pattern'));
 SEC_LESSONS.forEach((l) => add('security', l.id, l.title, l.tagline, l.icon, [nice(l.id), secCat(l.cat)?.label], `Security · ${String(l.n).padStart(2, '0')}`));
+SQL_LESSONS.forEach((l) => add('sqlcourse', l.id, l.title, l.tagline, l.icon, [nice(l.id), SQL_CATS[l.cat]?.label], `SQL course · ${String(l.n).padStart(2, '0')}`));
 DEV_LESSONS.forEach((l) => add('devstack', l.id, l.title, l.tagline, l.icon, [nice(l.id), DEV_CATS[l.cat]?.label], `Backend · ${String(l.n).padStart(2, '0')}`));
 NODE_TOPICS.forEach((t) => add('node', t.id, t.name, t.tagline, t.icon, [t.short, NODE_GROUPS.find((g) => g.id === t.group)?.name], 'Node.js'));
 AWS_TOPICS.forEach((t) => add('aws', t.id, t.name, t.tagline, t.icon, [t.full, nice(t.id), AWS_CATS.find((c) => c.id === t.cat)?.label], 'AWS'));
@@ -55,6 +57,7 @@ export const COUNTS = {
   jses: JS_ES.length,
   jsprep: JSP_LESSONS.length,
   aws: AWS_TOPICS.length,
+  sqlcourse: SQL_LESSONS.length,
   security: SEC_LESSONS.length,
   devstack: DEV_LESSONS.length,
   cases: CASE_IDS.length,
@@ -80,6 +83,7 @@ export const COUNT_LABEL = {
   jses: `${COUNTS.jses} editions`,
   jsprep: `${COUNTS.jsprep} lessons`,
   aws: `${COUNTS.aws} services`,
+  sqlcourse: `${COUNTS.sqlcourse} lessons`,
   security: `${COUNTS.security} lessons`,
   devstack: `${COUNTS.devstack} lessons`,
 };

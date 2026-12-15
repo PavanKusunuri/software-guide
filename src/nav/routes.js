@@ -23,6 +23,7 @@ export const SECTIONS = {
   jses: { id: 'jses', icon: '🕰️', name: 'ES6 → ES2026', short: 'ES versions', param: 't', blurb: 'Every ECMAScript edition since 2015, with before-and-after code and live labs.' },
   aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'Why each AWS service exists, shown as animated before/after stories.' },
   sql: { id: 'sql', icon: '🗄️', name: 'SQL Lab', short: 'SQL', param: 'l', blurb: 'Run real SQL in your browser: animated WHERE, joins and GROUP BY, a click-to-build query maker and challenges.' },
+  sqlcourse: { id: 'sqlcourse', icon: '🗃️', name: 'SQL Course', short: 'SQL Course', param: 't', blurb: 'Sixteen lessons from SELECT to window functions, indexes and transactions, on real in-browser SQLite with auto-checked practice.' },
   security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },
   devstack: { id: 'devstack', icon: '🐍', name: 'Python, Django, FastAPI, Docker & APIs', short: 'Python & backend', param: 't', blurb: 'Generators, asyncio, the GIL, Django ORM, FastAPI dependencies, Docker, CI/CD, DRF, pytest, REST and GraphQL, with step-through tracers.' },
   gitcicd: { id: 'gitcicd', icon: '🌿', name: 'Git & CI/CD', short: 'Git & CI/CD', param: 'l', blurb: 'Every Git command animated on a live commit graph, plus pipelines, gates and deployments you can break on purpose.' },
@@ -49,7 +50,7 @@ export const GROUPS = [
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
-    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jses', 'jsprep', 'sql', 'patterns', 'node'],
+    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jses', 'jsprep', 'sql', 'sqlcourse', 'patterns', 'node'],
       links: [{ href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, concurrent React 19, with 10 live labs and 41 flip cards.' }] },
   ] },
   { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [

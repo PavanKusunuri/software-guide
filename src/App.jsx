@@ -20,6 +20,7 @@ import DevStack from './devstack/DevStack.jsx';
 import GitCICD from './gitcicd/GitCICD.jsx';
 import JsPrep from './jsprep/JsPrep.jsx';
 import SqlLab from './sql/Sql.jsx';
+import SqlCourse from './sqlcourse/SqlGuide.jsx';
 import Interview from './interview/Interview.jsx';
 import Problems from './problems/Problems.jsx';
 import Lld from './lld/Lld.jsx';
@@ -48,7 +49,7 @@ export const PAGES = {
   progress: Progress, cheatsheet: CheatSheet, about: About,
   ...LESSON_PAGES,
   js: withJs('core'), jses: withJs('es'),
-  playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, devstack: DevStack, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab,
+  playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, devstack: DevStack, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab, sqlcourse: SqlCourse,
   netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab, incidents: IncidentLab, defense: DefenseLab,
 };
 
