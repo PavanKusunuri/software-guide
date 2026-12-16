@@ -28,8 +28,6 @@ import Practice from './practice/Practice.jsx';
 import Progress from './site/Progress.jsx';
 import CheatSheet from './site/CheatSheet.jsx';
 import About from './site/About.jsx';
-import Prep from './prep/Prep.jsx';
-import { FRONTEND_CFG, BACKEND_CFG, TOOLKIT_CFG } from './prep/index.js';
 import { LESSON_PAGES } from './lessons/pages.jsx';
 import JsMethods from './jsmethods/JsMethods.jsx';
 import NodeGuide from './node/NodeGuide.jsx';
@@ -44,12 +42,7 @@ import './nav/nav.css';
 const JsCore = lazy(() => import('./js/JsGuide.jsx'));
 const withJs = (part) => function JsPage() { return <Suspense fallback={<p className="section">Loading…</p>}><JsCore part={part} /></Suspense>; };
 
-const FeCore = () => <Prep cfg={FRONTEND_CFG} />;
-const BeCore = () => <Prep cfg={BACKEND_CFG} />;
-const Toolkit = () => <Prep cfg={TOOLKIT_CFG} />;
-
 export const PAGES = {
-  'fe-core': FeCore, 'be-core': BeCore, toolkit: Toolkit,
   interview: Interview,
   problems: Problems,
   lld: Lld,

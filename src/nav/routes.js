@@ -13,9 +13,6 @@ export const SECTIONS = {
   lld: { id: 'lld', icon: '⌨️', name: 'Machine Coding', short: 'Machine Coding', param: 'k', blurb: 'Twenty-one low-level design problems with runnable code and tests in the browser: OOD, patterns, data structures, async concurrency and SOLID refactors.' },
   problems: { id: 'problems', icon: '🧩', name: 'Design Problems', short: 'Design Problems', param: 'q', blurb: 'Twenty-two classic system-design interview problems, each solved step by step with estimates, diagrams, deep dives and follow-ups.' },
   interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
-  'fe-core': { id: 'fe-core', icon: '🖥️', name: 'Frontend Core', short: 'Frontend Core', param: 't', blurb: 'JavaScript internals, React rendering, hooks, CSS layout, the browser, accessibility and testing, with interview drills and live demos.' },
-  'be-core': { id: 'be-core', icon: '🛠️', name: 'Backend, SQL & DevOps', short: 'Backend Core', param: 't', blurb: 'HTTP and API design, SQL, transactions and isolation, N+1, Git, Docker, CI/CD, networking and concurrency, with interview drills.' },
-  toolkit: { id: 'toolkit', icon: '🧰', name: 'LLD & Interview Toolkit', short: 'Toolkit', param: 't', blurb: 'Object-oriented design walkthroughs, the STAR coach, a system-design framework, estimation, negotiation and an 8-week plan.' },
   playbook: { id: 'playbook', icon: '📘', name: 'Scaling Playbook', short: 'Playbook', param: 't', blurb: 'Scale, data, reliability and architecture lessons with a live simulator each.' },
   arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
   systems: { id: 'systems', icon: '🌍', name: 'System Designs', short: 'System Designs', param: 's', blurb: 'Twitter, Discord, Dropbox, Amazon, Razorpay, Google Drive and Spotify, animated, with every fact labelled by evidence.' },
@@ -47,14 +44,14 @@ export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'y
 /* Mega-menu structure. Every section appears exactly once. */
 export const GROUPS = [
   { id: 'interview', label: 'Interview Prep', icon: '🧭', blurb: 'Plan your prep and structure every answer.', columns: [
-    { heading: 'Prepare', items: ['interview', 'practice', 'toolkit', 'behavioral', 'career', 'cheatsheet'] },
+    { heading: 'Prepare', items: ['interview', 'practice', 'behavioral', 'career', 'cheatsheet'] },
   ] },
   { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
     { heading: 'Learn', items: ['problems', 'playbook', 'foundations', 'arch', 'systems'] },
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
-    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'fe-core', 'be-core', 'js', 'jsmethods', 'jses', 'jsprep', 'sql', 'sqlcourse', 'patterns', 'node'],
+    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jsmethods', 'jses', 'jsprep', 'sql', 'sqlcourse', 'patterns', 'node'],
       links: [
         { href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, concurrent React 19, with 10 live labs and 41 flip cards.' },
         { href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' },

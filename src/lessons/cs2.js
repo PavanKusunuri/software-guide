@@ -27,7 +27,7 @@ export const CS_DB = [
     mistakes: ['Saying LSM is simply "faster"', 'Forgetting compaction can cause latency spikes'],
     followups: [{ q: 'When would you choose an LSM store?', hint: 'Write-heavy workloads such as time series, logs and event data, where sequential writes dominate.' }, { q: 'Why do Bloom filters matter here?', hint: 'They let a read skip SSTables that definitely lack the key, avoiding wasted disk reads.' }],
     quiz: { q: 'Why are LSM trees good for heavy writes?', options: ['They never compact', 'They turn random writes into sequential appends and batch merges', 'They keep everything in RAM', 'They avoid a WAL'], answer: 1, why: 'Sequential I/O is much cheaper than random I/O; compaction pays the merge cost later in the background.' } }),
-  L({ id: 'transactions-acid', cat: 'db', icon: '🧾', title: 'ACID and isolation levels', tagline: 'What each guarantee means and which anomalies remain.',
+  L({ id: 'transactions-acid', widget: 'isolation', widgetTitle: 'Isolation lab: which anomalies can happen?', cat: 'db', icon: '🧾', title: 'ACID and isolation levels', tagline: 'What each guarantee means and which anomalies remain.',
     intro: 'A transaction is **Atomic, Consistent, Isolated, Durable**. Isolation levels trade performance for protection from concurrency anomalies.',
     points: [
       { t: 'Atomic + Durable', d: 'All or nothing, and survives a crash. Implemented with a write-ahead log.' },
@@ -41,7 +41,7 @@ export const CS_DB = [
     followups: [{ q: 'How do you prevent a lost update?', hint: 'Atomic update (`SET n = n + 1`), `SELECT FOR UPDATE`, optimistic version check, or serializable isolation.' }, { q: 'What is write skew and why is snapshot isolation vulnerable?', hint: 'Each transaction sees a consistent snapshot and writes a different row, so neither conflicts, yet together they violate a rule.' }],
     quiz: { q: 'Which technique best prevents a lost update on a counter?', options: ['Read the value, add one in code, write it back', 'UPDATE counters SET n = n + 1 (atomic in the database)', 'Retry forever', 'Use a bigger integer'], answer: 1, why: 'The database applies the increment atomically against the latest committed value.' },
     related: [['playbook', 'transactions', 'Transactions']] }),
-  L({ id: 'query-planning', cat: 'db', icon: '🧭', title: 'Query planning and slow-query debugging', tagline: 'Read EXPLAIN and fix the usual suspects.',
+  L({ id: 'query-planning', widget: 'nplus1', widgetTitle: 'N+1 lab: one query per row', cat: 'db', icon: '🧭', title: 'Query planning and slow-query debugging', tagline: 'Read EXPLAIN and fix the usual suspects.',
     intro: 'The **optimiser** picks a plan from statistics. Your job is to give it good indexes and good queries, then read `EXPLAIN` when it disagrees.',
     points: [
       { t: 'Scans and seeks', d: 'A sequential scan reads the table; an index scan or seek jumps to matching rows. Joins use nested loops, hash joins or merge joins.' },

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IsolationLab, NPlusOneLab, RoundTripLab, StarCoach, RerenderLab, FlexboxLab } from './labs.jsx';
 
 /* Interactive helpers that individual lessons can embed via `widget: '<name>'`. */
 
@@ -71,4 +72,4 @@ export function CountMin() {
   );
 }
 
-export const WIDGETS = { storybank: StoryBank, bloom: BloomCalc, countmin: CountMin };
+export const WIDGETS = { storybank: StoryBank, bloom: BloomCalc, countmin: CountMin, isolation: IsolationLab, nplus1: NPlusOneLab, roundtrips: RoundTripLab, starcoach: StarCoach, rerender: RerenderLab, flexbox: FlexboxLab };

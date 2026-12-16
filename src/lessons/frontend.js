@@ -25,7 +25,7 @@ export const FRONTEND = [
     mistakes: ['Animating `top`/`left` instead of `transform`', 'Reading `offsetHeight` inside a loop that writes styles', 'Large synchronous scripts in the head'],
     followups: [{ q: 'How do you make first paint faster?', hint: 'Inline critical CSS, defer non-critical JS, preload key assets, compress and use a CDN, and server-render the above-the-fold content.' }, { q: 'Why is `transform` cheaper than `left`?', hint: 'It does not change layout and can be handled by the compositor on the GPU without re-running layout or paint.' }],
     quiz: { q: 'Which CSS property is cheapest to animate?', options: ['width', 'top', 'transform', 'margin'], answer: 2, why: 'Transform changes are composited without layout or paint.' } }),
-  L({ id: 'react-rendering', cat: 'fsd', icon: '⚛️', title: 'React rendering, state and re-renders', tagline: 'Reconciliation, keys, memoisation and where state should live.',
+  L({ id: 'react-rendering', widget: 'rerender', widgetTitle: 'Re-render lab: memo and stable props', cat: 'fsd', icon: '⚛️', title: 'React rendering, state and re-renders', tagline: 'Reconciliation, keys, memoisation and where state should live.',
     intro: 'React re-renders a component when its **state, props or context** change. Performance comes from keeping state close to where it is used and memoising only where measured.',
     points: [
       { t: 'Reconciliation', d: 'React diffs the new element tree against the previous one. Stable `key`s let it reuse items correctly in lists.' },

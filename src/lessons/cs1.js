@@ -66,7 +66,7 @@ export const CS_OS = [
 ];
 
 export const CS_NET = [
-  L({ id: 'url-to-page', cat: 'net', icon: '🌐', title: 'What happens when you type a URL', tagline: 'The classic question, answered end to end.',
+  L({ id: 'url-to-page', widget: 'roundtrips', widgetTitle: 'Round-trip lab: DNS, TCP, TLS and HTTP', cat: 'net', icon: '🌐', title: 'What happens when you type a URL', tagline: 'The classic question, answered end to end.',
     intro: 'DNS, TCP, TLS, HTTP, then parsing and rendering. Walk the chain in order and name the cost of each step.',
     points: [
       { t: '1. DNS lookup', d: 'Browser cache, OS cache, resolver, root, TLD, authoritative server. Result: an IP address (cached by TTL).' },

@@ -1,63 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Demo, Slider, Seg, Check, Btn, Stat, Meter, fmtN, fmtMs } from '../playbook/ui.jsx';
+import { useMemo, useState } from 'react';
+import { Demo, Slider, Seg, Check, Btn, Stat, Meter, fmtMs } from '../playbook/ui.jsx';
+import './labs.css';
 
-/* =====================================================================
-   1. JavaScript event loop — step through a fixed script
-   ===================================================================== */
-const EL_CODE = `console.log('A');
-setTimeout(() => console.log('B'), 0);
-Promise.resolve().then(() => console.log('C'));
-queueMicrotask(() => console.log('D'));
-console.log('E');`;
-const EL_STEPS = [
-  { note: 'Ready. The script is about to run on the call stack.', stack: [], micro: [], macro: [], out: [] },
-  { note: "Sync code: console.log('A') runs immediately.", stack: ["log('A')"], micro: [], macro: [], out: ['A'] },
-  { note: 'setTimeout hands the timer to the browser/Node. When it fires (0 ms), the callback joins the MACROtask queue — it cannot run yet.', stack: ['setTimeout'], micro: [], macro: ['B'], out: ['A'] },
-  { note: 'Promise.then: the promise is already resolved, so the callback is queued as a MICROtask.', stack: ['.then'], micro: ['C'], macro: ['B'], out: ['A'] },
-  { note: 'queueMicrotask puts D in the same microtask queue, behind C.', stack: ['queueMicrotask'], micro: ['C', 'D'], macro: ['B'], out: ['A'] },
-  { note: "console.log('E') — still synchronous, so it prints before anything queued.", stack: ["log('E')"], micro: ['C', 'D'], macro: ['B'], out: ['A', 'E'] },
-  { note: 'The script finished and the stack is empty. Rule: drain ALL microtasks before touching the next macrotask.', stack: [], micro: ['C', 'D'], macro: ['B'], out: ['A', 'E'] },
-  { note: 'Run microtask C.', stack: ['C'], micro: ['D'], macro: ['B'], out: ['A', 'E', 'C'] },
-  { note: 'Run microtask D. The microtask queue is now empty.', stack: ['D'], micro: [], macro: ['B'], out: ['A', 'E', 'C', 'D'] },
-  { note: 'Only now does the loop take ONE macrotask: the timer callback B. Final order: A E C D B.', stack: ['B'], micro: [], macro: [], out: ['A', 'E', 'C', 'D', 'B'] },
-];
-export function EventLoopDemo() {
-  const [i, setI] = useState(0);
-  const [auto, setAuto] = useState(false);
-  useEffect(() => {
-    if (!auto) return undefined;
-    const t = setInterval(() => setI((v) => { if (v >= EL_STEPS.length - 1) { setAuto(false); return v; } return v + 1; }), 1300);
-    return () => clearInterval(t);
-  }, [auto]);
-  const s = EL_STEPS[i];
-  const lane = (title, items, cls) => (
-    <div className="pr-lane"><small>{title}</small><div className="pr-chips">{items.map((x, k) => <span key={x + k} className={`pr-chip ${cls}`}>{x}</span>)}{!items.length && <span style={{ color: 'var(--muted)', fontSize: 12 }}>empty</span>}</div></div>
-  );
-  return (
-    <Demo
-      stage={<>
-        <pre className="pr-pre">{EL_CODE}</pre>
-        <div className="pr-lanes">
-          {lane('Call stack', s.stack, 'sync run')}
-          {lane('Microtasks', s.micro, 'micro')}
-          {lane('Macrotasks', s.macro, 'macro')}
-          <div className="pr-lane"><small>Console</small><div className="pr-out">{s.out.map((o, k) => <span key={k}>{o}</span>)}{!s.out.length && <span style={{ opacity: 0.4 }}>—</span>}</div></div>
-        </div>
-      </>}
-      controls={<>
-        <Btn tone="primary" onClick={() => setI((v) => Math.min(v + 1, EL_STEPS.length - 1))} disabled={i >= EL_STEPS.length - 1}>Step ▶ ({i}/{EL_STEPS.length - 1})</Btn>
-        <Btn onClick={() => { setI(0); setAuto(false); }}>↺ Reset</Btn>
-        <Btn onClick={() => setAuto((a) => !a)} disabled={i >= EL_STEPS.length - 1}>{auto ? '⏸ Pause' : '⏵ Auto-play'}</Btn>
-      </>}
-      note={s.note}
-    />
-  );
-}
+/* Interactive labs embedded into lessons via `widget: '<name>'` (see widgets.jsx). */
 
 /* =====================================================================
    2. React re-renders — model the rules, count the renders
    ===================================================================== */
-export function RenderDemo() {
+export function RerenderLab() {
   const [memo, setMemo] = useState(false);
   const [stable, setStable] = useState(true);
   const [c, setC] = useState({ parent: 1, child: 1 });
@@ -93,7 +43,7 @@ const Child = ${memo ? 'React.memo(' : ''}function Child({ options }) { … }${m
 /* =====================================================================
    3. CSS flexbox playground (real flexbox)
    ===================================================================== */
-export function FlexDemo() {
+export function FlexboxLab() {
   const [dir, setDir] = useState('row');
   const [jc, setJc] = useState('flex-start');
   const [ai, setAi] = useState('stretch');
@@ -149,7 +99,7 @@ const SCEN = {
     ['T2', "UPDATE doctors SET on_call = false WHERE name = 'Bob'; COMMIT;", bad ? 'commits OK → 0 doctors on call!' : 'ERROR: could not serialize access → retry'],
   ], verdict: (bad) => (bad ? 'Each transaction was valid alone; together they broke the invariant. Snapshot isolation cannot see it.' : 'The database aborted one transaction; your code must retry it.') },
 };
-export function IsolationDemo() {
+export function IsolationLab() {
   const [sc, setSc] = useState('dirty');
   const [lv, setLv] = useState(1);
   const s = SCEN[sc];
@@ -178,7 +128,7 @@ export function IsolationDemo() {
 /* =====================================================================
    5. N+1 queries
    ===================================================================== */
-export function NPlusOneDemo() {
+export function NPlusOneLab() {
   const [n, setN] = useState(25);
   const [rtt, setRtt] = useState(2);
   const [mode, setMode] = useState('n1');
@@ -212,7 +162,7 @@ export function NPlusOneDemo() {
 /* =====================================================================
    6. What happens before the first byte (DNS → TCP → TLS → HTTP)
    ===================================================================== */
-export function NetworkDemo() {
+export function RoundTripLab() {
   const [rtt, setRtt] = useState(80);
   const [tls, setTls] = useState('1.3');
   const [reuse, setReuse] = useState(false);
@@ -260,58 +210,10 @@ export function NetworkDemo() {
 }
 
 /* =====================================================================
-   7. LRU cache
-   ===================================================================== */
-export function LruDemo() {
-  const [cap, setCap] = useState(4);
-  const [order, setOrder] = useState(['A', 'B', 'C']);
-  const [stat, setStat] = useState({ hit: 0, miss: 0 });
-  const [log, setLog] = useState('Click a key to GET it. On a miss we “load” it and PUT it in the cache.');
-  const [flash, setFlash] = useState('');
-  const KEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-  const get = (k) => {
-    setFlash(k);
-    if (order.includes(k)) {
-      setOrder([k, ...order.filter((x) => x !== k)]);
-      setStat((s) => ({ ...s, hit: s.hit + 1 }));
-      setLog(`HIT ${k}: moved to the front (most recently used). O(1) with hash map + doubly linked list.`);
-    } else {
-      let next = [k, ...order]; let ev = '';
-      if (next.length > cap) { ev = next[next.length - 1]; next = next.slice(0, cap); }
-      setOrder(next);
-      setStat((s) => ({ ...s, miss: s.miss + 1 }));
-      setLog(`MISS ${k}: loaded and inserted at the front.${ev ? ` Cache full → evicted least-recently-used “${ev}”.` : ''}`);
-    }
-  };
-  const resize = (v) => { setCap(v); setOrder((o) => o.slice(0, v)); };
-  const total = stat.hit + stat.miss;
-  return (
-    <Demo
-      stage={<>
-        <div className="pr-cache">
-          {order.map((k, i) => <div key={k} className={`pr-slot ${i === 0 ? 'head' : ''} ${i === order.length - 1 && order.length === cap ? 'tail' : ''} ${flash === k ? 'hit' : ''}`}>{k}<small>{i === 0 ? 'MRU' : i === order.length - 1 && order.length === cap ? 'next victim' : '·'}</small></div>)}
-          {!order.length && <span style={{ color: 'var(--muted)' }}>empty</span>}
-        </div>
-        <div className="pb-stats">
-          <Stat label="Hits" value={stat.hit} tone="ok" /><Stat label="Misses" value={stat.miss} tone={stat.miss > stat.hit ? 'bad' : ''} />
-          <Stat label="Hit ratio" value={total ? `${Math.round((stat.hit / total) * 100)}%` : '–'} />
-        </div>
-      </>}
-      controls={<>
-        <div className="pb-ctl"><div className="pb-ctl-head"><span>GET key</span></div><div className="pb-seg">{KEYS.map((k) => <button key={k} onClick={() => get(k)}>{k}</button>)}</div></div>
-        <Slider label="Capacity" value={cap} onChange={resize} min={2} max={6} />
-        <Btn tone="danger" onClick={() => { setOrder([]); setStat({ hit: 0, miss: 0 }); setLog('Cleared.'); }}>Clear</Btn>
-      </>}
-      note={log}
-    />
-  );
-}
-
-/* =====================================================================
    8. STAR answer coach
    ===================================================================== */
 const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
-export function StarDemo() {
+export function StarCoach() {
   const [f, setF] = useState({ s: '', t: '', a: '', r: '' });
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const wc = { s: words(f.s), t: words(f.t), a: words(f.a), r: words(f.r) };
@@ -339,59 +241,3 @@ export function StarDemo() {
     />
   );
 }
-
-/* =====================================================================
-   9. Back-of-envelope estimator
-   ===================================================================== */
-const bytes = (b) => { const u = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']; let i = 0; let v = b; while (v >= 1000 && i < u.length - 1) { v /= 1000; i++; } return `${+v.toFixed(v >= 100 ? 0 : 1)} ${u[i]}`; };
-export function EstimateDemo() {
-  const [dau, setDau] = useState(50);      // millions
-  const [acts, setActs] = useState(10);    // writes per user per day
-  const [ratio, setRatio] = useState(20);  // reads per write
-  const [kb, setKb] = useState(2);
-  const [peak, setPeak] = useState(3);
-  const [years, setYears] = useState(3);
-  const r = useMemo(() => {
-    const wDay = dau * 1e6 * acts;
-    const wQps = wDay / 86400; const rQps = wQps * ratio;
-    const day = wDay * kb * 1e3;
-    return { wDay, wQps, rQps, wPeak: wQps * peak, rPeak: rQps * peak, day, total: day * 365 * years, egress: rQps * peak * kb * 1e3 * 8 };
-  }, [dau, acts, ratio, kb, peak, years]);
-  return (
-    <Demo
-      stage={<>
-        <table className="pr-table">
-          <tbody>
-            <tr><th>Writes / day</th><td>{fmtN(r.wDay)}</td></tr>
-            <tr><th>Write QPS (avg → peak)</th><td>{fmtN(r.wQps)} → <b>{fmtN(r.wPeak)}</b></td></tr>
-            <tr><th>Read QPS (avg → peak)</th><td>{fmtN(r.rQps)} → <b>{fmtN(r.rPeak)}</b></td></tr>
-            <tr><th>New data / day</th><td>{bytes(r.day)}</td></tr>
-            <tr><th>Storage after {years} yr (before replication)</th><td><b>{bytes(r.total)}</b> · ×3 replicas = {bytes(r.total * 3)}</td></tr>
-            <tr><th>Peak read bandwidth</th><td>{bytes(r.egress / 8)}/s ≈ {fmtN(r.egress / 1e9)} Gbps</td></tr>
-          </tbody>
-        </table>
-        <p className="pb-note">Rules of thumb: 1 day ≈ 10⁵ s (86 400). 1 M requests/day ≈ 12 QPS. One well-tuned SQL node ≈ low thousands of write QPS; a Redis node ≈ 100 K ops/s.</p>
-      </>}
-      controls={<>
-        <Slider label="Daily active users" value={dau} onChange={setDau} min={1} max={500} fmt={(v) => `${v} M`} />
-        <Slider label="Writes per user per day" value={acts} onChange={setActs} min={1} max={100} />
-        <Slider label="Reads per write" value={ratio} onChange={setRatio} min={1} max={200} />
-        <Slider label="Payload per write" value={kb} onChange={setKb} min={1} max={500} fmt={(v) => `${v} KB`} />
-        <Slider label="Peak ÷ average" value={peak} onChange={setPeak} min={1} max={10} fmt={(v) => `×${v}`} />
-        <Slider label="Retention" value={years} onChange={setYears} min={1} max={10} fmt={(v) => `${v} yr`} />
-      </>}
-    />
-  );
-}
-
-export const DEMOS = {
-  'event-loop': EventLoopDemo,
-  'react-rendering': RenderDemo,
-  'css-layout': FlexDemo,
-  'transactions-isolation': IsolationDemo,
-  'n-plus-one': NPlusOneDemo,
-  'network-journey': NetworkDemo,
-  'lru-cache': LruDemo,
-  'star-method': StarDemo,
-  'estimation': EstimateDemo,
-};

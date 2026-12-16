@@ -14,9 +14,6 @@ import { PROBLEMS as LLD } from '../lld/content.js';
 import { DEFS as LDEFS } from '../lessons/defs.js';
 import { SQL_LESSONS, SQL_CATS } from '../sqlcourse/content.js';
 import { ARRAY_METHODS, STRING_METHODS } from '../jsmethods/methods.js';
-import { FRONTEND, FE_CATS } from '../prep/frontend.js';
-import { BACKEND, BE_CATS } from '../prep/backend.js';
-import { TOOLKIT, TK_CATS } from '../prep/toolkit.js';
 import { SECTIONS, CASE_IDS } from './routes.js';
 
 const kw = (...parts) => parts.flat().filter(Boolean).join(' ').toLowerCase();
@@ -44,7 +41,6 @@ Object.values(LDEFS).forEach((d) => d.lessons.forEach((l, i) => add(d.id, l.id, 
 LLD.forEach((p) => add('lld', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Machine coding · ${String(p.n).padStart(2, '0')}`));
 PROBLEMS.forEach((p) => add('problems', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Design problem · ${String(p.n).padStart(2, '0')}`));
 ['ready', 'drill', 'cards', 'explain', 'flaw', 'mock', 'canvas', 'ai'].forEach((t, i) => add('practice', t, ['Readiness score', 'Question drill', 'Flashcards (spaced repetition)', 'Explain it', 'Spot the flaw', 'Timed mock interview', 'Architecture canvas', 'AI mock interviewer'][i], 'Practice hub', '🏋️', ['practice', 'quiz', 'mock', 'flashcards'], 'Practice'));
-[['fe-core', FRONTEND, FE_CATS, 'Frontend Core'], ['be-core', BACKEND, BE_CATS, 'Backend Core'], ['toolkit', TOOLKIT, TK_CATS, 'Toolkit']].forEach(([ep, list, cats, label]) => list.forEach((l) => add(ep, l.id, l.title, l.tagline, l.icon, [nice(l.id), cats[l.cat]?.label, l.terms?.map((t) => t.t)], `${label} · ${String(l.n).padStart(2, '0')}`)));
 ['cheatsheet', 'progress', 'about'].forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['print pdf revision sync export backup import'], 'Site'));
 CASE_IDS.forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['case study'], 'Case study'));
 
@@ -67,9 +63,6 @@ export const COUNTS = {
   sqlcourse: SQL_LESSONS.length,
   security: SEC_LESSONS.length,
   devstack: DEV_LESSONS.length,
-  'fe-core': FRONTEND.length,
-  'be-core': BACKEND.length,
-  toolkit: TOOLKIT.length,
   cases: CASE_IDS.length,
 };
 COUNTS.total = Object.values(COUNTS).reduce((a, b) => a + b, 0);
@@ -97,9 +90,6 @@ export const COUNT_LABEL = {
   sqlcourse: `${COUNTS.sqlcourse} lessons`,
   security: `${COUNTS.security} lessons`,
   devstack: `${COUNTS.devstack} lessons`,
-  'fe-core': `${COUNTS['fe-core']} lessons`,
-  'be-core': `${COUNTS['be-core']} lessons`,
-  toolkit: `${COUNTS.toolkit} lessons`,
 };
 
 /* ---------- search ---------- */

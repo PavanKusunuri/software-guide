@@ -3,6 +3,12 @@ import { CS_OS, CS_NET } from './cs1.js';
 import { CS_DB, CS_CONC, CS_API } from './cs2.js';
 import { FRONTEND } from './frontend.js';
 import { CAREER, FOUNDATIONS } from './misc.js';
+import { FRONTEND_EXTRA, CS_EXTRA } from './extra.js';
+
+/* Insert new lessons right after an existing one so related topics stay together. */
+const after = (list, id, items) => { const i = list.findIndex((l) => l.id === id); return [...list.slice(0, i + 1), ...items, ...list.slice(i + 1)]; };
+const FRONTEND_ALL = after(after(FRONTEND, 'rendering-pipeline', FRONTEND_EXTRA.filter((l) => l.id === 'css-layout')), 'react-rendering', FRONTEND_EXTRA.filter((l) => l.id === 'react-hooks'));
+FRONTEND_ALL.push(...FRONTEND_EXTRA.filter((l) => l.id === 'typescript-testing'));
 
 export const DEFS = {
   behavioral: {
@@ -21,13 +27,13 @@ export const DEFS = {
       { id: 'conc', label: 'Concurrency', icon: '🧵', color: '#ff7a59', blurb: 'Races, locks, distributed locks and resilient async calls.' },
       { id: 'api', label: 'API design', icon: '🔌', color: '#46d18c', blurb: 'REST, idempotency, auth, pagination and caching.' },
     ],
-    lessons: [...CS_OS, ...CS_NET, ...CS_DB, ...CS_CONC, ...CS_API],
+    lessons: [...CS_OS, ...CS_NET, ...CS_DB, ...CS_CONC, ...CS_API, ...CS_EXTRA],
   },
   frontend: {
     id: 'frontend', param: 'f', eyebrow: '🖥️ Frontend interviews', heading: '{n} frontend design and fundamentals lessons',
     intro: 'A framework for frontend system design, the rendering pipeline, React, state, performance, a news-feed design, accessibility, security and offline.',
     groups: [{ id: 'fsd', label: 'Frontend design & fundamentals', icon: '🖥️', color: '#4cc9f0', blurb: 'What frontend and full-stack loops actually test.' }],
-    lessons: FRONTEND,
+    lessons: FRONTEND_ALL,
   },
   career: {
     id: 'career', param: 't', eyebrow: '🎯 Career', heading: '{n} lessons on resumes, loops, offers and study strategy',

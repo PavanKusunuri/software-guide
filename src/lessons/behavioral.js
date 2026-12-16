@@ -1,7 +1,7 @@
 const L = (o) => ({ cat: 'method', level: 'All levels', minutes: 12, terms: [], mistakes: [], related: [], ...o });
 export const BEHAVIORAL = [
   L({
-    id: 'star', icon: '⭐', title: 'The STAR method', tagline: 'A four-part shape that keeps stories short and convincing.',
+    id: 'star', widget: 'starcoach', widgetTitle: 'STAR answer coach (stays in your browser)', icon: '⭐', title: 'The STAR method', tagline: 'A four-part shape that keeps stories short and convincing.',
     intro: 'Answer behavioural questions as **S**ituation, **T**ask, **A**ction, **R**esult, and spend most of your time on Action and Result.',
     points: [
       { t: 'Situation (10%)', d: 'One or two sentences of context: team size, system, stakes. The interviewer only needs enough to follow the story.' },
