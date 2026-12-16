@@ -3,6 +3,8 @@ import { DATABASE } from './database.js';
 import { RELIABILITY } from './reliability.js';
 import { MORE } from './more.js';
 import { MORE2 } from './more2.js';
+import { EXTRA1 } from './extra1.js';
+import { EXTRA2 } from './extra2.js';
 
 export const CATS = {
   scale: { id: 'scale', label: 'Scale', icon: '⚡', color: '#ff7a59', blurb: 'Handle more users by adding capacity, spreading load and avoiding repeated work.' },
@@ -17,6 +19,8 @@ export const LESSONS = [
   ...RELIABILITY.map((l) => ({ ...l, cat: 'reliability' })),
   ...MORE,
   ...MORE2,
+  ...EXTRA1,
+  ...EXTRA2,
 ].sort((a, b) => a.n - b.n);
 
-export const NEXT_UP = ['Consistent hashing', 'Two-phase commit & distributed locks', 'Kafka internals & log compaction', 'Gossip protocols', 'Rate-limit algorithms in depth', 'Zero-downtime DB migrations', 'Data lakes & stream processing', 'Multi-tenancy', 'Edge computing & serverless', 'SLOs, SLIs & error budgets'];
+export const NEXT_UP = ['Consistent hashing', 'Two-phase commit & distributed locks', 'Kafka internals & log compaction', 'Gossip protocols', 'Rate-limit algorithms in depth', 'Data lakes & stream processing', 'Multi-tenancy', 'Edge computing & serverless', 'SLOs, SLIs & error budgets'];
