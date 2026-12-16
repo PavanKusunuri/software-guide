@@ -1,5 +1,5 @@
 import { fmt, CAP } from '../sim/netflix.js';
-import { Particles, Node, clampN } from './kit.jsx';
+import { Particles, Node } from './kit.jsx';
 
 const NODES = {
   users: { x: 90, y: 300, w: 124, h: 96 },
