@@ -81,7 +81,6 @@ export function Failures() {
   const toggle = (k) => setDead((d) => ({ ...d, [k]: !d[k] }));
   const reads = 100000; const hit = dead.cache ? 0 : 0.95;
   const dbLoad = reads * (1 - hit);
-  const dbCap = dead.shard ? 8000 : 10000 * 4; // 4 shards; losing one leaves 3 replicas' worth
   const cap = dead.shard ? 30000 : 40000;
   const limiterOff = dead.limiter;
   const writes = limiterOff ? 20000 : 1200;

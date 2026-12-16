@@ -52,7 +52,7 @@ function Problem() {
           <div><small>Creates / second</small><b>{fmt(c.writeQps, 0)}</b></div>
           <div><small>Redirects / second</small><b>{fmt(c.readQps, 0)}</b></div>
           <div><small>Peak redirects (×3)</small><b className="amber">{fmt(c.peakRead, 0)}</b></div>
-          <div><small>Links stored</small><b>{fmt(c.total, 1)}</b></div>
+          <div><small>Links stored</small><b>{c.total >= 1e9 ? `${(c.total / 1e9).toFixed(1)}B` : fmt(c.total, 1)}</b></div>
           <div><small>Storage (~500 B each)</small><b>{fmt(c.storage / 1e12, 1)} TB</b></div>
           <div><small>Key length for &lt;1% full</small><b className="green">{c.len} chars</b></div>
         </div>

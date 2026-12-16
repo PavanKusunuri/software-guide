@@ -5,13 +5,14 @@ import { SCENES } from './scenes/index.js';
 import { ARCHS, PICK, SCORE_LABELS } from './content.js';
 import '../playbook/playbook.css';
 import './arch.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const bold = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
 const byId = (id) => ARCHS.find((a) => a.id === id);
 
 const readArch = () => {
   try {
-    const a = new URLSearchParams(location.search).get('a');
+    const a = getParam('a');
     return byId(a) ? a : ARCHS[0].id;
   } catch { return ARCHS[0].id; }
 };
@@ -95,16 +96,13 @@ export default function Architectures() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href);
-      u.searchParams.set('ep', 'arch');
-      u.searchParams.set('a', to);
-      history.replaceState(null, '', u);
+      replaceItem('arch', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('arch-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 
   useEffect(() => {
-    try { if (new URLSearchParams(location.search).get('a')) document.getElementById('arch-top')?.scrollIntoView(); } catch { /* ignore */ }
+    try { if (getParam('a')) document.getElementById('arch-top')?.scrollIntoView(); } catch { /* ignore */ }
   }, []);
 
   return (

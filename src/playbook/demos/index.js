@@ -7,6 +7,14 @@ import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
 import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
 import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
+import { TxDemo, RaftDemo, SloDemo, OwaspDemo, MigrationDemo, FeedDemo, OutboxDemo, BackpressureDemo } from './more4.jsx';
+import { KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, EventSourcingDemo, RagDemo } from './more5.jsx';
+import { SecretsDemo, DrDemo, StoreDemo, ClocksDemo, ObservabilityDemo, CrdtDemo, K8sDemo, ApiDemo, ZeroTrustDemo, MlServeDemo } from './more6.jsx';
+import { SchemaDemo, RankingDemo, TimeSeriesDemo, GraphDemo, PaymentDemo, NotifyDemo, GeoDemo, VideoDemo, IacDemo, PrivacyDemo } from './more7.jsx';
+import { MicroDemo, AuthzDemo, ThreadPoolDemo, PatternsDemo, SolidDemo, DiDemo, AcidDemo, IsolationDemo, DeadlockDemo } from './more8.jsx';
+import { EventualDemo, DlqDemo, WalDemo, MvccDemo, NPlusOneDemo, PubSubDemo } from './more9.jsx';
+import { TwoPcAnimated, LockingAnimated, RaceAnimated, StampedeAnimated, SemanticsAnimated, RingAnimated } from './anim.jsx';
+import { RestDemo, LockDemo, CdcDemo, CacheInvalidationDemo, BackoffDemo } from './more10.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -49,4 +57,67 @@ export const DEMOS = {
   'oauth-jwt': AuthDemo,
   chaos: ChaosDemo,
   finops: CostDemo,
+  transactions: TxDemo,
+  'consistent-hashing': RingAnimated,
+  raft: RaftDemo,
+  slo: SloDemo,
+  owasp: OwaspDemo,
+  'cache-stampede': StampedeAnimated,
+  'zero-downtime-migrations': MigrationDemo,
+  'feed-fanout': FeedDemo,
+  'outbox-cdc': OutboxDemo,
+  backpressure: BackpressureDemo,
+  'two-phase-commit': TwoPcAnimated,
+  'kafka-internals': KafkaDemo,
+  gossip: GossipDemo,
+  'rate-limit-algos': RateAlgoDemo,
+  'data-lakes': LakeDemo,
+  'multi-tenancy': TenantDemo,
+  'edge-serverless': EdgeDemo,
+  'http-quic': HttpDemo,
+  'event-sourcing': EventSourcingDemo,
+  'llm-rag': RagDemo,
+  secrets: SecretsDemo,
+  'disaster-recovery': DrDemo,
+  'sql-vs-nosql': StoreDemo,
+  clocks: ClocksDemo,
+  observability: ObservabilityDemo,
+  'crdt-offline': CrdtDemo,
+  'kubernetes-internals': K8sDemo,
+  'api-design': ApiDemo,
+  'zero-trust': ZeroTrustDemo,
+  'ml-serving': MlServeDemo,
+  'schema-evolution': SchemaDemo,
+  'search-ranking': RankingDemo,
+  'time-series': TimeSeriesDemo,
+  'graph-databases': GraphDemo,
+  'payment-ledger': PaymentDemo,
+  notifications: NotifyDemo,
+  geospatial: GeoDemo,
+  'video-streaming': VideoDemo,
+  'platform-iac': IacDemo,
+  'data-privacy': PrivacyDemo,
+  'microservices': MicroDemo,
+  'authn-authz': AuthzDemo,
+  'thread-pooling': ThreadPoolDemo,
+  'design-patterns': PatternsDemo,
+  'solid': SolidDemo,
+  'dependency-injection': DiDemo,
+  'acid': AcidDemo,
+  'isolation-levels': IsolationDemo,
+  'deadlocks': DeadlockDemo,
+  'race-conditions': RaceAnimated,
+  'locking': LockingAnimated,
+  'eventual-consistency': EventualDemo,
+  'dead-letter-queue': DlqDemo,
+  'wal': WalDemo,
+  'mvcc': MvccDemo,
+  'n-plus-one': NPlusOneDemo,
+  'pub-sub': PubSubDemo,
+  'delivery-semantics': SemanticsAnimated,
+  'rest-apis': RestDemo,
+  'distributed-locks': LockDemo,
+  cdc: CdcDemo,
+  'cache-invalidation': CacheInvalidationDemo,
+  'backoff-jitter': BackoffDemo,
 };

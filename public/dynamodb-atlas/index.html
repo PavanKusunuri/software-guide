@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DynamoDB interview atlas</title>
+<meta name="description" content="An interactive visual study guide to Amazon DynamoDB for interviews: partition keys, hot partitions, Query vs Scan, capacity units, single-table design, GSIs, throttling and consistency, with live labs and flip cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/atlas/atlas.css">
+<style>:root{--cyan:#6cb6ff}button.pri{color:#06182e}</style>
+</head>
+<body>
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Chapters"><div class="brand">Dynamo<span>DB</span><br>atlas</div></nav>
+<main>
+
+<header class="hero">
+  <svg class="atom" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#6cb6ff" stroke-width="4"><ellipse cx="60" cy="30" rx="40" ry="14"/><path d="M20 30v30c0 8 18 14 40 14s40-6 40-14V30"/><path d="M20 60v30c0 8 18 14 40 14s40-6 40-14V60"/></g><circle class="o" cx="60" cy="60" r="0"/></svg>
+  <div class="eyebrow">Interview prep · Amazon DynamoDB</div>
+  <h1>Design for the <em>access pattern,</em> not the entity.</h1>
+  <p>Eight chapters, eight live labs. Hash keys into partitions, melt a hot partition, compare Query with Scan, size capacity, model several entities in one table and watch replicas catch up. Then drill the flip-card question bank.</p>
+  <div class="stats"><div class="stat"><b>8</b><span>chapters</span></div><div class="stat"><b>8</b><span>interactive labs</span></div><div class="stat"><b>35</b><span>flip cards</span></div></div>
+</header>
+
+<!-- 01 -->
+<section class="ch" id="model" data-t="Mental model">
+  <div class="eyebrow">Chapter 01</div><h2>A giant hash map with a sort order</h2>
+  <p class="lead">DynamoDB is a managed key-value and document database. You pick a <b>partition key</b> (and optionally a <b>sort key</b>). DynamoDB hashes the partition key to decide which storage partition holds the item, and keeps items with the same partition key sorted by the sort key. Everything fast follows from that.</p>
+  <div class="lab"><div class="cap"><b>Lab 1 · Life of a write</b><span>Click each step</span></div>
+    <div class="pipe" id="pipe"></div><div class="pdesc" id="pdesc"></div></div>
+  <div class="grid">
+    <div class="card"><h4>Table</h4><p>A collection of items. No fixed schema except the key attributes.</p></div>
+    <div class="card"><h4>Item</h4><p>A row-like record of attributes (strings, numbers, maps, lists, sets). Up to 400 KB.</p></div>
+    <div class="card"><h4>Primary key</h4><p>Partition key alone, or partition key + sort key. Unique per item.</p></div>
+  </div>
+  <div class="say">DynamoDB hashes the partition key to route each request to a partition, so reads and writes by key stay single-digit milliseconds at any size. The sort key orders items inside a partition, which makes range queries cheap. The price is that you must know your access patterns up front.</div>
+  <div class="trap">DynamoDB is not "SQL without joins". There are no joins, and ad-hoc queries on non-key attributes mean a Scan or an index. Model from the queries, not from an ER diagram.</div>
+</section>
+
+<!-- 02 -->
+<section class="ch" id="hash" data-t="Partition keys">
+  <div class="eyebrow">Chapter 02</div><h2>Choosing a partition key: spread or melt</h2>
+  <p class="lead">Throughput is spread across partitions. If most traffic uses the same partition key value, one partition does all the work: a <b>hot partition</b>. Pick a key with many distinct, evenly used values. Run 400 writes with different key strategies.</p>
+  <div class="lab"><div class="cap"><b>Lab 2 · Where do my writes land?</b><span>4 partitions, real hash</span></div>
+    <div class="row" style="margin-bottom:12px" id="hbtns"></div>
+    <div class="parts" id="hparts"></div>
+    <div class="row" style="margin-top:12px"><span class="pill" id="hstat"></span></div>
+    <p id="hwhy" style="font-size:14px;color:var(--mute)"></p></div>
+<pre data-code>// bad: one value gets all of today's traffic
+{ PK: '2026-03-02', SK: 'evt#8f3a' }
+
+// better: add a shard suffix so one day spreads over 10 partitions
+{ PK: '2026-03-02#' + (hash(eventId) % 10), SK: 'evt#8f3a' }
+// read it back with 10 parallel Query calls and merge</pre>
+  <div class="say">A good partition key has high cardinality and an even access pattern. Low-cardinality keys like status or a date that everybody writes to create hot partitions. Fix it with a better key, a composite key, or write sharding with a random or calculated suffix.</div>
+  <div class="trap">Adaptive capacity and burst capacity soften hot keys, but a single partition key value is still limited (about 1,000 writes/s and 3,000 reads/s per partition). Design as if they did not exist.</div>
+</section>
+
+<!-- 03 -->
+<section class="ch" id="query" data-t="Query vs Scan">
+  <div class="eyebrow">Chapter 03</div><h2>Query goes to the data. Scan reads everything.</h2>
+  <p class="lead"><code>Query</code> needs the partition key and reads only that partition (optionally a sort-key range). <code>Scan</code> reads every item, and a filter is applied <b>after</b> reading, so you still pay for what you scanned.</p>
+  <div class="lab"><div class="cap"><b>Lab 3 · Same question, two operations</b><span>Orders table, 1 KB items</span></div>
+    <div class="row" style="margin-bottom:10px"><button id="qq" class="on">Query: customer ana, orders in March</button><button id="qs">Scan with FilterExpression</button>
+      <div class="range">Pretend table size <input type="range" id="qn" min="1" max="6" value="3" aria-label="Table size"><b class="mono" id="qnv"></b></div></div>
+    <div class="scroll"><table id="qt"><thead><tr><th>PK (customer)</th><th>SK (date#order)</th><th>status</th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="margin-top:12px"><span class="pill" id="qa"></span><span class="pill" id="qb"></span><span class="pill a" id="qc"></span></div>
+    <div class="out" id="qd" style="margin-top:10px"></div></div>
+<pre data-code>// Query: reads one partition, sort-key range
+await ddb.send(new QueryCommand({
+  TableName: 'Orders',
+  KeyConditionExpression: 'PK = :c AND SK BETWEEN :a AND :b',
+  ExpressionAttributeValues: { ':c': 'CUST#ana', ':a': '2026-03-01', ':b': '2026-03-31~' },
+}));
+// Scan + filter: reads everything, then throws most of it away
+await ddb.send(new ScanCommand({
+  TableName: 'Orders',
+  FilterExpression: 'customer = :c AND begins_with(SK, :m)',
+  ExpressionAttributeValues: { ':c': 'ana', ':m': '2026-03' },
+}));</pre>
+  <div class="say">Query is cost proportional to what it returns. Scan is proportional to table size, and a FilterExpression does not reduce the read cost. Both return at most 1 MB per call, so paginate with <code>LastEvaluatedKey</code>. If you need a Scan in a hot path, you probably need a different key design or an index.</div>
+</section>
+
+<!-- 04 -->
+<section class="ch" id="cap" data-t="Capacity units">
+  <div class="eyebrow">Chapter 04</div><h2>RCU and WCU arithmetic</h2>
+  <p class="lead">Provisioned throughput is measured in capacity units. <b>1 RCU</b> = one strongly consistent read per second of up to 4 KB (eventually consistent reads cost half, transactional reads double). <b>1 WCU</b> = one write per second of up to 1 KB (transactional writes double). Item size is rounded up.</p>
+  <div class="lab"><div class="cap"><b>Lab 4 · Capacity calculator</b><span>Change anything</span></div>
+    <div class="two"><div>
+      <div class="range">Item size <input type="range" id="ci" min="1" max="40" value="6" aria-label="Item size KB"><b class="mono" id="civ"></b></div>
+      <div class="range">Reads / second <input type="range" id="cr" min="1" max="2000" value="300" aria-label="Reads per second"><b class="mono" id="crv"></b></div>
+      <div class="range">Writes / second <input type="range" id="cwr" min="1" max="2000" value="100" aria-label="Writes per second"><b class="mono" id="cwv"></b></div>
+      <div class="row" style="margin-top:8px"><button id="cm1" class="on">Eventually consistent</button><button id="cm2">Strongly consistent</button><button id="cm3">Transactional</button></div>
+    </div><div>
+      <div class="out" id="cout"></div></div></div></div>
+  <div class="say">Reads: ceil(size ÷ 4 KB) × reads/s, halved for eventual consistency, doubled for transactions. Writes: ceil(size ÷ 1 KB) × writes/s, doubled for transactions. A 6 KB item costs 2 read units strongly consistent, 1 eventually, and 6 write units.</div>
+  <div class="trap">A tiny item still costs a whole unit, and a big one burns capacity fast. Keep hot items small, move large blobs to S3 and store the pointer, and project only the attributes you need.</div>
+</section>
+
+<!-- 05 -->
+<section class="ch" id="single" data-t="Single-table design">
+  <div class="eyebrow">Chapter 05</div><h2>Many entities, one table, one Query</h2>
+  <p class="lead">Because DynamoDB has no joins, you store items that are read together under the <b>same partition key</b>, with a sort key that tells entity types apart. Pick an access pattern and see which items it reads.</p>
+  <div class="lab"><div class="cap"><b>Lab 5 · Pick an access pattern</b><span>Shop table</span></div>
+    <div class="row" id="sbtns" style="margin-bottom:10px"></div>
+    <div class="out" id="sop" style="margin-bottom:10px"></div>
+    <div class="scroll"><table id="stab"><thead><tr><th>PK</th><th>SK</th><th>attributes</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="say">List your access patterns first, then design keys so each is a single GetItem or Query. Related items share a partition key; a sort-key prefix like <code>ORDER#</code> or <code>ITEM#</code> separates types and gives you <code>begins_with</code> and range queries. One request returns a customer with their recent orders, with no joins.</div>
+  <div class="trap">Single-table design is a trade-off: great for stable, known patterns and low latency; harder to evolve, read and analyse. Many teams use several tables where the patterns are simple. Say that out loud.</div>
+</section>
+
+<!-- 06 -->
+<section class="ch" id="gsi" data-t="Secondary indexes">
+  <div class="eyebrow">Chapter 06</div><h2>GSIs: a second key, kept in sync for you</h2>
+  <p class="lead">A <b>Global Secondary Index</b> re-keys your data on other attributes so you can query by them. DynamoDB copies writes into the index <b>asynchronously</b>, so index reads are always eventually consistent. Write a new order and query the index straight away.</p>
+  <div class="lab"><div class="cap"><b>Lab 6 · Query by status</b><span>GSI: PK = status, SK = date</span></div>
+    <div class="row" style="margin-bottom:10px"><label class="tog"><input type="checkbox" id="gon" checked> GSI exists</label><button class="pri" id="gw">Write a new PENDING order</button><button id="gq">Query: all PENDING orders</button><button id="gr">Reset</button></div>
+    <div class="two"><div><div class="eyebrow">Base table (PK = customer)</div><div id="gbase" class="klist"></div></div>
+      <div><div class="eyebrow">Index (PK = status)</div><div id="gidx" class="klist"></div></div></div>
+    <div class="out" id="gout" style="margin-top:12px">Write an order, then query at once and again a moment later.</div></div>
+<pre data-code>// Global Secondary Index on status + date
+GlobalSecondaryIndexes: [{
+  IndexName: 'status-date-index',
+  KeySchema: [{ AttributeName: 'status', KeyType: 'HASH' },
+              { AttributeName: 'orderDate', KeyType: 'RANGE' }],
+  Projection: { ProjectionType: 'INCLUDE', NonKeyAttributes: ['total'] },
+}]
+// query it
+new QueryCommand({ TableName: 'Orders', IndexName: 'status-date-index',
+  KeyConditionExpression: '#s = :p', ExpressionAttributeNames: { '#s': 'status' },
+  ExpressionAttributeValues: { ':p': 'PENDING' } })</pre>
+  <div class="say">A GSI has its own partition and sort key, its own throughput and is eventually consistent. A Local Secondary Index shares the table's partition key with a different sort key, must be created with the table, and can be strongly consistent. If a GSI is under-provisioned it can throttle <i>base table writes</i> too.</div>
+</section>
+
+<!-- 07 -->
+<section class="ch" id="throttle" data-t="Capacity modes">
+  <div class="eyebrow">Chapter 07</div><h2>Throttling, provisioned vs on-demand</h2>
+  <p class="lead">A request over the available capacity is throttled (<code>ProvisionedThroughputExceededException</code>). Provisioned mode is cheaper at steady load. On-demand scales for you. Replay the same traffic spike under each mode.</p>
+  <div class="lab"><div class="cap"><b>Lab 7 · The Friday-sale spike</b><span>Requests per second over 30 s</span></div>
+    <div class="row" style="margin-bottom:10px"><button id="tm1" class="on">Provisioned (fixed)</button><button id="tm2">Provisioned + auto scaling</button><button id="tm3">On-demand</button>
+      <div class="range">Provisioned <input type="range" id="tc" min="100" max="1000" step="50" value="300" aria-label="Provisioned capacity"><b class="mono" id="tcv"></b></div></div>
+    <svg id="tsvg" viewBox="0 0 640 220" style="width:100%;height:auto" role="img" aria-label="Traffic against capacity"></svg>
+    <div class="row" style="margin-top:8px"><span class="pill g">served</span><span class="pill b">throttled</span><span class="pill a">capacity</span><span class="pill" id="tst"></span></div>
+    <p id="tnote" style="font-size:14px;color:var(--mute)"></p></div>
+  <div class="say">Provisioned: you set RCU/WCU, optionally with auto scaling, which reacts in minutes, so a sharp spike can still throttle. On-demand: pay per request and it adapts instantly up to about double your previous peak, which is great for unpredictable traffic. Handle throttles with retries, exponential backoff and jitter (the AWS SDK does this by default).</div>
+  <div class="trap">A table can throttle even when total capacity looks fine: a hot partition hits its own limit. Check CloudWatch <code>ThrottledRequests</code> and look for hot keys before raising capacity.</div>
+</section>
+
+<!-- 08 -->
+<section class="ch" id="consistency" data-t="Consistency">
+  <div class="eyebrow">Chapter 08</div><h2>Replicas, eventual and strong reads</h2>
+  <p class="lead">Each item is stored on three replicas across Availability Zones. A write is acknowledged once a quorum has it; the third replica catches up a moment later. An eventually consistent read may hit a replica that has not caught up yet. A strongly consistent read goes to the leader.</p>
+  <div class="lab"><div class="cap"><b>Lab 8 · Read your own write?</b><span>One item, three replicas</span></div>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="kw">Write next version</button><button id="ke">Read (eventually consistent)</button><button id="ks">Read (strongly consistent)</button><button id="kr">Reset</button></div>
+    <div class="parts" id="kparts"></div>
+    <div class="out" id="kout" style="margin-top:12px">Write, then read straight away.</div></div>
+<pre data-code>const r = await ddb.send(new GetCommand({
+  TableName: 'Orders', Key: { PK: 'CUST#ana', SK: 'PROFILE' },
+  ConsistentRead: true,   // leader read: latest data, 2x the RCU, not available on GSIs
+}));</pre>
+  <div class="say">Reads are eventually consistent by default (cheaper, usually consistent within a second). Set <code>ConsistentRead: true</code> when you must see your own write, at double the cost and slightly higher latency. Not available on GSIs or global-table replicas in other Regions. Transactions give all-or-nothing across up to 100 items.</div>
+</section>
+
+<!-- 09 -->
+<section class="ch" id="cards" data-t="Question bank">
+  <div class="eyebrow">Chapter 09</div><h2>Flip-card question bank</h2>
+  <p class="lead">Read the question out loud, answer from memory, then click to flip. Marks are saved in your browser. Filter by topic to drill weak spots.</p>
+  <div class="row"><div class="meter" aria-label="Progress" style="flex:1"><i id="kbar"></i></div><span class="pill" id="kcount">0 / 0 known</span><button id="kshuf">Shuffle</button><button id="kreset2">Reset</button></div>
+  <div class="chips" id="kchips"></div>
+  <div class="cards" id="kcards"></div>
+</section>
+
+<footer style="margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:14px">Independent study guide, not affiliated with Amazon Web Services. Labs are simplified models; limits and pricing change, so check the official DynamoDB documentation.</footer>
+</main>
+</div>
+
+<script src="/atlas/atlas.js"></script>
+<script>
+/* ---------- Lab 1 ---------- */
+stepper($('#pipe'),$('#pdesc'),[
+ ['Request','PutItem','sync','Your app calls <code>PutItem</code> over HTTPS with the table name and the item, including its partition key (and sort key).'],
+ ['Request router','authenticate','sync','A fleet of request routers checks IAM permissions and looks up which <b>partition</b> owns the key.'],
+ ['Hash','PK → partition','dom','DynamoDB applies an internal hash function to the partition key. The result chooses the partition, so the same key always lands in the same place.'],
+ ['Leader','write + order','dom','The partition\'s <b>leader</b> replica orders the write and applies it, then replicates to the other two replicas in other Availability Zones.'],
+ ['Quorum','2 of 3 ack','async','Once a majority of replicas have the write, DynamoDB acknowledges success. The third replica catches up shortly after.'],
+ ['Index + stream','async fan-out','async','Global secondary indexes, streams (for Lambda), TTL deletes and global-table replication are updated asynchronously from the table\'s change log.']
+],2);
+
+/* ---------- Lab 2 partition keys ---------- */
+(function(){
+ const P=4;const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)};
+ const S=[
+  {k:'userId',t:'PK = userId',gen:i=>'user#'+((i*7919)%5000),why:'5,000 distinct values used about equally. Writes spread evenly. Good.'},
+  {k:'status',t:'PK = status',gen:i=>['PENDING','PENDING','PENDING','PENDING','SHIPPED','DONE'][i%6],why:'Only three values and most items are PENDING. Everything piles onto one or two partitions. Bad.'},
+  {k:'date',t:'PK = today\'s date',gen:i=>'2026-03-02',why:'Every write today uses one key, so one partition takes 100% of the traffic. Classic time-series mistake.'},
+  {k:'shard',t:'PK = date#shard(0..9)',gen:i=>'2026-03-02#'+(i%10),why:'Write sharding: the same date is split into 10 keys. Readers run 10 queries and merge, but the writes spread out.'}
+ ];let cur=1;
+ S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.t;b.className=i===cur?'on':'';b.onclick=()=>{cur=i;[...$('#hbtns').children].forEach((c,j)=>c.classList.toggle('on',j===i));run()};$('#hbtns').appendChild(b)});
+ function run(){const N=400,cnt=Array(P).fill(0),keys=Array.from({length:P},()=>new Set());
+  for(let i=0;i<N;i++){const key=S[cur].gen(i),p=hash(key)%P;cnt[p]++;keys[p].add(key)}
+  const max=Math.max(...cnt);const box=$('#hparts');box.innerHTML='';
+  cnt.forEach((c,p)=>{const d=document.createElement('div');d.className='part'+(c>N*.5?' hot':'');d.innerHTML=`<b>partition ${p+1}</b><span class="big">${c}</span><br><small style="color:var(--mute)">${keys[p].size} distinct key(s)</small><div class="bar${c>N*.5?' bad':''}" style="margin-top:8px"><i style="width:${c/N*100}%"></i></div>`;box.appendChild(d)});
+  const share=Math.round(max/N*100);$('#hstat').textContent=`busiest partition takes ${share}% of writes (even would be 25%)`;$('#hstat').className='pill '+(share>50?'b':share>35?'a':'g');
+  $('#hwhy').textContent=S[cur].why}
+ run()})();
+
+/* ---------- Lab 3 query vs scan ---------- */
+(function(){
+ const R=[['ana','2026-02-11#o100','DONE'],['ana','2026-03-02#o101','SHIPPED'],['ana','2026-03-19#o104','PENDING'],['bo','2026-03-05#o102','SHIPPED'],['bo','2026-03-21#o105','PENDING'],['cy','2026-01-30#o099','DONE'],['cy','2026-03-08#o103','SHIPPED'],['cy','2026-03-28#o106','PENDING']];
+ const SZ=[1e3,1e4,1e5,1e6,1e7,1e8];let mode='q';
+ const body=$('#qt tbody');
+ R.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>`;body.appendChild(tr)});
+ const f=n=>n>=1e6?(n/1e6)+' M':n>=1e3?(n/1e3)+' K':''+n;
+ function draw(){const N=SZ[$('#qn').value-1];$('#qnv').textContent=f(N)+' items';
+  const rows=[...body.children];let match=0;
+  rows.forEach((tr,i)=>{const r=R[i];const m=r[0]==='ana'&&r[1].startsWith('2026-03');if(m)match++;
+   tr.className=mode==='q'?(r[0]==='ana'?(m?'hl':'dim'):'dim'):(m?'hl':'sc')});
+  // RCU per 1KB item, eventual consistency: 4 items per 4KB, 0.5 per 4KB
+  const rcu=n=>Math.ceil(n/4)*0.5;
+  const matchN=mode==='q'?2:2;const read=mode==='q'?matchN:N;
+  $('#qa').textContent=(mode==='q'?'items read: ':'items scanned: ')+f(read);$('#qa').className='pill '+(mode==='q'?'g':'b');
+  $('#qb').textContent='items returned: '+matchN;
+  $('#qc').textContent='read cost ≈ '+f(Math.round(rcu(read)))+' RCU (eventual)';
+  $('#qd').innerHTML=mode==='q'?'<b>Query</b> jumps to partition <code>ana</code>, then walks the sort-key range for March. It reads only the 2 items it returns. Cost stays flat as the table grows.'
+   :'<b>Scan</b> reads <b>every item</b> (orange rows are read and then discarded by the filter). The cost grows with the table, even though the answer is still 2 items. Slide the table size up.'}
+ $('#qq').onclick=()=>{mode='q';$('#qq').classList.add('on');$('#qs').classList.remove('on');draw()};
+ $('#qs').onclick=()=>{mode='s';$('#qs').classList.add('on');$('#qq').classList.remove('on');draw()};
+ $('#qn').oninput=draw;draw()})();
+
+/* ---------- Lab 4 capacity ---------- */
+(function(){
+ let m=1;const ids=['ci','cr','cwr'];
+ function draw(){const kb=+$('#ci').value,r=+$('#cr').value,w=+$('#cwr').value;
+  $('#civ').textContent=kb+' KB';$('#crv').textContent=r;$('#cwv').textContent=w;
+  const rStep=Math.ceil(kb/4),wStep=Math.ceil(kb/1);
+  const rf=m===1?0.5:m===2?1:2,wf=m===3?2:1;
+  const rcu=Math.ceil(rStep*rf*r),wcu=Math.ceil(wStep*wf*w);
+  $('#cout').innerHTML=`<div>Read units per request: ceil(${kb} ÷ 4) = <b>${rStep}</b> × ${rf} (${['','eventual','strong','transactional'][m]}) = <b>${rStep*rf}</b></div><div style="margin:6px 0 12px">Write units per request: ceil(${kb} ÷ 1) = <b>${wStep}</b> × ${wf} = <b>${wStep*wf}</b></div>
+   <div class="row" style="gap:24px"><div><span class="big">${rcu.toLocaleString()}</span><br><small style="color:var(--mute)">RCU needed</small></div><div><span class="big" style="color:var(--amber)">${wcu.toLocaleString()}</span><br><small style="color:var(--mute)">WCU needed</small></div></div>
+   <p style="font-size:13px;color:var(--mute);margin:12px 0 0">${kb>4?'Tip: this item spans '+rStep+' read units. Trimming it to 4 KB would cut read cost by '+Math.round((1-1/rStep)*100)+'%.':'Item fits in one read unit.'}</p>`}
+ ids.forEach(i=>$('#'+i).oninput=draw);
+ ['cm1','cm2','cm3'].forEach((id,i)=>$('#'+id).onclick=()=>{m=i+1;['cm1','cm2','cm3'].forEach((x,j)=>$('#'+x).classList.toggle('on',j===i));draw()});
+ draw()})();
+
+/* ---------- Lab 5 single table ---------- */
+(function(){
+ const T=[
+  ['CUST#ana','PROFILE','name=Ana, email=ana@…','profile'],
+  ['CUST#ana','ORDER#2026-02-11#o100','total=40, status=DONE','order'],
+  ['CUST#ana','ORDER#2026-03-02#o101','total=75, status=SHIPPED','order'],
+  ['CUST#bo','PROFILE','name=Bo, email=bo@…','profile'],
+  ['CUST#bo','ORDER#2026-03-05#o102','total=12, status=PENDING','order'],
+  ['ORDER#o101','ITEM#1','sku=KB-77, qty=1','item'],
+  ['ORDER#o101','ITEM#2','sku=MS-12, qty=2','item'],
+  ['ORDER#o102','ITEM#1','sku=HD-03, qty=1','item']
+ ];
+ const P=[
+  {n:'Get a customer profile',op:'GetItem',key:'PK = CUST#ana, SK = PROFILE',f:r=>r[0]==='CUST#ana'&&r[1]==='PROFILE',ok:1,why:'Exact key lookup. The fastest and cheapest read.'},
+  {n:'Ana\'s orders, newest first',op:'Query',key:'PK = CUST#ana AND begins_with(SK, "ORDER#"), ScanIndexForward = false',f:r=>r[0]==='CUST#ana'&&r[1].startsWith('ORDER#'),ok:1,why:'One partition, one sort-key prefix. The date inside the sort key makes them sorted.'},
+  {n:'Ana\'s profile and orders together',op:'Query',key:'PK = CUST#ana',f:r=>r[0]==='CUST#ana',ok:1,why:'One request returns two entity types because they share a partition key. This is the payoff of single-table design.'},
+  {n:'Items in order o101',op:'Query',key:'PK = ORDER#o101 AND begins_with(SK, "ITEM#")',f:r=>r[0]==='ORDER#o101',ok:1,why:'Order lines live under the order\'s own partition key.'},
+  {n:'All PENDING orders (any customer)',op:'Scan ✗',key:'status is not a key in the base table',f:r=>r[3]==='order'&&r[2].includes('PENDING'),ok:0,scan:1,why:'Not supported by the keys. You would have to Scan every item. Add a GSI on status (see chapter 06).'}
+ ];
+ const bt=$('#sbtns'),tb=$('#stab tbody');
+ P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.n;b.onclick=()=>{[...bt.children].forEach(c=>c.classList.toggle('on',c===b));show(i)};bt.appendChild(b)});
+ function show(i){const p=P[i];
+  $('#sop').innerHTML=`<b>${p.op}</b> · <code>${p.key}</code><br><span style="color:${p.ok?'var(--mint)':'var(--coral)'}">${p.why}</span>`;
+  [...tb.children].forEach((tr,j)=>{const m=p.f(T[j]);tr.className=p.scan?'sc':m?'hl':'dim';if(p.scan&&m)tr.className='hl'})}
+ T.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>`;tb.appendChild(tr)});
+ bt.children[2].classList.add('on');show(2)})();
+
+/* ---------- Lab 6 GSI ---------- */
+(function(){
+ let base,idx,seq,t0;const BASE=[['ana','2026-03-02','o101','SHIPPED'],['bo','2026-03-05','o102','PENDING'],['cy','2026-03-08','o103','SHIPPED']];
+ function reset(){base=BASE.map(r=>({c:r[0],d:r[1],id:r[2],s:r[3],pend:false}));idx=base.map(r=>({...r}));seq=104;draw();$('#gout').textContent='Write an order, then query at once and again a moment later.'}
+ const row=(r,k)=>`<div class="kitem" style="grid-template-columns:1fr auto"><span>${k}</span><span class="chip ${r.pend?'hot':r.s==='PENDING'?'cy':'ok'}">${r.pend?'syncing…':r.s}</span></div>`;
+ function draw(){$('#gbase').innerHTML=base.map(r=>row({...r,pend:false},`${r.c} · ${r.d} · ${r.id}`)).join('');
+  $('#gidx').innerHTML=$('#gon').checked?[...idx].sort((a,b)=>a.s.localeCompare(b.s)||a.d.localeCompare(b.d)).map(r=>row(r,`${r.s} · ${r.d} · ${r.id}`)).join(''):'<div class="out">No index. Querying by status means a full Scan.</div>'}
+ $('#gw').onclick=()=>{const r={c:['ana','bo','cy'][seq%3],d:'2026-03-'+String(10+seq%18).padStart(2,'0'),id:'o'+seq++,s:'PENDING',pend:false};base.push(r);
+  if($('#gon').checked){const ir={...r,pend:true};idx.push(ir);setTimeout(()=>{ir.pend=false;draw()},reduce?50:1600)}
+  $('#gout').innerHTML=`Wrote <code>${r.id}</code> to the base table (acknowledged). The index copy is still being applied.`;draw()};
+ $('#gq').onclick=()=>{if(!$('#gon').checked){$('#gout').innerHTML=`<b style="color:var(--coral)">Scan</b>: read all ${base.length} base items, kept ${base.filter(r=>r.s==='PENDING').length}. Fine here, ruinous at 100 M items.`;return}
+  const live=idx.filter(r=>r.s==='PENDING'&&!r.pend),lag=idx.filter(r=>r.pend);
+  $('#gout').innerHTML=`<b style="color:var(--mint)">Query on GSI</b> returned ${live.length} PENDING order(s)`+(lag.length?`, <b style="color:var(--amber)">but ${lag.length} just-written order(s) are missing: the index is eventually consistent.</b> Query again in a moment.`:'.')};
+ $('#gon').onchange=()=>{idx=base.map(r=>({...r,pend:false}));draw()};
+ $('#gr').onclick=reset;reset()})();
+
+/* ---------- Lab 7 throttle ---------- */
+(function(){
+ let mode=1;const T=30;
+ const traffic=i=>i<8?120:i<10?[450,700][i-8]:i<20?900:i<22?400:150;
+ function series(){const cap0=+$('#tc').value,out=[];let peak=0,cap=cap0;
+  for(let i=0;i<T;i++){const t=traffic(i);let c;
+   if(mode===1)c=cap0;
+   else if(mode===2){ // auto scaling: needs sustained breach, reacts after 3 ticks, +60%/step
+     c=cap;const lagOver=i>=3&&[1,2,3].every(k=>traffic(i-k)>cap*0.7);if(lagOver)cap=Math.min(cap*1.6,2000);}
+   else{c=2*Math.max(peak,150)} // on-demand: serves up to ~2x the previous peak
+   out.push({t,c,s:Math.min(t,c),th:Math.max(0,t-c)});peak=Math.max(peak,t)}
+  return out}
+ function draw(){$('#tcv').textContent=$('#tc').value;const d=series(),W=640,H=220,bw=W/T,mx=1100,y=v=>H-20-(v/mx)*(H-30);
+  let h='';d.forEach((p,i)=>{const x=i*bw;h+=`<rect x="${x+1}" y="${y(p.s)}" width="${bw-2}" height="${H-20-y(p.s)}" fill="#2b8a63"/><rect x="${x+1}" y="${y(p.s+p.th)}" width="${bw-2}" height="${y(p.s)-y(p.s+p.th)}" fill="#ff6b81"/>`});
+  h+=`<polyline fill="none" stroke="#ffc857" stroke-width="2.5" points="${d.map((p,i)=>`${i*bw+bw/2},${y(Math.min(p.c,mx))}`).join(' ')}"/>`;
+  h+=`<line x1="0" y1="${H-20}" x2="${W}" y2="${H-20}" stroke="#26335c"/><text x="4" y="${H-5}" fill="#9aa8d0" font-size="11">0s</text><text x="${W-30}" y="${H-5}" fill="#9aa8d0" font-size="11">30s</text>`;
+  $('#tsvg').innerHTML=h;const tot=d.reduce((a,p)=>a+p.t,0),th=d.reduce((a,p)=>a+p.th,0);
+  $('#tst').textContent=`throttled: ${th.toLocaleString()} of ${tot.toLocaleString()} requests (${Math.round(th/tot*100)}%)`;
+  $('#tnote').textContent=mode===1?'Capacity is fixed. The spike to 900/s runs straight into the ceiling.':mode===2?'Auto scaling notices after a few seconds of sustained load, then steps capacity up. The first seconds of the spike are still throttled.':'On-demand follows the ramp, but a jump to more than double the previous peak (the first step of the spike) can briefly throttle. After that it keeps up with no tuning.'}
+ ['tm1','tm2','tm3'].forEach((id,i)=>$('#'+id).onclick=()=>{mode=i+1;['tm1','tm2','tm3'].forEach((x,j)=>$('#'+x).classList.toggle('on',j===i));draw()});
+ $('#tc').oninput=draw;draw()})();
+
+/* ---------- Lab 8 consistency ---------- */
+(function(){
+ let v,rep,pending=0;const names=['leader (AZ-a)','replica (AZ-b)','replica (AZ-c)'];
+ function reset(){v=1;rep=[1,1,1];pending=0;draw();$('#kout').textContent='Write, then read straight away.'}
+ function draw(){const b=$('#kparts');b.innerHTML='';rep.forEach((x,i)=>{const d=document.createElement('div');d.className='part';d.innerHTML=`<b>${names[i]}</b><span class="big">v${x}</span>${x<v?'<br><span class="chip hot">stale</span>':'<br><span class="chip ok">current</span>'}`;b.appendChild(d)})}
+ $('#kw').onclick=()=>{v++;rep[0]=v;const my=v;draw();
+  setTimeout(()=>{rep[1]=Math.max(rep[1],my);draw()},reduce?40:700);setTimeout(()=>{rep[2]=Math.max(rep[2],my);draw()},reduce?80:1800);
+  $('#kout').innerHTML=`Wrote <b>v${my}</b>. Leader has it; the write was acknowledged after a quorum (2 of 3). The last replica is still catching up.`};
+ $('#ke').onclick=()=>{const i=Math.floor(Math.random()*3);$('#kout').innerHTML=`Eventually consistent read served by <b>${names[i]}</b>: got <b>v${rep[i]}</b>`+(rep[i]<v?` <b style="color:var(--amber)">(stale! latest is v${v})</b>`:' (current this time). Try a few times right after a write.')};
+ $('#ks').onclick=()=>{$('#kout').innerHTML=`Strongly consistent read served by the <b>leader</b>: got <b>v${rep[0]}</b> (always the latest). Costs 2x the read units of an eventual read.`};
+ $('#kr').onclick=reset;reset()})();
+
+/* ---------- Flashcards ---------- */
+const Q=[
+['Basics','What is DynamoDB?','A fully managed, serverless NoSQL key-value and document database from AWS with single-digit millisecond reads and writes at any scale, replicated across three AZs.'],
+['Basics','Partition key vs sort key?','The partition key is hashed to pick the partition. The optional sort key orders items inside that partition and enables range queries. Together they form a unique primary key.'],
+['Basics','What is an item\'s size limit?','400 KB per item including attribute names. Store large blobs in S3 and keep a pointer.'],
+['Basics','What data types exist?','Scalar (string, number, binary, boolean, null), document (map, list) and set (string, number, binary sets).'],
+['Basics','Is DynamoDB schemaless?','Only the key attributes are required and typed. Other attributes can differ per item, but your application still needs a consistent model.'],
+['Basics','GetItem vs Query vs Scan?','GetItem: one item by full key. Query: items in one partition, optional sort-key condition. Scan: whole table, avoid on hot paths.'],
+['Basics','What is a conditional write?','A write that succeeds only if a <code>ConditionExpression</code> holds (for example <code>attribute_not_exists(PK)</code>). It gives optimistic locking and idempotency.'],
+['Keys','What makes a good partition key?','High cardinality and evenly distributed access: user id, order id, device id. Avoid status, boolean or a single date.'],
+['Keys','What is a hot partition and how do you fix it?','One partition receiving disproportionate traffic. Fix: better key, composite key, write sharding with a suffix, caching (DAX) for hot reads, or spreading work in time.'],
+['Keys','What is write sharding?','Appending a random or calculated suffix to a hot partition key so writes spread over several partitions. Reads must fan out across the shards and merge.'],
+['Keys','How do you model one-to-many?','Same partition key for parent and children with a sort-key prefix per type: <code>PK = CUST#ana</code>, <code>SK = ORDER#date#id</code>. One Query returns the parent and children.'],
+['Keys','How do you model many-to-many?','An adjacency list: items keyed both ways, or an inverted index with a GSI that swaps partition and sort key.'],
+['Keys','Why put the date in the sort key?','Lexicographically sortable ISO dates give free chronological order and range filters like <code>BETWEEN</code> or <code>begins_with</code>.'],
+['Capacity','What are RCU and WCU?','1 RCU: one strongly consistent read/s up to 4 KB (eventual is half). 1 WCU: one write/s up to 1 KB. Transactions cost double.'],
+['Capacity','Provisioned vs on-demand?','Provisioned: you set capacity (optionally auto scaling), cheaper for steady load. On-demand: pay per request and scales automatically, best for spiky or unknown traffic.'],
+['Capacity','What happens when you exceed capacity?','Requests are throttled with <code>ProvisionedThroughputExceededException</code> (HTTP 400). SDKs retry with exponential backoff and jitter.'],
+['Capacity','Does a FilterExpression save read cost?','No. Filtering happens after the read. You pay for everything the Query or Scan evaluated, not just what it returns.'],
+['Capacity','How does a Scan get parallelised?','Use parallel scan with <code>Segment</code> and <code>TotalSegments</code>. It speeds the scan up but also consumes more capacity.'],
+['Capacity','What is the 1 MB limit?','A single Query or Scan returns at most 1 MB of data. Use <code>LastEvaluatedKey</code> as <code>ExclusiveStartKey</code> to paginate.'],
+['Indexes','GSI vs LSI?','GSI: any partition and sort key, can be added or removed any time, own throughput, always eventually consistent. LSI: same partition key, different sort key, created with the table, shares table throughput, can be strongly consistent, limits partition size to 10 GB.'],
+['Indexes','Can a GSI throttle the base table?','Yes. Writes are propagated to the GSI; if the GSI lacks write capacity, base table writes get throttled. Provision GSIs for the write rate.'],
+['Indexes','What is index projection?','Which attributes are copied into the index: KEYS_ONLY, INCLUDE (chosen attributes) or ALL. Smaller projections cost less to store and write.'],
+['Indexes','What is a sparse index?','A GSI keyed on an attribute only some items have. Only those items appear in the index, so it is small and fast (for example only unprocessed jobs).'],
+['Consistency','Eventual vs strong consistency?','Eventually consistent reads (default) may return stale data for a short time. Strongly consistent reads return the latest committed write, cost 2x and are not available on GSIs.'],
+['Consistency','What are DynamoDB transactions?','<code>TransactWriteItems</code> and <code>TransactGetItems</code> give ACID across up to 100 items (and tables) in one Region, at 2x capacity cost.'],
+['Consistency','How do you handle concurrent updates?','Optimistic locking: keep a version attribute and write with <code>ConditionExpression: version = :expected</code>. Retry on <code>ConditionalCheckFailedException</code>.'],
+['Consistency','How do you make a write idempotent?','Use a client-generated id as the key with <code>attribute_not_exists</code>, or a client request token for transactions, so a retry cannot create a duplicate.'],
+['Features','What is DynamoDB Streams?','An ordered, 24-hour log of item changes. Commonly triggers Lambda for aggregation, search indexing, notifications or replication.'],
+['Features','What is TTL?','A per-item expiry timestamp attribute. DynamoDB deletes expired items in the background at no write cost, usually within a few days of expiry; filter them in reads if exactness matters.'],
+['Features','What is DAX?','An in-memory, write-through cache for DynamoDB giving microsecond reads for eventually consistent reads. It does not help strongly consistent or write-heavy paths.'],
+['Features','What are global tables?','Multi-Region, multi-active replication. Every Region accepts writes; conflicts resolve last-writer-wins (or, in the newer mode, multi-Region strong consistency).'],
+['Features','Backups and recovery?','On-demand backups and point-in-time recovery (restore to any second in the last 35 days) with no performance impact.'],
+['Design','What is single-table design and its trade-off?','Putting several entity types in one table so one Query serves an access pattern. Trade-off: fast and cheap for known patterns; harder to read, evolve and run ad-hoc analytics.'],
+['Design','When would you not use DynamoDB?','Ad-hoc queries, complex joins, reporting, unknown access patterns, or very large items. Use a relational database or export to Athena/OpenSearch for analytics.'],
+['Design','How do you design starting from access patterns?','List every read and write (who, what, how often, how fast). Choose keys so each is a GetItem or Query. Add GSIs for the rest. Validate hot keys and item sizes before building.']
+];
+initCards(Q,'atlas-dynamodb-known');
+</script>
+</body>
+</html>
