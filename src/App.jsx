@@ -8,6 +8,7 @@ import BookingLab from './booking/Lab.jsx';
 import UberLab from './uber/Lab.jsx';
 import YouTubeLab from './youtube/Lab.jsx';
 import InstagramLab from './instagram/Lab.jsx';
+import UrlShortenerLab from './urlshort/Lab.jsx';
 import IncidentLab from './incidents/Lab.jsx';
 import DefenseLab from './defense/Lab.jsx';
 import Playbook from './playbook/Playbook.jsx';
@@ -51,7 +52,7 @@ export const PAGES = {
   ...LESSON_PAGES,
   js: withJs('core'), jsmethods: JsMethods, jses: withJs('es'),
   playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, devstack: DevStack, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab, sqlcourse: SqlCourse,
-  netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab, incidents: IncidentLab, defense: DefenseLab,
+  netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab, urlshort: UrlShortenerLab, incidents: IncidentLab, defense: DefenseLab,
 };
 
 const toTop = () => { try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); } };

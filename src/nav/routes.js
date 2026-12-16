@@ -34,12 +34,13 @@ export const SECTIONS = {
   uber: { id: 'uber', icon: '🚕', name: 'Uber', short: 'Uber', blurb: 'Ride hailing: change the rider count, take servers, zones or regions down, and see the impact.' },
   youtube: { id: 'youtube', icon: '▶️', name: 'YouTube', short: 'YouTube', blurb: 'Video platform: upload, transcode, serve and break it server by server.' },
   instagram: { id: 'instagram', icon: '📸', name: 'Instagram', short: 'Instagram', blurb: 'Photo feeds: fan-out, caches and what breaks when a region goes down.' },
+  urlshort: { id: 'urlshort', icon: '🔗', name: 'URL Shortener', short: 'URL Shortener', blurb: 'Keys, caching, rate limits and sharding: build a link shortener and break it on purpose.' },
   incidents: { id: 'incidents', icon: '🚨', name: 'Incident Lab', short: 'Incidents', blurb: 'You are on call: 19 famous and realistic outages, each with graded decisions and a postmortem.' },
   defense: { id: 'defense', icon: '🛡️', name: 'Defense Lab', short: 'Defense', blurb: 'A live attack is under way: pick the right tools against DDoS, clickjacking, bots, SQL injection and more.' },
   booking: { id: 'booking', icon: '🎟️', name: 'Ticket Booking', short: 'Ticketing', blurb: 'BookMyShow / redBus style: sell every seat exactly once.' },
 };
 
-export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'youtube', 'instagram', 'incidents', 'defense'];
+export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'youtube', 'instagram', 'urlshort', 'incidents', 'defense'];
 
 /* Mega-menu structure. Every section appears exactly once. */
 export const GROUPS = [
