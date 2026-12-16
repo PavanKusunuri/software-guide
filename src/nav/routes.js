@@ -11,7 +11,7 @@ export const SECTIONS = {
   career: { id: 'career', icon: '🎯', name: 'Career & Offers', short: 'Career', param: 't', blurb: 'Resume deep dives, the interview loop, negotiation and a study strategy that works.' },
   foundations: { id: 'foundations', icon: '🧱', name: 'Data & Infra Foundations', short: 'Foundations', param: 't', blurb: 'Bloom filters, sketches, batch vs stream, object storage, containers, ACID vs BASE and consensus.' },
   lld: { id: 'lld', icon: '⌨️', name: 'Machine Coding', short: 'Machine Coding', param: 'k', blurb: 'Twenty-one low-level design problems with runnable code and tests in the browser: OOD, patterns, data structures, async concurrency and SOLID refactors.' },
-  problems: { id: 'problems', icon: '🧩', name: 'Design Problems', short: 'Design Problems', param: 'q', blurb: 'Twenty-two classic system-design interview problems, each solved step by step with estimates, diagrams, deep dives and follow-ups.' },
+  problems: { id: 'problems', icon: '🧩', name: 'Design Problems', short: 'Design Problems', param: 'q', blurb: 'Twenty-nine classic system-design interview problems, each solved step by step with estimates, diagrams, deep dives and follow-ups.' },
   interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
   playbook: { id: 'playbook', icon: '📘', name: 'Scaling Playbook', short: 'Playbook', param: 't', blurb: 'Scale, data, reliability and architecture lessons with a live simulator each.' },
   arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
@@ -34,7 +34,7 @@ export const SECTIONS = {
   uber: { id: 'uber', icon: '🚕', name: 'Uber', short: 'Uber', blurb: 'Ride hailing: change the rider count, take servers, zones or regions down, and see the impact.' },
   youtube: { id: 'youtube', icon: '▶️', name: 'YouTube', short: 'YouTube', blurb: 'Video platform: upload, transcode, serve and break it server by server.' },
   instagram: { id: 'instagram', icon: '📸', name: 'Instagram', short: 'Instagram', blurb: 'Photo feeds: fan-out, caches and what breaks when a region goes down.' },
-  incidents: { id: 'incidents', icon: '🚨', name: 'Incident Lab', short: 'Incidents', blurb: 'You are on call: 15 famous and realistic outages, each with graded decisions and a postmortem.' },
+  incidents: { id: 'incidents', icon: '🚨', name: 'Incident Lab', short: 'Incidents', blurb: 'You are on call: 19 famous and realistic outages, each with graded decisions and a postmortem.' },
   defense: { id: 'defense', icon: '🛡️', name: 'Defense Lab', short: 'Defense', blurb: 'A live attack is under way: pick the right tools against DDoS, clickjacking, bots, SQL injection and more.' },
   booking: { id: 'booking', icon: '🎟️', name: 'Ticket Booking', short: 'Ticketing', blurb: 'BookMyShow / redBus style: sell every seat exactly once.' },
 };
