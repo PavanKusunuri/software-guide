@@ -20,6 +20,7 @@ export const SECTIONS = {
   node: { id: 'node', icon: '🟢', name: 'Node.js Visual Guide', short: 'Node.js', param: 'n', blurb: 'Event loop, events, middleware, JWT and CORS — watched step by step.' },
   js: { id: 'js', icon: '🟨', name: 'JavaScript Deep Dive', short: 'JavaScript', param: 't', blurb: 'Hoisting, closures, the event loop, promises, async/await, arrays, strings and classes, animated step by step.' },
   jsprep: { id: 'jsprep', icon: '🎯', name: 'JavaScript Interviews', short: 'JS interviews', param: 'j', blurb: 'Closures, the event loop, async, CORS, Node and live-coding utilities, with output puzzles and a question bank.' },
+  jsmethods: { id: 'jsmethods', icon: '🧪', name: 'JS Array & String Methods', short: 'JS Methods', param: 't', blurb: '31 array and string methods, each animated step by step: push, map, filter, reduce, slice, split and more.' },
   jses: { id: 'jses', icon: '🕰️', name: 'ES6 → ES2026', short: 'ES versions', param: 't', blurb: 'Every ECMAScript edition since 2015, with before-and-after code and live labs.' },
   aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'Why each AWS service exists, shown as animated before/after stories.' },
   sql: { id: 'sql', icon: '🗄️', name: 'SQL Lab', short: 'SQL', param: 'l', blurb: 'Run real SQL in your browser: animated WHERE, joins and GROUP BY, a click-to-build query maker and challenges.' },
@@ -50,7 +51,7 @@ export const GROUPS = [
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
-    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jses', 'jsprep', 'sql', 'sqlcourse', 'patterns', 'node'],
+    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jsmethods', 'jses', 'jsprep', 'sql', 'sqlcourse', 'patterns', 'node'],
       links: [
         { href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, concurrent React 19, with 10 live labs and 41 flip cards.' },
         { href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' },

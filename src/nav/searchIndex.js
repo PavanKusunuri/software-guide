@@ -13,6 +13,7 @@ import { PROBLEMS } from '../problems/content.js';
 import { PROBLEMS as LLD } from '../lld/content.js';
 import { DEFS as LDEFS } from '../lessons/defs.js';
 import { SQL_LESSONS, SQL_CATS } from '../sqlcourse/content.js';
+import { ARRAY_METHODS, STRING_METHODS } from '../jsmethods/methods.js';
 import { SECTIONS, CASE_IDS } from './routes.js';
 
 const kw = (...parts) => parts.flat().filter(Boolean).join(' ').toLowerCase();
@@ -32,6 +33,8 @@ AWS_TOPICS.forEach((t) => add('aws', t.id, t.name, t.tagline, t.icon, [t.full, n
 JS_CORE.forEach((t) => add('js', t.id, t.title, t.tagline, t.icon, [nice(t.id), t.terms?.map((x) => x.t)], `JavaScript · ${String(t.n).padStart(2, '0')}`));
 JS_ES.forEach((t) => add('jses', t.id, t.title, t.tagline, t.icon, [nice(t.id), t.edition, (t.features || []).map((f) => f.n)], `ES versions · ${String(t.n).padStart(2, '0')}`));
 JSP_LESSONS.forEach((t) => add('jsprep', t.id, t.title, t.tagline, t.icon, [nice(t.id), JSP_CATS[t.cat]?.label, t.ask], `JS interviews · ${String(t.n).padStart(2, '0')}`));
+ARRAY_METHODS.forEach((m) => add('jsmethods', `array-${m.id}`, `Array ${m.name}`, m.what, '🧺', [m.sig, m.tag], 'JS array method'));
+STRING_METHODS.forEach((m) => add('jsmethods', `string-${m.id}`, `String ${m.name}`, m.what, '🔤', [m.sig, m.tag], 'JS string method'));
 ARCHS.forEach((a) => add('arch', a.id, a.name, a.tagline, a.icon, [a.short, nice(a.id)], 'Architecture'));
 SYSTEMS.forEach((s) => add('systems', s.id, `${s.name}: ${s.topic}`, s.tagline, s.icon, [s.short, s.name, s.topic, nice(s.id)], 'System design'));
 Object.values(LDEFS).forEach((d) => d.lessons.forEach((l, i) => add(d.id, l.id, l.title, l.tagline, l.icon, [l.intro, l.terms?.map((t) => t[0])], `${SECTIONS[d.id].short} · ${String(i + 1).padStart(2, '0')}`)));
@@ -82,6 +85,7 @@ export const COUNT_LABEL = {
   js: `${COUNTS.js} lessons`,
   jses: `${COUNTS.jses} editions`,
   jsprep: `${COUNTS.jsprep} lessons`,
+  jsmethods: `${ARRAY_METHODS.length + STRING_METHODS.length} methods`,
   aws: `${COUNTS.aws} services`,
   sqlcourse: `${COUNTS.sqlcourse} lessons`,
   security: `${COUNTS.security} lessons`,

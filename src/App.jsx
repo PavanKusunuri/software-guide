@@ -29,6 +29,7 @@ import Progress from './site/Progress.jsx';
 import CheatSheet from './site/CheatSheet.jsx';
 import About from './site/About.jsx';
 import { LESSON_PAGES } from './lessons/pages.jsx';
+import JsMethods from './jsmethods/JsMethods.jsx';
 import NodeGuide from './node/NodeGuide.jsx';
 import Navbar from './nav/Navbar.jsx';
 import SectionBar from './nav/SectionBar.jsx';
@@ -48,7 +49,7 @@ export const PAGES = {
   practice: Practice,
   progress: Progress, cheatsheet: CheatSheet, about: About,
   ...LESSON_PAGES,
-  js: withJs('core'), jses: withJs('es'),
+  js: withJs('core'), jsmethods: JsMethods, jses: withJs('es'),
   playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, devstack: DevStack, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab, sqlcourse: SqlCourse,
   netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab, incidents: IncidentLab, defense: DefenseLab,
 };

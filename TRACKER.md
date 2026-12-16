@@ -27,6 +27,7 @@ JavaScript sections (separate from playbook numbering): `src/js/` — `content/c
 Interview Prep (study plan, answer framework, estimation toolkit): `src/interview/` (`plan.js` = curriculum of lesson ids, so keep ids valid when renaming lessons). Roadmap: `ROADMAP.md`.
 
 Dev-stack section (Python/Django/FastAPI/Docker/CI-CD/DRF/pytest/REST/GraphQL, 30 lessons, step-through tracer demos): `src/devstack/` (`py.js`, `django.js`, `fastapi.js`, `infra.js`, `api.js` -> `content.js`; `DevStack.jsx`). Section id `devstack`, registered in `nav/routes.js`, `nav/searchIndex.js`, `App.jsx`.
+JS Array & String Methods (section `jsmethods`): `src/jsmethods/` — `methods.js` (31 methods, frame data), `JsMethods.jsx` (player), `jsmethods.css`. Deep link `?ep=jsmethods&t=array-map` / `string-split`. Registered in `nav/routes.js` and `nav/searchIndex.js`.
 
 Navigation/home: `src/nav/` (routes.js = menu structure, searchIndex.js = global search, Navbar, SectionBar, SearchPalette, NavContext, nav.css) + `components/Home.jsx`, `Footer.jsx`. New sections: add to `nav/routes.js` SECTIONS/GROUPS; search auto-indexes content.
 
