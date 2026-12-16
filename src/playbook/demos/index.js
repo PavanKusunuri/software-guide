@@ -4,17 +4,18 @@ import { IndexDemo, PoolDemo, ReplicationDemo } from './db1.jsx';
 import { ShardingDemo, PaginationDemo, BackupDemo } from './db2.jsx';
 import { HealthDemo, RetryDemo, BreakerDemo } from './rel1.jsx';
 import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
-import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
-import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
+import { DnsDemo, GatewayDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
+import { BulkheadDemo, DeployDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
-import { TxDemo, RaftDemo, SloDemo, OwaspDemo, MigrationDemo, FeedDemo, OutboxDemo, BackpressureDemo } from './more4.jsx';
-import { KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, EventSourcingDemo, RagDemo } from './more5.jsx';
+import { TxDemo, RaftDemo, SloDemo, OwaspDemo, MigrationDemo, FeedDemo, BackpressureDemo } from './more4.jsx';
+import { KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, RagDemo } from './more5.jsx';
 import { SecretsDemo, DrDemo, StoreDemo, ClocksDemo, ObservabilityDemo, CrdtDemo, K8sDemo, ApiDemo, ZeroTrustDemo, MlServeDemo } from './more6.jsx';
 import { SchemaDemo, RankingDemo, TimeSeriesDemo, GraphDemo, PaymentDemo, NotifyDemo, GeoDemo, VideoDemo, IacDemo, PrivacyDemo } from './more7.jsx';
-import { MicroDemo, AuthzDemo, ThreadPoolDemo, PatternsDemo, SolidDemo, DiDemo, AcidDemo, IsolationDemo, DeadlockDemo } from './more8.jsx';
-import { EventualDemo, DlqDemo, WalDemo, MvccDemo, NPlusOneDemo, PubSubDemo } from './more9.jsx';
+import { MicroDemo, AuthzDemo, ThreadPoolDemo, PatternsDemo, SolidDemo, DiDemo } from './more8.jsx';
+import { DlqDemo } from './more9.jsx';
 import { TwoPcAnimated, LockingAnimated, RaceAnimated, StampedeAnimated, SemanticsAnimated, RingAnimated } from './anim.jsx';
 import { RestDemo, LockDemo, CdcDemo, CacheInvalidationDemo, BackoffDemo } from './more10.jsx';
+import { WalAnimated, MvccAnimated, IsolationAnimated, AcidAnimated, DeadlockAnimated, EventSourcingAnimated, OutboxAnimated, NPlusOneAnimated, PubSubAnimated, EventualAnimated, CapAnimated, TraceAnimated } from './anim2.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -39,12 +40,12 @@ export const DEMOS = {
   'graceful-degradation': DegradeDemo,
   dns: DnsDemo,
   'api-gateway': GatewayDemo,
-  'cap-theorem': CapDemo,
+  'cap-theorem': CapAnimated,
   cqrs: CqrsDemo,
   idempotency: IdempotencyDemo,
   bulkheads: BulkheadDemo,
   deployments: DeployDemo,
-  tracing: TraceDemo,
+  tracing: TraceAnimated,
   'event-driven': EventDemo,
   'multi-region': RegionDemo,
   'service-mesh': MeshDemo,
@@ -65,7 +66,7 @@ export const DEMOS = {
   'cache-stampede': StampedeAnimated,
   'zero-downtime-migrations': MigrationDemo,
   'feed-fanout': FeedDemo,
-  'outbox-cdc': OutboxDemo,
+  'outbox-cdc': OutboxAnimated,
   backpressure: BackpressureDemo,
   'two-phase-commit': TwoPcAnimated,
   'kafka-internals': KafkaDemo,
@@ -75,7 +76,7 @@ export const DEMOS = {
   'multi-tenancy': TenantDemo,
   'edge-serverless': EdgeDemo,
   'http-quic': HttpDemo,
-  'event-sourcing': EventSourcingDemo,
+  'event-sourcing': EventSourcingAnimated,
   'llm-rag': RagDemo,
   secrets: SecretsDemo,
   'disaster-recovery': DrDemo,
@@ -103,17 +104,17 @@ export const DEMOS = {
   'design-patterns': PatternsDemo,
   'solid': SolidDemo,
   'dependency-injection': DiDemo,
-  'acid': AcidDemo,
-  'isolation-levels': IsolationDemo,
-  'deadlocks': DeadlockDemo,
+  'acid': AcidAnimated,
+  'isolation-levels': IsolationAnimated,
+  'deadlocks': DeadlockAnimated,
   'race-conditions': RaceAnimated,
   'locking': LockingAnimated,
-  'eventual-consistency': EventualDemo,
+  'eventual-consistency': EventualAnimated,
   'dead-letter-queue': DlqDemo,
-  'wal': WalDemo,
-  'mvcc': MvccDemo,
-  'n-plus-one': NPlusOneDemo,
-  'pub-sub': PubSubDemo,
+  'wal': WalAnimated,
+  'mvcc': MvccAnimated,
+  'n-plus-one': NPlusOneAnimated,
+  'pub-sub': PubSubAnimated,
   'delivery-semantics': SemanticsAnimated,
   'rest-apis': RestDemo,
   'distributed-locks': LockDemo,
