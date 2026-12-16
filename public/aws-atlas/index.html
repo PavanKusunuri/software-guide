@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="/atlas/atlas.css">
 <style>:root{--cyan:#ffb454}button.pri{color:#2a1700}nav.rail .brand span{color:var(--cyan)}
 .az{background:#0b1430;border:1px dashed var(--line);border-radius:14px;padding:10px;min-height:120px;transition:.3s}.az.down{border-color:var(--coral);background:#2d1522;opacity:.7}
+.xp{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:16px 0}.xp .card:nth-child(1){border-top:3px solid var(--cyan)}.xp .card:nth-child(2){border-top:3px solid var(--coral)}.xp .card:nth-child(3){border-top:3px solid var(--mint)}
+textarea{width:100%;background:#080d1c;border:1px solid var(--line);color:var(--ink);padding:8px 10px;border-radius:8px;font:13px/1.5 var(--mono)}
 .az b{font:700 12px var(--mono);color:var(--mute);display:block;margin-bottom:6px}
 .chk{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:4px 0;font-size:14px}.chk i{font-style:normal;font-weight:700}
 .tlb{position:relative;height:46px;border-radius:10px;overflow:hidden;display:flex;border:1px solid var(--line)}.tlb span{display:flex;align-items:center;justify-content:center;font:700 11px var(--mono);color:#06182e;transition:flex .3s}
@@ -26,8 +28,8 @@ select{max-width:100%}
   <svg class="atom" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#ffb454" stroke-width="4" stroke-linejoin="round"><path d="M60 10 104 35v50L60 110 16 85V35z"/><path d="M60 10v100M16 35l88 50M104 35 16 85" stroke-opacity=".45"/></g></svg>
   <div class="eyebrow">Interview prep · core AWS services</div>
   <h1>Know AWS by <em>poking it,</em> not memorising it.</h1>
-  <p>Eleven chapters, eleven live labs. Fail an Availability Zone, argue with the IAM evaluator, debug a VPC, scale a fleet, age an S3 object, flood Lambda and a queue, route users with Route 53, warm a CDN, fail over a database and tune an alarm. Each lab ends with the one-minute answer to give in an interview.</p>
-  <div class="stats"><div class="stat"><b>11</b><span>chapters</span></div><div class="stat"><b>11</b><span>interactive labs</span></div><div class="stat"><b>43</b><span>flip cards</span></div></div>
+  <p>Twenty chapters, twenty live labs. Fail an Availability Zone, argue with the IAM evaluator, debug a VPC, scale a fleet, age an S3 object, flood Lambda and a queue, route users with Route 53, warm a CDN, fail over a database tune an alarm, then go deeper: containers, caching, KMS encryption, Cognito, API throttling, EventBridge rules, Step Functions, CloudFormation rollback and WAF rule order. Each lab ends with the one-minute answer to give in an interview.</p>
+  <div class="stats"><div class="stat"><b>20</b><span>chapters</span></div><div class="stat"><b>20</b><span>interactive labs</span></div><div class="stat"><b>66</b><span>flip cards</span></div></div>
 </header>
 
 <!-- 01 -->
@@ -198,8 +200,135 @@ for (const m of (await sqs.send(new ReceiveMessageCommand({ QueueUrl, WaitTimeSe
 </section>
 
 <!-- 12 -->
+<section class="ch" id="containers" data-t="ECS, Fargate & EKS">
+  <div class="eyebrow">Chapter 12</div><h2>Containers on AWS: ECS, Fargate and EKS</h2>
+  <div class="xp"><div class="card"><h4>In plain English</h4><p>A container is your app plus everything it needs, packed in one box. These services decide <i>where</i> the boxes run and keep the right number alive.</p></div>
+  <div class="card"><h4>The problem it solves</h4><p>"Works on my machine" and manually starting servers. You describe the desired state ("4 copies of v2") and AWS makes it true.</p></div>
+  <div class="card"><h4>Analogy</h4><p>A shipping port. Containers are identical boxes; ECS is the port manager; Fargate is a port that also supplies the cranes and the trucks, so you never touch hardware.</p></div></div>
+  <div class="grid"><div class="card"><h4>ECR</h4><p>The private registry where your container images are stored.</p></div><div class="card"><h4>ECS</h4><p>AWS's own orchestrator. Simple. A <b>task definition</b> describes the container, a <b>service</b> keeps N tasks running.</p></div><div class="card"><h4>Fargate</h4><p>A launch type for ECS or EKS: no servers to manage, you pay per task CPU and memory.</p></div><div class="card"><h4>EKS</h4><p>Managed Kubernetes. More powerful and portable, more to learn.</p></div></div>
+  <div class="lab"><div class="cap"><b>Lab 12 · A rolling deployment</b><span>desired count = 4</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">Minimum healthy <select id="cmin"><option value="50">50%</option><option value="100" selected>100%</option></select></div><div class="range">Maximum <select id="cmax"><option value="125">125%</option><option value="150">150%</option><option value="200" selected>200%</option></select></div><label class="tog"><input type="checkbox" id="cbad"> New image is broken (fails health check)</label><label class="tog"><input type="checkbox" id="ccb" checked> Deployment circuit breaker</label></div>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="cgo">Deploy v2</button><button id="crs2">Reset</button><span class="pill" id="cst2"></span></div>
+    <div id="ctasks" style="min-height:48px"></div><div class="log" id="clog2" style="height:130px;margin-top:10px"></div></div>
+  <div class="say">ECS keeps a desired number of tasks running. On a deploy it starts new tasks, waits for health checks, then stops old ones, bounded by minimum healthy percent and maximum percent. With the deployment circuit breaker, a bad release rolls back automatically. Fargate removes server management; I choose EKS when I need Kubernetes tooling or portability.</div>
+  <div class="trap">A task needs two roles: the <b>execution role</b> (lets ECS pull the image and write logs) and the <b>task role</b> (what your code may call, like S3). Mixing them up is the classic "AccessDenied" bug.</div>
+</section>
+
+<!-- 13 -->
+<section class="ch" id="cache" data-t="ElastiCache">
+  <div class="eyebrow">Chapter 13</div><h2>ElastiCache: remember answers instead of recomputing them</h2>
+  <div class="xp"><div class="card"><h4>In plain English</h4><p>A very fast in-memory store (Redis or Memcached) that sits in front of your database and remembers recent answers.</p></div>
+  <div class="card"><h4>The problem it solves</h4><p>Databases are slow and expensive per read (tens of ms). Memory is about a thousand times faster. Most apps read the same few things again and again.</p></div>
+  <div class="card"><h4>Analogy</h4><p>A sticky note on your monitor with the phone number you look up all day, instead of opening the company directory each time.</p></div></div>
+  <div class="lab"><div class="cap"><b>Lab 13 · Cache-aside</b><span>cache ≈ 1 ms, database ≈ 40 ms</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">TTL <input type="range" id="kttl" min="1" max="20" value="8"><b class="mono" id="kttlv"></b></div><label class="tog"><input type="checkbox" id="kinv"> Delete the cache key when the database changes</label></div>
+    <div class="row" style="margin-bottom:12px" id="kbtn"></div>
+    <div class="row" style="margin-bottom:12px"><button id="kwr">Update user:1 in the database</button><button id="kst">Stampede: 20 requests for an expired key</button><label class="tog"><input type="checkbox" id="klock"> Lock so only one rebuilds</label><button id="krs">Reset</button></div>
+    <div class="two"><div><div class="eyebrow">Cache (key → value, seconds left)</div><div id="kcache" class="klist"></div></div><div><div class="eyebrow">Last request</div><div class="out" id="kout">Click a user to read it.</div><div class="row" style="margin-top:10px"><span class="pill g" id="khit"></span><span class="pill b" id="kmiss"></span><span class="pill a" id="kdb"></span></div></div></div></div>
+  <div class="say">The usual pattern is cache-aside: check the cache, on a miss read the database and store the result with a TTL. The hard parts are invalidation (stale data after writes) and stampedes (many requests rebuilding the same expired key). Redis adds persistence, data structures, replication and Multi-AZ failover; Memcached is simpler and multithreaded.</div>
+  <div class="trap">Caching hides staleness. Decide how stale is acceptable, set a TTL accordingly, and delete the key on writes for data users must see immediately.</div>
+</section>
+
+<!-- 14 -->
+<section class="ch" id="kms" data-t="KMS encryption">
+  <div class="eyebrow">Chapter 14</div><h2>KMS: envelope encryption you can actually watch</h2>
+  <div class="xp"><div class="card"><h4>In plain English</h4><p>KMS holds master keys that never leave AWS. You ask it to protect small <i>data keys</i>, and the data keys protect your real data.</p></div>
+  <div class="card"><h4>The problem it solves</h4><p>Encrypting is easy; protecting the key is hard. KMS keeps keys in hardware, logs every use, and lets IAM decide who may use them.</p></div>
+  <div class="card"><h4>Analogy</h4><p>A safe-deposit box. Your documents are locked with a small key (the data key). That small key is kept inside the bank's vault (KMS). To read the documents you must ask the bank, and the bank checks your ID.</p></div></div>
+  <div class="lab"><div class="cap"><b>Lab 14 · Envelope encryption</b><span>Real AES-256-GCM in your browser</span></div>
+    <div class="eyebrow">Secret to protect</div><input type="text" id="ksec" value="card number 4242 4242 4242 4242" aria-label="Secret">
+    <div class="row" style="margin:10px 0"><button class="pri" id="kenc">1. Encrypt (GenerateDataKey)</button><button id="kdec">2. Decrypt</button><label class="tog"><input type="checkbox" id="kdis"> Master key disabled / permission revoked</label></div>
+    <div class="two"><div><div class="eyebrow">Stored next to your data</div><div class="out mono" id="kstore" style="font-size:12px;word-break:break-all">Press encrypt.</div></div><div><div class="eyebrow">What happened</div><div class="out" id="klogx">–</div></div></div></div>
+  <div class="say">KMS uses envelope encryption: it returns a data key in plaintext and encrypted form; I encrypt the data locally with the plaintext key, discard it, and store the encrypted data key beside the ciphertext. To decrypt I call KMS to unwrap the data key, which needs kms:Decrypt. So revoking access or disabling the key instantly makes the data unreadable, and CloudTrail records every use.</div>
+  <div class="trap">Scheduling a customer-managed key for deletion (7 to 30 days) destroys access to everything encrypted with it. Prefer disabling. AWS-managed keys rotate yearly automatically; customer keys can be set to rotate.</div>
+</section>
+
+<!-- 15 -->
+<section class="ch" id="cognito" data-t="Cognito">
+  <div class="eyebrow">Chapter 15</div><h2>Cognito: sign-up, sign-in and temporary AWS access</h2>
+  <div class="xp"><div class="card"><h4>In plain English</h4><p>Ready-made login for your app: sign-up, passwords, MFA, "Sign in with Google", and tokens your API can trust.</p></div>
+  <div class="card"><h4>The problem it solves</h4><p>Building authentication yourself is slow and risky. Cognito does it as a service.</p></div>
+  <div class="card"><h4>Analogy</h4><p>A <b>user pool</b> is the front desk that checks your ID and hands you a badge (tokens). An <b>identity pool</b> is the security office that swaps your badge for a temporary key card to specific rooms (AWS services).</p></div></div>
+  <div class="lab"><div class="cap"><b>Lab 15 · Which pool, and what flows where?</b><span>Click a goal, then step through</span></div>
+    <div class="row" style="margin-bottom:10px" id="gbtn"></div><div class="pipe" id="gpipe"></div><div class="pdesc" id="gdesc"></div></div>
+  <div class="say">A user pool is a user directory and token issuer (ID, access and refresh JWTs); API Gateway or an ALB can validate them. An identity pool exchanges a token (from a user pool, Google, SAML) for temporary AWS credentials through STS, scoped by an IAM role, so a browser can upload straight to S3. Most apps only need a user pool.</div>
+  <div class="trap">Do not hand out AWS access keys to a mobile or browser app. Use an identity pool, or better, have your backend generate pre-signed URLs.</div>
+</section>
+
+<!-- 16 -->
+<section class="ch" id="apigw" data-t="API Gateway">
+  <div class="eyebrow">Chapter 16</div><h2>API Gateway: the front door with a bouncer</h2>
+  <div class="xp"><div class="card"><h4>In plain English</h4><p>A managed HTTP front door for your backend (Lambda, containers, any URL). It handles auth, throttling, caching and versioning.</p></div>
+  <div class="card"><h4>The problem it solves</h4><p>You do not want every service to re-implement rate limits, authorisation and request validation, or to be overrun by one noisy client.</p></div>
+  <div class="card"><h4>Analogy</h4><p>A club door with a bucket of wristbands. The bucket refills at a steady rate. A crowd arriving at once drains it, and the rest get "come back later" (HTTP 429).</p></div></div>
+  <div class="lab"><div class="cap"><b>Lab 16 · The token bucket</b><span>Rate = refill per second, burst = bucket size</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">Rate <input type="range" id="trate" min="10" max="300" step="10" value="100"><b class="mono" id="trv"></b></div><div class="range">Burst <input type="range" id="tburst" min="10" max="1000" step="10" value="200"><b class="mono" id="tbv"></b></div></div>
+    <div class="row" style="margin-bottom:10px"><button id="ts1" class="on">Steady 80 rps</button><button id="ts2">Steady 150 rps</button><button id="ts3">Sudden spike of 600 at once</button></div>
+    <svg id="tsvg2" viewBox="0 0 640 170" style="width:100%;height:auto" role="img" aria-label="Requests per second"></svg>
+    <div class="row"><span class="pill g">200 OK</span><span class="pill b">429 Too Many Requests</span><span class="pill" id="tst2"></span></div></div>
+  <div class="say">API Gateway throttles with a token bucket per account, stage, method or API key (usage plan). Steady rate is the refill, burst is the bucket. Beyond that it returns 429 and clients should back off with jitter. It also offers authorizers (Cognito, Lambda, IAM), caching, request validation and WebSocket APIs. REST APIs have more features; HTTP APIs are cheaper and faster.</div>
+</section>
+
+<!-- 17 -->
+<section class="ch" id="eb" data-t="EventBridge">
+  <div class="eyebrow">Chapter 17</div><h2>EventBridge: route events by their content</h2>
+  <div class="xp"><div class="card"><h4>In plain English</h4><p>A bus that carries events (JSON) from AWS services, your apps and SaaS tools. Rules decide which events go to which targets.</p></div>
+  <div class="card"><h4>The problem it solves</h4><p>Services calling each other directly become a tangle. Publishing "something happened" and letting interested parties subscribe keeps them independent.</p></div>
+  <div class="card"><h4>Analogy</h4><p>A mail room that reads the label on each envelope and puts it in the right pigeonholes, so senders never need to know the recipients.</p></div></div>
+  <div class="lab"><div class="cap"><b>Lab 17 · Does the rule match?</b><span>Edit both JSON boxes</span></div>
+    <div class="row" style="margin-bottom:10px" id="ebp"></div>
+    <div class="two"><div><div class="eyebrow">Event</div><textarea id="ebe" rows="9" spellcheck="false" aria-label="Event JSON"></textarea></div><div><div class="eyebrow">Rule event pattern</div><textarea id="ebr" rows="9" spellcheck="false" aria-label="Pattern JSON"></textarea></div></div>
+    <div class="out" id="ebo" style="margin-top:10px"></div></div>
+  <div class="say">EventBridge matches events against content-based patterns: every field in the pattern must match, and values in an array are OR-ed. Patterns support prefix, numeric ranges, exists and nested fields. It adds schema registry, archive and replay, scheduled rules and cross-account buses. Pick SNS for simple fan-out, SQS for buffering, EventBridge for routing by content.</div>
+</section>
+
+<!-- 18 -->
+<section class="ch" id="sfn" data-t="Step Functions">
+  <div class="eyebrow">Chapter 18</div><h2>Step Functions: workflows with retries and compensation</h2>
+  <div class="xp"><div class="card"><h4>In plain English</h4><p>A visual state machine that runs steps in order, in parallel or conditionally, and remembers where it is.</p></div>
+  <div class="card"><h4>The problem it solves</h4><p>Long, multi-step jobs fail halfway. Hand-written retry code, timers and "what step were we on?" state are painful. Step Functions keeps that state for you.</p></div>
+  <div class="card"><h4>Analogy</h4><p>A recipe card with checkboxes and instructions like "if the sauce splits, try twice more, otherwise start the backup dish".</p></div></div>
+  <div class="lab"><div class="cap"><b>Lab 18 · Order workflow with Retry and Catch</b><span>Validate → Charge → Ship</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">Payment fails first <input type="range" id="sfn1" min="0" max="5" value="2"><b class="mono" id="sfn1v"></b> time(s)</div><label class="tog"><input type="checkbox" id="sfn2"> Shipping fails</label><button class="pri" id="sfgo">Run</button></div>
+    <div class="pipe" id="sfpipe"></div><div class="log" id="sflog" style="height:150px;margin-top:10px"></div></div>
+<pre data-code>"ChargeCard": {
+  "Type": "Task", "Resource": "arn:aws:states:::lambda:invoke",
+  "Retry": [{ "ErrorEquals": ["Lambda.ServiceException"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+  "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "RefundAndNotify" }],
+  "Next": "ShipOrder"
+}</pre>
+  <div class="say">Step Functions orchestrates tasks as a state machine with built-in Retry, Catch, Parallel, Map and Wait states. Standard workflows run up to a year with exactly-once execution; Express workflows are for high-volume short jobs. For distributed transactions it implements the saga pattern: on failure, run compensating steps such as a refund.</div>
+</section>
+
+<!-- 19 -->
+<section class="ch" id="cfn" data-t="CloudFormation">
+  <div class="eyebrow">Chapter 19</div><h2>CloudFormation: infrastructure as a document</h2>
+  <div class="xp"><div class="card"><h4>In plain English</h4><p>You write what you want (a network, a database, a function) in a template. CloudFormation creates, updates or deletes them as one unit called a stack.</p></div>
+  <div class="card"><h4>The problem it solves</h4><p>Clicking in the console cannot be reviewed, repeated or rolled back. Templates live in Git and produce identical environments.</p></div>
+  <div class="card"><h4>Analogy</h4><p>An architect's blueprint plus a builder who works out the order (foundation before walls) and tears the half-built house down if something goes wrong.</p></div></div>
+  <div class="lab"><div class="cap"><b>Lab 19 · Create a stack and watch it roll back</b><span>Dependencies decide the order</span></div>
+    <div class="row" style="margin-bottom:10px"><label class="tog"><input type="checkbox" id="cfbad"> The Lambda function has an invalid runtime</label><label class="tog"><input type="checkbox" id="cfnr"> Disable rollback</label><button class="pri" id="cfgo">Create stack</button><button id="cfrs">Reset</button></div>
+    <div class="parts" id="cfres"></div><div class="log" id="cflog" style="height:130px;margin-top:10px"></div></div>
+  <div class="say">CloudFormation builds a dependency graph from references, creates independent resources in parallel and dependent ones in order. If any resource fails, it rolls the whole stack back so you never keep a half-built environment. Updates go through change sets so you can preview what will be replaced; drift detection finds manual changes. CDK and Terraform are popular ways to author the same thing.</div>
+  <div class="trap">Some property changes force <b>replacement</b> (delete and recreate), which can destroy data in a database. Always read the change set and use DeletionPolicy: Retain or Snapshot on stateful resources.</div>
+</section>
+
+<!-- 20 -->
+<section class="ch" id="waf" data-t="WAF">
+  <div class="eyebrow">Chapter 20</div><h2>WAF: a rulebook for web requests</h2>
+  <div class="xp"><div class="card"><h4>In plain English</h4><p>A firewall that reads HTTP requests and decides allow, block or count, before they reach your app (on CloudFront, ALB or API Gateway).</p></div>
+  <div class="card"><h4>The problem it solves</h4><p>Security groups only see IPs and ports. They cannot see a SQL injection inside a URL or one client hammering your login page.</p></div>
+  <div class="card"><h4>Analogy</h4><p>An airport security line with an ordered checklist. The first rule that matches decides what happens to you, so the order of the checklist matters.</p></div></div>
+  <div class="lab"><div class="cap"><b>Lab 20 · Rule order decides the outcome</b><span>First matching rule wins</span></div>
+    <div class="two"><div><div class="eyebrow" style="margin-bottom:6px">Web ACL (top = evaluated first)</div><div id="wafr" class="klist"></div><label class="range" style="margin-top:10px">Default action <select id="wafd"><option>Allow</option><option>Block</option></select></label></div>
+    <div><div class="eyebrow" style="margin-bottom:6px">Incoming requests</div><div class="scroll"><table id="waft"><thead><tr><th>Request</th><th>Matched rule</th><th>Result</th></tr></thead><tbody></tbody></table></div></div></div></div>
+  <div class="say">A web ACL is an ordered list of rules evaluated by priority; the first terminating match (Allow or Block) wins, and the default action applies if nothing matches. I start with AWS managed rule groups (common threats, SQL injection, bad inputs), add rate-based rules per IP, test new rules in Count mode first, and log to S3 or CloudWatch. Shield covers DDoS; WAF covers application-layer attacks.</div>
+  <div class="trap">Switching on a new Block rule without a Count trial is how teams lock out real customers. Observe first.</div>
+</section>
+
+<!-- 21 -->
 <section class="ch" id="cards" data-t="Question bank">
-  <div class="eyebrow">Chapter 12</div><h2>Flip-card question bank</h2>
+  <div class="eyebrow">Chapter 21</div><h2>Flip-card question bank</h2>
   <p class="lead">Read the question out loud, answer from memory, then click to flip. Marks are saved in your browser. Filter by topic to drill weak spots.</p>
   <div class="row"><div class="meter" aria-label="Progress" style="flex:1"><i id="kbar"></i></div><span class="pill" id="kcount">0 / 0 known</span><button id="kshuf">Shuffle</button><button id="kreset2">Reset</button></div>
   <div class="chips" id="kchips"></div>
@@ -392,6 +521,184 @@ const rng=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   $('#wst').className='pill '+(fires===1&&first>=24?'g':'a')}
  ['wt','wm','wn'].forEach(i=>$('#'+i).oninput=draw);$('#wrnd').onclick=()=>{gen();draw()};gen();draw()})();
 
+
+/* ---------- Lab 12 ECS rolling deploy ---------- */
+(function(){
+ const D=4;let tasks,run=false,fails,rolled;const box=$('#ctasks'),log=$('#clog2');
+ const say=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
+ function reset(){tasks=Array.from({length:D},()=>({v:1,s:'healthy'}));run=false;fails=0;rolled=false;log.innerHTML='';draw();$('#cst2').textContent='4 × v1 running'}
+ function draw(){box.innerHTML=tasks.map(t=>`<span class="chip ${t.s==='healthy'?(t.v===1?'ok':'cy'):t.s==='starting'?'hot':'no'}">v${t.v} ${t.s}</span>`).join('')}
+ $('#crs2').onclick=reset;
+ $('#cgo').onclick=async()=>{if(run)return;reset();run=true;log.innerHTML='';
+  const minH=Math.ceil(D*$('#cmin').value/100),maxT=Math.floor(D*$('#cmax').value/100),bad=$('#cbad').checked,cb=$('#ccb').checked;
+  say('i',`Deploy v2: keep at least ${minH} healthy, never more than ${maxT} tasks in total.`);
+  for(let round=0;round<12&&run;round++){await wait(700);
+   const healthyNew=tasks.filter(t=>t.v===2&&t.s==='healthy').length;
+   if(healthyNew>=D){say('e','All 4 tasks are v2 and healthy. Deployment complete.');break}
+   // resolve starting tasks
+   tasks.filter(t=>t.s==='starting').forEach(t=>{if(bad){t.s='unhealthy';fails++;say('c','a v2 task failed its health check')}else{t.s='healthy';say('e','a v2 task passed its health check')}});
+   tasks=tasks.filter(t=>t.s!=='unhealthy');
+   if(bad&&cb&&fails>=3){say('c','Circuit breaker tripped after repeated failures: rolling back to v1.');tasks=tasks.filter(t=>t.v===1);while(tasks.length<D)tasks.push({v:1,s:'healthy'});draw();$('#cst2').textContent='rolled back to v1, users never saw an outage';run=false;return}
+   // start new tasks within the max limit
+   const newCount=tasks.filter(t=>t.v===2).length;let room=maxT-tasks.length,want=D-newCount;
+   const start=Math.max(0,Math.min(room,want));for(let i=0;i<start;i++)tasks.push({v:2,s:'starting'});if(start)say('r',`started ${start} v2 task(s)`);
+   // stop old tasks only while healthy count stays at or above the minimum
+   let healthy=tasks.filter(t=>t.s==='healthy').length;
+   for(const t of tasks.filter(t=>t.v===1)){if(healthy-1>=minH&&tasks.filter(x=>x.v===2&&x.s==='healthy').length>0){tasks=tasks.filter(x=>x!==t);healthy--;say('i','stopped 1 v1 task')}}
+   draw();$('#cst2').textContent=`${tasks.filter(t=>t.s==='healthy').length} healthy / ${tasks.length} total`;
+   if(bad&&!cb&&round>6){say('c','Without a circuit breaker the deployment just keeps retrying forever.');break}}
+  run=false};
+ reset()})();
+
+/* ---------- Lab 13 cache-aside ---------- */
+(function(){
+ let cache,db,hits,miss,dbq,t;const names=['user:1','user:2','user:3','user:4','user:5'];let timer=null;
+ const dbv={};
+ function reset(){cache={};names.forEach(n=>dbv[n]=1);hits=miss=dbq=0;draw();$('#kout').textContent='Click a user to read it.'}
+ function draw(){$('#kttlv').textContent=$('#kttl').value+' s';
+  $('#kcache').innerHTML=Object.keys(cache).length?Object.entries(cache).map(([k,e])=>`<div class="kitem" style="grid-template-columns:1fr auto"><span>${k} = v${e.v}${e.v!==dbv[k]?' <b style="color:var(--coral)">(STALE)</b>':''}</span><span class="chip ${e.ttl<3?'hot':'cy'}">${e.ttl}s</span></div>`).join(''):'<div class="out">empty</div>';
+  $('#khit').textContent='hits '+hits;$('#kmiss').textContent='misses '+miss;$('#kdb').textContent='database reads '+dbq}
+ const read=k=>{const e=cache[k];if(e){hits++;$('#kout').innerHTML=`<b style="color:var(--mint)">HIT</b> ${k} from cache in ~1 ms → v${e.v}`+(e.v!==dbv[k]?' <b style="color:var(--coral)">(stale: the database has v'+dbv[k]+')</b>':'')}else{miss++;dbq++;cache[k]={v:dbv[k],ttl:+$('#kttl').value};$('#kout').innerHTML=`<b style="color:var(--coral)">MISS</b> ${k}: read from the database (~40 ms) → v${dbv[k]}, stored with TTL ${$('#kttl').value}s`}draw()};
+ names.forEach(n=>{const b=document.createElement('button');b.textContent='Read '+n;b.onclick=()=>read(n);$('#kbtn').appendChild(b)});
+ $('#kwr').onclick=()=>{dbv['user:1']++;if($('#kinv').checked)delete cache['user:1'];$('#kout').innerHTML=`Database now has user:1 = v${dbv['user:1']}.`+($('#kinv').checked?' Cache key deleted, so the next read is fresh.':' The cache was not told. Read user:1 again to see stale data until the TTL expires.');draw()};
+ $('#kst').onclick=()=>{delete cache['user:2'];const lock=$('#klock').checked;const n=lock?1:20;miss+=lock?1:20;hits+=lock?19:0;dbq+=n;cache['user:2']={v:dbv['user:2'],ttl:+$('#kttl').value};$('#kout').innerHTML=`20 requests arrived while <code>user:2</code> was expired. ${lock?'<b style="color:var(--mint)">One request rebuilt the value, the other 19 waited and got it from cache: 1 database read.</b>':'<b style="color:var(--coral)">All 20 missed together and hit the database: 20 reads (cache stampede).</b>'}`;draw()};
+ $('#kttl').oninput=draw;$('#krs').onclick=reset;
+ timer=setInterval(()=>{Object.keys(cache).forEach(k=>{if(--cache[k].ttl<=0)delete cache[k]});draw()},1000);reset()})();
+
+/* ---------- Lab 14 KMS envelope (real AES-GCM) ---------- */
+(function(){
+ const enc=new TextEncoder(),dec=new TextDecoder();
+ const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ let master=null,blob=null;
+ const gen=()=>crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+ async function sealWith(key,data){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data);return{iv:b64(iv),ct:b64(ct)}}
+ async function openWith(key,o){return crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},key,ub64(o.ct))}
+ $('#kenc').onclick=async()=>{if(!master)master=await gen();
+  const dk=await gen();const raw=await crypto.subtle.exportKey('raw',dk);
+  const data=await sealWith(dk,enc.encode($('#ksec').value));const wrapped=await sealWith(master,raw);
+  blob={data,wrapped};
+  $('#kstore').innerHTML=`<b>encrypted data</b><br>${data.ct.slice(0,64)}…<br><b>encrypted data key</b><br>${wrapped.ct.slice(0,64)}…<br><i style="color:var(--mute)">The plaintext data key was thrown away. The master key never left "KMS".</i>`;
+  $('#klogx').innerHTML='1. KMS made a fresh <b>data key</b>. 2. You encrypted your secret with it (AES-256-GCM). 3. KMS encrypted the data key with the <b>master key</b>. 4. The plaintext data key was discarded.'};
+ $('#kdec').onclick=async()=>{if(!blob){$('#klogx').textContent='Encrypt something first.';return}
+  if($('#kdis').checked){$('#klogx').innerHTML='<b style="color:var(--coral)">AccessDeniedException / DisabledException.</b> KMS refuses to unwrap the data key, so the ciphertext is useless. The data is safe from anyone without access, and lost if the key is gone for good.';return}
+  try{const raw=await openWith(master,blob.wrapped);const dk=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);const pt=await openWith(dk,blob.data);
+   $('#klogx').innerHTML=`1. You sent the encrypted data key to KMS (<code>Decrypt</code>). 2. KMS checked IAM and returned the data key. 3. You decrypted locally: <b style="color:var(--mint)">${esc(dec.decode(pt))}</b>`}catch(e){$('#klogx').textContent='Decryption failed.'}};
+})();
+
+/* ---------- Lab 15 Cognito ---------- */
+(function(){
+ const G=[
+  ['Sign users in to my app',[['User signs in','App → user pool','sync','The app sends the username and password (or social login) to the <b>user pool</b>. Cognito handles hashing, MFA and account recovery.'],['Tokens issued','JWTs','dom','The user pool returns an <b>ID token</b> (who you are), an <b>access token</b> (what you may call) and a <b>refresh token</b> (get new ones).'],['Call my API','Bearer token','async','The app calls API Gateway with the access token. A <b>Cognito authorizer</b> validates the signature and expiry. No code of yours checks passwords.']]],
+  ['Let the browser upload to S3 directly',[['User signs in','user pool','sync','The user authenticates with the user pool first and receives a token.'],['Swap the token','identity pool','dom','The app gives the token to the <b>identity pool</b>, which asks STS for <b>temporary AWS credentials</b> for an IAM role.'],['Use AWS directly','S3 PutObject','async','The browser calls S3 with those short-lived credentials. The role limits it to, say, <code>uploads/${user}/*</code> only. Nothing long-lived is ever shipped.']]],
+  ['Add "Sign in with Google"',[['Redirect','hosted UI','sync','The user is sent to Google to log in. Your app never sees their Google password.'],['Federate','user pool','dom','Google returns a token to the <b>user pool</b>, which maps the Google identity to a user-pool user.'],['Same tokens','JWTs','async','From here the app gets the same Cognito tokens as a password login, so your backend has one thing to verify.']]]
+ ];
+ let cur=0;const bt=$('#gbtn');
+ G.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g[0];b.className=i===0?'on':'';b.onclick=()=>{cur=i;[...bt.children].forEach((c,j)=>c.classList.toggle('on',i===j));show()};bt.appendChild(b)});
+ function show(){$('#gpipe').innerHTML='';$('#gdesc').innerHTML='';stepper($('#gpipe'),$('#gdesc'),G[cur][1],0)}
+ show()})();
+
+/* ---------- Lab 16 token bucket ---------- */
+(function(){
+ let sc=1;
+ function draw(){const rate=+$('#trate').value,burst=+$('#tburst').value;$('#trv').textContent=rate+'/s';$('#tbv').textContent=burst;
+  const secs=12,sub=10;let tok=burst;const rows=[];let ok=0,no=0;
+  for(let s=0;s<secs;s++){let a=0,r=0;for(let k=0;k<sub;k++){tok=Math.min(burst,tok+rate/sub);let req=sc===1?80/sub:sc===2?150/sub:(s===2&&k===0?600:0);
+    for(let i=0;i<Math.round(req);i++){if(tok>=1){tok--;a++}else r++}
+    if(sc===1||sc===2){const q=(sc===1?8:15);/*req already integer*/}}
+   rows.push([a,r]);ok+=a;no+=r}
+  const W=640,H=170,bw=W/secs,mx=Math.max(...rows.map(x=>x[0]+x[1]),10)*1.1,y=v=>H-14-(v/mx)*(H-24);let h='';
+  rows.forEach((x,i)=>{h+=`<rect x="${i*bw+3}" y="${y(x[0])}" width="${bw-6}" height="${H-14-y(x[0])}" fill="#2b8a63"/><rect x="${i*bw+3}" y="${y(x[0]+x[1])}" width="${bw-6}" height="${y(x[0])-y(x[0]+x[1])}" fill="#ff6b81"/><text x="${i*bw+bw/2}" y="${H-2}" text-anchor="middle" fill="#9aa8d0" font-size="10">${i}s</text>`});
+  $('#tsvg2').innerHTML=h+`<line x1="0" x2="${W}" y1="${H-14}" y2="${H-14}" stroke="#26335c"/>`;
+  $('#tst2').textContent=`accepted ${ok} · throttled ${no}`}
+ ['ts1','ts2','ts3'].forEach((id,i)=>$('#'+id).onclick=()=>{sc=i+1;['ts1','ts2','ts3'].forEach((x,j)=>$('#'+x).classList.toggle('on',i===j));draw()});
+ ['trate','tburst'].forEach(i=>$('#'+i).oninput=draw);draw()})();
+
+/* ---------- Lab 17 EventBridge matcher ---------- */
+(function(){
+ function match(pat,ev,path,why){
+  for(const k of Object.keys(pat)){const p=pat[k],v=ev==null?undefined:ev[k],pp=path+k;
+   if(Array.isArray(p)){const vals=Array.isArray(v)?v:[v];
+    const ok=p.some(c=>{if(c!==null&&typeof c==='object'){
+      if('exists' in c)return c.exists?v!==undefined:v===undefined;
+      if('prefix' in c)return vals.some(x=>typeof x==='string'&&x.startsWith(c.prefix));
+      if('anything-but' in c){const ab=[].concat(c['anything-but']);return v!==undefined&&!vals.some(x=>ab.includes(x))}
+      if('numeric' in c){const n=c.numeric;return vals.some(x=>{if(typeof x!=='number')return false;for(let i=0;i<n.length;i+=2){const o=n[i],t=n[i+1];if(o==='>'&&!(x>t))return false;if(o==='>='&&!(x>=t))return false;if(o==='<'&&!(x<t))return false;if(o==='<='&&!(x<=t))return false;if(o==='='&&!(x===t))return false}return true})}
+      return false}
+     return vals.some(x=>x===c)});
+    if(!ok){why.push(`<code>${pp}</code>: event has ${v===undefined?'no such field':'<code>'+esc(JSON.stringify(v))+'</code>'}, rule wants <code>${esc(JSON.stringify(p))}</code>`);return false}}
+   else if(p&&typeof p==='object'){if(!match(p,v,pp+'.',why))return false}
+   else{why.push(`<code>${pp}</code>: a pattern value must be an array`);return false}}
+  return true}
+ const PRE=[
+  ['Large new order',{source:'shop.orders','detail-type':'OrderPlaced',detail:{total:420,country:'DE',items:['kb','mouse']}},{source:['shop.orders'],detail:{total:[{numeric:['>=',100]}]}}],
+  ['Any EC2 stopped',{source:'aws.ec2','detail-type':'EC2 Instance State-change Notification',detail:{state:'stopped','instance-id':'i-0abc'}},{source:['aws.ec2'],detail:{state:['stopped','terminated']}}],
+  ['Wrong country',{source:'shop.orders',detail:{total:50,country:'FR'}},{source:['shop.orders'],detail:{country:[{'anything-but':['FR','ES']}]}}]];
+ const ep=$('#ebp');PRE.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>{$('#ebe').value=JSON.stringify(p[1],null,2);$('#ebr').value=JSON.stringify(p[2],null,2);run()};ep.appendChild(b)});
+ function run(){let e,r;try{e=JSON.parse($('#ebe').value)}catch{$('#ebo').innerHTML='<b style="color:var(--coral)">Event is not valid JSON.</b>';return}
+  try{r=JSON.parse($('#ebr').value)}catch{$('#ebo').innerHTML='<b style="color:var(--coral)">Pattern is not valid JSON.</b>';return}
+  const why=[];const ok=match(r,e,'',why);
+  $('#ebo').innerHTML=ok?'<b style="color:var(--mint)">MATCH</b> · the event is delivered to the rule\'s targets (Lambda, SQS, SNS, Step Functions…).':`<b style="color:var(--coral)">NO MATCH</b> · ${why[0]||''}<br><small style="color:var(--mute)">Every field in the pattern must match. Values inside one array are alternatives (OR).</small>`}
+ $('#ebe').oninput=run;$('#ebr').oninput=run;ep.children[0].click()})();
+
+/* ---------- Lab 18 Step Functions ---------- */
+(function(){
+ const S=['Validate','Charge card','Ship order','Success','Refund'];
+ const pipe=$('#sfpipe'),log=$('#sflog');let busy=false;
+ S.forEach((n,i)=>{const b=document.createElement('div');b.className='pstep '+(i===4?'sync':i===3?'async':'dom');b.id='sf'+i;b.innerHTML=`<b>${n}</b><small>${['Task','Task + Retry x3, Catch','Task','Succeed','Catch handler'][i]}</small>`;b.style.cursor='default';pipe.appendChild(b)});
+ const on=i=>S.forEach((_,j)=>$('#sf'+j).classList.toggle('on',i===j));const say=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
+ $('#sfn1').oninput=()=>$('#sfn1v').textContent=$('#sfn1').value;$('#sfn1v').textContent=$('#sfn1').value;
+ $('#sfgo').onclick=async()=>{if(busy)return;busy=true;log.innerHTML='';const f=+$('#sfn1').value,shipFail=$('#sfn2').checked;
+  on(0);say('r','Validate order → ok');await wait(600);on(1);let attempt=0,paid=false;
+  while(attempt<4){attempt++;await wait(650);if(attempt<=f){say('c',`Charge attempt ${attempt} failed`);if(attempt<4){say('i',`Retry in ${2*Math.pow(2,attempt-1)}s (backoff x2)`)}}else{say('e',`Charge attempt ${attempt} succeeded`);paid=true;break}}
+  if(!paid){say('c','Retries exhausted (MaxAttempts 3 after the first try). Catch → Refund.');on(4);await wait(600);say('i','Refund & notify customer. Workflow ends FAILED, cleanly, with nothing left half-done.');busy=false;return}
+  on(2);await wait(700);
+  if(shipFail){say('c','Shipping failed and has no retry. Catch → compensate.');on(4);await wait(600);say('i','Refund the card, notify customer (saga compensation).');busy=false;return}
+  say('r','Ship order → ok');on(3);await wait(500);say('e','Workflow SUCCEEDED');busy=false};
+})();
+
+/* ---------- Lab 19 CloudFormation ---------- */
+(function(){
+ const R=[{n:'VPC',d:[]},{n:'Subnet',d:['VPC']},{n:'Bucket',d:[]},{n:'LambdaRole',d:[]},{n:'Function',d:['LambdaRole','Bucket']},{n:'Instance',d:['Subnet']}];
+ let st,busy=false;const box=$('#cfres'),log=$('#cflog');
+ const say=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
+ function reset(){st={};R.forEach(r=>st[r.n]='–');draw();log.innerHTML=''}
+ function draw(){box.innerHTML=R.map(r=>{const s=st[r.n];return `<div class="part ${s==='FAILED'?'hot':''}"><b>${r.n}</b><span class="chip ${s==='CREATE_COMPLETE'?'ok':s==='FAILED'?'no':s==='CREATING'?'hot':s==='DELETED'?'cy':''}">${s}</span><br><small style="color:var(--mute)">${r.d.length?'needs '+r.d.join(', '):'no dependencies'}</small></div>`}).join('')}
+ $('#cfrs').onclick=()=>{if(!busy)reset()};
+ $('#cfgo').onclick=async()=>{if(busy)return;busy=true;reset();let failed=false;const done=new Set();
+  while(done.size<R.length&&!failed){const ready=R.filter(r=>!done.has(r.n)&&st[r.n]==='–'&&r.d.every(x=>st[x]==='CREATE_COMPLETE'));if(!ready.length)break;
+   ready.forEach(r=>st[r.n]='CREATING');draw();say('i','creating in parallel: '+ready.map(r=>r.n).join(', '));await wait(900);
+   for(const r of ready){if(r.n==='Function'&&$('#cfbad').checked){st[r.n]='FAILED';failed=true;say('c','Function: invalid runtime "node9". CREATE_FAILED')}else{st[r.n]='CREATE_COMPLETE';done.add(r.n)}}
+   draw()}
+  if(failed){if($('#cfnr').checked){say('c','Rollback is disabled: the half-built stack is left in CREATE_FAILED for you to inspect (and clean up).')}
+   else{say('i','Rolling back: deleting what was created, in reverse order…');for(const r of [...R].reverse()){if(st[r.n]==='CREATE_COMPLETE'){await wait(450);st[r.n]='DELETED';draw()}}say('e','ROLLBACK_COMPLETE. Nothing half-built remains.')}}
+  else say('e','CREATE_COMPLETE: the whole stack exists.');
+  busy=false};
+ reset()})();
+
+/* ---------- Lab 20 WAF ---------- */
+(function(){
+ const RULES=[
+  {k:'allow',n:'Allow office IP 203.0.113.7',a:'Allow',m:r=>r.ip==='203.0.113.7',on:true},
+  {k:'geo',n:'Block country ZZ',a:'Block',m:r=>r.cc==='ZZ',on:true},
+  {k:'rate',n:'Rate limit: >100 requests / 5 min per IP',a:'Block',m:r=>r.rate>100,on:true},
+  {k:'sqli',n:'Managed: SQL injection patterns',a:'Block',m:r=>/('|%27)\s*(or|OR)\s*1=1|union\s+select|--/i.test(r.q),on:true},
+  {k:'xss',n:'Managed: cross-site scripting',a:'Block',m:r=>/<script/i.test(r.q),on:false}];
+ const REQS=[
+  {n:'Normal shopper',ip:'198.51.100.5',cc:'US',rate:4,q:'/products?id=12'},
+  {n:'SQL injection',ip:'198.51.100.9',cc:'US',rate:2,q:"/login?u=admin' OR 1=1--"},
+  {n:'Bot hammering /login',ip:'192.0.2.44',cc:'US',rate:300,q:'/login'},
+  {n:'Office pen-test (SQLi)',ip:'203.0.113.7',cc:'US',rate:3,q:"/search?q=' OR 1=1--"},
+  {n:'Visitor from blocked country',ip:'198.51.100.77',cc:'ZZ',rate:1,q:'/'},
+  {n:'XSS attempt',ip:'198.51.100.30',cc:'US',rate:2,q:'/comment?t=<script>alert(1)<\/script>'}];
+ const rl=$('#wafr'),tb=$('#waft tbody');
+ function drawRules(){rl.innerHTML='';RULES.forEach((r,i)=>{const d=document.createElement('div');d.className='kitem';d.style.gridTemplateColumns='auto 1fr auto';
+  d.innerHTML=`<input type="checkbox" ${r.on?'checked':''} aria-label="enable"><span>${i+1}. <span class="pill ${r.a==='Allow'?'g':'b'}">${r.a}</span> ${r.n}</span><span><button aria-label="up">↑</button> <button aria-label="down">↓</button></span>`;
+  d.children[0].onchange=e=>{r.on=e.target.checked;run()};d.querySelectorAll('button')[0].onclick=()=>{if(i>0){[RULES[i-1],RULES[i]]=[RULES[i],RULES[i-1]];drawRules();run()}};d.querySelectorAll('button')[1].onclick=()=>{if(i<RULES.length-1){[RULES[i+1],RULES[i]]=[RULES[i],RULES[i+1]];drawRules();run()}};rl.appendChild(d)})}
+ function run(){const def=$('#wafd').value;tb.innerHTML='';REQS.forEach(q=>{let hit=RULES.find(r=>r.on&&r.m(q));const res=hit?hit.a:def;
+  const bad=q.n!=='Normal shopper';const good=(res==='Allow')===(!bad||q.n==='Office pen-test (SQLi)');
+  const tr=document.createElement('tr');tr.innerHTML=`<td>${esc(q.n)}<br><small style="color:var(--mute)">${esc(q.q)}</small></td><td>${hit?esc(hit.n):'<i>none → default action</i>'}</td><td><span class="pill ${res==='Allow'?'g':'b'}">${res}</span></td>`;tb.appendChild(tr)})}
+ $('#wafd').onchange=run;drawRules();run()})();
+
 /* ---------- Flashcards ---------- */
 const Q=[
 ['Global','Region vs Availability Zone vs edge location?','A Region is a geographic area. An AZ is one or more isolated data centres inside it. Edge locations are CDN and DNS points of presence, not for running your servers.'],
@@ -437,6 +744,30 @@ const Q=[
 ['Ops','CloudWatch vs CloudTrail vs Config?','CloudWatch: metrics, logs, alarms. CloudTrail: who called which API. Config: resource configuration history and compliance rules.'],
 ['Ops','What is infrastructure as code?','Defining infrastructure in version-controlled templates (CloudFormation, CDK, Terraform) so environments are repeatable, reviewable and drift can be detected.'],
 ['Ops','Well-Architected pillars?','Operational excellence, security, reliability, performance efficiency, cost optimisation and sustainability.']
+,
+['Containers','ECS vs EKS vs Fargate?','ECS is AWS\'s simple orchestrator, EKS is managed Kubernetes, and Fargate is the serverless way to run containers on either, so you never manage servers.'],
+['Containers','Task definition vs service?','A task definition is the blueprint (image, CPU, memory, ports, roles). A service keeps a desired number of tasks running, replaces failed ones and handles deployments and load-balancer registration.'],
+['Containers','Task role vs execution role?','The execution role lets ECS itself pull the image from ECR and send logs. The task role is what your application code uses to call AWS APIs.'],
+['Containers','How does an ECS rolling deployment work?','Start new tasks, wait for health checks, stop old ones, bounded by minimumHealthyPercent and maximumPercent. A circuit breaker rolls back if new tasks keep failing.'],
+['Cache','What is cache-aside?','The app checks the cache first; on a miss it reads the database and stores the result with a TTL. The cache never talks to the database itself.'],
+['Cache','Redis vs Memcached?','Redis: data structures, persistence, replication, Multi-AZ failover, pub/sub. Memcached: simple, multithreaded key-value cache with no persistence.'],
+['Cache','What is a cache stampede?','Many requests miss on the same expired key at once and all hit the database. Fix with locking, request coalescing, jittered TTLs or refreshing before expiry.'],
+['Security','What is envelope encryption?','Encrypt data with a data key, then encrypt the data key with a KMS master key and store it beside the data. Only small keys travel to KMS, and the master key never leaves it.'],
+['Security','Customer-managed vs AWS-managed KMS keys?','AWS-managed keys are created and rotated for you per service. Customer-managed keys give you key policies, rotation control, cross-account use and the ability to disable them.'],
+['Security','Secrets Manager vs Parameter Store?','Secrets Manager: built-in automatic rotation (for example RDS passwords), per-secret fee. Parameter Store: cheaper, good for config and simple secrets, no native rotation.'],
+['Security','Cognito user pool vs identity pool?','A user pool authenticates users and issues JWTs. An identity pool exchanges a token for temporary AWS credentials so clients can call AWS services directly.'],
+['Security','What does WAF do that a security group cannot?','Inspects HTTP content: SQL injection, XSS, bad bots, rate limits per IP, geo rules. Security groups only see addresses, ports and protocols.'],
+['Security','WAF vs Shield?','Shield protects against network and transport-layer DDoS (Standard is on by default). WAF filters application-layer requests with rules.'],
+['Integration','How does API Gateway throttling work?','A token bucket: a steady rate and a burst size per account, stage, method or API key. Over the limit returns HTTP 429 and clients should back off.'],
+['Integration','REST API vs HTTP API in API Gateway?','REST APIs have more features (usage plans, request validation, caching, WAF). HTTP APIs are cheaper and lower latency with a simpler feature set.'],
+['Integration','EventBridge vs SNS?','SNS: simple topic fan-out, high throughput. EventBridge: content-based filtering, many AWS and SaaS sources, schema registry, archive and replay, scheduled rules.'],
+['Integration','When use Step Functions instead of Lambda calling Lambda?','When a process has multiple steps, retries, waits, branching or compensation. Step Functions stores state, retries with backoff and gives a visual audit trail.'],
+['Integration','Standard vs Express workflows?','Standard: up to a year, exactly-once, full history, priced per transition. Express: up to five minutes, very high rate, at-least-once, priced per run and duration.'],
+['Integration','What is the saga pattern?','Split a distributed transaction into local steps, each with a compensating action (such as refund). If a step fails, run the compensations for the steps already done.'],
+['Operations','What happens when a CloudFormation stack fails?','It rolls back to the previous state, deleting resources created in this operation, unless rollback is disabled. A failed update returns to the last good template.'],
+['Operations','What is a change set?','A preview of what an update will add, modify or replace, so you can spot destructive replacements before executing.'],
+['Operations','What is drift detection?','A check that compares actual resource settings with the template, finding manual changes made outside CloudFormation.'],
+['Operations','CloudFormation vs CDK vs Terraform?','CloudFormation is the AWS-native engine. CDK generates CloudFormation from real programming languages. Terraform is a multi-cloud tool with its own state file.']
 ];
 initCards(Q,'atlas-aws-known');
 </script>
