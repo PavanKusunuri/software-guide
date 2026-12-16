@@ -59,7 +59,9 @@ export const GROUPS = [
   ] },
   { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [
     { heading: 'Learn', items: ['gitcicd', 'devstack', 'aws', 'security'],
-      links: [{ href: '/dynamodb-atlas/index.html', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: 'Partition keys, Query vs Scan, capacity units, single-table design, GSIs and consistency in 8 live labs, plus 35 flip cards.' }] },
+      links: [
+        { href: '/aws-atlas/index.html', icon: '☁️', name: 'AWS Interview Atlas', blurb: 'IAM, VPC, auto scaling, S3, Lambda, SQS/SNS, Route 53, CloudFront, RDS and CloudWatch in 11 live labs, plus 43 flip cards.' },
+        { href: '/dynamodb-atlas/index.html', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: 'Partition keys, Query vs Scan, capacity units, single-table design, GSIs and consistency in 8 live labs, plus 35 flip cards.' }] },
   ] },
   { id: 'more', label: 'More', icon: '✨', blurb: 'Your progress and how the site works.', columns: [
     { heading: 'Site', items: ['progress', 'about'] },

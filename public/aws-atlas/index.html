@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS interview atlas</title>
+<meta name="description" content="An interactive visual study guide to the core AWS services for interviews: regions and AZs, IAM, VPC, EC2 auto scaling, S3, Lambda, SQS and SNS, Route 53, CloudFront, RDS and CloudWatch, each with a live lab and flip cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/atlas/atlas.css">
+<style>:root{--cyan:#ffb454}button.pri{color:#2a1700}nav.rail .brand span{color:var(--cyan)}
+.az{background:#0b1430;border:1px dashed var(--line);border-radius:14px;padding:10px;min-height:120px;transition:.3s}.az.down{border-color:var(--coral);background:#2d1522;opacity:.7}
+.az b{font:700 12px var(--mono);color:var(--mute);display:block;margin-bottom:6px}
+.chk{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:4px 0;font-size:14px}.chk i{font-style:normal;font-weight:700}
+.tlb{position:relative;height:46px;border-radius:10px;overflow:hidden;display:flex;border:1px solid var(--line)}.tlb span{display:flex;align-items:center;justify-content:center;font:700 11px var(--mono);color:#06182e;transition:flex .3s}
+select{max-width:100%}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Chapters"><div class="brand">AWS<span>.</span><br>atlas</div></nav>
+<main>
+
+<header class="hero">
+  <svg class="atom" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#ffb454" stroke-width="4" stroke-linejoin="round"><path d="M60 10 104 35v50L60 110 16 85V35z"/><path d="M60 10v100M16 35l88 50M104 35 16 85" stroke-opacity=".45"/></g></svg>
+  <div class="eyebrow">Interview prep · core AWS services</div>
+  <h1>Know AWS by <em>poking it,</em> not memorising it.</h1>
+  <p>Eleven chapters, eleven live labs. Fail an Availability Zone, argue with the IAM evaluator, debug a VPC, scale a fleet, age an S3 object, flood Lambda and a queue, route users with Route 53, warm a CDN, fail over a database and tune an alarm. Each lab ends with the one-minute answer to give in an interview.</p>
+  <div class="stats"><div class="stat"><b>11</b><span>chapters</span></div><div class="stat"><b>11</b><span>interactive labs</span></div><div class="stat"><b>43</b><span>flip cards</span></div></div>
+</header>
+
+<!-- 01 -->
+<section class="ch" id="global" data-t="Regions & AZs">
+  <div class="eyebrow">Chapter 01</div><h2>Regions, Availability Zones and blast radius</h2>
+  <p class="lead">A <b>Region</b> is a geographic area. Each has several <b>Availability Zones</b> (AZs): separate data centres with independent power and networking, linked by fast private fibre. Spreading across AZs survives a data-centre failure; spreading across Regions survives a whole-Region failure.</p>
+  <div class="lab"><div class="cap"><b>Lab 1 · Fail a zone</b><span>6 app servers behind a load balancer</span></div>
+    <div class="row" style="margin-bottom:10px"><label class="tog"><input type="checkbox" id="gspread" checked> Spread servers across 3 AZs</label><button id="gfa">Fail AZ-a</button><button id="gfb">Fail AZ-b</button><button id="gfc">Fail AZ-c</button><button id="grs">Restore all</button></div>
+    <div class="parts" id="gaz"></div>
+    <div class="row" style="margin-top:12px"><span class="pill" id="gstat"></span></div>
+    <div class="bar" style="margin-top:8px;max-width:420px"><i id="gbar"></i></div></div>
+  <div class="grid"><div class="card"><h4>Edge locations</h4><p>Hundreds of points of presence for CloudFront, Route 53 and Global Accelerator. Not where you run servers.</p></div>
+    <div class="card"><h4>Shared responsibility</h4><p>AWS secures the cloud (hardware, facilities). You secure what you put in it (IAM, data, patches, configs).</p></div></div>
+  <div class="say">An AZ is one or more data centres; a Region is a cluster of AZs. For high availability I run at least two AZs behind a load balancer and use Multi-AZ databases. For disaster recovery I add a second Region, picking pilot light, warm standby or active-active depending on the RTO and RPO.</div>
+  <div class="trap">Multi-AZ is <b>not</b> backup and it is not cross-Region. A bad deploy or a deleted table replicates everywhere. Keep backups and test restores.</div>
+</section>
+
+<!-- 02 -->
+<section class="ch" id="iam" data-t="IAM">
+  <div class="eyebrow">Chapter 02</div><h2>IAM: who can do what to which resource</h2>
+  <p class="lead">Every request is evaluated the same way: an <b>explicit Deny</b> anywhere wins. Otherwise a guardrail (SCP, permission boundary) must allow it, and an <b>Allow</b> must exist. With no Allow, the default is deny. Toggle the policies, pick a request and read the verdict.</p>
+  <div class="lab"><div class="cap"><b>Lab 2 · The policy evaluator</b><span>Real wildcard matching</span></div>
+    <div class="two"><div><div class="eyebrow" style="margin-bottom:6px">Policies attached to the role</div><div id="ipol" class="klist"></div>
+      <div class="eyebrow" style="margin:12px 0 6px">Guardrails</div><div id="igd" class="klist"></div></div>
+      <div><div class="eyebrow" style="margin-bottom:6px">The request</div><select id="ireq" aria-label="Request"></select>
+        <div class="row" style="margin-top:10px"><button class="pri" id="igo">Evaluate</button></div>
+        <div class="out" id="iout" style="margin-top:10px">Pick a request and press Evaluate.</div></div></div></div>
+<pre data-code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "s3:*", "Resource": "arn:aws:s3:::acme-data/*" },
+    { "Effect": "Deny",  "Action": "s3:DeleteObject", "Resource": "arn:aws:s3:::acme-data/prod/*" }
+  ]
+}
+// s3:ListBucket needs the BUCKET arn (no /*). This policy does not allow it.</pre>
+  <div class="say">IAM evaluation: explicit deny wins; then organisation SCPs and permission boundaries must allow; then an identity or resource policy must allow; otherwise implicit deny. Use roles instead of long-lived keys, follow least privilege, and use conditions such as MFA or source IP.</div>
+  <div class="trap">Bucket-level actions (<code>ListBucket</code>) use the bucket ARN, object actions (<code>GetObject</code>) use <code>bucket/*</code>. Mixing them up is the most common "access denied" mystery.</div>
+</section>
+
+<!-- 03 -->
+<section class="ch" id="vpc" data-t="VPC networking">
+  <div class="eyebrow">Chapter 03</div><h2>VPC: debug why it will not connect</h2>
+  <p class="lead">A <b>VPC</b> is your private network. A subnet is "public" only because its route table sends <code>0.0.0.0/0</code> to an <b>Internet Gateway</b>. Private subnets reach the internet through a <b>NAT gateway</b>. Security groups are stateful instance firewalls; network ACLs are stateless subnet filters. Change the settings and run each scenario.</p>
+  <div class="lab"><div class="cap"><b>Lab 3 · Connectivity checker</b><span>Three scenarios</span></div>
+    <div class="two"><div>
+      <label class="range">Default route <select id="vroute"><option value="none">no 0.0.0.0/0 route</option><option value="igw" selected>0.0.0.0/0 → Internet Gateway</option><option value="nat">0.0.0.0/0 → NAT Gateway</option></select></label>
+      <label class="tog" style="margin-top:8px"><input type="checkbox" id="vpip" checked> Instance has a public IP</label>
+      <label class="tog"><input type="checkbox" id="vsg" checked> Security group allows 443 from anywhere</label>
+      <label class="tog"><input type="checkbox" id="vnacl"> Network ACL denies inbound 443</label>
+      <label class="tog"><input type="checkbox" id="vdb" checked> Database SG allows 5432 from the app's SG</label>
+    </div><div>
+      <div class="row" style="margin-bottom:10px"><button id="vs1" class="on">A · Internet user → web server</button><button id="vs2">B · Server → internet (updates)</button><button id="vs3">C · Server → database</button></div>
+      <div class="out" id="vout"></div></div></div></div>
+  <div class="say">Public vs private is decided by routing. Internet-facing: public IP plus a route to the IGW, an open security group and a permissive NACL. Private instances use a NAT gateway for outbound-only access. Databases sit in private subnets, with the security group referencing the app's security group rather than IP ranges. VPC endpoints keep S3 and DynamoDB traffic off the internet.</div>
+  <div class="trap">Security groups are stateful (replies are allowed automatically) and allow-only. NACLs are stateless, ordered, and can deny; you must allow the return traffic yourself on ephemeral ports.</div>
+</section>
+
+<!-- 04 -->
+<section class="ch" id="asg" data-t="EC2 & Auto Scaling">
+  <div class="eyebrow">Chapter 04</div><h2>Auto Scaling: follow the traffic</h2>
+  <p class="lead">An Auto Scaling group keeps a fleet between a minimum and a maximum and adds or removes instances to hold a metric near a target (<b>target tracking</b>). New instances need time to boot, so scaling lags a spike. Press Start, then send a spike.</p>
+  <div class="lab"><div class="cap"><b>Lab 4 · Scale a fleet</b><span>1 instance = 100 requests/s</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">Min <input type="range" id="amin" min="1" max="6" value="2"><b class="mono" id="aminv"></b></div><div class="range">Max <input type="range" id="amax" min="4" max="14" value="10"><b class="mono" id="amaxv"></b></div><div class="range">Target CPU <input type="range" id="atg" min="30" max="85" value="55"><b class="mono" id="atgv"></b></div></div>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="ago">Start</button><button id="asp">Send traffic spike</button><button id="ars">Reset</button><span class="pill" id="ast"></span></div>
+    <div id="afleet" style="min-height:44px"></div>
+    <svg id="asvg" viewBox="0 0 640 150" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="Traffic over time"></svg>
+    <div class="row"><span class="pill g">served</span><span class="pill b">dropped</span><span class="pill a">capacity</span><span class="pill" id="adrop"></span></div></div>
+  <div class="say">An ASG holds capacity between min and max across AZs and replaces unhealthy instances. Target tracking scales out when the metric is above target and in when below, with cooldowns and warm-up. For known peaks I add scheduled scaling; for a sudden spike I keep some headroom or use a queue to absorb it.</div>
+  <div class="trap">Scaling out is not instant: boot plus warm-up means the first minutes of a spike are served by the old capacity. Pre-baked AMIs or containers shorten that.</div>
+</section>
+
+<!-- 05 -->
+<section class="ch" id="s3" data-t="S3 storage classes">
+  <div class="eyebrow">Chapter 05</div><h2>S3: let lifecycle rules move data to cheaper storage</h2>
+  <p class="lead">S3 stores objects in buckets with 11 nines of durability. Cheaper classes trade <b>retrieval speed and fees</b> for lower storage cost. A <b>lifecycle rule</b> moves objects automatically as they age. Drag the age slider.</p>
+  <div class="lab"><div class="cap"><b>Lab 5 · An object ages</b><span>Toggle rules</span></div>
+    <div class="row" style="margin-bottom:10px"><label class="tog"><input type="checkbox" id="s1" checked> Day 30 → Standard-IA</label><label class="tog"><input type="checkbox" id="s2" checked> Day 90 → Glacier Flexible Retrieval</label><label class="tog"><input type="checkbox" id="s3c" checked> Day 365 → Glacier Deep Archive</label><label class="tog"><input type="checkbox" id="s4"> Day 730 → expire (delete)</label></div>
+    <div class="range" style="margin-bottom:10px">Object age <input type="range" id="sage" min="0" max="800" value="45" style="width:min(520px,70vw)" aria-label="Object age in days"><b class="mono" id="sagev"></b></div>
+    <div class="tlb" id="stl"></div>
+    <div class="out" id="sout" style="margin-top:12px"></div></div>
+  <div class="scroll"><table><thead><tr><th>Class</th><th>Good for</th><th>Retrieval</th><th>Gotcha</th></tr></thead><tbody>
+    <tr><td>Standard</td><td>Hot, frequent access</td><td>Milliseconds</td><td>Highest storage price</td></tr>
+    <tr><td>Intelligent-Tiering</td><td>Unknown or changing access</td><td>Milliseconds</td><td>Small per-object monitoring fee</td></tr>
+    <tr><td>Standard-IA / One Zone-IA</td><td>Infrequent but rapid access</td><td>Milliseconds</td><td>30-day minimum, per-GB retrieval fee; One Zone lives in a single AZ</td></tr>
+    <tr><td>Glacier Instant Retrieval</td><td>Rarely read, needs ms access</td><td>Milliseconds</td><td>90-day minimum</td></tr>
+    <tr><td>Glacier Flexible Retrieval</td><td>Archives</td><td>Minutes to hours</td><td>90-day minimum</td></tr>
+    <tr><td>Glacier Deep Archive</td><td>Compliance, 7-10 year retention</td><td>Hours (about 12)</td><td>180-day minimum</td></tr></tbody></table></div>
+  <div class="say">I choose by access pattern. Unknown: Intelligent-Tiering. Predictable ageing: lifecycle rules to IA, then Glacier. Always enable versioning plus MFA delete on critical buckets, block public access by default, encrypt with SSE-S3 or KMS and share files with short-lived pre-signed URLs.</div>
+  <div class="trap">Moving many tiny objects to Glacier can cost more than it saves because of per-object overhead and minimum durations. Check object size and minimum storage periods first.</div>
+</section>
+
+<!-- 06 -->
+<section class="ch" id="lambda" data-t="Lambda">
+  <div class="eyebrow">Chapter 06</div><h2>Lambda: concurrency, cold starts and throttles</h2>
+  <p class="lead">Lambda runs one request per execution environment at a time, so concurrency = <b>requests per second × duration (s)</b>. When traffic ramps, new environments have a <b>cold start</b>. If concurrency hits your limit, extra requests are <b>throttled</b>. Provisioned concurrency keeps environments warm.</p>
+  <div class="lab"><div class="cap"><b>Lab 6 · A traffic ramp</b><span>0 → target rps over 12 seconds</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">Peak rps <input type="range" id="lr" min="10" max="800" value="200"><b class="mono" id="lrv"></b></div><div class="range">Duration <input type="range" id="ld" min="50" max="3000" step="50" value="600"><b class="mono" id="ldv"></b></div><div class="range">Concurrency limit <input type="range" id="ll" min="10" max="1000" step="10" value="100"><b class="mono" id="llv"></b></div><div class="range">Provisioned <input type="range" id="lp" min="0" max="200" step="10" value="0"><b class="mono" id="lpv"></b></div></div>
+    <svg id="lsvg" viewBox="0 0 640 190" style="width:100%;height:auto" role="img" aria-label="Concurrency over time"></svg>
+    <div class="row"><span class="pill g">warm</span><span class="pill a">cold start</span><span class="pill b">throttled</span><span class="pill" id="lst"></span></div></div>
+  <div class="say">Concurrency equals arrival rate times duration. A function that takes 600 ms at 200 rps needs about 120 concurrent environments. Cold starts hit the first requests on each new environment (worse for big packages, VPC attachment or heavy runtimes); provisioned concurrency or SnapStart reduce them. Reserved concurrency caps a function and protects downstream databases.</div>
+  <div class="trap">Lambda scales faster than your database. Thousands of concurrent invocations can exhaust connections; use RDS Proxy, a queue in front, or reserved concurrency.</div>
+</section>
+
+<!-- 07 -->
+<section class="ch" id="msg" data-t="SQS & SNS">
+  <div class="eyebrow">Chapter 07</div><h2>Queues and topics: decouple and survive failure</h2>
+  <p class="lead"><b>SNS</b> pushes one message to many subscribers (fan-out). <b>SQS</b> stores messages until a consumer processes and deletes them. A failed message reappears after the <b>visibility timeout</b> and, after too many tries, moves to a <b>dead-letter queue</b>. Publish orders and make the consumer flaky.</p>
+  <div class="lab"><div class="cap"><b>Lab 7 · SNS → two SQS queues</b><span>One tick per half second</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">Orders consumer failure rate <input type="range" id="mf" min="0" max="100" value="40"><b class="mono" id="mfv"></b></div><div class="range">maxReceiveCount <input type="range" id="mm" min="1" max="6" value="3"><b class="mono" id="mmv"></b></div></div>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="mpub">Publish 10 orders</button><button id="mrs">Reset</button></div>
+    <div class="two" id="mq"></div></div>
+<pre data-code>// producer: publish once, every subscribed queue gets its own copy
+await sns.send(new PublishCommand({ TopicArn, Message: JSON.stringify(order) }));
+
+// consumer: delete only after success, or it will be redelivered
+for (const m of (await sqs.send(new ReceiveMessageCommand({ QueueUrl, WaitTimeSeconds: 20 }))).Messages ?? []) {
+  await handle(JSON.parse(m.Body));              // must be idempotent
+  await sqs.send(new DeleteMessageCommand({ QueueUrl, ReceiptHandle: m.ReceiptHandle }));
+}</pre>
+  <div class="say">SQS gives at-least-once delivery (standard) or exactly-once processing with FIFO. So consumers must be idempotent. Set a visibility timeout longer than your processing time, use long polling, and attach a DLQ with a redrive policy and an alarm on its depth. Use SNS or EventBridge for fan-out and routing, SQS for buffering and load levelling.</div>
+  <div class="trap">Standard SQS can deliver a message twice and out of order. Never assume once, and never rely on order unless you use FIFO with a message group id.</div>
+</section>
+
+<!-- 08 -->
+<section class="ch" id="r53" data-t="Route 53">
+  <div class="eyebrow">Chapter 08</div><h2>Route 53 routing policies</h2>
+  <p class="lead">Route 53 answers DNS queries. The <b>routing policy</b> decides which record a user gets, and <b>health checks</b> remove unhealthy endpoints. Ten users in the US and ten in Europe ask for <code>app.example.com</code>.</p>
+  <div class="lab"><div class="cap"><b>Lab 8 · Where do users land?</b><span>us-east-1 and eu-west-1</span></div>
+    <div class="row" style="margin-bottom:10px" id="rbtns"></div>
+    <div class="row" style="margin-bottom:12px"><label class="tog"><input type="checkbox" id="rus" checked> us-east-1 healthy</label><label class="tog"><input type="checkbox" id="reu" checked> eu-west-1 healthy</label></div>
+    <div class="parts" id="rparts"></div><div class="out" id="rout" style="margin-top:12px"></div></div>
+  <div class="say">Simple: one answer. Weighted: split traffic for canaries. Latency: nearest Region. Failover: active-passive driven by a health check. Geolocation: by user country (data residency). A low TTL speeds up failover, but resolvers can still cache. Alias records point at AWS resources, are free and work at the zone apex.</div>
+</section>
+
+<!-- 09 -->
+<section class="ch" id="cdn" data-t="CloudFront">
+  <div class="eyebrow">Chapter 09</div><h2>CloudFront: cache near the user</h2>
+  <p class="lead">CloudFront caches responses at edge locations. A <b>hit</b> is served in milliseconds; a <b>miss</b> goes to your origin. Longer TTLs give higher hit ratios, but changes take longer to appear. Run 300 requests spread over 5 minutes.</p>
+  <div class="lab"><div class="cap"><b>Lab 9 · Cache hit ratio</b><span>20 objects, a few very popular</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">TTL <input type="range" id="cttl" min="0" max="600" step="10" value="60"><b class="mono" id="cttlv"></b></div><label class="tog"><input type="checkbox" id="cqs"> Forward all query strings in the cache key (<code>?utm=…</code> differs per user)</label></div>
+    <div class="row"><div><span class="big" id="chit">0%</span><br><small style="color:var(--mute)">cache hit ratio</small></div><div><span class="big" style="color:var(--amber)" id="corg">0</span><br><small style="color:var(--mute)">requests reaching origin</small></div></div>
+    <div class="bar" style="margin-top:12px"><i id="cbar"></i></div><div class="out" id="cnote" style="margin-top:10px"></div></div>
+  <div class="say">Put static assets behind CloudFront with long TTLs and fingerprinted file names, so deploys never need invalidations. Keep the cache key small: only headers, cookies and query strings that change the response. Protect S3 origins with Origin Access Control, and add WAF and Shield at the edge.</div>
+  <div class="trap">Cache-key pollution (tracking query strings, <code>Cookie</code> on static assets) silently drives the hit ratio to zero and the origin bill up.</div>
+</section>
+
+<!-- 10 -->
+<section class="ch" id="rds" data-t="RDS & Aurora">
+  <div class="eyebrow">Chapter 10</div><h2>RDS: Multi-AZ for failover, replicas for reads</h2>
+  <p class="lead"><b>Multi-AZ</b> keeps a synchronous standby in another AZ for automatic failover (availability, not extra read capacity). <b>Read replicas</b> are asynchronous copies that scale reads but may lag. Break the primary and see what happens.</p>
+  <div class="lab"><div class="cap"><b>Lab 10 · Failover and lag</b><span>Writer endpoint, one table</span></div>
+    <div class="row" style="margin-bottom:10px"><label class="tog"><input type="checkbox" id="dmz" checked> Multi-AZ standby</label><label class="tog"><input type="checkbox" id="drr" checked> Read replica</label></div>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="dw">Write a row</button><button id="drd">Read from replica</button><button id="dfail">Fail the primary</button><button id="drs">Reset</button></div>
+    <div class="parts" id="dparts"></div><div class="out" id="dout" style="margin-top:12px">Write a row, then read it from the replica immediately.</div></div>
+  <div class="say">Multi-AZ is for high availability: synchronous standby, automatic failover in about a minute or two, same endpoint. Read replicas are for read scaling and reporting: asynchronous, so reads can be stale, and they can be promoted or placed in another Region. Aurora shares a distributed storage volume across three AZs, so replicas lag by milliseconds and failover is faster.</div>
+  <div class="trap">Multi-AZ standby cannot serve reads in classic RDS, and replicas are not automatic failover targets. Know which one solves which problem.</div>
+</section>
+
+<!-- 11 -->
+<section class="ch" id="cw" data-t="CloudWatch alarms">
+  <div class="eyebrow">Chapter 11</div><h2>CloudWatch: alarms that do not cry wolf</h2>
+  <p class="lead">An alarm watches a metric over <b>N periods</b> and fires when <b>M of them</b> breach the threshold. A strict alarm is noisy on blips; a lax one is slow. Tune the three numbers against the same noisy metric.</p>
+  <div class="lab"><div class="cap"><b>Lab 11 · Tune an alarm</b><span>CPU % every minute</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">Threshold <input type="range" id="wt" min="40" max="95" value="75"><b class="mono" id="wtv"></b></div><div class="range">Datapoints M <input type="range" id="wm" min="1" max="5" value="2"><b class="mono" id="wmv"></b></div><div class="range">Out of N <input type="range" id="wn" min="1" max="6" value="3"><b class="mono" id="wnv"></b></div><button id="wrnd">New metric</button></div>
+    <svg id="wsvg" viewBox="0 0 640 190" style="width:100%;height:auto" role="img" aria-label="Metric and alarm state"></svg>
+    <div class="row"><span class="pill b">ALARM</span><span class="pill g">OK</span><span class="pill" id="wst"></span></div></div>
+  <div class="say">CloudWatch collects metrics, logs and events. An alarm has a metric, a threshold and "M out of N datapoints", and can notify SNS, trigger auto scaling or run an action. I alarm on symptoms users feel (latency, errors, queue age) and keep dashboards for causes. CloudTrail records who did what via API calls; Config tracks resource configuration changes.</div>
+</section>
+
+<!-- 12 -->
+<section class="ch" id="cards" data-t="Question bank">
+  <div class="eyebrow">Chapter 12</div><h2>Flip-card question bank</h2>
+  <p class="lead">Read the question out loud, answer from memory, then click to flip. Marks are saved in your browser. Filter by topic to drill weak spots.</p>
+  <div class="row"><div class="meter" aria-label="Progress" style="flex:1"><i id="kbar"></i></div><span class="pill" id="kcount">0 / 0 known</span><button id="kshuf">Shuffle</button><button id="kreset2">Reset</button></div>
+  <div class="chips" id="kchips"></div>
+  <div class="cards" id="kcards"></div>
+</section>
+
+<footer style="margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:14px">Independent study guide, not affiliated with or endorsed by Amazon Web Services. Labs are simplified models; limits, prices and behaviour change, so check the official AWS documentation.</footer>
+</main>
+</div>
+
+<script src="/atlas/atlas.js"></script>
+<script>
+const rng=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+
+/* ---------- Lab 1 AZ ---------- */
+(function(){
+ let down=new Set();const box=$('#gaz');
+ const spread=()=>$('#gspread').checked;
+ const azOf=i=>spread()?i%3:0;
+ function draw(){box.innerHTML='';let alive=0;
+  for(let z=0;z<3;z++){const d=document.createElement('div');d.className='az'+(down.has(z)?' down':'');let h=`<b>AZ-${'abc'[z]}${down.has(z)?' · DOWN':''}</b>`;
+   for(let i=0;i<6;i++)if(azOf(i)===z){const up=!down.has(z);if(up)alive++;h+=`<span class="chip ${up?'ok':'no'}">srv ${i+1}</span>`}
+   d.innerHTML=h;box.appendChild(d)}
+  const pct=Math.round(alive/6*100);$('#gbar').style.width=pct+'%';$('#gbar').parentNode.className='bar '+(pct===0?'bad':pct<60?'warn':'');
+  $('#gstat').textContent=pct===0?'OUTAGE: no healthy servers':`${alive}/6 servers healthy · ${pct}% capacity`;$('#gstat').className='pill '+(pct===0?'b':pct<100?'a':'g')}
+ ['a','b','c'].forEach((x,i)=>$('#gf'+x).onclick=()=>{down.add(i);draw()});
+ $('#grs').onclick=()=>{down.clear();draw()};$('#gspread').onchange=draw;draw()})();
+
+/* ---------- Lab 2 IAM ---------- */
+(function(){
+ const B='arn:aws:s3:::acme-data';
+ const POL=[
+  {n:'Allow s3:* on acme-data/*',e:'Allow',a:'s3:*',r:B+'/*',on:true},
+  {n:'Allow s3:GetObject on acme-data/public/*',e:'Allow',a:'s3:GetObject',r:B+'/public/*',on:false},
+  {n:'Deny s3:DeleteObject on acme-data/prod/*',e:'Deny',a:'s3:DeleteObject',r:B+'/prod/*',on:true},
+  {n:'Allow ec2:Describe* on *',e:'Allow',a:'ec2:Describe*',r:'*',on:false}];
+ const GD=[{n:'Permissions boundary: only s3:Get*, s3:List*',k:'pb',on:false},{n:'Org SCP: deny ec2:*',k:'scp',on:false}];
+ const REQ=[['s3:GetObject',B+'/public/logo.png'],['s3:PutObject',B+'/prod/report.csv'],['s3:DeleteObject',B+'/prod/report.csv'],['s3:DeleteObject',B+'/tmp/scratch.txt'],['s3:ListBucket',B],['ec2:DescribeInstances','*'],['ec2:RunInstances','*']];
+ const rx=p=>new RegExp('^'+p.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')+'$');
+ const m=(p,v)=>rx(p).test(v);
+ const pl=$('#ipol'),gl=$('#igd'),sel=$('#ireq');
+ POL.forEach(p=>{const l=document.createElement('label');l.className='tog';l.innerHTML=`<input type="checkbox" ${p.on?'checked':''}> <span class="pill ${p.e==='Allow'?'g':'b'}">${p.e}</span> ${p.n}`;l.firstChild.onchange=e=>p.on=e.target.checked;pl.appendChild(l)});
+ GD.forEach(g=>{const l=document.createElement('label');l.className='tog';l.innerHTML=`<input type="checkbox"> ${g.n}`;l.firstChild.onchange=e=>g.on=e.target.checked;gl.appendChild(l)});
+ REQ.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${r[0]} on ${r[1]}`;sel.appendChild(o)});
+ $('#igo').onclick=()=>{const [a,r]=REQ[sel.value];const steps=[];let v=null;
+  const hit=POL.filter(p=>p.on&&m(p.a,a)&&m(p.r,r));
+  const den=hit.find(p=>p.e==='Deny');
+  const scp=GD[1].on&&m('ec2:*',a);
+  steps.push(den?`✗ Explicit Deny matched: <code>${den.n}</code>`:scp?'✗ Organisation SCP denies <code>ec2:*</code>':'✓ No explicit deny');
+  if(den||scp)v=false;
+  if(v===null){if(GD[0].on){const ok=m('s3:Get*',a)||m('s3:List*',a);steps.push(ok?'✓ Inside the permissions boundary':'✗ Outside the permissions boundary (implicit deny)');if(!ok)v=false}else steps.push('· No boundary set')}
+  if(v===null){const al=hit.find(p=>p.e==='Allow');steps.push(al?`✓ Allow found: <code>${al.n}</code>`:'✗ No Allow matches this action and resource (implicit deny)');v=!!al}
+  $('#iout').innerHTML=steps.map(s=>`<div class="chk"><i>${s[0]}</i><span>${s.slice(2)}</span></div>`).join('')+`<div style="margin-top:8px;font:800 22px var(--display);color:${v?'var(--mint)':'var(--coral)'}">${v?'ALLOWED':'DENIED'}</div>`};
+})();
+
+/* ---------- Lab 3 VPC ---------- */
+(function(){
+ let sc=1;
+ function run(){const route=$('#vroute').value,pip=$('#vpip').checked,sg=$('#vsg').checked,nacl=$('#vnacl').checked,db=$('#vdb').checked;let c=[];
+  if(sc===1){c=[[route==='igw','Subnet route 0.0.0.0/0 → Internet Gateway (public subnet)'],[pip,'Instance has a public IPv4 / Elastic IP'],[sg,'Security group allows inbound 443'],[!nacl,'Network ACL allows inbound 443 (and the reply on ephemeral ports)']]}
+  else if(sc===2){c=[[route==='igw'||route==='nat','A default route exists (IGW or NAT)'],[route==='nat'?true:route==='igw'?pip:false,route==='nat'?'NAT gateway translates the private address':'Public IP so the IGW can translate the source address'],[true,'Security group outbound allows all (default)']]}
+  else c=[[true,'Local route covers the whole VPC CIDR, no gateway needed'],[db,'Database security group allows 5432 from the app security group'],[true,'NACLs on both subnets allow it (default NACL allows all)']];
+  const ok=c.every(x=>x[0]);
+  const hint=!ok?'<p style="font-size:13px;color:var(--mute);margin:8px 0 0">Fix the red line above, then press the scenario again.</p>':'';
+  $('#vout').innerHTML=c.map(x=>`<div class="chk"><i style="color:var(--${x[0]?'mint':'coral'})">${x[0]?'✓':'✗'}</i><span>${x[1]}</span></div>`).join('')+`<div style="margin-top:8px;font:800 22px var(--display);color:${ok?'var(--mint)':'var(--coral)'}">${ok?'Connected':'Timed out'}</div>`+hint}
+ ['vs1','vs2','vs3'].forEach((id,i)=>$('#'+id).onclick=()=>{sc=i+1;['vs1','vs2','vs3'].forEach((x,j)=>$('#'+x).classList.toggle('on',i===j));run()});
+ ['vroute','vpip','vsg','vnacl','vdb'].forEach(id=>$('#'+id).onchange=run);run()})();
+
+/* ---------- Lab 4 ASG ---------- */
+(function(){
+ let t,timer=null,n,boot,hist,dropped,cool,spike;const T=40;
+ const init=()=>{t=0;n=+$('#amin').value;boot=[];hist=[];dropped=0;cool=0;spike=0};init();
+ const traffic=i=>(spike>0?750:140);
+ function lab(){$('#aminv').textContent=$('#amin').value;$('#amaxv').textContent=$('#amax').value;$('#atgv').textContent=$('#atg').value+'%'}
+ function step(){
+  boot=boot.map(x=>x-1);const ready=boot.filter(x=>x<=0).length;n+=ready;boot=boot.filter(x=>x>0);
+  const tr=traffic();if(spike>0)spike--;const cap=n*100,served=Math.min(tr,cap),cpu=Math.min(100,tr/cap*100);dropped+=Math.max(0,tr-cap);
+  const tg=+$('#atg').value,mx=+$('#amax').value,mn=+$('#amin').value;if(cool>0)cool--;
+  const total=n+boot.length;
+  if(cpu>tg){const want=Math.min(mx,Math.ceil(total*cpu/tg));for(let k=total;k<want;k++)boot.push(3)}
+  else if(cool===0&&n>mn&&cpu<tg*0.6){n--;cool=4}
+  n=Math.max(n,mn);hist.push({tr,cap,served,cpu,n});if(hist.length>T)hist.shift();draw()}
+ function draw(){lab();const f=$('#afleet');f.innerHTML=Array.from({length:n},()=>'<span class="chip ok">EC2</span>').join('')+boot.map(()=>'<span class="chip hot">booting</span>').join('');
+  const last=hist[hist.length-1];$('#ast').textContent=last?`${n} in service · ${boot.length} booting · CPU ${Math.round(last.cpu)}%`:'ready';$('#adrop').textContent='dropped requests: '+Math.round(dropped);
+  const W=640,H=150,bw=W/T,mx=1500,y=v=>H-10-(v/mx)*(H-20);let h='';hist.forEach((p,i)=>{const x=i*bw;h+=`<rect x="${x+1}" y="${y(p.served)}" width="${bw-2}" height="${H-10-y(p.served)}" fill="#2b8a63"/><rect x="${x+1}" y="${y(p.tr)}" width="${bw-2}" height="${y(p.served)-y(p.tr)}" fill="#ff6b81"/>`});
+  h+=`<polyline fill="none" stroke="#ffc857" stroke-width="2.5" points="${hist.map((p,i)=>`${i*bw+bw/2},${y(p.cap)}`).join(' ')}"/><line x1="0" x2="${W}" y1="${H-10}" y2="${H-10}" stroke="#26335c"/>`;$('#asvg').innerHTML=h}
+ $('#ago').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('#ago').textContent='Start'}else{timer=setInterval(step,reduce?40:450);$('#ago').textContent='Pause'}};
+ $('#asp').onclick=()=>{spike=10};
+ $('#ars').onclick=()=>{clearInterval(timer);timer=null;$('#ago').textContent='Start';init();draw()};
+ ['amin','amax','atg'].forEach(id=>$('#'+id).oninput=lab);draw()})();
+
+/* ---------- Lab 5 S3 ---------- */
+(function(){
+ function draw(){const age=+$('#sage').value;$('#sagev').textContent=age+' days';
+  const R=[[$('#s1').checked,30,'Standard-IA','#6cb6ff','milliseconds (per-GB retrieval fee)'],[$('#s2').checked,90,'Glacier Flexible','#a78bfa','minutes to hours (restore request)'],[$('#s3c').checked,365,'Deep Archive','#5eead4','about 12 hours (restore request)'],[$('#s4').checked,730,'Deleted','#ff6b81','gone (unless versioning keeps a noncurrent version)']];
+  let cur={n:'Standard',c:'#ffc857',r:'milliseconds'};R.forEach(r=>{if(r[0]&&age>=r[1])cur={n:r[2],c:r[3],r:r[4]}});
+  const cuts=[0,...R.filter(r=>r[0]).map(r=>r[1]),800];const names=['Standard',...R.filter(r=>r[0]).map(r=>r[2])];const cols=['#ffc857',...R.filter(r=>r[0]).map(r=>r[3])];
+  $('#stl').innerHTML=names.map((nm,i)=>`<span style="flex:${cuts[i+1]-cuts[i]};background:${cols[i]}">${nm}</span>`).join('');
+  $('#sout').innerHTML=`At <b>${age} days</b> the object is in <b style="color:${cur.c}">${cur.n}</b>. First-byte time: <b>${cur.r}</b>.`+(R[0][0]&&age>=30&&age<60?'<br><small style="color:var(--mute)">Standard-IA has a 30-day minimum charge, so moving at day 30 is the earliest sensible point.</small>':'')}
+ ['sage','s1','s2','s3c','s4'].forEach(id=>$('#'+id).oninput=draw);draw()})();
+
+/* ---------- Lab 6 Lambda ---------- */
+(function(){
+ function draw(){const pk=+$('#lr').value,d=+$('#ld').value,lim=+$('#ll').value,pc=+$('#lp').value;
+  $('#lrv').textContent=pk;$('#ldv').textContent=d+' ms';$('#llv').textContent=lim;$('#lpv').textContent=pc;
+  const T=24,W=640,H=190,bw=W/T;let prev=0,cold=0,thr=0,tot=0;const pts=[];
+  for(let i=0;i<T;i++){const r=i<12?pk*(i+1)/12:pk;const need=Math.ceil(r*d/1000);const served=Math.min(need,lim);
+   const fresh=Math.max(0,served-Math.max(prev,pc));cold+=fresh;thr+=Math.max(0,need-lim);tot+=need;pts.push({need,served,fresh,th:Math.max(0,need-lim),pc:Math.min(pc,served)});prev=Math.max(prev,served)}
+  const mx=Math.max(...pts.map(p=>p.need),lim,10)*1.1,y=v=>H-12-(v/mx)*(H-24);let h='';
+  pts.forEach((p,i)=>{const x=i*bw+1,w=bw-2;const warm=p.served-p.fresh;h+=`<rect x="${x}" y="${y(warm)}" width="${w}" height="${H-12-y(warm)}" fill="#2b8a63"/><rect x="${x}" y="${y(p.served)}" width="${w}" height="${y(warm)-y(p.served)}" fill="#ffc857"/><rect x="${x}" y="${y(p.served+p.th)}" width="${w}" height="${y(p.served)-y(p.served+p.th)}" fill="#ff6b81"/>`});
+  h+=`<line x1="0" x2="${W}" y1="${y(lim)}" y2="${y(lim)}" stroke="#ff6b81" stroke-dasharray="5 4"/><text x="6" y="${y(lim)-5}" fill="#ffb3c0" font-size="11">limit ${lim}</text><line x1="0" x2="${W}" y1="${H-12}" y2="${H-12}" stroke="#26335c"/>`;
+  $('#lsvg').innerHTML=h;const peak=Math.ceil(pk*d/1000);
+  $('#lst').textContent=`peak concurrency needed: ${peak} · cold starts: ${cold} · throttled invocation-slots: ${thr}`}
+ ['lr','ld','ll','lp'].forEach(id=>$('#'+id).oninput=draw);draw()})();
+
+/* ---------- Lab 7 SQS ---------- */
+(function(){
+ const mk=(n,fail)=>({n,fail,q:[],inf:[],dlq:[],done:0});let Qs,timer,id;
+ const r=rng(7);
+ function reset(){clearInterval(timer);timer=null;id=0;Qs=[mk('orders-queue',()=>+$('#mf').value/100),mk('analytics-queue',()=>0)];draw()}
+ function tickQ(x){x.q.push(...x.inf.splice(0).map(m=>m));
+  for(let i=0;i<3&&x.q.length;i++){const m=x.q.shift();m.rc++;if(r()<x.fail())x.inf.push(m);else x.done++}
+  const mm=+$('#mm').value;x.inf=x.inf.filter(m=>{if(m.rc>=mm){x.dlq.push(m);return false}return true})}
+ function draw(){$('#mfv').textContent=$('#mf').value+'%';$('#mmv').textContent=$('#mm').value;
+  $('#mq').innerHTML=Qs.map(x=>`<div class="card"><h4>${x.n}</h4><div class="lane"><span>visible</span><div>${x.q.map(m=>`<span class="chip cy">#${m.i}${m.rc?` ×${m.rc}`:''}</span>`).join('')||'<small style="color:var(--mute)">empty</small>'}</div></div>
+   <div class="lane"><span>in flight</span><div>${x.inf.map(m=>`<span class="chip hot">#${m.i} ×${m.rc}</span>`).join('')||'<small style="color:var(--mute)">none</small>'}</div></div>
+   <div class="lane"><span>processed</span><b class="mono">${x.done}</b></div>
+   <div class="lane"><span>dead-letter</span><div>${x.dlq.map(m=>`<span class="chip no">#${m.i}</span>`).join('')||'<small style="color:var(--mute)">none</small>'}</div></div></div>`).join('')}
+ $('#mpub').onclick=()=>{for(let i=0;i<10;i++){const i2=++id;Qs.forEach(x=>x.q.push({i:i2,rc:0}))}draw();if(!timer)timer=setInterval(()=>{Qs.forEach(tickQ);draw();if(Qs.every(x=>!x.q.length&&!x.inf.length)){clearInterval(timer);timer=null}},reduce?30:600)};
+ $('#mrs').onclick=reset;['mf','mm'].forEach(i=>$('#'+i).oninput=draw);reset()})();
+
+/* ---------- Lab 8 Route 53 ---------- */
+(function(){
+ const P=[['Simple','One record: everyone gets us-east-1, health or not.'],['Weighted 70/30','70% to us-east-1, 30% to eu-west-1 (canary or migration). Unhealthy endpoints are dropped.'],['Latency','Each user goes to the lowest-latency healthy Region.'],['Failover','Primary us-east-1. Secondary eu-west-1 only when the primary fails its health check.'],['Geolocation','Users go to the Region for their country; if it is unhealthy there is no match and they fall to the default (eu-west-1).']];let cur=2;
+ P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.className=i===cur?'on':'';b.onclick=()=>{cur=i;[...$('#rbtns').children].forEach((c,j)=>c.classList.toggle('on',i===j));draw()};$('#rbtns').appendChild(b)});
+ function draw(){const hu=$('#rus').checked,he=$('#reu').checked;const H={us:hu,eu:he};const res={us:0,eu:0,fail:0};
+  for(let i=0;i<20;i++){const home=i<10?'us':'eu',other=home==='us'?'eu':'us';let d;
+   if(cur===0)d='us';
+   else if(cur===1){const w=i%10<7?'us':'eu';d=H[w]?w:H[other]?other:null;if(d===null)d=null}
+   else if(cur===2)d=H[home]?home:H[other]?other:null;
+   else if(cur===3)d=hu?'us':he?'eu':null;
+   else d=H[home]?home:he?'eu':null;
+   if(cur===0&&!H.us&&false)d=null;
+   if(d===null)res.fail++;else res[d]++}
+  if(cur===0&&!hu)res.fail=res.us,res.us=0;
+  $('#rparts').innerHTML=`<div class="part ${hu?'':'hot'}"><b>us-east-1 ${hu?'(healthy)':'(DOWN)'}</b><span class="big">${res.us}</span><br><small style="color:var(--mute)">users</small></div><div class="part ${he?'':'hot'}"><b>eu-west-1 ${he?'(healthy)':'(DOWN)'}</b><span class="big">${res.eu}</span><br><small style="color:var(--mute)">users</small></div><div class="part ${res.fail?'hot':''}"><b>no answer / dead endpoint</b><span class="big" style="color:${res.fail?'var(--coral)':'var(--mint)'}">${res.fail}</span><br><small style="color:var(--mute)">users</small></div>`;
+  $('#rout').textContent=P[cur][1]+(cur===0?' (Simple routing cannot use health checks to skip an endpoint.)':'')}
+ ['rus','reu'].forEach(i=>$('#'+i).onchange=draw);draw()})();
+
+/* ---------- Lab 9 CloudFront ---------- */
+(function(){
+ function draw(){const ttl=+$('#cttl').value,qs=$('#cqs').checked;$('#cttlv').textContent=ttl+' s';
+  const r=rng(11);const cache=new Map();let hit=0,org=0;const N=300;
+  for(let i=0;i<N;i++){const now=i*1;const u=r();const obj=Math.floor(Math.pow(u,2.2)*20);const key=qs?`${obj}?u=${Math.floor(r()*40)}`:`${obj}`;const e=cache.get(key);
+   if(e!==undefined&&now-e<ttl)hit++;else{org++;cache.set(key,now)}}
+  const p=Math.round(hit/N*100);$('#chit').textContent=p+'%';$('#corg').textContent=org;$('#cbar').style.width=p+'%';$('#cbar').parentNode.className='bar '+(p<40?'bad':p<75?'warn':'');
+  $('#cnote').textContent=qs?'Each different query string is a different cache key, so the same image is cached dozens of times and rarely hit. Forward only the parameters that change the response.':ttl===0?'TTL 0 means every request revalidates with the origin. The CDN does almost nothing.':ttl<60?'Short TTL: fresh content, but many origin trips.':'Long TTL: the origin sees a tiny fraction of traffic. Use file-name fingerprints (app.3f9a.js) so deploys do not need invalidations.'}
+ ['cttl','cqs'].forEach(i=>$('#'+i).oninput=draw);draw()})();
+
+/* ---------- Lab 10 RDS ---------- */
+(function(){
+ let rows,rep,pri,std,rest;let busy=false;
+ function reset(){rows=0;rep=0;pri='up';std=$('#dmz').checked?'sync':'none';rest=false;busy=false;draw();$('#dout').textContent='Write a row, then read it from the replica immediately.'}
+ function draw(){const mz=$('#dmz').checked,rr=$('#drr').checked;
+  const c=(n,t,s,bad)=>`<div class="part ${bad?'hot':''}"><b>${n}</b><span class="big">${t}</span><br><small style="color:var(--mute)">${s}</small></div>`;
+  $('#dparts').innerHTML=c('primary (AZ-a)',pri==='up'?rows+' rows':'DOWN',pri==='up'?'accepts writes':'unreachable',pri!=='up')+(mz?c('standby (AZ-b)',std==='promoted'?rows+' rows':std==='sync'?rows+' rows':'–',std==='promoted'?'NEW PRIMARY':'synchronous, no reads',false):c('standby','none','Multi-AZ is off',false))+(rr?c('read replica',rep+' rows',rep<rows?'asynchronous, lagging':'caught up',rep<rows):c('read replica','none','',false))}
+ $('#dmz').onchange=reset;$('#drr').onchange=reset;
+ $('#dw').onclick=()=>{if(pri!=='up'&&std!=='promoted'){$('#dout').innerHTML='<b style="color:var(--coral)">Write failed</b>: the writer endpoint has no healthy instance.';return}
+  rows++;draw();const mine=rows;if($('#drr').checked)setTimeout(()=>{rep=Math.max(rep,mine);draw()},reduce?40:1500);$('#dout').textContent=`Row ${rows} committed on primary${std==='sync'?' and the synchronous standby':''}. The replica is catching up.`};
+ $('#drd').onclick=()=>{if(!$('#drr').checked){$('#dout').textContent='No read replica. Reads go to the writer.';return}$('#dout').innerHTML=rep<rows?`Replica returned <b>${rep}</b> rows but the table has <b>${rows}</b>. <b style="color:var(--amber)">Stale read (replication lag).</b>`:`Replica returned <b>${rep}</b> rows. Up to date right now.`};
+ $('#dfail').onclick=()=>{if(busy||pri!=='up')return;pri='down';busy=true;draw();
+  if($('#dmz').checked){$('#dout').innerHTML='Primary failed. RDS promotes the standby and flips the DNS name of the endpoint…';setTimeout(()=>{std='promoted';pri='down';busy=false;draw();$('#dout').innerHTML='<b style="color:var(--mint)">Failover complete</b> (typically 60-120 s). The same endpoint now points at the former standby. No data lost, because it was synchronous.'},reduce?40:1800)}
+  else{$('#dout').innerHTML='<b style="color:var(--coral)">Outage.</b> With no standby you must restore from a snapshot or wait for AWS to replace the instance. Turn on Multi-AZ and try again.';busy=false}};
+ $('#drs').onclick=reset;reset()})();
+
+/* ---------- Lab 11 CloudWatch ---------- */
+(function(){
+ let seed=3,data=[];
+ function gen(){const r=rng(seed++);data=Array.from({length:40},(_,i)=>{let v=45+r()*20;if(r()<.12)v+=30;if(i>=24&&i<=31)v+=28;return Math.min(100,Math.round(v))})}
+ function draw(){const th=+$('#wt').value,N=+$('#wn').value;let M=+$('#wm').value;if(M>N){M=N;$('#wm').value=N}
+  $('#wtv').textContent=th+'%';$('#wmv').textContent=M;$('#wnv').textContent=N;
+  const W=640,H=190,bw=W/data.length,y=v=>H-12-(v/100)*(H-24);let h='',prev='OK',fires=0,first=null;
+  const st=data.map((v,i)=>{const win=data.slice(Math.max(0,i-N+1),i+1);const br=win.filter(x=>x>th).length;return win.length>=N&&br>=M?'ALARM':'OK'});
+  st.forEach((s,i)=>{if(s==='ALARM'&&prev==='OK'){fires++;if(first===null)first=i}prev=s;h+=`<rect x="${i*bw}" y="0" width="${bw}" height="${H-12}" fill="${s==='ALARM'?'#ff6b8133':'transparent'}"/>`});
+  h+=`<line x1="0" x2="${W}" y1="${y(th)}" y2="${y(th)}" stroke="#ffc857" stroke-dasharray="5 4"/><polyline fill="none" stroke="#7be0d2" stroke-width="2" points="${data.map((v,i)=>`${i*bw+bw/2},${y(v)}`).join(' ')}"/>`;
+  data.forEach((v,i)=>{h+=`<circle cx="${i*bw+bw/2}" cy="${y(v)}" r="3" fill="${v>th?'#ff6b81':'#7be0d2'}"/>`});
+  h+=`<line x1="0" x2="${W}" y1="${H-12}" y2="${H-12}" stroke="#26335c"/>`;$('#wsvg').innerHTML=h;
+  const real=24;const lag=first===null?null:first;
+  $('#wst').textContent=`${fires} separate alarm(s)`+(first===null?' · missed the real incident':` · first fired at minute ${first}`)+' · the real incident starts at minute 24';
+  $('#wst').className='pill '+(fires===1&&first>=24?'g':'a')}
+ ['wt','wm','wn'].forEach(i=>$('#'+i).oninput=draw);$('#wrnd').onclick=()=>{gen();draw()};gen();draw()})();
+
+/* ---------- Flashcards ---------- */
+const Q=[
+['Global','Region vs Availability Zone vs edge location?','A Region is a geographic area. An AZ is one or more isolated data centres inside it. Edge locations are CDN and DNS points of presence, not for running your servers.'],
+['Global','How do you make an app highly available?','Run in at least two AZs behind a load balancer, use Multi-AZ managed services, stateless servers, health checks and auto scaling. For regional failure add a second Region.'],
+['Global','RTO vs RPO and the DR strategies?','RTO: how long you can be down. RPO: how much data you can lose. Backup and restore, pilot light, warm standby, active-active: cost rises as both numbers shrink.'],
+['Global','What is the shared responsibility model?','AWS secures the infrastructure of the cloud. You secure what you run in it: IAM, OS patches on EC2, data, encryption and network rules. Responsibility shifts with the service (more yours on EC2, less on Lambda).'],
+['IAM','Users, groups, roles and policies?','Users are people or apps with credentials; groups bundle users; roles are assumed temporarily (by services, other accounts or federated users); policies are JSON permission documents attached to any of them.'],
+['IAM','Why prefer roles over access keys?','Roles give short-lived credentials via STS that rotate automatically and are never stored in code. Long-lived keys leak.'],
+['IAM','How is a request evaluated?','Explicit deny always wins. Then SCPs and permission boundaries must allow, then an identity-based or resource-based policy must allow. Otherwise implicit deny.'],
+['IAM','Identity-based vs resource-based policy?','Identity policies attach to a user or role. Resource policies attach to the resource (S3 bucket, SQS queue, KMS key) and name the principal, which enables cross-account access.'],
+['IAM','What is an SCP?','A Service Control Policy in AWS Organizations that sets the maximum permissions for accounts. It does not grant anything by itself.'],
+['IAM','What is least privilege?','Grant only the actions on only the resources needed, using conditions where possible. Start narrow, use Access Analyzer and last-used data to tighten.'],
+['Network','What makes a subnet public?','A route table entry sending 0.0.0.0/0 to an Internet Gateway (plus instances with public IPs). Without it the subnet is private.'],
+['Network','Security group vs NACL?','Security group: stateful, instance level, allow rules only. NACL: stateless, subnet level, ordered allow and deny rules, return traffic must be allowed explicitly.'],
+['Network','NAT gateway vs Internet Gateway?','The IGW gives public resources two-way internet access. A NAT gateway lets private instances start outbound connections without being reachable from the internet.'],
+['Network','What is a VPC endpoint?','A private connection from a VPC to AWS services. Gateway endpoints (S3, DynamoDB) are route-table entries and free; interface endpoints use PrivateLink ENIs.'],
+['Network','VPC peering vs Transit Gateway?','Peering is a one-to-one, non-transitive link. Transit Gateway is a hub that connects many VPCs and on-premises networks transitively.'],
+['Compute','EC2 purchase options?','On-Demand (flexible), Savings Plans and Reserved (commit for a discount), Spot (up to deep discounts, can be interrupted), Dedicated Hosts (licensing, compliance).'],
+['Compute','ALB vs NLB?','ALB: layer 7, HTTP routing by path or host, WebSockets, Lambda targets. NLB: layer 4, extreme throughput, static IPs, TLS passthrough.'],
+['Compute','How does Auto Scaling decide?','Target tracking (hold a metric like CPU at a target), step or simple scaling on alarms, and scheduled actions. Health checks replace unhealthy instances. Cooldown and warm-up prevent flapping.'],
+['Compute','EC2 vs Fargate vs Lambda?','EC2: full control, you manage servers. Fargate: containers without servers. Lambda: event-driven functions, scale to zero, 15-minute limit. Pick by control, runtime length and traffic shape.'],
+['Compute','What is an AMI and why bake one?','A machine image used to launch instances. Baking dependencies in makes boot fast and scaling predictable, versus installing at boot.'],
+['Storage','S3 consistency and durability?','Strong read-after-write consistency for objects. Designed for 11 nines of durability by storing across at least three AZs (except One Zone classes).'],
+['Storage','EBS vs EFS vs S3?','EBS: block volume for one instance (one AZ). EFS: shared NFS file system across AZs. S3: object storage over HTTP, unlimited scale.'],
+['Storage','How do you secure an S3 bucket?','Block Public Access, bucket policies with least privilege, encryption (SSE-S3 or KMS), versioning with MFA delete, access logs, and pre-signed URLs for temporary sharing.'],
+['Storage','What is a pre-signed URL?','A URL signed with your credentials that grants temporary access to one object or upload, without making it public.'],
+['Storage','S3 lifecycle vs Intelligent-Tiering?','Lifecycle moves objects on a fixed schedule you define. Intelligent-Tiering moves them automatically by observed access, for unknown patterns, for a small monitoring fee.'],
+['Serverless','What is a Lambda cold start?','The extra latency when Lambda creates and initialises a new execution environment. Mitigate with provisioned concurrency, SnapStart, smaller packages and avoiding unnecessary VPC init.'],
+['Serverless','How do you calculate Lambda concurrency?','Requests per second × average duration in seconds. 200 rps at 600 ms needs about 120. The default regional limit is 1,000 and can be raised.'],
+['Serverless','Lambda limits to remember?','15-minute max duration, up to 10 GB memory (CPU scales with it), 6 MB synchronous payload, 250 MB unzipped package (10 GB for container images), 512 MB-10 GB ephemeral storage.'],
+['Serverless','API Gateway vs ALB for Lambda?','API Gateway adds auth, throttling, usage plans, caching and request transformation. ALB is simpler and cheaper for plain HTTP routing to Lambda or containers.'],
+['Messaging','SQS vs SNS vs EventBridge?','SQS: queue, pull, buffering. SNS: pub/sub push fan-out. EventBridge: event bus with content-based routing, schemas and SaaS or AWS service events.'],
+['Messaging','Standard vs FIFO queue?','Standard: nearly unlimited throughput, at-least-once, best-effort ordering. FIFO: strict order per message group and exactly-once processing, lower throughput.'],
+['Messaging','What is a visibility timeout?','The time a received message is hidden from other consumers. If it is not deleted by then, it becomes visible again. Set it above your processing time.'],
+['Messaging','What is a dead-letter queue?','A queue that receives messages that failed processing more than maxReceiveCount times, so poison messages do not block the queue. Alarm on its depth.'],
+['Edge','Route 53 routing policies?','Simple, weighted, latency-based, failover, geolocation, geoproximity and multivalue answer. Health checks remove unhealthy endpoints from answers.'],
+['Edge','What is an alias record?','A Route 53 record pointing to an AWS resource (CloudFront, ALB, S3 website). Free queries, works at the zone apex, and follows IP changes.'],
+['Edge','How does CloudFront improve performance?','Caches content at edge locations, terminates TLS near the user, reuses connections to the origin and supports compression and HTTP/3.'],
+['Edge','How do you invalidate cached content?','Create an invalidation for paths (limited free, then paid) or, better, version file names so a new deploy has a new URL.'],
+['Data','RDS Multi-AZ vs read replica?','Multi-AZ: synchronous standby for automatic failover, no reads. Read replica: asynchronous copy to scale reads, can lag, can be promoted or cross-Region.'],
+['Data','Why Aurora?','A MySQL/PostgreSQL-compatible engine with distributed storage replicated six ways across three AZs, fast failover, up to 15 replicas and optional serverless scaling.'],
+['Data','When use DynamoDB over RDS?','Known access patterns, huge scale, single-digit-ms latency and serverless operations. Use RDS for joins, ad-hoc queries and relational integrity.'],
+['Ops','CloudWatch vs CloudTrail vs Config?','CloudWatch: metrics, logs, alarms. CloudTrail: who called which API. Config: resource configuration history and compliance rules.'],
+['Ops','What is infrastructure as code?','Defining infrastructure in version-controlled templates (CloudFormation, CDK, Terraform) so environments are repeatable, reviewable and drift can be detected.'],
+['Ops','Well-Architected pillars?','Operational excellence, security, reliability, performance efficiency, cost optimisation and sustainability.']
+];
+initCards(Q,'atlas-aws-known');
+</script>
+</body>
+</html>
