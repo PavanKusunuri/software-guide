@@ -57,3 +57,8 @@
 .pr-slot.hit { box-shadow: 0 0 0 2px var(--cyan); }
 
 @media (max-width: 720px) { .pr-lane { grid-template-columns: 1fr; } .pr-pkt-row { grid-template-columns: 70px 1fr 70px; } }
+
+.pr-link { display: inline-block; margin: 6px 0 14px; padding: 10px 16px; border-radius: 12px; font-weight: 700; text-decoration: none; color: #0a0c16; background: var(--green); }
+.pr-link:hover { filter: brightness(1.1); }
+.episode.dsa-link { text-decoration: none; border-style: dashed; }
+@media (max-width: 720px) { .episode.dsa-link { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; } }

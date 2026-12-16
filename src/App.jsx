@@ -27,6 +27,7 @@ const MENU = [
   { id: 'toolkit', icon: '🎯', name: 'LLD & Interview Toolkit', tag: '16 lessons · LLD, behavioral, estimation, plan' },
   { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe, Uber, YouTube & more' },
 ];
+const DSA_URL = 'https://algolab-mu.vercel.app';
 const CASES = [
   { id: 'netflix', icon: '🎬', name: 'Netflix', tag: 'Streaming at scale' },
   { id: 'whatsapp', icon: '💬', name: 'WhatsApp', tag: 'Messaging at scale' },
@@ -67,6 +68,10 @@ export default function App() {
               <span className="ep-text"><b>{e.name}</b><small>{e.tag}</small></span>
             </button>
           ))}
+          <a className="episode dsa-link" href={DSA_URL} target="_blank" rel="noopener noreferrer">
+            <span className="ep-icon">🧮</span>
+            <span className="ep-text"><b>DSA Practice ↗</b><small>AlgoLab · data structures &amp; algorithms</small></span>
+          </a>
         </nav>
         {group === 'cases' && (
           <nav className="subnav" aria-label="Case studies">

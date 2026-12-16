@@ -567,6 +567,7 @@ Sam` },
   },
   {
     id: 'study-plan', n: 16, cat: 'craft', icon: '📅', title: 'Your 8-week plan',
+    link: { href: 'https://algolab-mu.vercel.app', label: '🧮 Open DSA Practice (AlgoLab) for the daily coding track' },
     tagline: 'Combine this site with a DSA practice track and mock interviews.',
     problem: 'Knowing what to study is half the battle. A schedule turns a long list into steady progress.',
     idea: [

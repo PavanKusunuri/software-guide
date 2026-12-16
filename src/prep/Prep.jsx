@@ -54,6 +54,7 @@ function Lesson({ cfg, lesson, done, onPass, go }) {
       <section className="pbl-sec">
         <h3><span>💡</span> The idea</h3>
         <div className="pbl-prose">{lesson.idea.map((p, i) => <p key={i}>{rich(p)}</p>)}</div>
+        {lesson.link && <a className="pr-link" href={lesson.link.href} target="_blank" rel="noopener noreferrer">{lesson.link.label} ↗</a>}
         <div className="pbl-terms">{lesson.terms.map((t) => <div key={t.t}><b>{t.t}</b><p>{rich(t.d)}</p></div>)}</div>
       </section>
 
