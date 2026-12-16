@@ -231,18 +231,17 @@ export function NetworkDemo() {
     return r;
   }, [tls, reuse, quic]);
   const total = rows.reduce((s, x) => s + x.rtt, 0);
-  let acc = 0;
   return (
     <Demo
       stage={<>
         <div className="pr-pkt">
-          {rows.map((x) => { acc += x.rtt; return (
+          {rows.map((x) => (
             <div key={x.k} className="pr-pkt-row on">
               <b>{x.k}</b>
               <div><div className="arrow">{x.a} &nbsp;|&nbsp; {x.b}</div></div>
               <b>+{x.rtt * rtt} ms</b>
             </div>
-          ); })}
+          ))}
         </div>
         <div className="pb-stats">
           <Stat label="Round trips before first byte" value={total} />

@@ -30,10 +30,10 @@ export default function UberLab() {
   // chapters send scenarios to the simulator; the timestamp makes repeat clicks count
   const run = useCallback((id, target) => setCommand({ id, target, t: Date.now() }), []);
 
-  // The site menu above is sticky and wraps differently at each width: scroll targets must clear it.
+  // The site navbar above is sticky and wraps differently at each width: scroll targets must clear it.
   const root = useRef(null);
   useEffect(() => {
-    const menu = document.getElementById('episodes');
+    const menu = document.querySelector('.nb') || document.getElementById('episodes');
     if (!menu) return undefined;
     const watch = new ResizeObserver(() => root.current?.style.setProperty('--ub-menu', `${menu.offsetHeight}px`));
     watch.observe(menu);

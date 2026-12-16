@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
+import { getParam, replaceItem } from '../nav/routes.js';
 import '../playbook/playbook.css';
 import './prep.css';
 
@@ -89,19 +90,14 @@ function Lesson({ cfg, lesson, done, onPass, go }) {
 export default function Prep({ cfg }) {
   const KEY = `scalelab.${cfg.id}.done`;
   const [id, setId] = useState(() => {
-    try {
-      const t = new URLSearchParams(location.search).get('t');
-      return (cfg.lessons.find((l) => l.id === t || String(l.n) === t) || cfg.lessons[0]).id;
-    } catch { return cfg.lessons[0].id; }
+    const t = getParam('t');
+    return (cfg.lessons.find((l) => l.id === t || String(l.n) === t) || cfg.lessons[0]).id;
   });
   const [done, setDone] = useState(() => load(KEY));
 
   const go = useCallback((to) => {
     setId(to);
-    try {
-      const u = new URL(location.href); u.searchParams.set('ep', cfg.id); u.searchParams.set('t', String(cfg.lessons.find((l) => l.id === to).n));
-      history.replaceState(null, '', u);
-    } catch { /* ignore */ }
+    replaceItem(cfg.id, to);
     requestAnimationFrame(() => document.getElementById(`${cfg.id}-top`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, [cfg]);
 

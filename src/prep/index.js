@@ -6,14 +6,14 @@ import { DEMOS } from './demos.jsx';
 const withCat = (lessons) => lessons;
 
 export const FRONTEND_CFG = {
-  id: 'frontend',
+  id: 'fe-core',
   eyebrow: '🖥️ Frontend Core',
   title: `${FRONTEND.length} frontend topics every full-stack engineer is asked about`,
   intro: 'JavaScript internals, React rendering, the browser and CSS, accessibility and testing. Each topic has the “why interviewers ask”, a short explanation, code, a drill with model answers and a quick check.',
   cats: FE_CATS, lessons: withCat(FRONTEND), demos: DEMOS,
 };
 export const BACKEND_CFG = {
-  id: 'backend',
+  id: 'be-core',
   eyebrow: '🛠️ Backend, SQL & DevOps',
   title: `${BACKEND.length} backend and delivery fundamentals behind every system you design`,
   intro: 'HTTP and API design, SQL and transactions, choosing a database, Git, Docker, CI/CD, networking and concurrency — the fundamentals that interviews test before and after the system-design round.',
