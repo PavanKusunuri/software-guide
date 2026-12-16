@@ -16,7 +16,8 @@ const store = {};
 g.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; }, key: (i) => Object.keys(store)[i] ?? null, get length() { return Object.keys(store).length; } };
 for (const n of ['SVGElement','HTMLElement','Element','Node','Event']) g[n] ??= class {};
 g.window = g; g.document = { title: '', head: { querySelector: () => null, appendChild() {} }, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ setAttribute() {}, style: {} }), documentElement: { style: {} }, addEventListener() {}, removeEventListener() {}, activeElement: null };
-g.navigator ??= {}; 
+g.navigator ??= {};
+try { g.navigator.userAgent ??= 'node'; } catch { /* read-only on newer Node */ }
 g.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
 g.addEventListener = () => {}; g.removeEventListener = () => {}; g.requestAnimationFrame = () => 0; g.cancelAnimationFrame = () => {};
 g.ResizeObserver = class { observe() {} disconnect() {} }; g.IntersectionObserver = class { observe() {} disconnect() {} };
