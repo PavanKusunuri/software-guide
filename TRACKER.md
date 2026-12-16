@@ -101,7 +101,7 @@ Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Messag
 
 Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Stripe, Dropbox, Ticketmaster.
 
-Shipped interactive case labs: Incident Lab (`src/incidents`, 15 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
+Shipped interactive case labs: Incident Lab (`src/incidents`, 19 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
 
 ## Batch log
 - 41-50 · main · transactions, consistent hashing, Raft, SLOs, OWASP, stampede, migrations, feed fan-out, outbox, backpressure · build ok, demos smoke-tested

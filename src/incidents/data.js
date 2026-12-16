@@ -552,4 +552,156 @@ export const INCIDENTS = [
     lessons: ['Rehearse failover; an untested standby is a guess.', 'Ramp traffic into the standby and scale it.', 'Decide RPO/RTO beforehand.', 'Fail back deliberately, never automatically.'],
     concepts: ['Disaster recovery', 'RPO / RTO', 'Warm standby', 'Split-brain'],
   },
+  {
+    id: 'tatkal-10am', icon: '🚆', company: 'Ticket booking', year: 2026, cat: 'Capacity', level: 'Medium', ev: 'teaching',
+    title: 'The 10:00 AM booking rush',
+    blurb: 'Two million people press "Book" in the same minute for a few hundred seats. Seats are double-sold and the payment page times out.',
+    start: { impact: 0, label: 'Users affected' },
+    steps: [
+      {
+        at: '09:59', say: 'Booking opens in a minute. Last week the site fell over at 10:00:05. Traffic is expected to be 200 times normal within seconds. Where do you spend your effort first?',
+        signals: [['Expected spike', '200× in seconds', 'bad'], ['Auto scaling', 'takes ~5 min', 'warn'], ['Seats', 'about 250/s possible', 'plain']],
+        opts: [
+          { t: 'Put a waiting room in front: admit users at a rate the booking path can handle, with randomised order', q: 2, i: -25, m: 5, o: 'The bottleneck is seats, not page views. Admission control protects the core and feels fair.' },
+          { t: 'Rely on auto scaling to add servers when load arrives', q: 0, i: 20, m: 5, o: 'Scaling reacts in minutes; the spike lasts seconds. And the database is the real limit.' },
+          { t: 'Buy a much bigger database server', q: 1, i: -5, m: 30, o: 'Helps a little but does not fix a thundering herd on a few hot rows.' },
+        ],
+      },
+      {
+        at: '10:01', say: 'Support reports that two people hold tickets for the same seat. Both read "available" and both wrote a booking.',
+        signals: [['Duplicate bookings', 'rising', 'bad'], ['Seat check', 'read then write', 'bad'], ['Refund queue', 'growing', 'warn']],
+        opts: [
+          { t: 'Make the seat claim one atomic conditional update (only if still available) and a unique constraint on (train, seat)', q: 2, i: -25, m: 3, o: 'The database decides the winner. A losing request gets a clean "seat taken".' },
+          { t: 'Add a check in the application just before saving', q: 0, i: 10, m: 3, o: 'Still racy: the gap between check and write remains.' },
+          { t: 'Serialise every booking through one server process', q: 1, i: -5, m: 10, o: 'Correct but slow, and a single point of failure.' },
+        ],
+      },
+      {
+        at: '10:05', say: 'Held seats are not being released. Users who closed the payment page still block seats, so the train appears sold out while payments are pending.',
+        signals: [['Held seats', 'many stale', 'bad'], ['Payment success', 'low', 'warn'], ['Hold lifetime', 'unlimited', 'bad']],
+        opts: [
+          { t: 'Give each hold a short expiry (a few minutes) and release automatically, with idempotent payment confirmation', q: 2, i: -20, m: 3, o: 'Seats return to the pool without manual work, and a late payment cannot double-charge.' },
+          { t: 'Ask support to release seats by hand', q: 0, i: 10, m: 10, o: 'Cannot keep up with thousands of holds.' },
+          { t: 'Remove holds entirely and charge first', q: 1, i: 0, m: 8, o: 'Avoids ghost holds but you may charge people for seats someone else just took.' },
+        ],
+      },
+    ],
+    real: 'Teaching scenario modelled on high-demand booking windows. The patterns are standard: a virtual waiting room, atomic seat claims, short holds with expiry and idempotent payments.',
+    lessons: ['Admission control protects the scarce resource.', 'Never check-then-write; make the claim atomic.', 'Holds need expiry.', 'Payments must be idempotent.'],
+    concepts: ['Waiting room', 'Atomic conditional update', 'Seat holds with TTL', 'Idempotency'],
+  },
+  {
+    id: 'sale-meltdown', icon: '🛍️', company: 'Big sale day', year: 2026, cat: 'Capacity', level: 'Hard', ev: 'teaching',
+    title: 'Big sale day meltdown',
+    blurb: 'The biggest sale of the year opens at midnight. Checkout slows, then everything, including the home page, goes down.',
+    start: { impact: 0, label: 'Shoppers affected' },
+    steps: [
+      {
+        at: '00:00', say: 'Traffic is 30 times the normal peak. Checkout latency climbs, and the product browse pages, which share the same database connection pool, start timing out too.',
+        signals: [['Checkout p99', '12 s', 'bad'], ['Browse errors', 'rising', 'bad'], ['DB connections', 'exhausted', 'bad']],
+        opts: [
+          { t: 'Isolate checkout from browsing (separate pools and capacity) and shed non-essential features such as recommendations', q: 2, i: -25, m: 5, o: 'Bulkheads keep the money path alive and degrade the rest gracefully.' },
+          { t: 'Restart all application servers', q: 0, i: 15, m: 5, o: 'Connections reset, then pile up again. You also lose warm caches.' },
+          { t: 'Double the connection pool size', q: 0, i: 15, m: 8, o: 'The database is already the bottleneck; more connections make it slower.' },
+        ],
+      },
+      {
+        at: '00:08', say: 'The payment provider is slow and returning errors. Your checkout threads are waiting on it and retrying. Retries triple the load.',
+        signals: [['Payment latency', '15 s', 'bad'], ['Retries', 'tripling traffic', 'bad'], ['Threads', 'all blocked', 'bad']],
+        opts: [
+          { t: 'Use timeouts and a circuit breaker with backoff; queue orders and confirm asynchronously', q: 2, i: -25, m: 5, o: 'You stop hammering a struggling dependency and keep accepting orders.' },
+          { t: 'Retry immediately until it works', q: 0, i: 25, m: 3, o: 'A retry storm. You are now the cause of the outage.' },
+          { t: 'Disable payments for everyone', q: 1, i: -5, m: 10, o: 'Safe but you lose all sales; the breaker lets some through.' },
+        ],
+      },
+      {
+        at: '00:20', say: 'You are stable but the autoscaler is only now adding servers. The team asks what to do before the next sale event.',
+        signals: [['Autoscaler lag', '~10 min', 'warn'], ['Next event', 'in two weeks', 'plain'], ['Load test', 'never run at 30×', 'warn']],
+        opts: [
+          { t: 'Pre-scale for known events, load test at the target peak, warm caches and CDN, and rehearse a degrade plan', q: 2, i: -15, m: 3, o: 'Known traffic should not depend on reactive scaling.' },
+          { t: 'Hope the autoscaler is faster next time', q: 0, i: 10, m: 1, o: 'Reactive scaling can not follow a step change.' },
+          { t: 'Cap the number of shoppers permanently', q: 1, i: 0, m: 5, o: 'Safe but defeats the purpose; use a waiting room only at the extreme.' },
+        ],
+      },
+    ],
+    real: 'Teaching scenario inspired by retail sale events. Typical failures include shared connection pools, retry storms against payment providers and reactive scaling that arrives after the spike.',
+    lessons: ['Isolate critical paths with bulkheads.', 'Timeouts, breakers and backoff stop retry storms.', 'Pre-scale and load test for predictable events.', 'Degrade features, not checkout.'],
+    concepts: ['Bulkhead', 'Circuit breaker', 'Retry storm', 'Pre-scaling'],
+  },
+  {
+    id: 'live-score-stampede', icon: '🏏', company: 'Live scores', year: 2026, cat: 'Capacity', level: 'Medium', ev: 'teaching',
+    title: 'The final-over stampede',
+    blurb: 'Ten million fans refresh the live score every second during the last over. The score API and the database behind it fall over.',
+    start: { impact: 0, label: 'Fans affected' },
+    steps: [
+      {
+        at: '21:40', say: 'Every app polls the score endpoint every second, and each request queries the database. The database is at 100% CPU and the score is minutes late.',
+        signals: [['Requests', '10M/s', 'bad'], ['DB CPU', '100%', 'bad'], ['Score delay', 'minutes', 'bad']],
+        opts: [
+          { t: 'Make the score a small cacheable document with a short TTL (1 to 2 s) on the CDN, so millions of requests hit one cached copy', q: 2, i: -30, m: 5, o: 'Everyone sees the same data, so cache it at the edge. The database sees a handful of requests.' },
+          { t: 'Add more read replicas', q: 1, i: -5, m: 20, o: 'Helps, but the load is a million times redundant. Cache first.' },
+          { t: 'Ask fans to refresh less often', q: 0, i: 5, m: 1, o: 'You do not control clients.' },
+        ],
+      },
+      {
+        at: '21:46', say: 'After a wicket, millions of clients refetch at the same instant when the cached document changes and expires together.',
+        signals: [['Origin spikes', 'every few seconds', 'bad'], ['Cache expiry', 'synchronised', 'warn'], ['Clients', 'poll in lockstep', 'warn']],
+        opts: [
+          { t: 'Collapse concurrent misses at the CDN, add jitter to client poll times and serve stale while revalidating', q: 2, i: -20, m: 3, o: 'One request refills the cache and clients spread out.' },
+          { t: 'Turn the cache off to avoid stale data', q: 0, i: 25, m: 1, o: 'Back to ten million database queries.' },
+          { t: 'Increase the TTL to one minute', q: 1, i: -5, m: 1, o: 'Protects the origin but the score becomes unacceptably late.' },
+        ],
+      },
+      {
+        at: '21:52', say: 'Fans want instant updates for wickets and boundaries, not 2-second-old data. How do you deliver them cheaply?',
+        signals: [['Latency target', '< 1 s', 'warn'], ['Push connections', 'millions', 'warn'], ['Event rate', 'a few per minute', 'plain']],
+        opts: [
+          { t: 'Send small push or SSE hints for key events and let the client fetch the cacheable score; fan out in batches', q: 2, i: -15, m: 8, o: 'Events are rare and tiny. Push the hint, fetch the cached payload.' },
+          { t: 'Open a WebSocket per fan and push full scorecards on every ball', q: 1, i: -5, m: 25, o: 'Works but expensive and heavy for a mostly read-only feed.' },
+          { t: 'Poll every 100 ms', q: 0, i: 25, m: 5, o: 'Ten times the traffic for the same information.' },
+        ],
+      },
+    ],
+    real: 'Teaching scenario. Live-score services serve identical data to a huge audience, which makes CDN caching with short TTLs, request collapsing and lightweight push the standard tools.',
+    lessons: ['Identical read-heavy data belongs in a CDN cache.', 'Collapse misses and jitter polls to avoid synchronised spikes.', 'Push small hints, fetch cacheable payloads.', 'Stale for a second beats down for a minute.'],
+    concepts: ['CDN caching', 'Request collapsing', 'Jitter', 'Push vs poll'],
+  },
+  {
+    id: 'bus-seat-ghost-locks', icon: '🚌', company: 'Bus booking', year: 2026, cat: 'Data', level: 'Medium', ev: 'teaching',
+    title: 'Ghost locks on a bus seat map',
+    blurb: 'Seats show as taken for hours, yet nobody has paid. Meanwhile one seat on a multi-stop route sold twice for overlapping legs.',
+    start: { impact: 0, label: 'Bookings affected' },
+    steps: [
+      {
+        at: '18:00', say: 'Popular evening buses look full, but sales are low. Seat locks created at checkout are never freed when users abandon the page.',
+        signals: [['Locked seats', '60% stale', 'bad'], ['Lock TTL', 'none', 'bad'], ['Conversion', 'down', 'warn']],
+        opts: [
+          { t: 'Give locks a short TTL (for example 5 minutes), extend on payment start and release on failure or expiry', q: 2, i: -25, m: 3, o: 'Seats flow back to inventory automatically.' },
+          { t: 'Delete all locks nightly', q: 0, i: 5, m: 3, o: 'Far too late. Evening buses are already lost.' },
+          { t: 'Remove locking and let the first payment win', q: 1, i: -5, m: 8, o: 'Avoids ghosts but users pay and then lose the seat.' },
+        ],
+      },
+      {
+        at: '18:20', say: 'A bus runs A → B → C → D. Seat 12 was sold for A→C and again for B→D. Seats are tracked as a single boolean per seat.',
+        signals: [['Overlap conflicts', 'appearing', 'bad'], ['Seat model', 'one flag per seat', 'bad'], ['Complaints', 'rising', 'warn']],
+        opts: [
+          { t: 'Track occupancy per segment (for example a bitmask of legs) and claim all requested segments in one atomic update', q: 2, i: -25, m: 5, o: 'A seat is free only if every leg you need is free; the claim is all-or-nothing.' },
+          { t: 'Treat each trip leg as a separate bus', q: 0, i: 10, m: 5, o: 'The same seat could still be sold for overlapping legs.' },
+          { t: 'Block the seat for the entire route once sold', q: 1, i: -5, m: 1, o: 'No conflicts but you waste capacity on partial-trip tickets.' },
+        ],
+      },
+      {
+        at: '18:40', say: 'Bus operators have their own systems and also sell the same seats. Their confirmation arrives after you showed the seat as available.',
+        signals: [['Operator confirmations', 'delayed', 'warn'], ['Oversell', 'possible', 'bad'], ['Customer promise', 'confirmed seat', 'plain']],
+        opts: [
+          { t: 'Hold the seat with the operator first, confirm only on payment, and release on timeout; reconcile with the operator regularly', q: 2, i: -20, m: 8, o: 'Two-phase hold and confirm protects customers when inventory is shared.' },
+          { t: 'Sell first and apologise if the operator rejects', q: 0, i: 20, m: 1, o: 'Trust drops quickly.' },
+          { t: 'Stop selling operator seats online', q: 1, i: 0, m: 5, o: 'Safe but gives away revenue.' },
+        ],
+      },
+    ],
+    real: 'Teaching scenario. Bus aggregators share inventory with operators, so expiring locks, per-segment seat tracking and a hold then confirm protocol are the usual defences.',
+    lessons: ['Every lock needs an expiry.', 'Model overlapping legs per segment, not per seat.', 'Claim atomically and all-or-nothing.', 'Use hold then confirm with external inventory.'],
+    concepts: ['TTL locks', 'Segment bitmask', 'Atomic claim', 'Two-phase hold'],
+  },
 ];
