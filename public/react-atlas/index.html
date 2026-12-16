@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React interview atlas</title>
+<meta name="claude:search" content="An interactive visual study guide to React for interviews. It has live simulations of reconciliation, keys, hooks, closures, effects, memoization, re-render trees, context, reducers, concurrent rendering and React 19, plus code snippets and a flip-card question bank. Dark blueprint look, like a cheat sheet or learning playground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: sticky chapter rail on the left, long scroll of chapters on the right, each chapter = story + live lab. */
+:root{
+  --bg:#0b1020; --panel:#121a31; --panel2:#18223f; --line:#26335c;
+  --ink:#e8edff; --mute:#9aa8d0; --cyan:#61dafb; --amber:#ffc857; --coral:#ff6b81; --mint:#5eead4; --violet:#a78bfa;
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--body);
+  background-image:radial-gradient(circle at 1px 1px,#1b2748 1px,transparent 0);background-size:28px 28px}
+a{color:var(--cyan)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+p code,li code,td code,.card code{background:#1b2750;border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--cyan)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 16px 28px 24px;border-right:1px solid var(--line)}
+nav.rail .brand{font:800 22px/1.1 var(--display);letter-spacing:-.02em;margin-bottom:22px}
+nav.rail .brand span{color:var(--cyan)}
+nav.rail a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14px}
+nav.rail a b{font:500 11px var(--mono);color:#5d6fa5;min-width:20px}
+nav.rail a:hover{background:var(--panel);color:var(--ink)}
+nav.rail a.on{background:var(--panel2);color:var(--ink);box-shadow:inset 2px 0 var(--cyan)}
+main{padding:0 clamp(16px,4vw,48px) 80px;min-width:0}
+.hero{padding:56px 0 24px}
+.hero h1{font:800 clamp(40px,7vw,84px)/.95 var(--display);letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--cyan)}
+.hero p{max-width:62ch;color:var(--mute);font-size:18px}
+.atom{width:120px;height:120px;float:right;margin:0 0 0 24px}
+.atom .o{transform-origin:60px 60px;animation:spin 14s linear infinite}
+.atom .o2{animation-duration:20s;animation-direction:reverse}.atom .o3{animation-duration:26s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.stat b{font:700 24px var(--display);color:var(--amber);display:block;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+section.ch{padding:56px 0 8px;border-top:1px solid var(--line);margin-top:40px}
+.eyebrow{font:500 12px var(--mono);color:var(--cyan);letter-spacing:.08em;text-transform:uppercase}
+h2{font:800 clamp(28px,4vw,44px)/1.05 var(--display);letter-spacing:-.025em;margin:6px 0 14px;text-wrap:balance}
+h3{font:700 20px/1.2 var(--display);margin:30px 0 10px}
+.lead{font-size:18px;color:#c6d0f0;max-width:68ch}
+p,li{max-width:72ch}
+ul{padding-left:20px}li{margin:4px 0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:16px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h4{margin:0 0 6px;font:700 17px var(--display)}
+.card p{margin:0;font-size:15px;color:#c6d0f0}
+.say,.trap{border-radius:12px;padding:12px 16px;margin:16px 0;max-width:76ch;font-size:15px;border:1px solid}
+.say{background:#0f2a2c;border-color:#1f5a57}.say::before{content:"SAY IT LIKE THIS";display:block;font:700 11px var(--mono);letter-spacing:.1em;color:var(--mint);margin-bottom:4px}
+.trap{background:#2d1522;border-color:#6b2a40}.trap::before{content:"INTERVIEW TRAP";display:block;font:700 11px var(--mono);letter-spacing:.1em;color:var(--coral);margin-bottom:4px}
+pre{background:#080d1c;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;margin:14px 0;line-height:1.55;font:400 13.5px/1.6 var(--mono);max-width:100%}
+pre .k{color:#c4a5ff}pre .s{color:#8be9a8}pre .c{color:#6b7bb0;font-style:italic}pre .f{color:var(--cyan)}pre .n{color:var(--amber)}
+.lab{background:linear-gradient(180deg,var(--panel),#0f1730);border:1px solid var(--line);border-radius:18px;padding:18px;margin:22px 0;box-shadow:0 20px 50px -30px #000}
+.lab>.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lab>.cap b{font:700 12px var(--mono);letter-spacing:.1em;color:var(--amber);text-transform:uppercase}
+.lab>.cap span{font-size:13px;color:var(--mute)}
+button,select{font:500 14px var(--body);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 13px;cursor:pointer}
+button:hover{border-color:var(--cyan)}button.pri{background:var(--cyan);color:#06222c;border-color:var(--cyan);font-weight:600}
+button.on{border-color:var(--amber);color:var(--amber)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tog{display:flex;gap:8px;align-items:center;font-size:14px;color:#c6d0f0;cursor:pointer}
+input[type=text]{background:#080d1c;border:1px solid var(--line);color:var(--ink);padding:6px 9px;border-radius:7px;font:14px var(--mono);width:100%;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.log{background:#080d1c;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.7 var(--mono);height:230px;overflow:auto}
+.log div{padding:1px 8px;border-left:3px solid transparent;margin:1px 0}
+.log .r{border-color:var(--violet);color:#cdbfff}.log .e{border-color:var(--mint);color:#aef5e8}.log .c{border-color:var(--coral);color:#ffb3c0}.log .i{border-color:var(--amber);color:#ffe3a1}
+.pill{display:inline-block;font:500 12px var(--mono);padding:2px 9px;border-radius:99px;border:1px solid var(--line);background:#0b1430;color:var(--mute)}
+.pill.g{color:var(--mint);border-color:#1f5a57}.pill.b{color:var(--coral);border-color:#6b2a40}.pill.a{color:var(--amber);border-color:#6b5420}
+/* tree */
+svg text{font-family:var(--mono)}
+.tn rect{fill:#152046;stroke:var(--line);stroke-width:1.5;transition:fill .25s,stroke .25s}
+.tn text{fill:var(--ink);font-size:12px;text-anchor:middle;pointer-events:none}
+.tn{cursor:pointer}
+.tn.hit rect{fill:#4a2a10;stroke:var(--amber);stroke-width:2.5}
+.tn.src rect{fill:#0e4a52;stroke:var(--cyan);stroke-width:3}
+.tn.skip rect{fill:#10281f;stroke:#2b8a63}
+.tn .ring{fill:none;stroke:var(--violet);stroke-dasharray:3 3;stroke-width:1.5}
+.edge{stroke:var(--line);stroke-width:1.5;fill:none}
+/* keys */
+.klist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.kitem{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;background:#0b1430;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:13px var(--mono)}
+.kitem.new{animation:pop .6s}
+@keyframes pop{from{background:#17434a;transform:scale(1.03)}}
+.kitem small{color:var(--mute)}
+/* pipeline */
+.pipe{display:flex;gap:6px;flex-wrap:wrap}
+.pstep{flex:1 1 130px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;position:relative;text-align:left}
+.pstep b{display:block;font:700 15px var(--display)}.pstep small{color:var(--mute);font-size:12px}
+.pstep.on{border-color:var(--cyan);background:#0f3340}
+.pstep.sync{border-top:3px solid var(--violet)}.pstep.dom{border-top:3px solid var(--amber)}.pstep.async{border-top:3px solid var(--mint)}
+.pdesc{margin-top:12px;background:#080d1c;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;min-height:70px}
+/* hooks slots */
+.slots{display:grid;gap:6px}
+.slot{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;font:13px var(--mono);align-items:center}
+.slot span{padding:7px 9px;border-radius:7px;background:#0b1430;border:1px solid var(--line)}
+.slot span.bad{background:#3a1424;border-color:var(--coral);color:#ffc2cc}.slot span.ok{border-color:#1f5a57;color:#aef5e8}
+/* flux */
+.flux{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.fbox{flex:1 1 130px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;transition:.25s;font-size:13px}
+.fbox b{display:block;font:700 14px var(--display);margin-bottom:4px}
+.fbox.on{border-color:var(--cyan);background:#0e3a46;transform:translateY(-4px);box-shadow:0 10px 24px -12px var(--cyan)}
+.farrow{align-self:center;color:var(--mute)}
+/* timeline */
+.tl text{fill:var(--mute);font-size:11px}
+.playhead{animation:ph 6s linear infinite}
+@keyframes ph{from{transform:translateX(0)}to{transform:translateX(560px)}}
+/* flashcards */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.fc{perspective:900px;min-height:210px;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit}
+.fc .in{position:relative;width:100%;height:100%;min-height:210px;transition:transform .55s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:16px;border:1px solid var(--line);overflow:auto}
+.fc .f{background:var(--panel)}.fc .f small{font:500 11px var(--mono);color:var(--cyan);letter-spacing:.08em;text-transform:uppercase}
+.fc .f p{font:700 18px/1.3 var(--display);margin:8px 0 0}
+.fc .b{background:#10303a;transform:rotateY(180deg);font-size:14px;line-height:1.55}
+.fc.known .f{border-color:var(--mint)}
+.meter{height:8px;background:#0b1430;border-radius:9px;overflow:hidden;border:1px solid var(--line);max-width:420px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--mint));width:0;transition:width .4s}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12px var(--mono);color:var(--amber);letter-spacing:.06em;text-transform:uppercase}
+.scroll{overflow-x:auto}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  nav.rail{position:sticky;top:0;z-index:5;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);background:#0b1020ee;backdrop-filter:blur(8px)}
+  nav.rail .brand{display:none}nav.rail a{white-space:nowrap;flex:0 0 auto}nav.rail a b{display:none}
+  .atom{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Chapters">
+  <div class="brand">React<span>.</span><br>atlas</div>
+</nav>
+<main>
+
+<header class="hero">
+  <svg class="atom" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#61dafb" stroke-width="3"><ellipse class="o" cx="60" cy="60" rx="52" ry="20"/><ellipse class="o o2" cx="60" cy="60" rx="52" ry="20" transform="rotate(60 60 60)"/><ellipse class="o o3" cx="60" cy="60" rx="52" ry="20" transform="rotate(120 60 60)"/></g><circle cx="60" cy="60" r="8" fill="#61dafb"/></svg>
+  <div class="eyebrow">Interview prep · React 18 and 19</div>
+  <h1>Understand React so well you can <em>explain it in your sleep.</em></h1>
+  <p>Thirteen chapters, ten live labs. Poke the simulations until the behaviour is obvious, then read the one-line answer interviewers want to hear. Finish with the flip-card question bank.</p>
+  <div class="stats"><div class="stat"><b>13</b><span>chapters</span></div><div class="stat"><b>10</b><span>interactive labs</span></div><div class="stat"><b>41</b><span>flip cards</span></div><div class="stat"><b>25+</b><span>"say it like this" answers</span></div></div>
+</header>
+
+<!-- 01 -->
+<section class="ch" id="mental" data-t="Mental model">
+  <div class="eyebrow">Chapter 01</div><h2>The one idea: UI is a function of state</h2>
+  <p class="lead">React is a declarative library. You describe what the screen should look like for a given state. React works out how to get the real DOM there. Everything else in this guide is a consequence of that sentence.</p>
+  <div class="grid">
+    <div class="card"><h4>JSX</h4><p>Syntax sugar. <code>&lt;Btn a="1"/&gt;</code> compiles to <code>jsx(Btn, {a:"1"})</code>, which returns a plain object called a <b>React element</b>. It is a description, not a DOM node.</p></div>
+    <div class="card"><h4>Component</h4><p>A function that takes <code>props</code> and returns elements. It must be <b>pure</b> during render: same props and state in, same output out. No side effects while rendering.</p></div>
+    <div class="card"><h4>One-way data flow</h4><p>Data goes down through props. Events go up through callbacks. That makes bugs traceable: state has exactly one owner.</p></div>
+    <div class="card"><h4>Declarative vs imperative</h4><p>Imperative: "find #box, set text, add class". Declarative: "when <code>open</code> is true, show the box". You never touch the DOM yourself (refs aside).</p></div>
+  </div>
+<pre data-code>// UI = f(state)
+function Counter() {
+  const [n, setN] = useState(0);          // state: owned here
+  return (
+    &lt;button onClick={() =&gt; setN(n + 1)}&gt;  {/* event goes up */}
+      Clicked {n} times                    {/* data flows down */}
+    &lt;/button&gt;
+  );
+}</pre>
+  <div class="lab">
+    <div class="cap"><b>Lab 1 · The render pipeline</b><span>Click each stage</span></div>
+    <div class="pipe" id="pipe"></div>
+    <div class="pdesc" id="pdesc"></div>
+  </div>
+  <div class="say">React works in two phases. The <b>render phase</b> calls your components and builds a new element tree, with no DOM work, and it may be paused or thrown away. The <b>commit phase</b> applies the minimal DOM changes in one synchronous pass, then runs layout effects, then the browser paints, then passive effects run.</div>
+</section>
+
+<!-- 02 -->
+<section class="ch" id="vdom" data-t="Virtual DOM & keys">
+  <div class="eyebrow">Chapter 02</div><h2>Virtual DOM, reconciliation and keys</h2>
+  <p class="lead">When state changes React builds a new element tree and compares it with the previous one. That comparison is called <b>reconciliation</b>. A general tree diff is O(n³), so React uses two heuristics that make it O(n).</p>
+  <div class="grid">
+    <div class="card"><h4>Rule 1 · Type decides</h4><p>If the element type at a position changes (<code>&lt;div&gt;</code> to <code>&lt;span&gt;</code>, or <code>A</code> to <code>B</code>), React destroys the old subtree, including its state, and builds a new one.</p></div>
+    <div class="card"><h4>Rule 2 · Keys give identity</h4><p>Among siblings, a <code>key</code> says "this is the same item as before". Without stable keys React matches by position and mixes up state.</p></div>
+    <div class="card"><h4>Fiber</h4><p>The internal data structure: one fiber node per component instance, linked as a tree. It makes rendering interruptible, which enables concurrent features.</p></div>
+  </div>
+  <div class="lab">
+    <div class="cap"><b>Lab 2 · Why index keys break</b><span>Type something in the inputs, then press "Add to top"</span></div>
+    <div class="row" style="margin-bottom:10px"><button class="pri" id="kadd">Add to top</button><button id="kreset">Reset</button></div>
+    <div class="two">
+      <div><span class="pill b">key = index</span><div class="klist" id="kidx"></div><p style="font-size:13px;color:var(--mute)">Position 0 is reused, so your typed text stays at the top while the label moves down. Wrong item, wrong text.</p></div>
+      <div><span class="pill g">key = item.id</span><div class="klist" id="kid"></div><p style="font-size:13px;color:var(--mute)">Each DOM node follows its item. A new node is created only for the new item.</p></div>
+    </div>
+  </div>
+  <div class="lab">
+    <div class="cap"><b>Lab 3 · Type change resets state</b><span>Same position, different element type</span></div>
+    <div class="row" style="margin-bottom:10px"><button id="t1" class="on">&lt;input&gt;</button><button id="t2">&lt;textarea&gt;</button><button id="t3">key change</button><span class="pill" id="tnote">Type in the box, then switch.</span></div>
+    <div id="tbox" style="min-height:70px"></div>
+  </div>
+  <div class="trap">"Is the virtual DOM faster than the real DOM?" Not inherently. Direct DOM updates by hand can be faster. The value is a declarative model with batched, minimal updates by default, so you are fast enough without hand-tuning.</div>
+  <div class="say">Keys must be <b>stable, unique among siblings and not derived from the array index</b> when the list can reorder, insert or delete. Changing a component's <code>key</code> is also the official way to deliberately reset its state.</div>
+</section>
+
+<!-- 03 -->
+<section class="ch" id="props" data-t="Props & composition">
+  <div class="eyebrow">Chapter 03</div><h2>Props, children, composition</h2>
+  <div class="grid">
+    <div class="card"><h4>Props are read-only</h4><p>A component never mutates its own props. Copy into state if you need to change a value, or better, lift the owner up.</p></div>
+    <div class="card"><h4>children</h4><p>Anything between the tags arrives as <code>props.children</code>. This is composition: pass components as data instead of inheriting.</p></div>
+    <div class="card"><h4>Lifting state up</h4><p>When two siblings need the same data, move it to their closest common parent and pass it down with callbacks.</p></div>
+    <div class="card"><h4>Controlled vs uncontrolled</h4><p>Controlled: React state is the single source of truth (<code>value</code> + <code>onChange</code>). Uncontrolled: the DOM holds it, read with a ref or <code>FormData</code>.</p></div>
+  </div>
+<pre data-code>// Composition beats inheritance and also avoids re-renders:
+function Layout({ sidebar, children }) {
+  return &lt;div className="page"&gt;&lt;aside&gt;{sidebar}&lt;/aside&gt;&lt;main&gt;{children}&lt;/main&gt;&lt;/div&gt;;
+}
+
+// Controlled input
+const [q, setQ] = useState("");
+&lt;input value={q} onChange={e =&gt; setQ(e.target.value)} /&gt;
+
+// Uncontrolled input
+const ref = useRef(null);
+&lt;input defaultValue="hi" ref={ref} /&gt;  // read ref.current.value on submit</pre>
+  <div class="say">Elements passed as <code>children</code> are created by the <i>parent's</i> render. If a state-owning wrapper re-renders, the <code>children</code> it received are the same objects, so React skips them. That is the cheapest optimization: move state down or pass content as children.</div>
+</section>
+
+<!-- 04 -->
+<section class="ch" id="state" data-t="State & closures">
+  <div class="eyebrow">Chapter 04</div><h2>State is a snapshot, closures capture it</h2>
+  <p class="lead">Each render is a frozen frame. Inside that frame <code>count</code> never changes, even after you call <code>setCount</code>. The new value shows up in the <i>next</i> frame.</p>
+  <div class="lab">
+    <div class="cap"><b>Lab 4 · Stale closure explorer</b><span>Click "alert in 3s", then press +1 quickly</span></div>
+    <div class="row" style="margin-bottom:10px">
+      <button class="pri" id="cinc">+1</button><button id="calert">Read count in 3s (closure)</button><button id="cref">Read count in 3s (ref)</button><button id="creset">Reset</button>
+    </div>
+    <div class="two"><div><div class="eyebrow" style="margin-bottom:6px">Render snapshots</div><div id="csnaps" class="row"></div></div>
+    <div><div class="eyebrow" style="margin-bottom:6px">What the callbacks saw</div><div class="log" id="clog" style="height:150px"></div></div></div>
+  </div>
+<pre data-code>setCount(count + 1);
+setCount(count + 1);
+setCount(count + 1);   // count was 0 in this frame, so result is 1, not 3
+
+setCount(c =&gt; c + 1);
+setCount(c =&gt; c + 1);
+setCount(c =&gt; c + 1);   // updater queue: result is 3</pre>
+  <div class="grid">
+    <div class="card"><h4>Batching</h4><p>React 18 batches updates everywhere (events, timeouts, promises) into one re-render. Use <code>flushSync</code> only if you must read the DOM right away.</p></div>
+    <div class="card"><h4>Bail-out</h4><p>If the new state is <code>Object.is</code>-equal to the old, React skips the render. That is why mutating an array then <code>setState(sameArray)</code> does nothing.</p></div>
+    <div class="card"><h4>Lazy initial state</h4><p><code>useState(() =&gt; expensive())</code> runs the function only on mount. <code>useState(expensive())</code> calls it on every render.</p></div>
+    <div class="card"><h4>Immutable updates</h4><p><code>{...obj, a: 1}</code>, <code>arr.map</code>, <code>arr.filter</code>, <code>[...arr, x]</code>. Never <code>push</code>, <code>splice</code> or assign into state.</p></div>
+  </div>
+  <div class="trap">"I called setState and logged the state on the next line, why is it old?" Because the variable belongs to the current render. State does not change in place. Use the updater form or compute the next value in a local variable.</div>
+</section>
+
+<!-- 05 -->
+<section class="ch" id="effects" data-t="useEffect">
+  <div class="eyebrow">Chapter 05</div><h2>useEffect: synchronise with the outside world</h2>
+  <p class="lead">An effect is not a lifecycle hook. It is "after rendering, make the outside world match these values". The dependency array says which values the effect reads. The cleanup undoes the previous run.</p>
+  <div class="lab">
+    <div class="cap"><b>Lab 5 · Effect timeline simulator</b><span>Pick a dependency array and trigger events</span></div>
+    <div class="row" style="margin-bottom:10px">
+      <label class="row" style="gap:6px">deps <select id="edeps" aria-label="Dependency array"><option value="none">no array (every render)</option><option value="empty">[] (mount only)</option><option value="id" selected>[id]</option></select></label>
+      <label class="tog"><input type="checkbox" id="estrict"> Strict Mode (dev)</label>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <button class="pri" id="emount">Mount</button><button id="eid">Change id</button><button id="eother">Change other state</button><button id="eun">Unmount</button><button id="eclr">Clear</button>
+      <span class="pill" id="estate">unmounted</span>
+    </div>
+    <div class="log" id="elog"><div class="i">Press Mount to begin.</div></div>
+    <p style="font-size:13px;color:var(--mute)"><span class="pill" style="color:#cdbfff">render</span> <span class="pill b">cleanup</span> <span class="pill g">effect</span> Cleanup always runs with the <b>old</b> values before the next effect, and once on unmount.</p>
+  </div>
+<pre data-code>useEffect(() =&gt; {
+  const ctrl = new AbortController();
+  fetch(`/api/user/${id}`, { signal: ctrl.signal })
+    .then(r =&gt; r.json()).then(setUser)
+    .catch(e =&gt; { if (e.name !== "AbortError") setError(e); });
+  return () =&gt; ctrl.abort();      // cleanup kills the stale request: no race condition
+}, [id]);                          // re-sync whenever id changes</pre>
+  <table class="scroll"><thead><tr><th>Hook</th><th>Runs</th><th>Use for</th></tr></thead><tbody>
+    <tr><td><code>useEffect</code></td><td>After paint (async)</td><td>Fetching, subscriptions, timers, logging</td></tr>
+    <tr><td><code>useLayoutEffect</code></td><td>After DOM mutation, before paint (sync)</td><td>Measuring layout, preventing flicker</td></tr>
+    <tr><td><code>useInsertionEffect</code></td><td>Before layout effects</td><td>CSS-in-JS libraries injecting style tags</td></tr>
+  </tbody></table>
+  <div class="trap">You might not need an effect. Deriving data from props or state (filtering a list, computing a total) belongs in render. Responding to a click belongs in the handler. Effects are for syncing with external systems.</div>
+  <div class="say">Strict Mode in development mounts, unmounts and re-mounts every component once to prove your cleanup works. If something breaks, the effect was missing its cleanup. It is not a React bug and it does not happen in production.</div>
+</section>
+
+<!-- 06 -->
+<section class="ch" id="memo" data-t="Refs & memoization">
+  <div class="eyebrow">Chapter 06</div><h2>useRef, useMemo, useCallback, React.memo</h2>
+  <div class="grid">
+    <div class="card"><h4>useRef</h4><p>A mutable box <code>{current}</code> that survives renders. Changing it does <b>not</b> re-render. Use for DOM nodes, timers, previous values, "latest value" escape hatch.</p></div>
+    <div class="card"><h4>useMemo</h4><p>Caches a <b>value</b> between renders until deps change. Use for costly calculations or to keep an object reference stable.</p></div>
+    <div class="card"><h4>useCallback</h4><p>Caches a <b>function</b> identity. It is <code>useMemo(() =&gt; fn, deps)</code>. Only useful when something compares that function: <code>memo</code> children or effect deps.</p></div>
+    <div class="card"><h4>React.memo</h4><p>Wraps a component so it skips re-render when props are shallow-equal. Objects and functions created inline are new every render, so they defeat it.</p></div>
+  </div>
+  <div class="lab">
+    <div class="cap"><b>Lab 6 · Why useCallback exists</b><span>Re-render the parent and watch the child</span></div>
+    <div class="row" style="margin-bottom:10px">
+      <label class="tog"><input type="checkbox" id="mmemo"> Child wrapped in <code>React.memo</code></label>
+      <label class="tog"><input type="checkbox" id="mcb"> Handler wrapped in <code>useCallback</code></label>
+    </div>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="mgo">Parent re-render (count + 1)</button><button id="mreset">Reset</button></div>
+    <div class="two">
+      <div class="card"><div class="eyebrow">Parent</div><p style="margin:6px 0">count = <b id="mc" class="mono">0</b> · renders = <b id="mpr" class="mono">1</b></p><p style="margin:0">handler identity: <span class="pill a" id="mfn">fn#1</span></p></div>
+      <div class="card" id="mchild"><div class="eyebrow">Child</div><p style="margin:6px 0">renders = <b id="mcr" class="mono">1</b></p><p style="margin:0" id="mwhy">Waiting.</p></div>
+    </div>
+  </div>
+<pre data-code>const Child = memo(function Child({ onSave }) { /* ... */ });
+
+function Parent() {
+  const [count, setCount] = useState(0);
+  const onSave = useCallback(() =&gt; save(count), [count]);   // stable until count changes
+  const config = useMemo(() =&gt; ({ dense: true }), []);       // stable object reference
+  return &lt;Child onSave={onSave} config={config} /&gt;;
+}</pre>
+  <div class="say">Memoization is a tool for a measured problem, not a default. Each <code>useMemo</code> has a cost: dependency comparison and memory. First fix structure (move state down, pass children). Then profile. Then memoize. React 19's compiler can do much of this automatically.</div>
+  <div class="trap">"Does <code>useMemo</code> guarantee the value is cached?" No. It is a performance hint. React may discard the cache, so your code must stay correct without it.</div>
+</section>
+
+<!-- 07 -->
+<section class="ch" id="rerender" data-t="Re-render map">
+  <div class="eyebrow">Chapter 07</div><h2>The re-render map</h2>
+  <p class="lead">A component re-renders when its <b>state changes</b>, when its <b>parent re-renders</b>, or when a <b>context it reads changes</b>. Props changing is not a trigger by itself: it is a consequence of the parent rendering.</p>
+  <div class="lab">
+    <div class="cap"><b>Lab 7 · Tree explorer</b><span>Click any node to call setState there</span></div>
+    <div class="row" style="margin-bottom:10px">
+      <label class="tog"><input type="checkbox" id="tmemo"> Wrap leaves in <code>React.memo</code> (badge M)</label>
+      <button id="tctx">Update ThemeContext value</button>
+      <button id="tclr">Clear</button>
+      <span class="pill" id="tcount">renders: 0</span>
+    </div>
+    <div class="scroll"><svg id="tree" viewBox="0 0 760 330" style="width:100%;min-width:620px;height:auto" role="img" aria-label="Component tree"></svg></div>
+    <p style="font-size:13px;color:var(--mute);margin:6px 0 0"><span class="pill" style="color:var(--cyan)">cyan</span> state owner · <span class="pill a">amber</span> re-rendered · <span class="pill g">green</span> skipped by memo · dashed violet ring = reads ThemeContext</p>
+  </div>
+  <div class="say">Re-rendering is cheap and usually harmless. It only matters when a component is expensive, or when the render has side effects. A re-render does not mean the DOM is touched: React diffs first, so unchanged output causes zero DOM writes.</div>
+</section>
+
+<!-- 08 -->
+<section class="ch" id="hooks" data-t="Rules of hooks">
+  <div class="eyebrow">Chapter 08</div><h2>Rules of hooks and custom hooks</h2>
+  <p class="lead">React does not know your hooks by name. It keeps a list per component and matches them by <b>call order</b>. That is the whole reason for the rules: call hooks at the top level, never in conditions, loops or nested functions, and only from components or other hooks.</p>
+  <div class="lab">
+    <div class="cap"><b>Lab 8 · Hook slots</b><span>Toggle a conditional hook between renders</span></div>
+    <div class="row" style="margin-bottom:10px"><label class="tog"><input type="checkbox" id="hcond" checked> <code>loggedIn</code> is true, so the conditional hook runs</label></div>
+    <pre data-code style="margin:0 0 10px">function Profile({ loggedIn }) {
+  const [name, setName] = useState("Ada");
+  if (loggedIn) {
+    const [age, setAge] = useState(36);   // conditional hook
+  }
+  useEffect(() =&gt; { document.title = name; });
+}</pre>
+    <div class="slots" id="hslots"></div>
+    <p id="hmsg" style="font-size:14px"></p>
+  </div>
+  <h3>Custom hooks share logic, not state</h3>
+  <p>Every component that calls a custom hook gets its own isolated state. A custom hook is just a function that calls other hooks and starts with <code>use</code>.</p>
+<pre data-code>function useDebounce(value, ms = 300) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    const t = setTimeout(() =&gt; setDebounced(value), ms);
+    return () =&gt; clearTimeout(t);
+  }, [value, ms]);
+  return debounced;
+}
+
+function usePrevious(value) {
+  const ref = useRef();
+  useEffect(() =&gt; { ref.current = value; });   // runs after render, so read returns the old one
+  return ref.current;
+}
+
+function useLocalStorage(key, initial) {
+  const [v, setV] = useState(() =&gt; JSON.parse(localStorage.getItem(key) ?? JSON.stringify(initial)));
+  useEffect(() =&gt; localStorage.setItem(key, JSON.stringify(v)), [key, v]);
+  return [v, setV];
+}</pre>
+  <div class="grid">
+    <div class="card"><h4>useSyncExternalStore</h4><p>The correct way to subscribe to an external store (Redux, Zustand, <code>window</code> size) without tearing under concurrent rendering.</p></div>
+    <div class="card"><h4>useId</h4><p>Stable unique ids that match between server and client. Use it for <code>htmlFor</code> and aria links.</p></div>
+    <div class="card"><h4>useImperativeHandle</h4><p>Expose a limited API through a ref (<code>focus()</code>, <code>reset()</code>) instead of the whole DOM node.</p></div>
+    <div class="card"><h4>useDebugValue</h4><p>Labels a custom hook in React DevTools. Rarely asked.</p></div>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="ch" id="context" data-t="Context & reducers">
+  <div class="eyebrow">Chapter 09</div><h2>Context, useReducer and state architecture</h2>
+  <div class="grid">
+    <div class="card"><h4>Context</h4><p>Teleports a value to any depth, skipping prop drilling. Every consumer re-renders when the value reference changes, even if it only uses a slice.</p></div>
+    <div class="card"><h4>useReducer</h4><p>State plus a pure <code>(state, action) =&gt; state</code> function. Pick it when updates are many, related, or the next state depends on the previous in complex ways.</p></div>
+    <div class="card"><h4>External stores</h4><p>Redux Toolkit, Zustand, Jotai for app-wide client state. TanStack Query or SWR for <b>server state</b> (caching, retries, dedupe).</p></div>
+  </div>
+  <div class="lab">
+    <div class="cap"><b>Lab 9 · Unidirectional data flow</b><span>Dispatch an action and watch it travel</span></div>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="fadd">dispatch({ type: "added", n: 1 })</button><button id="fdbl">dispatch({ type: "doubled" })</button><button id="frst">dispatch({ type: "reset" })</button></div>
+    <div class="flux" id="flux"></div>
+    <div class="two" style="margin-top:12px">
+      <div class="log" id="fout" style="height:90px"></div>
+      <div class="card"><div class="eyebrow">state</div><div style="font:700 44px var(--display);color:var(--cyan)" id="fval">0</div></div>
+    </div>
+  </div>
+<pre data-code>function reducer(state, action) {
+  switch (action.type) {
+    case "added":   return { ...state, count: state.count + action.n };
+    case "doubled": return { ...state, count: state.count * 2 };
+    case "reset":   return { count: 0 };
+    default: throw new Error("Unknown " + action.type);
+  }
+}
+const [state, dispatch] = useReducer(reducer, { count: 0 });</pre>
+  <h3>Choose state by where it lives</h3>
+  <div class="scroll"><table><thead><tr><th>Kind of state</th><th>Tool</th></tr></thead><tbody>
+    <tr><td>Local UI (open, hover, input)</td><td><code>useState</code> next to where it is used</td></tr>
+    <tr><td>Complex local logic</td><td><code>useReducer</code></td></tr>
+    <tr><td>Rarely changing global (theme, auth, locale)</td><td>Context. Split contexts and memoize the value</td></tr>
+    <tr><td>Fast changing global client state</td><td>Zustand, Redux Toolkit, Jotai (selectors avoid wide re-renders)</td></tr>
+    <tr><td>Server data</td><td>TanStack Query, SWR, or Server Components</td></tr>
+    <tr><td>Shareable UI state</td><td>URL: search params, route</td></tr>
+  </tbody></table></div>
+  <div class="trap">"Context is not a state manager." It is a transport. It does not select slices, so putting a fast-changing object in one context re-renders every consumer. Memoize <code>value</code> and split read-only and updater contexts.</div>
+</section>
+
+<!-- 10 -->
+<section class="ch" id="modern" data-t="Concurrent & React 19">
+  <div class="eyebrow">Chapter 10</div><h2>Concurrent rendering, Suspense, Server Components, React 19</h2>
+  <p class="lead">React 18 made rendering <b>interruptible</b>. Urgent updates (typing, clicking) can jump ahead of slow, non-urgent ones (filtering a huge list). You opt in by marking work as a transition.</p>
+  <div class="lab">
+    <div class="cap"><b>Lab 10 · Blocking vs interruptible rendering</b><span>Playhead sweeps over 600 ms of the main thread</span></div>
+    <div class="scroll">
+    <svg class="tl" viewBox="0 0 700 250" style="width:100%;min-width:620px;height:auto" role="img" aria-label="Timeline comparing blocking render and transition render">
+      <text x="10" y="20">Without startTransition: one long render blocks typing</text>
+      <rect x="40" y="30" width="20" height="24" rx="3" fill="#5eead4"/><text x="38" y="68">key</text>
+      <rect x="60" y="30" width="400" height="24" rx="3" fill="#ff6b81"/><text x="170" y="47" fill="#2b0710" style="fill:#2b0710;font-weight:700">slow list render (400 ms)</text>
+      <rect x="470" y="30" width="20" height="24" rx="3" fill="#5eead4" opacity=".45"/><text x="470" y="68">key waits</text>
+      <text x="10" y="110">With startTransition: urgent work jumps in, slow work yields</text>
+      <rect x="40" y="120" width="20" height="24" rx="3" fill="#5eead4"/>
+      <rect x="60" y="120" width="90" height="24" rx="3" fill="#ffc857"/>
+      <rect x="150" y="120" width="20" height="24" rx="3" fill="#5eead4"/>
+      <rect x="170" y="120" width="90" height="24" rx="3" fill="#ffc857"/>
+      <rect x="260" y="120" width="20" height="24" rx="3" fill="#5eead4"/>
+      <rect x="280" y="120" width="130" height="24" rx="3" fill="#ffc857"/>
+      <text x="40" y="160">key</text><text x="150" y="160">key</text><text x="260" y="160">key</text><text x="420" y="138" style="fill:#ffc857">list commits when finished</text>
+      <circle cx="40" cy="195" r="6" fill="#5eead4"/><text x="52" y="199">urgent: input, click</text>
+      <circle cx="210" cy="195" r="6" fill="#ffc857"/><text x="222" y="199">transition: interruptible</text>
+      <circle cx="400" cy="195" r="6" fill="#ff6b81"/><text x="412" y="199">blocking render</text>
+      <g class="playhead" style="transform-box:fill-box"><rect x="40" y="26" width="2" height="130" fill="#61dafb"/></g>
+      <line x1="40" y1="220" x2="600" y2="220" stroke="#26335c"/><text x="40" y="240">0 ms</text><text x="560" y="240">600 ms</text>
+    </svg></div>
+  </div>
+<pre data-code>const [query, setQuery] = useState("");
+const [isPending, startTransition] = useTransition();
+const [list, setList] = useState(items);
+
+function onChange(e) {
+  setQuery(e.target.value);                                   // urgent: input stays snappy
+  startTransition(() =&gt; setList(filter(items, e.target.value)));  // can be interrupted
+}
+// Or defer a value you do not own:
+const deferredQuery = useDeferredValue(query);</pre>
+  <div class="grid">
+    <div class="card"><h4>Suspense</h4><p>Declare a fallback for a subtree that is not ready (lazy code, data via <code>use</code> or a framework). Also streams server HTML in pieces.</p></div>
+    <div class="card"><h4>Error boundary</h4><p>A class with <code>getDerivedStateFromError</code>. Catches render errors in its children. Not event handlers, async code, or SSR.</p></div>
+    <div class="card"><h4>Portals</h4><p><code>createPortal(node, el)</code> renders children into another DOM node (modals, tooltips) while keeping React tree and event bubbling.</p></div>
+    <div class="card"><h4>Hydration</h4><p>React attaches handlers to server HTML. Markup must match the first client render, or you get a mismatch. Avoid <code>Date.now()</code> or <code>window</code> in the first render.</p></div>
+  </div>
+  <h3>Server Components vs SSR</h3>
+  <div class="scroll"><table><thead><tr><th></th><th>SSR</th><th>Server Components (RSC)</th></tr></thead><tbody>
+    <tr><td>Runs where</td><td>Server once for HTML, then <b>again on the client</b></td><td>Only on the server. Never shipped as JS</td></tr>
+    <tr><td>Bundle size</td><td>Same as client app</td><td>Smaller: server-only libraries cost 0 bytes</td></tr>
+    <tr><td>Data access</td><td>Through API calls</td><td>Direct: DB or file system with <code>async/await</code></td></tr>
+    <tr><td>Interactivity</td><td>Yes after hydration</td><td>None. Add <code>"use client"</code> for interactive islands</td></tr>
+  </tbody></table></div>
+  <h3>What React 19 added</h3>
+  <div class="grid">
+    <div class="card"><h4>Actions</h4><p>Pass an async function to <code>&lt;form action&gt;</code>. React tracks pending state and errors for you.</p></div>
+    <div class="card"><h4>useActionState</h4><p>State returned by an action plus a pending flag. Replaces hand-rolled submit handlers.</p></div>
+    <div class="card"><h4>useOptimistic</h4><p>Show the expected result immediately, auto-revert if the action fails.</p></div>
+    <div class="card"><h4>use()</h4><p>Read a promise or context during render, even inside conditions. Suspends until resolved.</p></div>
+    <div class="card"><h4>ref as a prop</h4><p>Function components receive <code>ref</code> directly. <code>forwardRef</code> is no longer needed.</p></div>
+    <div class="card"><h4>React Compiler</h4><p>Build-time tool that auto-memoizes. It relies on you following the rules of React (pure render).</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="ch" id="perf" data-t="Performance">
+  <div class="eyebrow">Chapter 11</div><h2>Performance playbook, in the order you should try it</h2>
+  <div class="grid">
+    <div class="card"><h4>1 · Measure</h4><p>React DevTools Profiler ("why did this render"), browser Performance tab, Lighthouse. Never optimise blind.</p></div>
+    <div class="card"><h4>2 · Fix structure</h4><p>Move state down to the smallest component that needs it. Pass heavy trees as <code>children</code>. Split contexts.</p></div>
+    <div class="card"><h4>3 · Virtualize long lists</h4><p>Render only visible rows with react-window or TanStack Virtual. 10,000 rows become about 20 DOM nodes.</p></div>
+    <div class="card"><h4>4 · Code split</h4><p><code>React.lazy(() =&gt; import("./Chart"))</code> inside <code>&lt;Suspense&gt;</code>. Split by route first.</p></div>
+    <div class="card"><h4>5 · Memoize deliberately</h4><p><code>memo</code>, <code>useMemo</code>, <code>useCallback</code> where profiling shows a slow subtree re-rendering needlessly.</p></div>
+    <div class="card"><h4>6 · Defer urgent vs slow</h4><p><code>useTransition</code>, <code>useDeferredValue</code>, debounce network calls.</p></div>
+    <div class="card"><h4>7 · Stable keys</h4><p>Unique ids, never random on each render (that remounts everything).</p></div>
+    <div class="card"><h4>8 · Ship less</h4><p>Tree-shake, lighter libraries, images lazy-loaded, Server Components for static parts.</p></div>
+  </div>
+<pre data-code>const Chart = lazy(() =&gt; import("./Chart"));
+&lt;Suspense fallback={&lt;Skeleton /&gt;}&gt;&lt;Chart data={data} /&gt;&lt;/Suspense&gt;</pre>
+</section>
+
+<!-- 12 -->
+<section class="ch" id="patterns" data-t="Patterns">
+  <div class="eyebrow">Chapter 12</div><h2>Patterns interviewers like to ask about</h2>
+  <div class="scroll"><table><thead><tr><th>Pattern</th><th>Idea</th><th>Today</th></tr></thead><tbody>
+    <tr><td>Custom hook</td><td>Extract stateful logic</td><td>Default choice</td></tr>
+    <tr><td>Higher-order component</td><td>Function that takes a component and returns an enhanced one</td><td>Still seen in legacy code and libraries (<code>connect</code>, <code>withRouter</code>)</td></tr>
+    <tr><td>Render props</td><td>Pass a function child to share logic</td><td>Mostly replaced by hooks</td></tr>
+    <tr><td>Compound components</td><td>Parent and children share implicit state via context (<code>&lt;Tabs&gt;&lt;Tabs.Tab/&gt;</code>)</td><td>Great for flexible design-system APIs</td></tr>
+    <tr><td>Container / presentational</td><td>Split data from view</td><td>Now done with hooks</td></tr>
+    <tr><td>Controlled props / state reducer</td><td>Let parents override a component's internals</td><td>Library-quality components</td></tr>
+  </tbody></table></div>
+<pre data-code>const TabsCtx = createContext(null);
+function Tabs({ children, defaultValue }) {
+  const [value, setValue] = useState(defaultValue);
+  const ctx = useMemo(() =&gt; ({ value, setValue }), [value]);
+  return &lt;TabsCtx.Provider value={ctx}&gt;{children}&lt;/TabsCtx.Provider&gt;;
+}
+Tabs.Tab = function Tab({ id, children }) {
+  const { value, setValue } = useContext(TabsCtx);
+  return &lt;button aria-selected={value === id} onClick={() =&gt; setValue(id)}&gt;{children}&lt;/button&gt;;
+};</pre>
+  <h3>Class lifecycle to hooks</h3>
+  <div class="scroll"><table><thead><tr><th>Class</th><th>Hooks</th></tr></thead><tbody>
+    <tr><td><code>componentDidMount</code></td><td><code>useEffect(fn, [])</code></td></tr>
+    <tr><td><code>componentDidUpdate</code></td><td><code>useEffect(fn, [dep])</code></td></tr>
+    <tr><td><code>componentWillUnmount</code></td><td>Cleanup function returned from an effect</td></tr>
+    <tr><td><code>shouldComponentUpdate</code></td><td><code>React.memo</code></td></tr>
+    <tr><td><code>getDerivedStateFromError</code></td><td>No hook equivalent. Still a class (or <code>react-error-boundary</code>)</td></tr>
+  </tbody></table></div>
+  <h3>Synthetic events</h3>
+  <p>React wraps native events in a cross-browser <code>SyntheticEvent</code> and, since React 17, attaches one listener at the root container (event delegation). <code>e.stopPropagation()</code> acts on the React tree. Event pooling was removed in 17, so reading <code>e</code> asynchronously is safe.</p>
+</section>
+
+<!-- 13 -->
+<section class="ch" id="cards" data-t="Question bank">
+  <div class="eyebrow">Chapter 13</div><h2>Flip-card question bank</h2>
+  <p class="lead">Read the question out loud, answer from memory, then click to flip. Mark what you know. Filter by topic to drill weak spots.</p>
+  <div class="row"><div class="meter" aria-label="Progress" style="flex:1"><i id="kbar"></i></div><span class="pill" id="kcount">0 / 0 known</span><button id="kshuf">Shuffle</button><button id="kreset2">Reset</button></div>
+  <div class="chips" id="kchips"></div>
+  <div class="cards" id="kcards"></div>
+</section>
+
+<footer style="margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:14px">Practise by explaining each chapter aloud in under 60 seconds. If you can do that without looking, you are interview ready.</footer>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- syntax highlight (code is stored HTML-escaped in the page) ---------- */
+document.querySelectorAll('pre[data-code]').forEach(p=>{
+  const raw=p.textContent;
+  const re=/(\/\/[^\n]*|\{\/\*[\s\S]*?\*\/\})|(`[^`]*`|"[^"\n]*")|\b(const|let|function|return|if|else|switch|case|default|throw|new|import|export|async|await|from)\b|\b(use[A-Z]\w*|memo|lazy|createContext|createPortal)\b|\b(\d+)\b/g;
+  p.innerHTML=esc(raw).replace(/&lt;|&gt;|&amp;/g,m=>m).replace(re,(m,c,s,k,f,n)=>
+    c?`<span class="c">${c}</span>`:s?`<span class="s">${s}</span>`:k?`<span class="k">${k}</span>`:f?`<span class="f">${f}</span>`:`<span class="n">${n}</span>`);
+});
+
+/* ---------- nav ---------- */
+const rail=$('#rail');const secs=[...document.querySelectorAll('section.ch')];
+secs.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;a.innerHTML=`<b>${String(i+1).padStart(2,'0')}</b>${s.dataset.t}`;a.dataset.id=s.id;rail.appendChild(a)});
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){rail.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.id===e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>io.observe(s));
+
+/* ---------- Lab 1 pipeline ---------- */
+const PIPE=[
+ ['Trigger','setState, new props, context change','sync','A <b>trigger</b> schedules work: <code>setState</code>, a parent re-render, a context value change, or the initial <code>root.render()</code>. React batches triggers that happen together.'],
+ ['Render','call components','sync','React <b>calls your component functions</b> and builds a new element tree. This must be pure. In concurrent mode it can be paused, resumed, or discarded. Strict Mode calls it twice to expose impurities.'],
+ ['Reconcile','diff old vs new','sync','React walks the fiber tree and compares by <b>type and key</b>, marking what to insert, update or delete. Nothing has touched the DOM yet.'],
+ ['Commit','mutate the DOM','dom','The commit is <b>synchronous and cannot be interrupted</b>. React applies the collected DOM changes, attaches refs, then runs <code>useLayoutEffect</code> callbacks.'],
+ ['Paint','browser draws','dom','The browser calculates layout and paints pixels. This is the moment the user sees the update.'],
+ ['Effects','useEffect runs','async','Passive effects run <b>after paint</b>: first all cleanups from the previous render, then all new effects. If an effect sets state, the cycle starts again.']
+];
+(function(){const p=$('#pipe'),d=$('#pdesc');
+ PIPE.forEach((x,i)=>{const b=document.createElement('button');b.className='pstep '+x[2];b.innerHTML=`<b>${i+1}. ${x[0]}</b><small>${x[1]}</small>`;b.onclick=()=>sel(i);p.appendChild(b)});
+ function sel(i){[...p.children].forEach((c,j)=>c.classList.toggle('on',i===j));d.innerHTML=PIPE[i][3]}
+ sel(1)})();
+
+/* ---------- Lab 2 keys ---------- */
+(function(){
+ let uid=3;const base=()=>[{id:1,l:'Apple'},{id:2,l:'Banana'},{id:3,l:'Cherry'}];
+ let items=base();let idxNodes=[],idMap=new Map();
+ const A=$('#kidx'),B=$('#kid');
+ function mk(label,isNew){const d=document.createElement('div');d.className='kitem'+(isNew?' new':'');d.innerHTML=`<small></small><input type="text" aria-label="note" placeholder="type…">`;d.firstChild.textContent=label;return d}
+ function init(){items=base();uid=3;A.innerHTML='';B.innerHTML='';idxNodes=[];idMap=new Map();
+  items.forEach(it=>{const n=mk(it.l);A.appendChild(n);idxNodes.push(n);const m=mk(it.l);B.appendChild(m);idMap.set(it.id,m)})}
+ $('#kadd').onclick=()=>{
+  const it={id:++uid,l:'New #'+uid};items=[it,...items];
+  // index keys: reuse nodes by position, append one node at the end; labels shift
+  const extra=mk(items[items.length-1].l,true);A.appendChild(extra);idxNodes.push(extra);
+  idxNodes.forEach((n,i)=>{n.firstChild.textContent=items[i].l});
+  // id keys: create one new node and put it first
+  const nn=mk(it.l,true);B.insertBefore(nn,B.firstChild);idMap.set(it.id,nn)};
+ $('#kreset').onclick=init;init()})();
+
+/* ---------- Lab 3 type change ---------- */
+(function(){
+ const box=$('#tbox'),note=$('#tnote');let mode=1,k=0;
+ function draw(){box.innerHTML='';const e=document.createElement(mode===2?'textarea':'input');
+  e.style.cssText='background:#080d1c;border:1px solid var(--line);color:var(--ink);padding:8px;border-radius:8px;font:14px var(--mono);width:100%;max-width:420px';e.placeholder='type here…';e.setAttribute('aria-label','demo field');box.appendChild(e)}
+ function set(m,msg,btn){const old=box.firstChild;const val=old?old.value:'';
+  const same=(m===mode)&&btn!=='t3';mode=m;
+  if(same){return}
+  draw();note.textContent=msg;[...document.querySelectorAll('#t1,#t2,#t3')].forEach(b=>b.classList.toggle('on',b.id===btn))}
+ $('#t1').onclick=()=>{ if(mode===1){note.textContent='Same type, same position: state kept.';return} set(1,'Type changed: old node destroyed, text gone.','t1')};
+ $('#t2').onclick=()=>{ if(mode===2){note.textContent='Same type, same position: state kept.';return} set(2,'Type changed: old node destroyed, text gone.','t2')};
+ $('#t3').onclick=()=>{k++;draw();note.textContent='key='+k+': new key means a fresh instance, text gone.';[...document.querySelectorAll('#t1,#t2,#t3')].forEach(b=>b.classList.toggle('on',b.id==='t3'))};
+ draw()})();
+
+/* ---------- Lab 4 closures ---------- */
+(function(){
+ let count=0,render=1,snaps=[];const S=$('#csnaps'),L=$('#clog');let latest=0;
+ function log(t,c){const d=document.createElement('div');d.className=c;d.textContent=t;L.appendChild(d);L.scrollTop=1e9}
+ function paint(){S.innerHTML='';snaps.forEach(s=>{const c=document.createElement('div');c.className='card';c.style.padding='8px 12px';c.innerHTML=`<div class="eyebrow">render #${s.r}</div><div style="font:700 26px var(--display);color:${s.cur?'var(--cyan)':'var(--mute)'}">count = ${s.n}</div>`;S.appendChild(c)})}
+ function reset(){count=0;render=1;latest=0;snaps=[{r:1,n:0,cur:true}];L.innerHTML='';paint()}
+ $('#cinc').onclick=()=>{count++;render++;latest=count;snaps.forEach(s=>s.cur=false);snaps.push({r:render,n:count,cur:true});if(snaps.length>8)snaps.shift();paint()};
+ $('#calert').onclick=()=>{const seen=count,at=render;log(`click in render #${at}…`,'i');setTimeout(()=>log(`closure read count = ${seen} (stale if you clicked +1)`,seen===count?'e':'c'),3000)};
+ $('#cref').onclick=()=>{log('click, will read ref…','i');setTimeout(()=>log(`ref.current read count = ${latest} (always latest)`,'e'),3000)};
+ $('#creset').onclick=reset;reset()})();
+
+/* ---------- Lab 5 effects ---------- */
+(function(){
+ const L=$('#elog'),st=$('#estate');let mounted=false,id=1,other=0,prevDeps=null,renders=0,cleanup=null;
+ const log=(t,c)=>{const d=document.createElement('div');d.className=c;d.textContent=t;L.appendChild(d);L.scrollTop=1e9};
+ const mode=()=>$('#edeps').value;
+ function runEffect(){const my=id;log(`effect   subscribe(id=${my})`,'e');cleanup=()=>log(`cleanup  unsubscribe(id=${my})`,'c')}
+ function doRender(first){renders++;log(`render #${renders}  id=${id} other=${other}`,'r');
+  const m=mode();const deps=m==='id'?[id]:m==='empty'?[]:null;
+  const run=first||m==='none'||(deps&&prevDeps&&deps.some((v,i)=>v!==prevDeps[i]));
+  if(run){if(cleanup&&!first)cleanup();runEffect()}else log('(effect skipped: deps unchanged)','i');
+  prevDeps=deps;st.textContent=`mounted · id=${id} · other=${other}`}
+ $('#emount').onclick=()=>{if(mounted)return;mounted=true;renders=0;prevDeps=null;
+  doRender(true);
+  if($('#estrict').checked){log('--- Strict Mode: simulated unmount ---','i');cleanup&&cleanup();cleanup=null;log('--- Strict Mode: remount ---','i');runEffect()}};
+ $('#eid').onclick=()=>{if(!mounted)return;id++;doRender(false)};
+ $('#eother').onclick=()=>{if(!mounted)return;other++;doRender(false)};
+ $('#eun').onclick=()=>{if(!mounted)return;mounted=false;log('unmount','i');cleanup&&cleanup();cleanup=null;st.textContent='unmounted';id=1;other=0};
+ $('#eclr').onclick=()=>{L.innerHTML=''};
+ $('#edeps').onchange=()=>log('deps changed: unmount and mount again to compare','i')})();
+
+/* ---------- Lab 6 memo ---------- */
+(function(){
+ let count=0,pr=1,cr=1,fnId=1,lastFn=1,lastCount=0;
+ const up=why=>{$('#mc').textContent=count;$('#mpr').textContent=pr;$('#mfn').textContent='fn#'+fnId;$('#mcr').textContent=cr;$('#mwhy').innerHTML=why;
+  const c=$('#mchild');c.style.transition='none';c.style.borderColor='var(--amber)';requestAnimationFrame(()=>{c.style.transition='border-color 1s';c.style.borderColor=''})};
+ $('#mgo').onclick=()=>{count++;pr++;
+  const useCb=$('#mcb').checked,memo=$('#mmemo').checked;
+  if(!useCb)fnId++;else if(count===1||false)fnId=fnId; // stable once created
+  const fnChanged=fnId!==lastFn;
+  let why;
+  if(!memo){cr++;why='<span class="pill b">re-rendered</span> no memo: child always follows its parent.'}
+  else if(fnChanged){cr++;why='<span class="pill b">re-rendered</span> memo compares props: <code>onSave</code> is a new function, so shallow equal fails.'}
+  else why='<span class="pill g">skipped</span> memo compared props: same function identity.';
+  lastFn=fnId;up(why)};
+ $('#mreset').onclick=()=>{count=0;pr=1;cr=1;fnId=1;lastFn=1;up('Waiting.')};
+ up('Waiting.')})();
+
+/* ---------- Lab 7 tree ---------- */
+(function(){
+ const N={App:[380,34,null],Header:[120,114,'App'],Main:[380,114,'App'],Footer:[640,114,'App'],Nav:[120,196,'Header'],Sidebar:[270,196,'Main'],Feed:[500,196,'Main'],Post1:[400,282,'Feed'],Post2:[500,282,'Feed'],Post3:[600,282,'Feed']};
+ const MEMO=['Nav','Sidebar','Footer','Post1','Post2','Post3'],CTX=['Nav','Post2','Footer'];
+ const kids=n=>Object.keys(N).filter(k=>N[k][2]===n);
+ const svg=$('#tree');let total=0;const els={};
+ const ns='http://www.w3.org/2000/svg';
+ Object.keys(N).forEach(k=>{if(N[k][2]){const p=N[N[k][2]];const e=document.createElementNS(ns,'path');e.setAttribute('class','edge');e.setAttribute('d',`M${p[0]} ${p[1]+16} C${p[0]} ${p[1]+50} ${N[k][0]} ${N[k][1]-50} ${N[k][0]} ${N[k][1]-16}`);svg.appendChild(e)}});
+ Object.keys(N).forEach(k=>{const g=document.createElementNS(ns,'g');g.setAttribute('class','tn');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','setState in '+k);
+  const [x,y]=N[k];g.innerHTML=`<rect x="${x-44}" y="${y-16}" width="88" height="32" rx="9"/><text x="${x}" y="${y+4}">${k}</text>`;
+  if(CTX.includes(k))g.insertAdjacentHTML('afterbegin',`<rect class="ring" x="${x-49}" y="${y-21}" width="98" height="42" rx="12"/>`);
+  const bd=document.createElementNS(ns,'text');bd.setAttribute('x',x+44);bd.setAttribute('y',y-20);bd.style.cssText='font-size:10px;fill:#5eead4;text-anchor:end;display:none';bd.textContent='M';g.appendChild(bd);g._b=bd;
+  g.onclick=()=>fire(k);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fire(k)}};
+  svg.appendChild(g);els[k]=g});
+ function clear(){Object.values(els).forEach(g=>g.setAttribute('class','tn'))}
+ function bump(){$('#tcount').textContent='renders: '+total}
+ function fire(src){clear();const memo=$('#tmemo').checked;
+  const hit=new Set([src]),skip=new Set();
+  (function walk(n){kids(n).forEach(c=>{if(memo&&MEMO.includes(c)){skip.add(c)}else{hit.add(c);walk(c)}})})(src);
+  setTimeout(()=>{hit.forEach(k=>els[k].setAttribute('class','tn '+(k===src?'src':'hit')));skip.forEach(k=>els[k].setAttribute('class','tn skip'));total+=hit.size;bump()},30)}
+ $('#tctx').onclick=()=>{clear();setTimeout(()=>{CTX.forEach(k=>els[k].setAttribute('class','tn hit'));total+=CTX.length;bump()},30)};
+ $('#tclr').onclick=()=>{clear();total=0;bump()};
+ $('#tmemo').onchange=()=>{Object.keys(els).forEach(k=>els[k]._b.style.display=($('#tmemo').checked&&MEMO.includes(k))?'block':'none')};
+ fire('Main')})();
+
+/* ---------- Lab 8 hook slots ---------- */
+(function(){
+ const R=$('#hslots'),M=$('#hmsg'),cb=$('#hcond');
+ function draw(){
+  const first=['useState (name)','useState (age)','useEffect'];
+  const second=cb.checked?first:['useState (name)','useEffect'];
+  R.innerHTML='<div class="slot"><b></b><b class="mono" style="font-size:12px;color:var(--mute)">render 1 (loggedIn = true)</b><b class="mono" style="font-size:12px;color:var(--mute)">render 2 (loggedIn = '+cb.checked+')</b></div>';
+  let broken=false;
+  for(let i=0;i<3;i++){const a=first[i],b=second[i]||'(nothing)';const ok=a===b;if(!ok)broken=true;
+   R.insertAdjacentHTML('beforeend',`<div class="slot"><b class="mono" style="color:var(--mute)">#${i}</b><span class="ok">${a}</span><span class="${ok?'ok':'bad'}">${b}</span></div>`)}
+  M.innerHTML=broken?'<span class="pill b">broken</span> Slot #1 holds the <code>age</code> state, but render 2 asks it to act as <code>useEffect</code>. React throws "Rendered fewer hooks than expected". Put the condition <b>inside</b> the hook instead.':'<span class="pill g">consistent</span> Same hooks in the same order, so every slot lines up.'}
+ cb.onchange=draw;draw()})();
+
+/* ---------- Lab 9 flux ---------- */
+(function(){
+ const F=$('#flux'),out=$('#fout');let state=0;
+ const steps=[['UI event','user clicks'],['dispatch(action)','plain object'],['reducer','pure function'],['new state','new reference'],['re-render','UI updates']];
+ steps.forEach((s,i)=>{if(i)F.insertAdjacentHTML('beforeend','<div class="farrow">→</div>');F.insertAdjacentHTML('beforeend',`<div class="fbox"><b>${s[0]}</b>${s[1]}</div>`)});
+ const boxes=[...F.querySelectorAll('.fbox')];let busy=false;
+ const log=t=>{const d=document.createElement('div');d.className='i';d.textContent=t;out.appendChild(d);out.scrollTop=1e9};
+ function run(action,fn){if(busy)return;busy=true;
+  const prev=state,next=fn(prev);
+  const seq=[()=>log('event → '+JSON.stringify(action)),()=>log('dispatch received'),()=>log(`reducer(${prev}, ${action.type}) = ${next}`),()=>{state=next;$('#fval').textContent=state},()=>log('render with count = '+state)];
+  seq.forEach((f,i)=>setTimeout(()=>{boxes.forEach((b,j)=>b.classList.toggle('on',i===j));f();if(i===4)setTimeout(()=>{boxes.forEach(b=>b.classList.remove('on'));busy=false},500)},i*550))}
+ $('#fadd').onclick=()=>run({type:'added',n:1},s=>s+1);
+ $('#fdbl').onclick=()=>run({type:'doubled'},s=>s*2);
+ $('#frst').onclick=()=>run({type:'reset'},()=>0)})();
+
+/* ---------- Flashcards ---------- */
+const Q=[
+['Core','What is the virtual DOM?','A lightweight JavaScript description of the UI (a tree of elements). React builds a new tree on each update, diffs it against the previous one, and applies only the differences to the real DOM.'],
+['Core','How does reconciliation work?','Two heuristics make the diff O(n): elements of different types produce different trees (destroy and rebuild), and keys identify which children are the same across renders.'],
+['Core','What is React Fiber?','The reimplementation of the reconciler (React 16). Each component instance is a fiber node in a linked tree, so work can be split into units, paused, prioritized and resumed. It powers concurrent features.'],
+['Core','Props vs state?','Props are inputs passed from the parent and read-only. State is memory owned by the component; changing it triggers a re-render.'],
+['Core','Why must state be immutable?','React detects change with <code>Object.is</code>. Mutating in place keeps the same reference, so React may skip the render and memoized children never see the change. It also breaks time-travel and concurrent rendering.'],
+['Core','What are keys for?','Stable identity for list siblings. They let React reorder, insert and remove without remounting or mixing up state. Avoid array index when the list can change.'],
+['Core','Controlled vs uncontrolled components?','Controlled: value lives in React state with <code>onChange</code>. Uncontrolled: the DOM keeps the value, you read it via ref or <code>FormData</code>, with <code>defaultValue</code> for the initial one.'],
+['Core','What is lifting state up?','Moving shared state to the nearest common ancestor and passing values and setters down so siblings stay in sync.'],
+['Core','What are synthetic events?','A cross-browser wrapper around native events. Since React 17 handlers are attached at the root container (delegation) and event pooling is gone.'],
+['Core','Why does a component name start with a capital letter?','JSX lowercase tags are treated as DOM elements (<code>div</code>). Capitalized tags are treated as component references.'],
+['Hooks','Why can\'t hooks be called conditionally?','React stores hooks in a per-component list and matches them by call order. A conditional call shifts later hooks into the wrong slots and corrupts state.'],
+['Hooks','State updates feel async. Why?','State is a snapshot per render. <code>setState</code> schedules a re-render with the new value; the current closure still holds the old one. Updates are also batched.'],
+['Hooks','When do you use the functional updater form?','When the new state depends on the previous: <code>setN(n =&gt; n + 1)</code>. It also avoids stale closures and allows multiple updates in a row.'],
+['Hooks','Explain the dependency array.','The list of reactive values the effect reads. React re-runs the effect when any changed (<code>Object.is</code>). No array means every render, empty array means once after mount.'],
+['Hooks','useEffect vs useLayoutEffect?','<code>useEffect</code> runs after paint (non-blocking). <code>useLayoutEffect</code> runs after DOM mutation but before paint, blocking it, for measuring or avoiding flicker.'],
+['Hooks','How do you prevent race conditions when fetching in an effect?','Return a cleanup that aborts the request (<code>AbortController</code>) or sets an <code>ignore</code> flag, so a slow earlier response cannot overwrite a newer one.'],
+['Hooks','Why does useEffect run twice in development?','Strict Mode deliberately mounts, unmounts and re-mounts to reveal missing cleanup. It does not happen in production.'],
+['Hooks','What is useRef for besides DOM access?','Any mutable value that must persist across renders without triggering one: timer ids, previous value, latest callback, instance counters.'],
+['Hooks','useMemo vs useCallback?','<code>useMemo</code> caches the result of a function call. <code>useCallback(fn, deps)</code> caches the function itself, equal to <code>useMemo(() =&gt; fn, deps)</code>.'],
+['Hooks','useState vs useReducer?','<code>useReducer</code> centralises complex or related transitions in a pure reducer and gives a stable <code>dispatch</code>. <code>useState</code> is simpler for independent values.'],
+['Hooks','What does a custom hook share?','Logic, not state. Each call creates independent state and effects inside the calling component.'],
+['Hooks','What is useSyncExternalStore?','The hook for subscribing to external mutable stores in a way that is safe under concurrent rendering, avoiding visual tearing.'],
+['Hooks','What does useId solve?','Generates ids that are the same on server and client, avoiding hydration mismatches in form labels and aria attributes.'],
+['Perf','When does a component re-render?','When its state changes, when its parent re-renders, or when a context it consumes changes. Prop changes alone are not the trigger.'],
+['Perf','What does React.memo do and when does it fail?','Skips re-render if props are shallow-equal. It fails when you pass new object, array or function identities each render, or children elements created inline.'],
+['Perf','How do you optimise a slow list of 10,000 items?','Virtualize (windowing), keep stable keys, memoize row components, avoid inline handlers where it matters, paginate or filter on the server.'],
+['Perf','What is code splitting?','Loading code on demand with <code>React.lazy</code> and dynamic <code>import()</code> wrapped in <code>Suspense</code>, usually per route.'],
+['Perf','Name three ways to avoid unnecessary re-renders without memo.','Move state down, pass expensive subtrees as <code>children</code>, split context into smaller providers.'],
+['Perf','What is the difference between debounce and throttle?','Debounce waits until the events stop for N ms. Throttle runs at most once per N ms. Typing search suits debounce; scroll handlers suit throttle.'],
+['Modern','What is concurrent rendering?','React can prepare multiple versions of the UI, pause or abandon low-priority renders for urgent ones. Rendering must be pure so interrupted work is harmless.'],
+['Modern','useTransition vs useDeferredValue?','<code>useTransition</code> wraps the state update you control. <code>useDeferredValue</code> defers a value you receive (props), giving a lagging copy.'],
+['Modern','What does Suspense do?','Shows a fallback while a child is not ready (lazy component, data with <code>use</code> or a framework), and coordinates streaming SSR.'],
+['Modern','Server Components vs SSR?','SSR renders HTML once on the server but the same components run again on the client. Server Components run only on the server and ship zero JS; they can read data directly. Client components opt in with <code>"use client"</code>.'],
+['Modern','What is hydration?','React attaches event handlers and state to server-rendered HTML. The first client render must match the server markup or a mismatch is reported.'],
+['Modern','What is new in React 19?','Actions and <code>useActionState</code>, <code>useOptimistic</code>, the <code>use</code> API, ref as a prop, Document metadata tags, better hydration errors, stable Server Components, and the React Compiler.'],
+['Modern','What is an error boundary?','A class component with <code>getDerivedStateFromError</code>/<code>componentDidCatch</code> that catches render-time errors in descendants and shows a fallback. It does not catch event handler, async or server errors.'],
+['Modern','What are portals?','<code>createPortal</code> renders children into a different DOM node while preserving their place in the React tree, so context and event bubbling still work.'],
+['Patterns','HOC vs render props vs hooks?','All reuse logic. HOCs wrap and enhance components; render props pass a function child; hooks do it with plain function calls and no extra nesting, so they are preferred.'],
+['Patterns','What are compound components?','A set of components that share implicit state through context, giving flexible APIs such as <code>&lt;Select&gt;&lt;Select.Option/&gt;&lt;/Select&gt;</code>.'],
+['Patterns','Context API drawbacks?','Every consumer re-renders when the value changes and there is no selector. Split contexts, memoize the value, or use a store with selectors for hot data.'],
+['Patterns','How would you test a React component?','React Testing Library with Jest or Vitest: render, query by role and text like a user, fire events, assert on output. Mock the network layer (MSW). Avoid testing implementation details.']
+];
+(function(){
+ const topics=['All',...new Set(Q.map(q=>q[0]))];let cur='All';let order=Q.map((_,i)=>i);const known=new Set();
+ const chips=$('#kchips'),grid=$('#kcards');
+ topics.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.className=t==='All'?'on':'';b.onclick=()=>{cur=t;[...chips.children].forEach(c=>c.classList.toggle('on',c===b));draw()};chips.appendChild(b)});
+ function prog(){const n=known.size;$('#kcount').textContent=`${n} / ${Q.length} known`;$('#kbar').style.width=(n/Q.length*100)+'%'}
+ function draw(){grid.innerHTML='';order.filter(i=>cur==='All'||Q[i][0]===cur).forEach(i=>{const q=Q[i];
+  const c=document.createElement('div');c.className='fc'+(known.has(i)?' known':'');c.setAttribute('role','button');c.tabIndex=0;c.setAttribute('aria-label','Flip card: '+q[1]);
+  c.innerHTML=`<div class="in"><div class="f"><small>${q[0]}</small><p>${q[1]}</p></div><div class="b">${q[2]}<div class="row" style="margin-top:10px"><button data-k>${known.has(i)?'Unmark':'I knew it'}</button></div></div></div>`;
+  c.onclick=e=>{if(e.target.closest('[data-k]')){e.stopPropagation();known.has(i)?known.delete(i):known.add(i);c.classList.toggle('known',known.has(i));e.target.textContent=known.has(i)?'Unmark':'I knew it';prog();return}c.classList.toggle('flip')};
+  c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.classList.toggle('flip')}};
+  grid.appendChild(c)})}
+ $('#kshuf').onclick=()=>{order.sort(()=>Math.random()-.5);draw()};
+ $('#kreset2').onclick=()=>{known.clear();order=Q.map((_,i)=>i);prog();draw()};
+ prog();draw()})();
+</script>
+</body>
+</html>
