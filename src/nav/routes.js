@@ -51,7 +51,11 @@ export const GROUPS = [
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
     { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'js', 'jses', 'jsprep', 'sql', 'sqlcourse', 'patterns', 'node'],
-      links: [{ href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, concurrent React 19, with 10 live labs and 41 flip cards.' }] },
+      links: [
+        { href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, concurrent React 19, with 10 live labs and 41 flip cards.' },
+        { href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' },
+        { href: '/dynamodb-atlas/index.html', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: 'Partition keys, Query vs Scan, capacity units, single-table design, GSIs and consistency in 8 live labs, plus 36 flip cards.' },
+      ] },
   ] },
   { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [
     { heading: 'Learn', items: ['gitcicd', 'devstack', 'aws', 'security'] },
