@@ -122,6 +122,7 @@ const EXTRA = [
   ['playbook', 'acid', 1, 'bsd', 20, 'ACID properties, the classic database question.'],
   ['playbook', 'solid', 1, 'bsf', 20, 'SOLID, asked in design and code-review rounds.'],
   ['playbook', 'api-design', 1, 'bsf', 20, 'Resources, versioning, errors and pagination.'],
+  ['playbook', 'rest-apis', 1, 'bsf', 20, 'Verbs, status codes, statelessness and idempotent retries.'],
 
   ['jsprep', 'hof', 2, 'sf', 12, 'map, filter, reduce and composition.'],
   ['jsprep', 'prototypes', 2, 'sf', 15, 'Prototype chain and inheritance.'],
@@ -141,6 +142,10 @@ const EXTRA = [
   ['playbook', 'consistent-hashing', 2, 'bsd', 20, 'Core to caches, sharding and load balancing.'],
   ['playbook', 'rate-limit-algos', 2, 'bsd', 20, 'Token bucket, leaky bucket and windows.'],
   ['playbook', 'cache-stampede', 2, 'bsd', 15, 'Cache invalidation and thundering herds.'],
+  ['playbook', 'cache-invalidation', 2, 'bsd', 15, 'TTL, delete-on-write, write-through and the stale-set race.'],
+  ['playbook', 'backoff-jitter', 2, 'bsd', 12, 'Retries without a thundering herd.'],
+  ['playbook', 'distributed-locks', 3, 'bsd', 20, 'Leases, pauses and fencing tokens.'],
+  ['playbook', 'cdc', 3, 'bsd', 15, 'Keeping derived data in sync from the log.'],
   ['playbook', 'pub-sub', 2, 'bsd', 15, 'Fan-out messaging.'],
   ['playbook', 'delivery-semantics', 2, 'bsd', 20, 'At-most, at-least and exactly-once.'],
   ['playbook', 'dead-letter-queue', 2, 'bsd', 12, 'What to do with poison messages.'],

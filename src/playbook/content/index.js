@@ -9,11 +9,13 @@ import { MORE5 } from './more5.js';
 import { MORE6 } from './more6.js';
 import { MORE7 } from './more7.js';
 import { MORE8 } from './more8.js';
+import { MORE9 } from './more9.js';
 import { FU1 } from '../followups1.js';
 import { FU2 } from '../followups2.js';
 import { FU3 } from '../followups3.js';
+import { FU4 } from '../followups4.js';
 
-const FOLLOWUPS = { ...FU1, ...FU2, ...FU3 };
+const FOLLOWUPS = { ...FU1, ...FU2, ...FU3, ...FU4 };
 
 export const CATS = {
   scale: { id: 'scale', label: 'Scale', icon: '⚡', color: '#ff7a59', blurb: 'Handle more users by adding capacity, spreading load and avoiding repeated work.' },
@@ -34,6 +36,7 @@ export const LESSONS = [
   ...MORE6,
   ...MORE7,
   ...MORE8,
+  ...MORE9,
 ].map((l) => ({ ...l, followups: (FOLLOWUPS[l.id] || []).map(([q, hint]) => ({ q, hint })) })).sort((a, b) => a.n - b.n);
 
 export const NEXT_UP = ['Bulk import/export', 'Mobile app architecture', 'WebRTC & peer-to-peer', 'Message ordering & partitioning', 'Database internals: B-trees & LSM', 'Caching at the CPU & OS level', 'API rate plans & monetisation', 'Disaster-proof deploys', 'Blockchain basics', 'Capacity planning'];

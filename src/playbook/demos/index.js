@@ -7,12 +7,14 @@ import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
 import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
 import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
-import { TxDemo, ConsistentHashDemo, RaftDemo, SloDemo, OwaspDemo, StampedeDemo, MigrationDemo, FeedDemo, OutboxDemo, BackpressureDemo } from './more4.jsx';
-import { TwoPcDemo, KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, EventSourcingDemo, RagDemo } from './more5.jsx';
+import { TxDemo, RaftDemo, SloDemo, OwaspDemo, MigrationDemo, FeedDemo, OutboxDemo, BackpressureDemo } from './more4.jsx';
+import { KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, EventSourcingDemo, RagDemo } from './more5.jsx';
 import { SecretsDemo, DrDemo, StoreDemo, ClocksDemo, ObservabilityDemo, CrdtDemo, K8sDemo, ApiDemo, ZeroTrustDemo, MlServeDemo } from './more6.jsx';
 import { SchemaDemo, RankingDemo, TimeSeriesDemo, GraphDemo, PaymentDemo, NotifyDemo, GeoDemo, VideoDemo, IacDemo, PrivacyDemo } from './more7.jsx';
-import { MicroDemo, AuthzDemo, ThreadPoolDemo, PatternsDemo, SolidDemo, DiDemo, AcidDemo, IsolationDemo, DeadlockDemo, RaceDemo } from './more8.jsx';
-import { LockingDemo, EventualDemo, DlqDemo, WalDemo, MvccDemo, NPlusOneDemo, PubSubDemo, SemanticsDemo } from './more9.jsx';
+import { MicroDemo, AuthzDemo, ThreadPoolDemo, PatternsDemo, SolidDemo, DiDemo, AcidDemo, IsolationDemo, DeadlockDemo } from './more8.jsx';
+import { EventualDemo, DlqDemo, WalDemo, MvccDemo, NPlusOneDemo, PubSubDemo } from './more9.jsx';
+import { TwoPcAnimated, LockingAnimated, RaceAnimated, StampedeAnimated, SemanticsAnimated, RingAnimated } from './anim.jsx';
+import { RestDemo, LockDemo, CdcDemo, CacheInvalidationDemo, BackoffDemo } from './more10.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -56,16 +58,16 @@ export const DEMOS = {
   chaos: ChaosDemo,
   finops: CostDemo,
   transactions: TxDemo,
-  'consistent-hashing': ConsistentHashDemo,
+  'consistent-hashing': RingAnimated,
   raft: RaftDemo,
   slo: SloDemo,
   owasp: OwaspDemo,
-  'cache-stampede': StampedeDemo,
+  'cache-stampede': StampedeAnimated,
   'zero-downtime-migrations': MigrationDemo,
   'feed-fanout': FeedDemo,
   'outbox-cdc': OutboxDemo,
   backpressure: BackpressureDemo,
-  'two-phase-commit': TwoPcDemo,
+  'two-phase-commit': TwoPcAnimated,
   'kafka-internals': KafkaDemo,
   gossip: GossipDemo,
   'rate-limit-algos': RateAlgoDemo,
@@ -104,13 +106,18 @@ export const DEMOS = {
   'acid': AcidDemo,
   'isolation-levels': IsolationDemo,
   'deadlocks': DeadlockDemo,
-  'race-conditions': RaceDemo,
-  'locking': LockingDemo,
+  'race-conditions': RaceAnimated,
+  'locking': LockingAnimated,
   'eventual-consistency': EventualDemo,
   'dead-letter-queue': DlqDemo,
   'wal': WalDemo,
   'mvcc': MvccDemo,
   'n-plus-one': NPlusOneDemo,
   'pub-sub': PubSubDemo,
-  'delivery-semantics': SemanticsDemo,
+  'delivery-semantics': SemanticsAnimated,
+  'rest-apis': RestDemo,
+  'distributed-locks': LockDemo,
+  cdc: CdcDemo,
+  'cache-invalidation': CacheInvalidationDemo,
+  'backoff-jitter': BackoffDemo,
 };

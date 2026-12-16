@@ -1,10 +1,10 @@
 # Playbook Tracker (single source of truth)
 
 > Read THIS file first. Do not scan `src/` to find out what exists.
-> Update it in the same commit as any lesson change. Last updated: 2026-12-09 (batch 81-98).
+> Update it in the same commit as any lesson change. Last updated: 2026-12-16 (lessons 99-103 + animated upgrades).
 
 ## State
-- Branch: `main` only. Lessons done: **98** (n=1..98). Next lesson number: **99**.
+- Branch: `main` only. Lessons done: **103** (n=1..103). Next lesson number: **104**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
 
 ## File map (where each batch lives)
@@ -21,6 +21,9 @@
 | 71-80 | more6.js | more7.jsx |
 | 81-90 | more7.js | more8.jsx |
 | 91-98 | more8.js | more9.jsx |
+| 99-103 | more9.js | more10.jsx |
+
+Animated sequence-diagram player used by the newest demos: `src/playbook/seq.jsx` (`<SeqPlayer actors frames />`, play/pause/step, per-actor state cards; CSS `.pq-*` in `playbook.css`). `demos/anim.jsx` holds animated replacements (registered in `demos/index.js`, they override the older static demos) for two-phase-commit, locking, race-conditions, cache-stampede, delivery-semantics and consistent-hashing; the old numeric simulations are kept below the animation as an `extra`. Follow-up questions for 99-103: `src/playbook/followups4.js`.
 
 JavaScript sections (separate from playbook numbering): `src/js/` — `content/core1-3.js` (20 core lessons, section `js`), `content/es1-2.js` (14 ES lessons, section `jses`), `scenes.js` + `Trace.jsx` (step-through player), `Labs.jsx` (interactive labs), `demos.jsx` (demo id map), `JsGuide.jsx`. Registered in `nav/routes.js`, `nav/searchIndex.js`, `components/Home.jsx`, lazy page in `App.jsx`.
 
@@ -95,6 +98,11 @@ Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), 
 | 96 | n-plus-one | database | The N+1 query problem | done |
 | 97 | pub-sub | architecture | Publish-subscribe pattern | done |
 | 98 | delivery-semantics | architecture | Message delivery semantics | done |
+| 99 | rest-apis | architecture | REST APIs | done |
+| 100 | distributed-locks | reliability | Distributed locking (leases, fencing tokens) | done |
+| 101 | cdc | architecture | Change Data Capture | done |
+| 102 | cache-invalidation | scale | Cache invalidation | done |
+| 103 | backoff-jitter | reliability | Exponential backoff with jitter | done |
 
 ## Backlog (pick next batch from here, 10 at a time; mirror in `NEXT_UP`)
 Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & partitioning · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Service discovery · Distributed file systems · Workflow engines
@@ -109,3 +117,4 @@ Shipped interactive case labs: Incident Lab (`src/incidents`, 15 on-call scenari
 - 61-70 · main · secrets, DR, SQL vs NoSQL, clocks, observability, CRDTs, Kubernetes, API design, zero trust, ML serving · build ok, demos smoke-tested
 - 71-80 · main · schema evolution, search ranking, time-series, graph DBs, payments/ledger, notifications, geospatial, video streaming, platform/IaC, data privacy · build ok, demos smoke-tested
 - 81-98 · branch ccr-3366fd0e-8f0oji (rebased on main) · deep dives: microservices, authZ, thread pools, patterns/SOLID/DI, ACID, isolation, deadlocks, races, locking, eventual consistency, DLQ, WAL, MVCC, N+1, pub/sub, delivery semantics · 18 lessons (two files, 10+8); build ok, demos smoke-tested. Skipped as already covered by main: REST, consistent hashing, backpressure, 2PC/locks, event sourcing, outbox, CDC, cache invalidation/stampede.
+- 99-103 · main · dedicated animated lessons for topics that were only bundled inside others (REST inside API design, distributed locks inside 2PC, CDC inside outbox, cache invalidation inside stampede, jitter inside retries) plus animated replacements for six static demos (2PC, locking, race conditions, stampede, delivery semantics, consistent-hash ring) · lint, tests, build + prerender ok; every demo played in a browser smoke test.
