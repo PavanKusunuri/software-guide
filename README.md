@@ -8,7 +8,7 @@ Open the home page and use the **Start here** section. It links every Atlas and 
 
 | I want to prepare for… | Open |
 |---|---|
-| React | `/react-atlas/` (10 live labs, 41 flip cards) |
+| React | React Deep Dive `/react` (10 lessons: useState, keys, useEffect, useRef, Context, useReducer, Redux vs Zustand, useMemo, useCallback, performance; live demos with render counters), plus `/react-atlas/` (10 labs, 41 flip cards) |
 | Node.js | `/node-atlas/` (7 labs, 36 flip cards), plus the Node.js Visual Guide at `/node` |
 | AWS | `/aws-atlas/` (11 labs, 43 flip cards), plus the AWS Visual Guide at `/aws` |
 | DynamoDB | `/dynamodb-atlas/` (8 labs, 35 flip cards) |

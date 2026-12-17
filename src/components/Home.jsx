@@ -10,6 +10,7 @@ const SAMPLES = {
   playbook: ['load-balancer', 'redis-cache', 'sharding'],
   arch: ['microservices', 'event-driven', 'cqrs'],
   patterns: ['strategy', 'observer', 'factory-method'],
+  react: ['usestate', 'usememo', 'redux-zustand'],
   node: ['callstack', 'events', 'middleware'],
   js: ['hoisting', 'eventloop', 'promises'],
   jsprep: ['event-loop', 'closures', 'machine-promise'],
@@ -98,7 +99,7 @@ const ATLASES = [
   { href: '/dynamodb-atlas/', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: '8 live labs: partition keys, Query vs Scan, single-table design. 35 flip cards.' },
 ];
 
-const START_GUIDES = ['qa', 'interview', 'js', 'jsprep', 'node', 'frontend', 'aws', 'devstack'];
+const START_GUIDES = ['react', 'qa', 'interview', 'js', 'jsprep', 'node', 'frontend', 'aws', 'devstack'];
 
 function StartHere() {
   return (

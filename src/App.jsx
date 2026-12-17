@@ -24,6 +24,7 @@ import SqlLab from './sql/Sql.jsx';
 import SqlCourse from './sqlcourse/SqlGuide.jsx';
 import Interview from './interview/Interview.jsx';
 import InterviewQa from './interviewqa/Interview.jsx';
+import ReactDive from './reactdive/ReactDive.jsx';
 import Problems from './problems/Problems.jsx';
 import Lld from './lld/Lld.jsx';
 import Practice from './practice/Practice.jsx';
@@ -47,6 +48,7 @@ const withJs = (part) => function JsPage() { return <Suspense fallback={<p class
 export const PAGES = {
   interview: Interview,
   qa: InterviewQa,
+  react: ReactDive,
   problems: Problems,
   lld: Lld,
   practice: Practice,
