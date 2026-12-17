@@ -35,6 +35,8 @@ JS Array & String Methods (section `jsmethods`): `src/jsmethods/` — `methods.j
 
 React Deep Dive (section `react`, 10 lessons, real components with render counters): `src/reactdive/` (`content.js`, `demos.jsx`, `ReactDive.jsx`, `rd.css`; reuses `interviewqa/qa.css`). Registered in `nav/routes.js` (Learn group), `nav/searchIndex.js`, `App.jsx`, Home Start-here.
 
+JS & Node Interview Labs (same lesson format as React Deep Dive, shared page component `src/reactdive/LessonSection.jsx`): `src/jslab/` (6 lessons: this, closure loop, equality, copy, Promise combinators, debounce/throttle; section `jslab`) and `src/nodelab/` (5 lessons: execution order, blocking + Worker, streams, rate limiting, caching; section `nodelab`). Each has `content.js`, `demos.jsx`, page wrapper, css. To add a lesson: append to `content.js`, add its demo to the `*_DEMOS` map.
+
 Home "Start here" block (links the 4 static Atlases in `public/*-atlas/` + key guides): `StartHere` in `components/Home.jsx` (ATLASES / START_GUIDES arrays). README.md explains navigation.
 
 Navigation/home: `src/nav/` (routes.js = menu structure, searchIndex.js = global search, Navbar, SectionBar, SearchPalette, NavContext, nav.css) + `components/Home.jsx`, `Footer.jsx`. New sections: add to `nav/routes.js` SECTIONS/GROUPS; search auto-indexes content.

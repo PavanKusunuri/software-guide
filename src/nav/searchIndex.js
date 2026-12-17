@@ -16,6 +16,8 @@ import { SQL_LESSONS, SQL_CATS } from '../sqlcourse/content.js';
 import { ARRAY_METHODS, STRING_METHODS } from '../jsmethods/methods.js';
 import { IV_LESSONS, IV_CATS } from '../interviewqa/content.js';
 import { RD_LESSONS, RD_CATS } from '../reactdive/content.js';
+import { JL_LESSONS, JL_CATS } from '../jslab/content.js';
+import { NL_LESSONS, NL_CATS } from '../nodelab/content.js';
 import { SECTIONS, CASE_IDS } from './routes.js';
 
 const kw = (...parts) => parts.flat().filter(Boolean).join(' ').toLowerCase();
@@ -31,6 +33,8 @@ SEC_LESSONS.forEach((l) => add('security', l.id, l.title, l.tagline, l.icon, [ni
 SQL_LESSONS.forEach((l) => add('sqlcourse', l.id, l.title, l.tagline, l.icon, [nice(l.id), SQL_CATS[l.cat]?.label], `SQL course · ${String(l.n).padStart(2, '0')}`));
 IV_LESSONS.forEach((l) => add('qa', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), IV_CATS[l.cat]?.label, l.question], `Interview Q&A · ${String(l.n).padStart(2, '0')}`));
 RD_LESSONS.forEach((l) => add('react', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), RD_CATS[l.cat]?.label, l.question, 'react hooks'], `React Deep Dive · ${String(l.n).padStart(2, '0')}`));
+JL_LESSONS.forEach((l) => add('jslab', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), JL_CATS[l.cat]?.label, l.question], `JavaScript Labs · ${String(l.n).padStart(2, '0')}`));
+NL_LESSONS.forEach((l) => add('nodelab', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), NL_CATS[l.cat]?.label, l.question], `Node.js Labs · ${String(l.n).padStart(2, '0')}`));
 DEV_LESSONS.forEach((l) => add('devstack', l.id, l.title, l.tagline, l.icon, [nice(l.id), DEV_CATS[l.cat]?.label], `Backend · ${String(l.n).padStart(2, '0')}`));
 NODE_TOPICS.forEach((t) => add('node', t.id, t.name, t.tagline, t.icon, [t.short, NODE_GROUPS.find((g) => g.id === t.group)?.name], 'Node.js'));
 AWS_TOPICS.forEach((t) => add('aws', t.id, t.name, t.tagline, t.icon, [t.full, nice(t.id), AWS_CATS.find((c) => c.id === t.cat)?.label], 'AWS'));
@@ -68,6 +72,8 @@ export const COUNTS = {
   security: SEC_LESSONS.length,
   qa: IV_LESSONS.length,
   react: RD_LESSONS.length,
+  jslab: JL_LESSONS.length,
+  nodelab: NL_LESSONS.length,
   devstack: DEV_LESSONS.length,
   cases: CASE_IDS.length,
 };
@@ -97,6 +103,8 @@ export const COUNT_LABEL = {
   security: `${COUNTS.security} lessons`,
   qa: `${COUNTS.qa} questions`,
   react: `${COUNTS.react} lessons`,
+  jslab: `${COUNTS.jslab} labs`,
+  nodelab: `${COUNTS.nodelab} labs`,
   devstack: `${COUNTS.devstack} lessons`,
 };
 

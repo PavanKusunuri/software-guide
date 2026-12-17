@@ -12,6 +12,8 @@ export const SECTIONS = {
   foundations: { id: 'foundations', icon: '🧱', name: 'Data & Infra Foundations', short: 'Foundations', param: 't', blurb: 'Bloom filters, sketches, batch vs stream, object storage, containers, ACID vs BASE and consensus.' },
   lld: { id: 'lld', icon: '⌨️', name: 'Machine Coding', short: 'Machine Coding', param: 'k', blurb: 'Twenty-one low-level design problems with runnable code and tests in the browser: OOD, patterns, data structures, async concurrency and SOLID refactors.' },
   problems: { id: 'problems', icon: '🧩', name: 'Design Problems', short: 'Design Problems', param: 'q', blurb: 'Twenty-nine classic system-design interview problems, each solved step by step with estimates, diagrams, deep dives and follow-ups.' },
+  jslab: { id: 'jslab', icon: '🟨', name: 'JavaScript Interview Labs', short: 'JS Labs', param: 't', blurb: 'this, the closure loop bug, == vs ===, shallow vs deep copy, Promise.all/any/race and debounce vs throttle, with real code running in each demo.' },
+  nodelab: { id: 'nodelab', icon: '🟢', name: 'Node.js Interview Labs', short: 'Node Labs', param: 't', blurb: 'Execution order, blocking the event loop with a Worker, streams and backpressure, rate limiting and caching, each with a simulator.' },
   react: { id: 'react', icon: '⚛️', name: 'React Deep Dive', short: 'React', param: 't', blurb: 'useState, rendering and keys, useEffect, useRef, Context, useReducer, Redux vs Zustand, useMemo, useCallback and performance, each with a live demo that counts re-renders.' },
   qa: { id: 'qa', icon: '🎤', name: 'Interview Q&A', short: 'Interview Q&A', param: 't', blurb: 'Real interview questions answered: your project, Lambda vs cron, Context, Redux, the event loop, closures, promises, useEffect and a string coding question, each with a 30-second answer.' },
   interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
@@ -54,7 +56,7 @@ export const GROUPS = [
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Write cleaner, more maintainable software.', columns: [
-    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'react', 'js', 'jsmethods', 'jses', 'jsprep', 'sql', 'sqlcourse', 'patterns', 'node'],
+    { heading: 'Learn', items: ['lld', 'cs', 'frontend', 'react', 'js', 'jslab', 'jsmethods', 'jses', 'jsprep', 'sql', 'sqlcourse', 'patterns', 'node', 'nodelab'],
       links: [
         { href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, concurrent React 19, with 10 live labs and 41 flip cards.' },
         { href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' },

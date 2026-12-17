@@ -25,6 +25,8 @@ import SqlCourse from './sqlcourse/SqlGuide.jsx';
 import Interview from './interview/Interview.jsx';
 import InterviewQa from './interviewqa/Interview.jsx';
 import ReactDive from './reactdive/ReactDive.jsx';
+import JsLab from './jslab/JsLab.jsx';
+import NodeLab from './nodelab/NodeLab.jsx';
 import Problems from './problems/Problems.jsx';
 import Lld from './lld/Lld.jsx';
 import Practice from './practice/Practice.jsx';
@@ -49,6 +51,8 @@ export const PAGES = {
   interview: Interview,
   qa: InterviewQa,
   react: ReactDive,
+  jslab: JsLab,
+  nodelab: NodeLab,
   problems: Problems,
   lld: Lld,
   practice: Practice,

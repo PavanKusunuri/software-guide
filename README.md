@@ -9,10 +9,10 @@ Open the home page and use the **Start here** section. It links every Atlas and 
 | I want to prepare for… | Open |
 |---|---|
 | React | React Deep Dive `/react` (10 lessons: useState, keys, useEffect, useRef, Context, useReducer, Redux vs Zustand, useMemo, useCallback, performance; live demos with render counters), plus `/react-atlas/` (10 labs, 41 flip cards) |
-| Node.js | `/node-atlas/` (7 labs, 36 flip cards), plus the Node.js Visual Guide at `/node` |
+| Node.js | Node.js Interview Labs `/nodelab` (execution order, blocking and Workers, streams, rate limiting, caching), `/node-atlas/` (7 labs, 36 flip cards), plus the Node.js Visual Guide at `/node` |
 | AWS | `/aws-atlas/` (11 labs, 43 flip cards), plus the AWS Visual Guide at `/aws` |
 | DynamoDB | `/dynamodb-atlas/` (8 labs, 35 flip cards) |
-| JavaScript | JavaScript Deep Dive `/js`, JavaScript Interviews `/jsprep`, Array & String Methods `/jsmethods` |
+| JavaScript | JavaScript Interview Labs `/jslab` (real code running: this, closures, equality, copying, Promise combinators, debounce), JavaScript Deep Dive `/js`, JavaScript Interviews `/jsprep`, Array & String Methods `/jsmethods` |
 | Real interview questions | Interview Q&A `/qa` (project walkthrough, Lambda vs cron, Context, Redux, event loop, closures, promises, useEffect, unique characters) |
 | A study plan | Interview Prep `/interview` |
 | System design | Scaling Playbook `/playbook`, Design Problems `/problems`, System Designs `/systems` |
