@@ -31,7 +31,7 @@ export const SECTIONS = {
   sqlcourse: { id: 'sqlcourse', icon: '🗃️', name: 'SQL Course', short: 'SQL Course', param: 't', blurb: 'Sixteen lessons from SELECT to window functions, indexes and transactions, on real in-browser SQLite with auto-checked practice.' },
   security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },
   devstack: { id: 'devstack', icon: '🗺️', name: 'Python & Backend (all topics)', short: 'Backend topics', param: 't', blurb: 'One page that lists every Python and backend technology, each with its own lessons: Python, Django, DRF, FastAPI, pytest, REST, GraphQL, Docker and CI/CD.' },
-  python: { id: 'python', icon: '🐍', name: 'Python', short: 'Python', param: 't', blurb: 'Generators, decorators, the GIL and concurrency, asyncio and the classic traps, with step-through tracers.' },
+  python: { id: 'python', icon: '🐍', name: 'Python', short: 'Python', param: 't', blurb: 'Generators, decorators, the GIL, asyncio, references and copying, data structures, context managers, classes, exceptions and memory, with step-through tracers.' },
   django: { id: 'django', icon: '🎸', name: 'Django', short: 'Django', param: 't', blurb: 'ORM performance and N+1, transactions and races, the request lifecycle, safe migrations and Celery.' },
   drf: { id: 'drf', icon: '🧰', name: 'Django REST Framework', short: 'DRF', param: 't', blurb: 'Serializers and viewsets, authentication and permissions, pagination, filtering and throttling.' },
   fastapi: { id: 'fastapi', icon: '⚡', name: 'FastAPI', short: 'FastAPI', param: 't', blurb: 'Async vs sync endpoints, dependency injection, Pydantic validation and running it in production.' },
