@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import Navbar from './components/Navbar.jsx';
+import Catalog from './components/Catalog.jsx';
+import { findItem } from './menu.js';
 import Hero from './components/Hero.jsx';
 import NetflixLab from './NetflixLab.jsx';
 import WhatsAppLab from './whatsapp/Lab.jsx';
@@ -14,65 +16,59 @@ import Architectures from './arch/Architectures.jsx';
 import DesignPatterns from './patterns/DesignPatterns.jsx';
 import Security from './security/Security.jsx';
 
-const MENU = [
-  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
-  { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated · with real examples' },
-  { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
-  { id: 'patterns', icon: '🧩', name: 'Design Patterns', tag: '32 patterns · classic GoF + modern, with code' },
-  { id: 'security', icon: '🔐', name: 'Cyber Security', tag: '20 lessons · attacks, crypto, identity, defence' },
-  { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe, Uber, YouTube & more' },
-];
-const CASES = [
-  { id: 'netflix', icon: '🎬', name: 'Netflix', tag: 'Streaming at scale' },
-  { id: 'whatsapp', icon: '💬', name: 'WhatsApp', tag: 'Messaging at scale' },
-  { id: 'phonepe', icon: '💸', name: 'PhonePe', tag: 'UPI payments at scale' },
-  { id: 'booking', icon: '🎟️', name: 'Ticket Booking', tag: 'BookMyShow / redBus style' },
-  { id: 'uber', icon: '🚕', name: 'Uber', tag: 'Ride hailing, break it yourself' },
-  { id: 'youtube', icon: '▶️', name: 'YouTube', tag: 'Video platform, break it yourself' },
-  { id: 'instagram', icon: '📸', name: 'Instagram', tag: 'Photo feeds, break it yourself' },
-];
-const ALL = ['playbook', 'arch', 'aws', 'patterns', 'security', ...CASES.map((c) => c.id)];
+const HOME = 'home';
+
+const readRoute = () => {
+  try {
+    const p = new URLSearchParams(location.search).get('ep');
+    return findItem(p) ? p : HOME;
+  } catch { return HOME; }
+};
 
 export default function App() {
-  const [ep, setEp] = useState(() => {
-    try {
-      const p = new URLSearchParams(location.search).get('ep');
-      return ALL.includes(p) ? p : 'playbook';
-    } catch { return 'playbook'; }
-  });
+  const [ep, setEp] = useState(readRoute);
+
+  // Real browser history: the back/forward buttons (and swipe-back) work.
+  useEffect(() => {
+    const onPop = () => { setEp(readRoute()); window.scrollTo(0, 0); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const pick = (id) => {
+    if (id === ep) return;
     setEp(id);
-    try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
+    try { history.pushState({ app: true }, '', id === HOME ? location.pathname : `?ep=${id}`); } catch { /* ignore */ }
+    window.scrollTo(0, 0);
+  };
+  const back = () => {
+    if (history.state && history.state.app) history.back();
+    else pick(HOME);
   };
 
-  const isCase = CASES.some((c) => c.id === ep);
-  const group = isCase ? 'cases' : ep;
-  const pickGroup = (g) => pick(g === 'cases' ? (isCase ? ep : 'netflix') : g);
+  const item = findItem(ep);
 
   return (
     <div className="app">
-      <Hero onStart={() => document.getElementById('episodes')?.scrollIntoView({ behavior: 'smooth' })} />
+      <Navbar current={ep} onNavigate={pick} onHome={() => pick(HOME)} />
 
-      <div id="episodes" className="menu">
-        <nav className="episodes" aria-label="Sections">
-          {MENU.map((e) => (
-            <button key={e.id} className={`episode ${group === e.id ? 'on' : ''}`} onClick={() => pickGroup(e.id)} aria-current={group === e.id}>
-              {group === e.id && <motion.span layoutId="ep-pill" className="ep-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-              <span className="ep-icon">{e.icon}</span>
-              <span className="ep-text"><b>{e.name}</b><small>{e.tag}</small></span>
-            </button>
-          ))}
-        </nav>
-        {group === 'cases' && (
-          <nav className="subnav" aria-label="Case studies">
-            {CASES.map((c) => (
-              <button key={c.id} className={ep === c.id ? 'on' : ''} onClick={() => pick(c.id)}>{c.icon} {c.name}<small>{c.tag}</small></button>
-            ))}
+      {ep === HOME ? (
+        <>
+          <Hero onStart={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })} />
+          <Catalog onOpen={pick} />
+        </>
+      ) : (
+        <div className="crumbs">
+          <button className="back" onClick={back} aria-label="Go back">← Back</button>
+          <nav aria-label="Breadcrumb">
+            <button onClick={() => pick(HOME)}>Home</button><span>›</span>
+            <span>{item.group.name}</span><span>›</span>
+            <b>{item.name}</b>
           </nav>
-        )}
-      </div>
+        </div>
+      )}
 
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : ep === 'uber' ? <UberLab key="ub" /> : ep === 'youtube' ? <YouTubeLab key="yt" /> : ep === 'instagram' ? <InstagramLab key="ig" /> :<NetflixLab key="nf" />}
+      {ep === HOME ? null : ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : ep === 'uber' ? <UberLab key="ub" /> : ep === 'youtube' ? <YouTubeLab key="yt" /> : ep === 'instagram' ? <InstagramLab key="ig" /> :<NetflixLab key="nf" />}
 
       <footer className="footer">
         ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Instagram, Meta, PhonePe, NPCI, BookMyShow, redBus, Uber, YouTube, Google or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
