@@ -30,14 +30,15 @@ JavaScript sections (separate from playbook numbering): `src/js/` — `content/c
 
 Interview Prep (study plan, answer framework, estimation toolkit): `src/interview/` (`plan.js` = curriculum of lesson ids, so keep ids valid when renaming lessons). Roadmap: `ROADMAP.md`.
 
-Dev-stack section (Python/Django/FastAPI/Docker/CI-CD/DRF/pytest/REST/GraphQL, 30 lessons, step-through tracer demos): `src/devstack/` (`py.js`, `django.js`, `fastapi.js`, `infra.js`, `api.js` -> `content.js`; `DevStack.jsx`). Section id `devstack`, registered in `nav/routes.js`, `nav/searchIndex.js`, `App.jsx`.
+Python & backend (30 lessons, step-through tracer demos) is SPLIT into one section per technology: `python`, `django`, `drf`, `fastapi`, `pytest`, `restapi`, `graphql`, `docker`, `cicd`. Lessons live in `src/devstack/` (`py.js`, `django.js`, `fastapi.js`, `infra.js`, `api.js` -> `content.js`); each lesson's `cat` decides its section (`DEV_EP` maps cat -> section id). `DevStack.jsx` exports one page per section plus the `/devstack` hub. To add a lesson, append it to the right file with the right `cat`; to add a new technology, add a `DEV_CATS` entry, a `DEV_EP`/`DEV_ORDER` entry, a SECTIONS entry in `nav/routes.js` and a page export in `DevStack.jsx`.
+Home page = `TRACKS` array in `components/Home.jsx` (technology groups; add every new section there). Menu = `GROUPS` in `nav/routes.js`; Atlas bar menu = `public/atlas/sitebar.js`.
 JS Array & String Methods (section `jsmethods`): `src/jsmethods/` — `methods.js` (31 methods, frame data), `JsMethods.jsx` (player), `jsmethods.css`. Deep link `?ep=jsmethods&t=array-map` / `string-split`. Registered in `nav/routes.js` and `nav/searchIndex.js`.
 
 React Deep Dive (section `react`, 10 lessons, real components with render counters): `src/reactdive/` (`content.js`, `demos.jsx`, `ReactDive.jsx`, `rd.css`; reuses `interviewqa/qa.css`). Registered in `nav/routes.js` (Learn group), `nav/searchIndex.js`, `App.jsx`, Home Start-here.
 
 JS & Node Interview Labs (same lesson format as React Deep Dive, shared page component `src/reactdive/LessonSection.jsx`): `src/jslab/` (6 lessons: this, closure loop, equality, copy, Promise combinators, debounce/throttle; section `jslab`) and `src/nodelab/` (5 lessons: execution order, blocking + Worker, streams, rate limiting, caching; section `nodelab`). Each has `content.js`, `demos.jsx`, page wrapper, css. To add a lesson: append to `content.js`, add its demo to the `*_DEMOS` map.
 
-Home "Start here" block (links the 4 static Atlases in `public/*-atlas/` + key guides): `StartHere` in `components/Home.jsx` (ATLASES / START_GUIDES arrays). README.md explains navigation.
+Static Atlases (`public/*-atlas/`) are linked from the `TRACKS` array in `components/Home.jsx` and the menu `links`. README.md explains navigation.
 
 Navigation/home: `src/nav/` (routes.js = menu structure, searchIndex.js = global search, Navbar, SectionBar, SearchPalette, NavContext, nav.css) + `components/Home.jsx`, `Footer.jsx`. New sections: add to `nav/routes.js` SECTIONS/GROUPS; search auto-indexes content.
 

@@ -97,7 +97,7 @@ export default function Navbar({ ep, openSearch }) {
               </button>
               <AnimatePresence>
                 {open === g.id && (
-                  <motion.div className="nb-panel" onKeyDown={arrows} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.14 }}>
+                  <motion.div className={`nb-panel${g.columns.length > 3 ? ' wide' : ''}`} onKeyDown={arrows} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.14 }}>
                     <p className="nb-panel-lead">{g.icon} {g.blurb}</p>
                     <div className="nb-cols" style={{ '--cols': g.columns.length }}>
                       {g.columns.map((c) => (

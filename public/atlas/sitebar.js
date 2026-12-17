@@ -3,10 +3,12 @@
 (function(){
  const G=[
   ['Interview Prep',[['/interview','🧭','Interview Prep'],['/qa','🎤','Interview Q&A'],['/practice','🏋️','Practice Hub'],['/cheatsheet','🖨️','Cheat Sheets']]],
-  ['System Design',[['/problems','🧩','Design Problems'],['/playbook','📘','Scaling Playbook'],['/arch','🏗️','Architectures'],['/systems','🌍','System Designs'],['/netflix','🎬','Case Studies: Netflix, Uber, YouTube…']]],
-  ['Code',[['/react','⚛️','React Deep Dive'],['/js','🟨','JavaScript Deep Dive'],['/node','🟢','Node.js Visual Guide'],['/sql','🗄️','SQL Lab'],['/patterns','🧱','Design Patterns'],['/lld','⌨️','Machine Coding']]],
-  ['Cloud & DevOps',[['/devstack','🐍','Python, Django, FastAPI, Docker'],['/gitcicd','🌿','Git & CI/CD'],['/aws','☁️','AWS Visual Guide'],['/security','🔐','Cyber Security']]],
-  ['Interview Atlases',[['/react-atlas/index.html','⚛️','React Atlas'],['/node-atlas/index.html','🟢','Node.js Atlas'],['/aws-atlas/index.html','☁️','AWS Atlas'],['/dynamodb-atlas/index.html','⚡','DynamoDB Atlas']]]];
+  ['React & JavaScript',[['/react','⚛️','React Deep Dive'],['/react-atlas/index.html','⚛️','React Atlas'],['/js','🟨','JavaScript Deep Dive'],['/jsprep','🎯','JavaScript Interviews'],['/jslab','🟨','JavaScript Interview Labs']]],
+  ['Node.js',[['/node','🟢','Node.js Visual Guide'],['/node-atlas/index.html','🟢','Node.js Atlas'],['/nodelab','🟢','Node.js Interview Labs']]],
+  ['Python & backend',[['/devstack','🗺️','All backend topics'],['/python','🐍','Python'],['/django','🎸','Django'],['/drf','🧰','Django REST Framework'],['/fastapi','⚡','FastAPI'],['/pytest','🧪','Testing with pytest'],['/restapi','🧭','REST API Design'],['/graphql','🕸️','GraphQL']]],
+  ['Cloud & DevOps',[['/aws','☁️','AWS Visual Guide'],['/aws-atlas/index.html','☁️','AWS Atlas'],['/docker','🐳','Docker'],['/cicd','🔁','CI/CD & Deployment'],['/gitcicd','🌿','Git & CI/CD'],['/security','🔐','Cyber Security']]],
+  ['Databases',[['/sql','🗄️','SQL Lab'],['/sqlcourse','🗃️','SQL Course'],['/dynamodb-atlas/index.html','⚡','DynamoDB Atlas']]],
+  ['System design',[['/problems','🧩','Design Problems'],['/playbook','📘','Scaling Playbook'],['/arch','🏗️','Architectures'],['/systems','🌍','System Designs'],['/patterns','🧱','Design Patterns'],['/lld','⌨️','Machine Coding'],['/netflix','🎬','Case Studies']]]];
  const bar=document.createElement('header');bar.className='sitebar';
  const back=document.createElement('button');back.className='sb-back';back.textContent='← Back';
  back.onclick=()=>{try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return}}catch(e){}location.href='/'};

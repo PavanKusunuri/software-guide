@@ -17,3 +17,8 @@ export const DEV_CATS = {
 };
 
 export const DEV_LESSONS = [...PY, ...DJ, ...FA, ...DOCKER, ...CICD, ...DRF, ...TESTING, ...API, ...GQL].sort((a, b) => a.n - b.n);
+
+/* Each category is its own section (own URL, own menu entry). cat id -> section id. */
+export const DEV_EP = { python: 'python', django: 'django', drf: 'drf', fastapi: 'fastapi', testing: 'pytest', api: 'restapi', graphql: 'graphql', docker: 'docker', cicd: 'cicd' };
+export const DEV_ORDER = ['python', 'django', 'drf', 'fastapi', 'testing', 'api', 'graphql', 'docker', 'cicd'];
+export const lessonsOf = (cat) => DEV_LESSONS.filter((l) => l.cat === cat);

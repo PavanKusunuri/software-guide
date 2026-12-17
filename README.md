@@ -4,7 +4,7 @@ Live site: https://scalelab-chi.vercel.app (deployed from the `main` branch only
 
 ## Where to start
 
-Open the home page and use the **Start here** section. It links every Atlas and the main interview guides.
+Open the home page: **Pick a technology** groups everything by what you want to learn (React, JavaScript, Node.js, Python & backend, Cloud & DevOps, Databases, System design). Atlases are marked with an **ATLAS** tag. The top menu is grouped the same way.
 
 | I want to prepare for… | Open |
 |---|---|
@@ -17,7 +17,7 @@ Open the home page and use the **Start here** section. It links every Atlas and 
 | A study plan | Interview Prep `/interview` |
 | System design | Scaling Playbook `/playbook`, Design Problems `/problems`, System Designs `/systems` |
 
-There is no Python Atlas. Python, Django, FastAPI and Docker live in the guide at `/devstack`.
+There is no Python Atlas. Python & backend has one page per technology: `/python`, `/django`, `/drf`, `/fastapi`, `/pytest`, `/restapi`, `/graphql`, `/docker`, `/cicd`. `/devstack` lists them all.
 
 The top menu groups everything as **Learn**, **Cloud & DevOps**, **Interview** and so on. Press `Ctrl/Cmd+K` to search every lesson.
 
@@ -25,7 +25,7 @@ The top menu groups everything as **Learn**, **Cloud & DevOps**, **Interview** a
 
 - `src/App.jsx`: page map (`ep` id → page component).
 - `src/nav/routes.js`: sections, menu groups and URL rules. `src/nav/searchIndex.js` feeds search and the counts.
-- `src/components/Home.jsx`: home page, including **Start here**.
+- `src/components/Home.jsx`: home page, including the technology tracks.
 - `src/<section>/`: one folder per guide (`playbook`, `js`, `jsprep`, `node`, `interviewqa`, `interview`, …).
 - `public/<name>-atlas/index.html`: the standalone Atlas pages (plain HTML, no build step).
 

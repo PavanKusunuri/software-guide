@@ -15,3 +15,20 @@
 .ds-ctl button:disabled { opacity: .4; cursor: default; }
 .ds-ctl input { flex: 1; min-width: 120px; }
 @media (max-width: 760px) { .ds-trace { grid-template-columns: minmax(0, 1fr); } }
+
+.ds-track { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 18px; }
+.ds-tab { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
+.ds-tab:hover { color: var(--text); border-color: rgba(255,255,255,.3); }
+.ds-tab.on { color: #fff; border-color: #ff6b73; background: rgba(255,107,115,.12); }
+.ds-tab.all { border-style: dashed; }
+.ds-hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.ds-hubcard { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--cc, #4cc9f0); }
+.ds-hubhead { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--text); flex-wrap: wrap; }
+.ds-hubhead span { font-size: 26px; }
+.ds-hubhead b { font-size: 18px; }
+.ds-hubhead em { font-style: normal; font-size: 12px; color: var(--muted); }
+.ds-hubcard p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.ds-hubcard ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; }
+.ds-hubcard ol a { color: #cdd3e1; text-decoration: none; }
+.ds-hubcard ol a:hover { color: #fff; text-decoration: underline; }
+.ds-hubcard .hm-open { margin-top: auto; }

@@ -17,7 +17,7 @@ import Architectures from './arch/Architectures.jsx';
 import Systems from './systems/Systems.jsx';
 import DesignPatterns from './patterns/DesignPatterns.jsx';
 import Security from './security/Security.jsx';
-import DevStack from './devstack/DevStack.jsx';
+import DevStack, { Python, Django, DjangoRest, FastApi, Pytest, RestApi, GraphQl, DockerSection, CiCd } from './devstack/DevStack.jsx';
 import GitCICD from './gitcicd/GitCICD.jsx';
 import JsPrep from './jsprep/JsPrep.jsx';
 import SqlLab from './sql/Sql.jsx';
@@ -59,7 +59,7 @@ export const PAGES = {
   progress: Progress, cheatsheet: CheatSheet, about: About,
   ...LESSON_PAGES,
   js: withJs('core'), jsmethods: JsMethods, jses: withJs('es'),
-  playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, devstack: DevStack, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab, sqlcourse: SqlCourse,
+  playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, devstack: DevStack, python: Python, django: Django, drf: DjangoRest, fastapi: FastApi, pytest: Pytest, restapi: RestApi, graphql: GraphQl, docker: DockerSection, cicd: CiCd, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab, sqlcourse: SqlCourse,
   netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab, urlshort: UrlShortenerLab, incidents: IncidentLab, defense: DefenseLab,
 };
 
