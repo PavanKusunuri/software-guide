@@ -33,6 +33,8 @@ Interview Prep (study plan, answer framework, estimation toolkit): `src/intervie
 Dev-stack section (Python/Django/FastAPI/Docker/CI-CD/DRF/pytest/REST/GraphQL, 30 lessons, step-through tracer demos): `src/devstack/` (`py.js`, `django.js`, `fastapi.js`, `infra.js`, `api.js` -> `content.js`; `DevStack.jsx`). Section id `devstack`, registered in `nav/routes.js`, `nav/searchIndex.js`, `App.jsx`.
 JS Array & String Methods (section `jsmethods`): `src/jsmethods/` — `methods.js` (31 methods, frame data), `JsMethods.jsx` (player), `jsmethods.css`. Deep link `?ep=jsmethods&t=array-map` / `string-split`. Registered in `nav/routes.js` and `nav/searchIndex.js`.
 
+Home "Start here" block (links the 4 static Atlases in `public/*-atlas/` + key guides): `StartHere` in `components/Home.jsx` (ATLASES / START_GUIDES arrays). README.md explains navigation.
+
 Navigation/home: `src/nav/` (routes.js = menu structure, searchIndex.js = global search, Navbar, SectionBar, SearchPalette, NavContext, nav.css) + `components/Home.jsx`, `Footer.jsx`. New sections: add to `nav/routes.js` SECTIONS/GROUPS; search auto-indexes content.
 
 Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), `demos/index.js` (import + map ids), counts in App.jsx / Hero.jsx, this file.

@@ -91,6 +91,48 @@ function CasesCard() {
   );
 }
 
+const ATLASES = [
+  { href: '/react-atlas/', icon: '⚛️', name: 'React Interview Atlas', blurb: '10 live labs: reconciliation, hooks, re-renders, React 19. 41 flip cards.' },
+  { href: '/node-atlas/', icon: '🟢', name: 'Node.js Interview Atlas', blurb: '7 live labs: event-loop order, streams, middleware, cluster, JWT. 36 flip cards.' },
+  { href: '/aws-atlas/', icon: '☁️', name: 'AWS Interview Atlas', blurb: '11 live labs: IAM, VPC, S3, Lambda, SQS/SNS, RDS. 43 flip cards.' },
+  { href: '/dynamodb-atlas/', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: '8 live labs: partition keys, Query vs Scan, single-table design. 35 flip cards.' },
+];
+
+const START_GUIDES = ['qa', 'interview', 'js', 'jsprep', 'node', 'frontend', 'aws', 'devstack'];
+
+function StartHere() {
+  return (
+    <section id="start" className="hm-sec hm-start" aria-labelledby="hm-start-h">
+      <div className="hm-head"><span className="eyebrow">👋 Start here</span><h2 id="hm-start-h">Preparing for interviews? Begin with these</h2><p>The React, Node.js, AWS and DynamoDB Atlases are separate interactive pages. Every guide below opens straight from here.</p></div>
+      <h3 className="hm-start-h3">Interview Atlases <small>live labs and flip cards</small></h3>
+      <div className="hm-grid hm-grid-atlas">
+        {ATLASES.map((a) => (
+          <a key={a.href} href={a.href} className="hm-card hm-start-card">
+            <span className="hm-card-icon" aria-hidden="true">{a.icon}</span>
+            <span className="hm-card-title"><b>{a.name}</b></span>
+            <span className="hm-card-blurb">{a.blurb}</span>
+            <span className="hm-open">Open the Atlas →</span>
+          </a>
+        ))}
+      </div>
+      <h3 className="hm-start-h3">Guides and Q&amp;A <small>step-by-step lessons</small></h3>
+      <div className="hm-grid">
+        {START_GUIDES.map((id) => {
+          const s = SECTIONS[id];
+          return (
+            <Link key={id} ep={id} className="hm-card hm-start-card">
+              <span className="hm-card-icon" aria-hidden="true">{s.icon}</span>
+              <span className="hm-card-title"><b>{s.name}</b><em>{COUNT_LABEL[id]}</em></span>
+              <span className="hm-card-blurb">{s.blurb}</span>
+              <span className="hm-open">Open {s.short} →</span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const stats = [
     ['playbook', COUNTS.playbook, 'Playbook lessons'], ['patterns', COUNTS.patterns, 'Design patterns'], ['aws', COUNTS.aws, 'AWS services'],
@@ -106,6 +148,8 @@ export default function Home() {
         <ul className="hm-stats" aria-label="What’s inside">
           {stats.map(([ep, n, label]) => <li key={label}><Link ep={ep}><b>{n}</b><span>{label}</span></Link></li>)}
         </ul>
+
+        <StartHere />
 
         <section id="explore" className="hm-sec" aria-labelledby="hm-explore-h">
           <div className="hm-head"><span className="eyebrow">🧭 Explore</span><h2 id="hm-explore-h">Pick what you want to learn</h2><p>Three areas, seven sections. Everything is interactive and free to explore in any order.</p></div>

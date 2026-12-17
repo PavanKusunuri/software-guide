@@ -1,0 +1,43 @@
+# ScaleLab — interactive interview prep
+
+Live site: https://scalelab-chi.vercel.app (deployed from the `main` branch only).
+
+## Where to start
+
+Open the home page and use the **Start here** section. It links every Atlas and the main interview guides.
+
+| I want to prepare for… | Open |
+|---|---|
+| React | `/react-atlas/` (10 live labs, 41 flip cards) |
+| Node.js | `/node-atlas/` (7 labs, 36 flip cards), plus the Node.js Visual Guide at `/node` |
+| AWS | `/aws-atlas/` (11 labs, 43 flip cards), plus the AWS Visual Guide at `/aws` |
+| DynamoDB | `/dynamodb-atlas/` (8 labs, 35 flip cards) |
+| JavaScript | JavaScript Deep Dive `/js`, JavaScript Interviews `/jsprep`, Array & String Methods `/jsmethods` |
+| Real interview questions | Interview Q&A `/qa` (project walkthrough, Lambda vs cron, Context, Redux, event loop, closures, promises, useEffect, unique characters) |
+| A study plan | Interview Prep `/interview` |
+| System design | Scaling Playbook `/playbook`, Design Problems `/problems`, System Designs `/systems` |
+
+There is no Python Atlas. Python, Django, FastAPI and Docker live in the guide at `/devstack`.
+
+The top menu groups everything as **Learn**, **Cloud & DevOps**, **Interview** and so on. Press `Ctrl/Cmd+K` to search every lesson.
+
+## Layout of the code
+
+- `src/App.jsx`: page map (`ep` id → page component).
+- `src/nav/routes.js`: sections, menu groups and URL rules. `src/nav/searchIndex.js` feeds search and the counts.
+- `src/components/Home.jsx`: home page, including **Start here**.
+- `src/<section>/`: one folder per guide (`playbook`, `js`, `jsprep`, `node`, `interviewqa`, `interview`, …).
+- `public/<name>-atlas/index.html`: the standalone Atlas pages (plain HTML, no build step).
+
+## Develop
+
+```bash
+npm install
+npm run dev        # local site
+npm test           # vitest
+npm run build      # vite build + prerender
+```
+
+## Deploy
+
+Push to `main`. CI runs build, lint and tests, and Vercel deploys `main` to production. Other branches only create preview deployments, so work directly on `main`. See `CLAUDE.md`, `TRACKER.md` and `ROADMAP.md` for the working rules.

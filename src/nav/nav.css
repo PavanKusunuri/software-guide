@@ -177,3 +177,11 @@ kbd { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2p
 @media (prefers-reduced-motion: reduce) { .nb *, .hm * { transition: none !important; } }
 
 .hero h1 .accent { padding-bottom: .12em; }
+
+.hm-start-h3 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 18px; margin: 22px 0 12px 4px; }
+.hm-start-h3 small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.hm-start-card { text-decoration: none; color: inherit; }
+.hm-start-card:hover { border-color: rgba(255,255,255,.3); transform: translateY(-3px); }
+.hm-start-card .hm-card-icon { grid-row: auto; }
+.hm-start-card .hm-open { margin-top: auto; }
+.hm-grid-atlas { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
