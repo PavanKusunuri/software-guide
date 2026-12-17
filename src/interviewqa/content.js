@@ -148,7 +148,7 @@ export const handler = async (event) => {
 
   /* ───────────────────────── 3 · context api ───────────────────────── */
   {
-    id: 'context-api', n: 3, cat: 'react', icon: '🧵', title: 'What is the Context API?',
+    id: 'context-api', deeper: [{ name: 'Frontend Interviews: state and data', ep: 'frontend', item: 'frontend-state-data' }, { name: 'React Interview Atlas', href: '/react-atlas/index.html' }], n: 3, cat: 'react', icon: '🧵', title: 'What is the Context API?',
     tagline: 'React’s built-in way to share a value with a whole subtree without passing props through every level.',
     question: 'What is the Context API in React, and why do we use it?',
     say: "“Context lets a parent make a value available to any component below it without passing props through every level, which is called prop drilling. You create it with createContext, wrap the tree in a Provider, and read it with useContext. It suits low-frequency, app-wide values like theme, current user and locale. Its limitation is that every consumer re-renders when the value changes, so for large, frequently changing state I would use a state library.”",
@@ -220,7 +220,7 @@ function Avatar() {
 
   /* ───────────────────────── 4 · redux ───────────────────────── */
   {
-    id: 'redux-when', n: 4, cat: 'react', icon: '🗃️', title: 'When to use Redux',
+    id: 'redux-when', deeper: [{ name: 'Frontend Interviews: state and data', ep: 'frontend', item: 'frontend-state-data' }, { name: 'React Interview Atlas', href: '/react-atlas/index.html' }], n: 4, cat: 'react', icon: '🗃️', title: 'When to use Redux',
     tagline: 'A single predictable store for state many parts of a big app share. Powerful, but not free.',
     question: 'When would you use Redux, and when would you not?',
     say: "“I use Redux when many components across the app share complex state, when updates follow non-trivial logic, and when I need predictability and tooling: every change is an action handled by a reducer, so it is traceable, testable and time-travel debuggable. In practice I use Redux Toolkit. For small or medium apps I would rather use useState, Context or useReducer, and for server data I would use React Query or RTK Query instead of hand-writing cache logic.”",
@@ -289,7 +289,7 @@ dispatch(added({ id: 1, name: 'Shoes' }));` },
 
   /* ───────────────────────── 5 · call stack & event loop ───────────────────────── */
   {
-    id: 'event-loop', n: 5, cat: 'js', icon: '🔁', title: 'Call stack and event loop',
+    id: 'event-loop', deeper: [{ name: 'JavaScript Deep Dive: The event loop', ep: 'js', item: 'eventloop' }, { name: 'JS Interviews: event loop', ep: 'jsprep', item: 'event-loop' }], n: 5, cat: 'js', icon: '🔁', title: 'Call stack and event loop',
     tagline: 'How single-threaded JavaScript still handles timers, network calls and clicks without freezing.',
     question: 'Explain the call stack and the event loop in JavaScript.',
     say: "“JavaScript runs one thing at a time on the call stack, where function calls are pushed and popped, last in, first out. Slow work like timers, fetch and DOM events is handed to browser or Node APIs; when it finishes, its callback waits in a queue. The event loop watches the stack: when it is empty it moves the next callback onto it. Promise callbacks go in the microtask queue, which is fully emptied before the next macrotask like setTimeout. That is why a promise’s then runs before a setTimeout of zero.”",
@@ -418,5 +418,214 @@ uniqueFilter('google');  // "gole"` },
     ],
     tryIt: ['Keep “google” and press Play to watch the Set grow one character at a time.', 'Switch the mode to “only characters that appear once”.', 'Type a string with capital letters and toggle case-insensitive.', 'Try the empty string and an emoji string. Does the result stay correct?'],
     quiz: { q: 'Which approach is O(n) and keeps the first occurrence of each character?', options: ['Nested loops comparing every pair', '`s.split("").sort().join("")`', 'One pass with a Set of seen characters', 'Recursion that re-scans the string each time'], answer: 2, why: 'A Set gives O(1) average membership checks, so a single pass is enough, and insertion order preserves the first-seen character.' },
+  },
+
+  /* ───────────────────────── 7 · closures ───────────────────────── */
+  {
+    id: 'closures-qa', n: 7, cat: 'js', icon: '🎒', title: 'What is a closure?',
+    tagline: 'A function that remembers the variables from where it was created, even after that scope has finished.',
+    question: 'What is a closure in JavaScript? Where would you use one?',
+    say: "“A closure is a function bundled with a reference to the variables in the scope where it was created. Because of that, the function can still read and update those variables after the outer function has returned. I use closures for private state, function factories, callbacks and event handlers, and memoisation. The classic bug is a var loop with setTimeout, where every callback shares one variable.”",
+    why: [
+      "It is the **most asked** JavaScript question. It checks that you understand **scope** and that functions are values you can return and store, not just syntax.",
+      "The follow-ups (loop bug, stale values in React hooks, memory) show whether you can **apply** the idea instead of reciting the definition.",
+    ],
+    idea: [
+      "Every function remembers the **lexical scope** it was written in: the variables around it in the source code. When an inner function is returned or passed elsewhere, that remembered scope **travels with it**. That pairing of function plus scope is the closure.",
+      "Variables are captured **by reference, not by copy**. If the outer variable changes later, the closure sees the new value. That one fact explains both the power (shared mutable state) and the famous loop bug.",
+      "Because nothing else can reach the captured variables, closures give you **private state**: a counter or balance that can only change through the functions you hand out.",
+    ],
+    terms: [
+      { t: 'Lexical scope', d: 'Scope decided by where code is written, not where it is called.' },
+      { t: 'Captured variable', d: 'An outer variable an inner function still uses after the outer function returned.' },
+      { t: 'Function factory', d: 'A function that returns new functions, each with its own captured state.' },
+      { t: 'Stale closure', d: 'A callback that kept an old value, common in React effects and timers.' },
+    ],
+    steps: [
+      { t: 'Outer function runs', d: 'Creates local variables, for example `count = 0`.' },
+      { t: 'Inner function is created', d: 'It is defined inside, so it keeps a reference to that scope.' },
+      { t: 'Outer function returns', d: 'Normally its variables would vanish, but the inner function still points to them.' },
+      { t: 'Inner function is called later', d: 'It reads and updates the captured variables. Each call to the factory made a separate set.' },
+    ],
+    use: [
+      '**Private state:** counters, balances and caches that outside code cannot touch.',
+      '**Function factories:** `makeMultiplier(3)`, `makeLogger("auth")`.',
+      '**Callbacks and event handlers** that need the data from where they were created.',
+      '**Memoisation, debounce, once:** helpers that remember a result or a timer id between calls.',
+    ],
+    watch: [
+      'The `var` loop bug: all callbacks share one `i`. Use `let`, which makes a fresh binding per iteration.',
+      '**Stale closures** in React: an effect or timer captures an old state value. Fix with dependencies, a functional update, or a ref.',
+      'Closures keep captured data alive: a long-lived handler holding a huge object can leak memory.',
+    ],
+    code: { title: 'Private counter, and the loop bug', lang: 'js', src: `function makeCounter() {
+  let count = 0;                 // captured, private
+  return {
+    inc: () => ++count,
+    value: () => count,
+  };
+}
+const a = makeCounter(), b = makeCounter();
+a.inc(); a.inc(); b.inc();
+a.value(); // 2   b.value(); // 1   (separate closures)
+
+// The classic bug
+for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 0); // 3 3 3
+for (let j = 0; j < 3; j++) setTimeout(() => console.log(j), 0); // 0 1 2` },
+    followUps: [
+      { q: 'Why does the var loop print 3, 3, 3?', a: 'There is a single `i` for the whole loop. All three callbacks capture that same variable, and by the time the timers fire the loop has finished and `i` is 3. `let` creates a new binding per iteration.' },
+      { q: 'Does a closure copy the variable?', a: 'No. It keeps a **reference** to the variable, so later changes are visible inside the closure.' },
+      { q: 'Can closures cause memory leaks?', a: 'Yes, if a long-lived function keeps a reference to a large object it no longer needs. Drop the reference or remove the listener when done.' },
+      { q: 'How do closures relate to React hooks?', a: 'Each render creates new functions that capture that render’s props and state. An effect that closes over an old value is a stale closure.' },
+    ],
+    deeper: [{ name: 'JavaScript Deep Dive: Scope & closures', ep: 'js', item: 'closures' }, { name: 'JS Interviews: closures', ep: 'jsprep', item: 'closures' }],
+    quiz: { q: 'What does this log?  `function f(){ let n = 0; return () => ++n; } const g = f(); g(); g(); console.log(g());`', options: ['1', '2', '3', 'ReferenceError'], answer: 2, why: 'The returned function closes over `n`. Each call updates the same captured variable, so the third call returns 3.' },
+  },
+
+  /* ───────────────────────── 8 · promises ───────────────────────── */
+  {
+    id: 'promises-qa', n: 8, cat: 'js', icon: '🤝', title: 'What are promises?',
+    tagline: 'An object standing for a value that is not ready yet: pending, then fulfilled or rejected.',
+    question: 'What is a Promise? How is it different from a callback, and what do Promise.all and Promise.race do?',
+    say: "“A promise represents the eventual result of an asynchronous operation. It starts pending and settles once, either fulfilled with a value or rejected with an error. You chain then, catch and finally, and each then returns a new promise, which avoids callback nesting and gives one place for error handling. Promise.all waits for everything and fails fast, allSettled waits for everything and reports each result, race takes the first to settle, and any takes the first to succeed. async/await is syntax over promises.”",
+    why: [
+      "Promises sit under **all modern async JavaScript** (`fetch`, `async/await`). Interviewers use them to test whether you understand error handling, ordering and parallelism.",
+      "The combinators (`all`, `allSettled`, `race`, `any`) are a favourite because the right choice depends on **what should happen when one task fails**.",
+    ],
+    idea: [
+      "A promise has three states: **pending**, **fulfilled** (with a value) and **rejected** (with a reason). Once settled it **never changes again**.",
+      "`.then(onFulfilled)` returns a **new promise**, so calls chain: whatever you return (or throw) becomes the next link’s result. A single `.catch()` at the end handles a rejection from anywhere above it. `.finally()` runs either way, for cleanup.",
+      "Promise callbacks are **microtasks**, so they run right after the current code, before timers like `setTimeout`.",
+      "**Combinators** run several promises at once. `all`: all fulfil → array, first rejection → reject. `allSettled`: always waits, returns each status. `race`: the first to settle wins, success or failure. `any`: the first fulfilment wins, and it rejects only if every promise rejects.",
+      "`async/await` is syntax over promises: `await` pauses the function until the promise settles, and a rejection becomes a thrown error you can `try/catch`.",
+    ],
+    terms: [
+      { t: 'Pending / settled', d: 'Pending means not finished. Settled means fulfilled or rejected, and final.' },
+      { t: 'Chaining', d: '`then` returns a new promise, so steps run in order and values flow along.' },
+      { t: 'Promise.all', d: 'Parallel, fail-fast: rejects as soon as any input rejects.' },
+      { t: 'Promise.allSettled', d: 'Parallel, never rejects: gives `{status, value | reason}` for each.' },
+      { t: 'Unhandled rejection', d: 'A rejected promise nobody caught. Always end chains with `catch` or use `try/catch`.' },
+    ],
+    steps: [
+      { t: 'Create', d: 'An async API returns a pending promise, such as `fetch(url)`.' },
+      { t: 'Settle', d: 'The work finishes: the promise is fulfilled with a value or rejected with an error.' },
+      { t: 'Queue the callbacks', d: 'Matching `then`/`catch` handlers are added to the microtask queue.' },
+      { t: 'Pass the result on', d: 'Each handler’s return value (or thrown error) settles the next promise in the chain.' },
+    ],
+    use: [
+      '**Run independent calls in parallel** with `Promise.all([a(), b()])` instead of awaiting one after another.',
+      '**Use `allSettled`** when partial success is fine, such as loading several dashboard widgets.',
+      '**Use `race`** for a timeout: race the request against a rejecting timer.',
+      '**Use `any`** to take the fastest of several mirrors or fallbacks.',
+    ],
+    watch: [
+      '**Forgetting to `return`** inside `.then`, so the next step gets `undefined` and does not wait.',
+      '`await` inside a `for` loop runs tasks **one by one**. Use `Promise.all(items.map(...))` for parallel work.',
+      'No `catch`: an error becomes an unhandled rejection.',
+      '`new Promise` wrapped around something that already returns a promise is unnecessary.',
+      '`Promise.all` rejects on the first failure, but the other tasks keep running: it does not cancel them.',
+    ],
+    code: { title: 'Chain, parallel, and the combinators', lang: 'js', src: `// Chaining: each then returns a new promise
+fetch('/api/user')
+  .then((r) => r.json())
+  .then((user) => fetch('/api/orders?u=' + user.id))   // return the promise so it waits
+  .then((r) => r.json())
+  .catch((err) => console.error('failed:', err))       // catches any error above
+  .finally(() => hideSpinner());
+
+// Same with async/await
+async function load() {
+  try {
+    const [user, prefs] = await Promise.all([getUser(), getPrefs()]);   // parallel
+    return { user, prefs };
+  } catch (e) { console.error(e); }
+}
+
+Promise.allSettled([a(), b()]).then((rs) => rs.map((r) => r.status)); // ['fulfilled', 'rejected']
+Promise.race([fetchData(), timeout(3000)]);   // first to settle wins
+Promise.any([mirror1(), mirror2()]);          // first to succeed` },
+    followUps: [
+      { q: 'Promise.all vs allSettled?', a: '`all` rejects as soon as one input rejects and only returns the values. `allSettled` waits for every promise and reports `fulfilled` or `rejected` for each, so it never rejects.' },
+      { q: 'Promise.race vs Promise.any?', a: '`race` settles with the first promise to settle, including a rejection. `any` ignores rejections and fulfils with the first success, rejecting with an AggregateError only if all fail.' },
+      { q: 'How do you run tasks in sequence vs parallel?', a: 'Sequence: `await` one after another (or a `for…of` loop with await). Parallel: start them all, then `await Promise.all`.' },
+      { q: 'What is the difference between a promise and a callback?', a: 'Promises are values you can chain and pass around, with a single error path and guaranteed one-time settlement. Callbacks nest (“callback hell”) and each needs its own error handling.' },
+    ],
+    deeper: [{ name: 'JavaScript Deep Dive: Promises', ep: 'js', item: 'promises' }, { name: 'JS Interviews: combinators', ep: 'jsprep', item: 'combinators' }],
+    quiz: { q: 'You load five independent dashboard widgets and want to show whichever succeed even if some fail. Which is best?', options: ['Promise.all', 'Promise.allSettled', 'Promise.race', 'Await them one by one'], answer: 1, why: '`allSettled` waits for all five and tells you which succeeded and which failed. `all` would reject on the first failure and hide the rest.' },
+  },
+
+  /* ───────────────────────── 9 · useEffect ───────────────────────── */
+  {
+    id: 'useeffect-qa', n: 9, cat: 'react', icon: '🔄', title: 'useEffect and its dependency array',
+    tagline: 'Run code after render to sync with something outside React, and clean up after it.',
+    question: 'What is useEffect? How does the dependency array work, and what is the cleanup function?',
+    say: "“useEffect lets a component run side effects, like fetching data, subscribing or touching the DOM, after React renders. The dependency array controls when it re-runs: no array means after every render, an empty array means once after mount, and a list means whenever one of those values changes. The function can return a cleanup, which React runs before the next effect and on unmount, to cancel requests or remove listeners. I do not use it for values I can compute during render.”",
+    why: [
+      "`useEffect` is the **most misused hook**, so interviewers use it to see whether you understand the **render → commit → effect** timeline and stale closures.",
+      "Typical probes are the **infinite loop**, a **missing cleanup** and a **fetch race condition**. Naming these shows real experience.",
+    ],
+    idea: [
+      "React renders the component, updates the screen, and **then** runs effects. An effect is for **synchronising with something outside React**: a server, the browser, a subscription, a timer.",
+      "The **dependency array** lists every reactive value the effect reads. React compares the list with the previous render (`Object.is`) and **re-runs the effect only if something changed**. `[]` means “no dependencies”: run once after the first render.",
+      "The **cleanup function** you return runs **before the next run** of the effect and when the component **unmounts**. Use it to unsubscribe, clear timers and ignore or abort old requests.",
+      "In development, **React 18 Strict Mode** mounts, unmounts and mounts again to expose missing cleanup. An effect that breaks when run twice has a bug.",
+      "**Do not use an effect** to compute values from props or state (calculate during render), or to respond to a click (use the event handler).",
+    ],
+    terms: [
+      { t: 'Side effect', d: 'Work outside rendering: network, subscriptions, timers, direct DOM changes.' },
+      { t: 'Dependency array', d: 'The values that decide when the effect re-runs. Missing one causes stale data.' },
+      { t: 'Cleanup', d: 'The function an effect returns, run before the next effect and on unmount.' },
+      { t: 'Stale closure', d: 'An effect that captured an old state or prop because it was left out of the array.' },
+    ],
+    steps: [
+      { t: 'Render', d: 'React calls your component and works out the new UI.' },
+      { t: 'Commit', d: 'React updates the DOM and the browser paints.' },
+      { t: 'Cleanup (if deps changed)', d: 'The previous effect’s cleanup runs first.' },
+      { t: 'Run the effect', d: 'Your effect runs with the current values. Its cleanup is saved for next time.' },
+    ],
+    use: [
+      '**Fetch on a changing input:** `[query]`, with cleanup that ignores or aborts the old request.',
+      '**Subscribe** to events, sockets or media queries, and unsubscribe in the cleanup.',
+      '**List every value the effect reads** in the array. The `exhaustive-deps` lint rule helps.',
+      '**Prefer** event handlers, derived values during render, or a data library (React Query) over effects.',
+    ],
+    watch: [
+      '**Infinite loop:** setting state inside an effect that depends on that state, or an object/array created each render in the dependencies.',
+      '**Missing cleanup:** leaked listeners, timers and subscriptions.',
+      '**Race condition:** a slow earlier response overwriting a newer one. Use an `ignore` flag or `AbortController`.',
+      '**Stale values** from lying to the dependency array. Fix the code, do not silence the lint rule.',
+      '`async` cannot be the effect function itself. Define an async function inside and call it.',
+    ],
+    code: { title: 'Fetch with cleanup (no race condition)', lang: 'jsx', src: `function User({ id }) {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch('/api/users/' + id, { signal: controller.signal });
+        setUser(await res.json());
+      } catch (e) {
+        if (e.name !== 'AbortError') console.error(e);
+      }
+    })();
+    return () => controller.abort();   // cleanup: cancel the old request
+  }, [id]);                            // re-run only when id changes
+
+  return user ? <h1>{user.name}</h1> : <p>Loading…</p>;
+}
+
+// Dependency array cheat sheet
+useEffect(fn);        // after every render
+useEffect(fn, []);    // once, after the first render
+useEffect(fn, [a, b]) // after first render and whenever a or b changes` },
+    followUps: [
+      { q: 'Why does my effect run twice in development?', a: 'React 18 Strict Mode intentionally mounts, unmounts and re-mounts once to reveal missing cleanup. It does not happen in production.' },
+      { q: 'What causes an infinite loop?', a: 'The effect changes state that is in its own dependency list, or a dependency (object, array, function) is recreated every render so it always looks changed. Memoise it or move it inside the effect.' },
+      { q: 'useEffect vs useLayoutEffect?', a: '`useEffect` runs after the browser paints. `useLayoutEffect` runs before paint, synchronously, for measuring or adjusting layout without flicker. Prefer `useEffect`.' },
+      { q: 'When should you not use useEffect?', a: 'To derive data from props or state, or to react to a user event. Compute during render or handle it in the event handler.' },
+    ],
+    deeper: [{ name: 'Frontend Interviews: React rendering and effects', ep: 'frontend', item: 'react-rendering' }, { name: 'React Interview Atlas', href: '/react-atlas/index.html' }],
+    quiz: { q: 'You write `useEffect(() => { fetchData(); }, [])` but fetchData uses a `query` state value. What is the problem?', options: ['It runs after every render', 'It captures the first `query` and never re-fetches when it changes', 'It runs before the component renders', 'Nothing, empty arrays always work'], answer: 1, why: 'The effect reads `query` but does not list it, so it uses the value from the first render (a stale closure). Add `query` to the dependency array.' },
   },
 ];

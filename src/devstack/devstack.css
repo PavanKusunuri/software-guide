@@ -1,0 +1,17 @@
+.ds-demo { display: grid; gap: 12px; }
+.ds-demo-title { font-weight: 800; color: var(--cc, #4cc9f0); }
+.ds-trace { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; }
+.ds-lines { margin: 0; padding: 10px 0; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre; }
+.ds-lines div { padding: 0 12px; border-left: 3px solid transparent; }
+.ds-lines div span { display: inline-block; width: 26px; color: #6b7390; user-select: none; }
+.ds-lines div.on { background: rgba(76,201,240,.16); border-left-color: var(--cc, #4cc9f0); color: #fff; }
+.ds-state { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.ds-state small { color: #8b93ad; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: 11px; }
+.ds-note { margin-top: 6px; font-size: 14px; color: #dfe4f3; }
+.ds-out { margin: 10px 0 0; padding: 8px 10px; background: rgba(0,0,0,.4); border-radius: 8px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; color: #6fe8a4; white-space: pre-wrap; word-break: break-word; }
+.ds-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ds-ctl button { padding: 7px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: inherit; font-weight: 700; cursor: pointer; }
+.ds-ctl button.primary { background: var(--cc, #4cc9f0); color: #0b1020; border-color: transparent; }
+.ds-ctl button:disabled { opacity: .4; cursor: default; }
+.ds-ctl input { flex: 1; min-width: 120px; }
+@media (max-width: 760px) { .ds-trace { grid-template-columns: minmax(0, 1fr); } }

@@ -3,17 +3,19 @@ import { motion } from 'framer-motion';
 import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
 import { IV_LESSONS, IV_CATS } from './content.js';
 import { IV_DEMOS } from './demos.jsx';
+import { getParam, replaceItem } from '../nav/routes.js';
+import { Link } from '../nav/NavContext.jsx';
 import '../playbook/playbook.css';
-import './interview.css';
+import './qa.css';
 
-const KEY = 'scalelab.interview.done';
+const KEY = 'scalelab.qa.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
 const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
 const pad = (n) => String(n).padStart(2, '0');
 
 function readTopic() {
   try {
-    const t = new URLSearchParams(location.search).get('t');
+    const t = getParam('t');
     if (!t) return IV_LESSONS[0].id;
     return (IV_LESSONS.find((l) => l.id === t || String(l.n) === t) || IV_LESSONS[0]).id;
   } catch { return IV_LESSONS[0].id; }
@@ -25,7 +27,7 @@ function IvLesson({ lesson, done, onPass, go }) {
   const prev = IV_LESSONS[idx - 1]; const next = IV_LESSONS[idx + 1];
   const cat = IV_CATS[lesson.cat];
   return (
-    <motion.article key={lesson.id} className="pbl ivl" style={{ '--cc': cat.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+    <motion.article key={lesson.id} className="pbl qal" style={{ '--cc': cat.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
       <header className="pbl-head">
         <span className="pbl-num">{pad(lesson.n)}</span>
         <div>
@@ -42,8 +44,8 @@ function IvLesson({ lesson, done, onPass, go }) {
 
       <section className="pbl-sec">
         <h3><span>⏱️</span> Your 30-second answer</h3>
-        <blockquote className="iv-say">{lesson.say}</blockquote>
-        <p className="iv-sayhint">Say it in your own words. The shape matters more than the exact wording.</p>
+        <blockquote className="qa-say">{lesson.say}</blockquote>
+        <p className="qa-sayhint">Say it in your own words. The shape matters more than the exact wording.</p>
       </section>
 
       <section className="pbl-sec">
@@ -51,14 +53,18 @@ function IvLesson({ lesson, done, onPass, go }) {
         <div className="pbl-prose">{lesson.why.map((p, i) => <p key={i}>{rich(p)}</p>)}</div>
       </section>
 
-      <section className="pbl-sec">
+      {Demo && <section className="pbl-sec">
         <h3><span>🎮</span> Try it</h3>
         <div className="pbl-demo"><Demo /></div>
         <div className="pbl-try">
           <b>Try this</b>
           <ol>{lesson.tryIt.map((t, i) => <li key={i}>{rich(t)}</li>)}</ol>
         </div>
-      </section>
+      </section>}
+
+      {lesson.deeper && (
+        <p className="qa-deeper">📚 <b>Go deeper:</b> {lesson.deeper.map((d, i) => <span key={d.name}>{i > 0 && ' · '}{d.href ? <a href={d.href}>{d.name}</a> : <Link ep={d.ep} item={d.item}>{d.name}</Link>}</span>)}</p>
+      )}
 
       <section className="pbl-sec">
         <h3><span>💡</span> The idea, in plain English</h3>
@@ -87,7 +93,7 @@ function IvLesson({ lesson, done, onPass, go }) {
 
       <section className="pbl-sec">
         <h3><span>🔁</span> Likely follow-up questions</h3>
-        <div className="iv-follow">
+        <div className="qa-follow">
           {lesson.followUps.map((f) => (
             <details key={f.q}><summary>{f.q}</summary><p>{rich(f.a)}</p></details>
           ))}
@@ -107,31 +113,28 @@ function IvLesson({ lesson, done, onPass, go }) {
   );
 }
 
-export default function Interview() {
+export default function InterviewQa() {
   const [id, setId] = useState(readTopic);
   const [done, setDone] = useState(load);
 
   const go = useCallback((to) => {
     setId(to);
-    try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'interview'); u.searchParams.set('t', String(IV_LESSONS.find((l) => l.id === to).n));
-      history.replaceState(null, '', u);
-    } catch { /* ignore */ }
-    requestAnimationFrame(() => document.getElementById('iv-lesson-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    replaceItem('qa', to);
+    requestAnimationFrame(() => document.getElementById('qa-lesson-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 
   const pass = useCallback((lid) => setDone((d) => { if (d.includes(lid)) return d; const n = [...d, lid]; save(n); return n; }), []);
   const lesson = IV_LESSONS.find((l) => l.id === id);
   const groups = useMemo(() => Object.values(IV_CATS).map((c) => ({ ...c, items: IV_LESSONS.filter((l) => l.cat === c.id) })), []);
 
-  useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('iv-lesson-top')?.scrollIntoView(); }, []);
+  useEffect(() => { const t = getParam('t'); if (!t) return; document.getElementById('qa-lesson-top')?.scrollIntoView(); }, []);
 
   return (
     <>
       <section id="interview" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-          <span className="eyebrow">🎤 Interview Prep</span>
-          <h2>{IV_LESSONS.length} questions from a real interview, answered</h2>
+          <span className="eyebrow">🎤 Interview Q&amp;A</span>
+          <h2>{IV_LESSONS.length} interview questions, answered</h2>
           <p>Each topic gives you the <b>exact question</b>, a <b>30-second answer</b> to say out loud, a live demo so you really understand it, the code to remember and the <b>follow-ups</b> that usually come next.</p>
         </motion.div>
         <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={IV_LESSONS.length}>
@@ -153,7 +156,7 @@ export default function Interview() {
         </div>
       </section>
 
-      <section id="iv-lesson-top" className="section pb-layout">
+      <section id="qa-lesson-top" className="section pb-layout">
         <aside className="pb-index" aria-label="Interview topics">
           {groups.map((g) => (
             <div key={g.id} style={{ '--cc': g.color }}>

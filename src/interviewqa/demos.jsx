@@ -2,10 +2,10 @@ import { useEffect, useMemo, useReducer, useState } from 'react';
 import { Demo, Seg, Check, Btn, Stat, Slider, Meter } from '../playbook/ui.jsx';
 
 /* ───────────────────────── shared helpers ───────────────────────── */
-const Verdict = ({ tone = '', children }) => <div className={`iv-verdict ${tone}`} role="status" aria-live="polite">{children}</div>;
+const Verdict = ({ tone = '', children }) => <div className={`qa-verdict ${tone}`} role="status" aria-live="polite">{children}</div>;
 
 /* ───────────────────────── 01 · project walkthrough builder ───────────────────────── */
-const PW_KEY = 'scalelab.interview.project';
+const PW_KEY = 'scalelab.qa.project';
 const EXAMPLE = {
   what: 'an order-tracking web app', who: 'about 5,000 retailers', front: 'React', api: 'a Node.js REST API', data: 'PostgreSQL',
   extra: 'a queue and a Lambda that sends status emails', cloud: 'AWS', role: 'frontend developer', size: '6', owned: 'the tracking page and the status-update API',
@@ -41,7 +41,7 @@ export function ProjectDemo() {
   return (
     <Demo
       stage={<>
-        <div className="iv-answer" aria-live="polite">
+        <div className="qa-answer" aria-live="polite">
           {parts.map(([h, t]) => <p key={h}><span>{h}</span>{t}</p>)}
         </div>
         <div className="pb-row">
@@ -50,9 +50,9 @@ export function ProjectDemo() {
           <Btn onClick={() => setV(EMPTY)}>Clear</Btn>
         </div>
       </>}
-      controls={<div className="iv-form">
+      controls={<div className="qa-form">
         {FIELDS.map(([k, label, ph]) => (
-          <label key={k} className="iv-field"><span>{label}</span><input value={v[k]} onChange={set(k)} placeholder={ph} /></label>
+          <label key={k} className="qa-field"><span>{label}</span><input value={v[k]} onChange={set(k)} placeholder={ph} /></label>
         ))}
         <small>Saved only in your browser. The example above is made up: replace it with your own project.</small>
       </div>}
@@ -91,19 +91,19 @@ export function LambdaCronDemo() {
   return (
     <Demo
       stage={<>
-        <div className="iv-lanes">
-          <div className="iv-lane">
+        <div className="qa-lanes">
+          <div className="qa-lane">
             <b>🖥️ Cron on one server</b>
-            <div className="iv-ticks">{slots.map((i) => <i key={i} className={downSlots.includes(i) ? 'miss' : 'ok'} title={downSlots.includes(i) ? 'missed: server down' : 'ran'} />)}</div>
+            <div className="qa-ticks">{slots.map((i) => <i key={i} className={downSlots.includes(i) ? 'miss' : 'ok'} title={downSlots.includes(i) ? 'missed: server down' : 'ran'} />)}</div>
             <small>{down ? 'Red = server was down at the scheduled time: run missed.' : 'Every tick ran, as long as the machine stays healthy.'}</small>
           </div>
-          <div className="iv-lane">
+          <div className="qa-lane">
             <b>λ Lambda + EventBridge</b>
-            <div className="iv-ticks">{slots.map((i) => <i key={i} className={tooLong ? 'miss' : 'ok'} title={tooLong ? 'timed out at 15 min' : 'ran'} />)}</div>
+            <div className="qa-ticks">{slots.map((i) => <i key={i} className={tooLong ? 'miss' : 'ok'} title={tooLong ? 'timed out at 15 min' : 'ran'} />)}</div>
             <small>{tooLong ? 'Red = each run is stopped at 15 minutes.' : 'No server to be down; failed runs can be retried.'}</small>
           </div>
         </div>
-        <ul className="iv-points">{items.map((x, i) => <li key={i} className={x.ok ? 'ok' : 'bad'}><span>{x.ok ? '✔' : '✘'}</span>{x.t}</li>)}</ul>
+        <ul className="qa-points">{items.map((x, i) => <li key={i} className={x.ok ? 'ok' : 'bad'}><span>{x.ok ? '✔' : '✘'}</span>{x.t}</li>)}</ul>
       </>}
       controls={<>
         <Slider label="Runs per day" value={e} onChange={setE} min={0} max={5} step={0.25} fmt={() => runs.toLocaleString('en-US')} hint="Slide from once a day up to 100,000 a day" />
@@ -147,11 +147,11 @@ export function ContextDemo() {
   return (
     <Demo
       stage={<>
-        <div className="iv-tree" role="tree">
+        <div className="qa-tree" role="tree">
           {TREE.map((n) => {
             const on = hit.ids.includes(n.id);
             return (
-              <div key={`${n.id}-${on ? hit.tick : 0}`} className={`iv-node ${n.uses ? 'consumer' : ''} ${on ? 'flash' : ''}`} style={{ marginLeft: n.d * 22 }} role="treeitem">
+              <div key={`${n.id}-${on ? hit.tick : 0}`} className={`qa-node ${n.uses ? 'consumer' : ''} ${on ? 'flash' : ''}`} style={{ marginLeft: n.d * 22 }} role="treeitem">
                 <b>{'<'}{n.id}{' />'}</b>
                 <small>{n.uses ? `reads ${n.uses}` : mode === 'props' ? 'passes props along' : 'does not care'}</small>
                 <em title="times rendered">{counts[n.id]}×</em>
@@ -217,7 +217,7 @@ export function ReduxDemo() {
   return (
     <Demo
       stage={<>
-        <div className="iv-store">
+        <div className="qa-store">
           <div>
             <small>Dispatch an action</small>
             <div className="pb-row">
@@ -226,11 +226,11 @@ export function ReduxDemo() {
               <Btn small onClick={() => send({ type: 'cart/cleared' })}>Clear</Btn>
             </div>
             <small>Store state at step {h.at}</small>
-            <pre className="iv-json">{JSON.stringify(cur.state, null, 2)}</pre>
+            <pre className="qa-json">{JSON.stringify(cur.state, null, 2)}</pre>
           </div>
           <div>
             <small>Action log (click to time-travel)</small>
-            <ol className="iv-actions">
+            <ol className="qa-actions">
               {h.past.map((p, i) => (
                 <li key={i}><button className={i === h.at ? 'on' : i > h.at ? 'future' : ''} onClick={() => dispatch({ type: 'goto', at: i })}>
                   <code>{p.action.type}</code>{p.action.payload ? <span>{p.action.payload}</span> : null}
@@ -242,7 +242,7 @@ export function ReduxDemo() {
         </div>
       </>}
       controls={<>
-        <p className="iv-ctl-title">Describe your app:</p>
+        <p className="qa-ctl-title">Describe your app:</p>
         <Check label="Many far-apart components share state" checked={f.shared} onChange={t('shared')} />
         <Check label="Complex update logic" checked={f.complex} onChange={t('complex')} />
         <Check label="Need undo / replay / audit trail" checked={f.history} onChange={t('history')} />
@@ -250,7 +250,7 @@ export function ReduxDemo() {
         <Check label="Mostly data fetched from a server" checked={f.server} onChange={t('server')} />
         <Check label="Small app, a few screens" checked={f.tiny} onChange={t('tiny')} />
       </>}
-      extra={<div className="iv-rec"><small>Suggested approach</small><b>{rec}</b><p>{why}</p><Meter value={score} max={4} label="Redux pressure" right={`${score} / 4`} /></div>}
+      extra={<div className="qa-rec"><small>Suggested approach</small><b>{rec}</b><p>{why}</p><Meter value={score} max={4} label="Redux pressure" right={`${score} / 4`} /></div>}
       note="Every change is a named action handled by a pure reducer, so the whole history can be replayed. That traceability is what Redux sells."
     />
   );
@@ -321,9 +321,9 @@ const SNIPPETS = {
 
 function Lane({ title, tone, items, empty }) {
   return (
-    <div className={`iv-box ${tone}`}>
+    <div className={`qa-box ${tone}`}>
       <small>{title}</small>
-      <div className="iv-box-items">
+      <div className="qa-box-items">
         {items.length ? items.map((x, i) => <span key={`${x}-${i}`}>{x}</span>) : <i>{empty}</i>}
       </div>
     </div>
@@ -347,14 +347,14 @@ export function EventLoopDemo() {
   return (
     <Demo
       stage={<>
-        <div className="iv-el">
-          <pre className="iv-codeview">{s.code.map((l, i) => <div key={i} className={i === fr.line ? 'on' : ''}><span>{i + 1}</span>{l}</div>)}</pre>
-          <div className="iv-boxes">
+        <div className="qa-el">
+          <pre className="qa-codeview">{s.code.map((l, i) => <div key={i} className={i === fr.line ? 'on' : ''}><span>{i + 1}</span>{l}</div>)}</pre>
+          <div className="qa-boxes">
             <Lane title="Call stack (top = running)" tone="stack" items={[...fr.stack].reverse()} empty="empty" />
             <Lane title="Web APIs (timers, fetch…)" tone="web" items={fr.web} empty="nothing waiting" />
             <Lane title="Microtask queue (promises)" tone="micro" items={fr.micro} empty="empty" />
             <Lane title="Macrotask queue (timers, events)" tone="macro" items={fr.macro} empty="empty" />
-            <div className="iv-box out"><small>Console</small><div className="iv-box-items">{fr.out.length ? fr.out.map((x, i) => <span key={i}>{x}</span>) : <i>no output yet</i>}</div></div>
+            <div className="qa-box out"><small>Console</small><div className="qa-box-items">{fr.out.length ? fr.out.map((x, i) => <span key={i}>{x}</span>) : <i>no output yet</i>}</div></div>
           </div>
         </div>
         <Verdict>{fr.say}</Verdict>
@@ -367,7 +367,7 @@ export function EventLoopDemo() {
           <Btn small onClick={() => { if (last) setStep(0); setAuto((a) => !a); }}>{auto ? '⏸ Pause' : '▶ Auto'}</Btn>
           <Btn small onClick={() => { setStep(0); setAuto(false); }}>Reset</Btn>
         </div>
-        <small className="iv-hint">Step {step} of {s.frames.length - 1}</small>
+        <small className="qa-hint">Step {step} of {s.frames.length - 1}</small>
       </>}
       note="Hand-scripted trace of the real rules: synchronous code, then every microtask, then one macrotask, repeat."
     />
@@ -409,20 +409,20 @@ export function UniqueDemo() {
   return (
     <Demo
       stage={<>
-        <input className="iv-big" value={text} onChange={(e) => edit(e.target.value)} aria-label="Input string" spellCheck={false} />
+        <input className="qa-big" value={text} onChange={(e) => edit(e.target.value)} aria-label="Input string" spellCheck={false} />
         {mode === 'first' && <>
-          <div className="iv-chars" aria-label="Characters being scanned">
+          <div className="qa-chars" aria-label="Characters being scanned">
             {chars.map((c, k) => <span key={k} className={k < upto ? (trace[k].dup ? 'dup' : 'new') : k === upto ? 'next' : ''}>{c === ' ' ? '␣' : c}</span>)}
           </div>
-          <div className="iv-set"><small>seen = Set</small><div>{view.seen.length ? view.seen.map((c) => <span key={c}>{c}</span>) : <i>empty</i>}</div></div>
-          <div className="iv-set"><small>result so far</small><div><strong>{view.out || '…'}</strong></div></div>
+          <div className="qa-set"><small>seen = Set</small><div>{view.seen.length ? view.seen.map((c) => <span key={c}>{c}</span>) : <i>empty</i>}</div></div>
+          <div className="qa-set"><small>result so far</small><div><strong>{view.out || '…'}</strong></div></div>
         </>}
         {mode === 'once' && (
-          <div className="iv-set"><small>counts (pass 1) → keep characters with count 1</small>
+          <div className="qa-set"><small>counts (pass 1) → keep characters with count 1</small>
             <div>{[...counts].map(([c, n]) => <span key={c} className={n === 1 ? 'keep' : 'drop'}>{c} ×{n}</span>)}</div></div>
         )}
         {mode === 'all' && <Verdict tone={result === 'true' ? 'ok' : 'bad'}>{result === 'true' ? 'Every character is distinct.' : `Repeated character found: “${[...counts].find(([, n]) => n > 1)?.[0]}”.`}</Verdict>}
-        <div className="iv-result"><small>Output</small><b>{mode === 'all' ? result : `"${result}"`}</b></div>
+        <div className="qa-result"><small>Output</small><b>{mode === 'all' ? result : `"${result}"`}</b></div>
       </>}
       controls={<>
         <Seg label="What does “unique” mean?" value={mode} onChange={(v) => { setMode(v); setI(0); setAuto(false); }}
