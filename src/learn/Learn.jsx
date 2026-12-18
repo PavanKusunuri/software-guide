@@ -4,7 +4,8 @@ import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
 import Sim from './Sim.jsx';
 import { LABS } from './labs.jsx';
 import '../playbook/playbook.css';
-import './learn.css';
+import { getParam, replaceItem } from '../nav/routes.js';
+import './fund.css';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -92,22 +93,17 @@ export default function Learn({ track }) {
   const lessons = track.lessons;
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
   const initial = () => {
-    try {
-      const t = new URLSearchParams(location.search).get('t');
-      return (lessons.find((l) => l.id === t || String(l.n) === t) || lessons[0]).id;
-    } catch { return lessons[0].id; }
+    const t = getParam('t');
+    return (lessons.find((l) => l.id === t || String(l.n) === t) || lessons[0]).id;
   };
   const [id, setId] = useState(initial);
   const [done, setDone] = useState(read);
 
   const go = useCallback((to) => {
     setId(to);
-    try {
-      const u = new URL(location.href); u.searchParams.set('ep', track.id); u.searchParams.set('t', String(lessons.find((l) => l.id === to).n));
-      history.replaceState(null, '', u);
-    } catch { /* ignore */ }
+    replaceItem(track.ep, to);
     requestAnimationFrame(() => document.getElementById(`ln-top-${track.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  }, [lessons, track.id]);
+  }, [lessons, track.id, track.ep]);
 
   const pass = useCallback((lid) => setDone((d) => {
     if (d.includes(lid)) return d;
@@ -120,7 +116,7 @@ export default function Learn({ track }) {
   const groups = useMemo(() => Object.values(track.cats).map((c) => ({ ...c, items: lessons.filter((l) => l.cat === c.id) })), [track, lessons]);
   const covered = useMemo(() => new Set(lessons.flatMap((l) => l.covers)).size, [lessons]);
 
-  useEffect(() => { if (new URLSearchParams(location.search).get('t')) document.getElementById(`ln-top-${track.id}`)?.scrollIntoView(); }, [track.id]);
+  useEffect(() => { if (getParam('t')) document.getElementById(`ln-top-${track.id}`)?.scrollIntoView(); }, [track.id]);
 
   return (
     <>

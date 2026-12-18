@@ -257,7 +257,7 @@ function FormsLab() {
 }
 
 const PlainHeavy = (p) => { const n = useRenders(); return <RB name="Heavy (no memo)" n={n}><small>onSave: {typeof p.onSave}</small></RB>; };
-const MemoHeavy = memo((p) => { const n = useRenders(); return <RB name="Heavy (React.memo)" n={n}><small>onSave: {typeof p.onSave}</small></RB>; });
+const MemoHeavy = memo(function MemoHeavy(p) { const n = useRenders(); return <RB name="Heavy (React.memo)" n={n}><small>onSave: {typeof p.onSave}</small></RB>; });
 function MemoLab() {
   const [tick, setTick] = useState(0);
   const [useMemoComp, setUseMemoComp] = useState(true); const [stableFn, setStableFn] = useState(false); const [stableObj, setStableObj] = useState(false);
