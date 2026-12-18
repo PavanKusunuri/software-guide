@@ -13,6 +13,8 @@ import AwsGuide from './aws/AwsGuide.jsx';
 import Architectures from './arch/Architectures.jsx';
 import DesignPatterns from './patterns/DesignPatterns.jsx';
 import Security from './security/Security.jsx';
+import Learn from './learn/Learn.jsx';
+import { TRACKS, TRACK_BY_ID } from './learn/tracks.js';
 
 const MENU = [
   { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
@@ -20,6 +22,7 @@ const MENU = [
   { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
   { id: 'patterns', icon: '🧩', name: 'Design Patterns', tag: '32 patterns · classic GoF + modern, with code' },
   { id: 'security', icon: '🔐', name: 'Cyber Security', tag: '20 lessons · attacks, crypto, identity, defence' },
+  { id: 'learn', icon: '🧑‍💻', name: 'Dev Fundamentals', tag: 'JavaScript, React, Node.js, MongoDB · 68 lessons' },
   { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe, Uber, YouTube & more' },
 ];
 const CASES = [
@@ -31,7 +34,7 @@ const CASES = [
   { id: 'youtube', icon: '▶️', name: 'YouTube', tag: 'Video platform, break it yourself' },
   { id: 'instagram', icon: '📸', name: 'Instagram', tag: 'Photo feeds, break it yourself' },
 ];
-const ALL = ['playbook', 'arch', 'aws', 'patterns', 'security', ...CASES.map((c) => c.id)];
+const ALL = ['playbook', 'arch', 'aws', 'patterns', 'security', ...TRACKS.map((t) => t.id), ...CASES.map((c) => c.id)];
 
 export default function App() {
   const [ep, setEp] = useState(() => {
@@ -46,8 +49,9 @@ export default function App() {
   };
 
   const isCase = CASES.some((c) => c.id === ep);
-  const group = isCase ? 'cases' : ep;
-  const pickGroup = (g) => pick(g === 'cases' ? (isCase ? ep : 'netflix') : g);
+  const isLearn = !!TRACK_BY_ID[ep];
+  const group = isCase ? 'cases' : isLearn ? 'learn' : ep;
+  const pickGroup = (g) => pick(g === 'cases' ? (isCase ? ep : 'netflix') : g === 'learn' ? (isLearn ? ep : 'js') : g);
 
   return (
     <div className="app">
@@ -63,6 +67,13 @@ export default function App() {
             </button>
           ))}
         </nav>
+        {group === 'learn' && (
+          <nav className="subnav" aria-label="Dev fundamentals">
+            {TRACKS.map((t) => (
+              <button key={t.id} className={ep === t.id ? 'on' : ''} onClick={() => pick(t.id)}>{t.icon} {t.name}<small>{t.lessons.length} lessons</small></button>
+            ))}
+          </nav>
+        )}
         {group === 'cases' && (
           <nav className="subnav" aria-label="Case studies">
             {CASES.map((c) => (
@@ -72,7 +83,7 @@ export default function App() {
         )}
       </div>
 
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : ep === 'uber' ? <UberLab key="ub" /> : ep === 'youtube' ? <YouTubeLab key="yt" /> : ep === 'instagram' ? <InstagramLab key="ig" /> :<NetflixLab key="nf" />}
+      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : isLearn ? <Learn key={ep} track={TRACK_BY_ID[ep]} /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : ep === 'uber' ? <UberLab key="ub" /> : ep === 'youtube' ? <YouTubeLab key="yt" /> : ep === 'instagram' ? <InstagramLab key="ig" /> :<NetflixLab key="nf" />}
 
       <footer className="footer">
         ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Instagram, Meta, PhonePe, NPCI, BookMyShow, redBus, Uber, YouTube, Google or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
