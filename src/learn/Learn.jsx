@@ -26,6 +26,8 @@ function Lesson({ track, lesson, done, onPass, go }) {
         </div>
       </header>
 
+      {lesson.definition && <section className="lnl-def"><b>📖 Definition</b><p>{rich(lesson.definition)}</p></section>}
+
       <section className="pbl-callout"><b>🤔 The problem</b><p>{rich(lesson.problem)}</p></section>
 
       <section className="pbl-sec">
@@ -44,6 +46,14 @@ function Lesson({ track, lesson, done, onPass, go }) {
         <h3><span>💡</span> The idea, in plain English</h3>
         <div className="pbl-prose">{lesson.idea.map((p, i) => <p key={i}>{rich(p)}</p>)}</div>
       </section>
+
+      {lesson.realWorld && (
+        <section className="lnl-real">
+          <b>🌍 Real-world example{lesson.realWorld.title ? `: ${lesson.realWorld.title}` : ''}</b>
+          <p>{rich(lesson.realWorld.text || lesson.realWorld)}</p>
+          {lesson.realWorld.flow && <ol>{lesson.realWorld.flow.map((f, i) => <li key={i}>{rich(f)}</li>)}</ol>}
+        </section>
+      )}
 
       <section className="pbl-sec pbl-two">
         <div className="pbl-box use"><h4>✅ Remember</h4><ul>{lesson.remember.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>

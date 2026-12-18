@@ -14,7 +14,7 @@ import Architectures from './arch/Architectures.jsx';
 import DesignPatterns from './patterns/DesignPatterns.jsx';
 import Security from './security/Security.jsx';
 import Learn from './learn/Learn.jsx';
-import { TRACKS, TRACK_BY_ID } from './learn/tracks.js';
+import { TRACKS, TRACK_BY_ID, TOTAL_LESSONS, TOTAL_CONCEPTS } from './learn/tracks.js';
 
 const MENU = [
   { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
@@ -22,7 +22,7 @@ const MENU = [
   { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
   { id: 'patterns', icon: '🧩', name: 'Design Patterns', tag: '32 patterns · classic GoF + modern, with code' },
   { id: 'security', icon: '🔐', name: 'Cyber Security', tag: '20 lessons · attacks, crypto, identity, defence' },
-  { id: 'learn', icon: '🧑‍💻', name: 'Dev Fundamentals', tag: 'JavaScript, React, Node.js, MongoDB · 68 lessons' },
+  { id: 'learn', icon: '🧑‍💻', name: 'Dev Fundamentals', tag: `JS, TypeScript, React, Next.js, Node, NestJS, SQL, MongoDB · ${TOTAL_LESSONS} lessons` },
   { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe, Uber, YouTube & more' },
 ];
 const CASES = [

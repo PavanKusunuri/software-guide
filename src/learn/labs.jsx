@@ -536,9 +536,255 @@ function ShardLab() {
   );
 }
 
+
+/* ---------- SQL: join types on real rows ---------- */
+const J_CUSTOMERS = [{ id: 1, name: 'Asha' }, { id: 2, name: 'Ben' }, { id: 3, name: 'Chen' }];
+const J_ORDERS = [{ id: 101, customer_id: 1, total: 250 }, { id: 102, customer_id: 1, total: 80 }, { id: 103, customer_id: 2, total: 400 }, { id: 104, customer_id: 9, total: 60 }];
+const JOIN_SQL = {
+  inner: 'FROM customers c INNER JOIN orders o ON o.customer_id = c.id',
+  left: 'FROM customers c LEFT JOIN orders o ON o.customer_id = c.id',
+  right: 'FROM customers c RIGHT JOIN orders o ON o.customer_id = c.id',
+  full: 'FROM customers c LEFT JOIN orders o ON ...\nUNION\nSELECT ... FROM customers c RIGHT JOIN orders o ON ...',
+  anti: 'FROM customers c LEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL',
+  cross: 'FROM customers c CROSS JOIN orders o',
+};
+function runJoin(kind) {
+  const rows = []; const matchedO = new Set();
+  const cust = (c) => ({ cname: c ? c.name : null, oid: null, total: null });
+  J_CUSTOMERS.forEach((c) => {
+    const ms = J_ORDERS.filter((o) => o.customer_id === c.id);
+    ms.forEach((o) => { matchedO.add(o.id); rows.push({ cname: c.name, oid: o.id, total: o.total }); });
+    if (!ms.length) rows.push({ ...cust(c), _unmatched: 'L' });
+  });
+  const orphan = J_ORDERS.filter((o) => !matchedO.has(o.id)).map((o) => ({ cname: null, oid: o.id, total: o.total, _unmatched: 'R' }));
+  if (kind === 'inner') return rows.filter((r) => !r._unmatched);
+  if (kind === 'left') return rows;
+  if (kind === 'right') return [...rows.filter((r) => r._unmatched !== 'L'), ...orphan];
+  if (kind === 'full') return [...rows, ...orphan];
+  if (kind === 'anti') return rows.filter((r) => r._unmatched === 'L');
+  return J_CUSTOMERS.flatMap((c) => J_ORDERS.map((o) => ({ cname: c.name, oid: o.id, total: o.total })));
+}
+function JoinsLab() {
+  const [kind, setKind] = useState('inner');
+  const out = runJoin(kind);
+  const T = ({ rows, cols }) => (
+    <div className="docs-wrap"><table className="docs"><thead><tr>{cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+      <tbody>{rows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c}>{String(r[c])}</td>)}</tr>)}</tbody></table></div>
+  );
+  return (
+    <div className="lab">
+      <Seg value={kind} onChange={setKind} options={[['inner', 'INNER'], ['left', 'LEFT'], ['right', 'RIGHT'], ['full', 'FULL'], ['anti', 'LEFT … IS NULL'], ['cross', 'CROSS']]} />
+      <div className="lab-grid2" style={{ marginTop: 8 }}>
+        <div className="lab-card"><h5>customers</h5><T rows={J_CUSTOMERS} cols={['id', 'name']} /></div>
+        <div className="lab-card"><h5>orders (104 is an orphan)</h5><T rows={J_ORDERS} cols={['id', 'customer_id', 'total']} /></div>
+      </div>
+      <pre className="tsout">{'SELECT c.name, o.id, o.total\n' + JOIN_SQL[kind]}</pre>
+      <div className="lab-card" style={{ marginTop: 6 }}><h5>Result · {out.length} row{out.length === 1 ? '' : 's'}</h5>
+        <T rows={out.map((r) => ({ name: r.cname ?? 'NULL', 'o.id': r.oid ?? 'NULL', total: r.total ?? 'NULL' }))} cols={['name', 'o.id', 'total']} /></div>
+      <p className="lab-note">{kind === 'inner' && 'Only matching pairs: Chen (no orders) and order 104 (no customer) vanish.'}{kind === 'left' && 'Every customer kept; Chen gets NULLs.'}{kind === 'right' && 'Every order kept; the orphan order 104 gets a NULL customer.'}{kind === 'full' && 'Both unmatched sides survive. MySQL has no FULL JOIN, so emulate it with LEFT UNION RIGHT.'}{kind === 'anti' && 'The anti-join: customers who never ordered.'}{kind === 'cross' && 'No condition: 3 × 4 = 12 combinations (a Cartesian product).'}</p>
+    </div>
+  );
+}
+
+/* ---------- SQL: isolation anomalies ---------- */
+const LEVELS = ['READ UNCOMMITTED', 'READ COMMITTED', 'REPEATABLE READ', 'SERIALIZABLE'];
+function IsolationLab() {
+  const [lvl, setLvl] = useState(2); const [sc, setSc] = useState('nonrep'); const [lock, setLock] = useState(false);
+  const scripts = {
+    dirty: { title: 'Dirty read', seq: [['B', 'UPDATE accounts SET balance = 500 WHERE id = 1;  (not committed)'], ['A', 'SELECT balance → '], ['B', 'ROLLBACK']], seen: lvl === 0 ? 500 : 1000, base: 1000, bad: lvl === 0, why: 'A read a value that B later rolled back.' },
+    nonrep: { title: 'Non-repeatable read', seq: [['A', 'SELECT balance → 1000'], ['B', 'UPDATE … balance = 500; COMMIT'], ['A', 'SELECT balance → ']], seen: lvl <= 1 ? 500 : 1000, base: 1000, bad: lvl <= 1, why: 'The same row gave different values inside one transaction.' },
+    phantom: { title: 'Phantom read', seq: [['A', 'SELECT COUNT(*) WHERE total > 100 → 2'], ['B', 'INSERT order (total 300); COMMIT'], ['A', (lock ? 'SELECT … FOR UPDATE → ' : 'SELECT COUNT(*) WHERE total > 100 → ')]], seen: lvl === 3 ? 2 : lvl <= 1 ? 3 : (lock ? 3 : 2), base: 2, bad: !(lvl === 3 || (lvl === 2 && !lock)), why: 'New rows matching the range appeared during the transaction.' },
+  }; const s = scripts[sc];
+  return (
+    <div className="lab">
+      <div className="lab-row"><b>Isolation level:</b><Seg value={lvl} onChange={setLvl} options={LEVELS.map((l, i) => [i, l.replace('READ ', 'R. ').replace('REPEATABLE', 'REPEAT.')])} /></div>
+      <div className="lab-row"><b>Scenario:</b><Seg value={sc} onChange={setSc} options={[['dirty', 'Dirty read'], ['nonrep', 'Non-repeatable'], ['phantom', 'Phantom']]} />
+        {sc === 'phantom' && <Check checked={lock} onChange={setLock}>locking read (FOR UPDATE)</Check>}</div>
+      <div className="lab-card" style={{ marginTop: 8 }}>
+        <h5>{s.title} @ {LEVELS[lvl]}</h5>
+        {s.seq.map(([who, t], i) => <div key={i} className="logline"><b style={{ color: who === 'A' ? '#4cc9f0' : '#ff8a5c' }}>Session {who}</b> · {t}{i === s.seq.length - 1 && who === 'A' ? <b>{s.seen}</b> : ''}</div>)}
+        <p style={{ margin: '8px 0 0', fontWeight: 700, color: s.bad ? '#ff9aa2' : '#3ddc84' }}>{s.bad ? `⚠ Anomaly occurs: ${s.why}` : '✔ Prevented at this level.'}</p>
+      </div>
+      <p className="lab-note">Standard behaviour, with InnoDB specifics: REPEATABLE READ uses an MVCC snapshot for plain SELECTs (so phantoms are hidden), but locking reads and writes see the latest committed data.</p>
+    </div>
+  );
+}
+
+/* ---------- TypeScript: utility types computed from a property table ---------- */
+const BASE = [['id', 'number', false], ['name', 'string', false], ['email', 'string', true], ['passwordHash', 'string', false], ['role', "'user' | 'admin'", false]];
+function UtilityLab() {
+  const [u, setU] = useState('Partial'); const [keys, setKeys] = useState(['id', 'name']);
+  const toggle = (k) => setKeys((ks) => ks.includes(k) ? ks.filter((x) => x !== k) : [...ks, k]);
+  const keyed = u === 'Pick' || u === 'Omit';
+  const apply = () => {
+    let props = BASE.map(([k, t, o]) => ({ k, t, o, ro: false }));
+    if (u === 'Partial') props = props.map((p) => ({ ...p, o: true }));
+    if (u === 'Required') props = props.map((p) => ({ ...p, o: false }));
+    if (u === 'Readonly') props = props.map((p) => ({ ...p, ro: true }));
+    if (u === 'Pick') props = props.filter((p) => keys.includes(p.k));
+    if (u === 'Omit') props = props.filter((p) => !keys.includes(p.k));
+    if (u === 'Record') return `type Result = Record<'id' | 'name' | 'email', string>;\n// = {\n//   id: string;\n//   name: string;\n//   email: string;\n// }`;
+    return `type Result = ${u}<User${keyed ? `, ${keys.length ? keys.map((k) => `'${k}'`).join(' | ') : 'never'}` : ''}>;\n// = {\n${props.map((p) => `//   ${p.ro ? 'readonly ' : ''}${p.k}${p.o ? '?' : ''}: ${p.t}${p.o && u === 'Partial' ? ' | undefined' : ''};`).join('\n')}\n// }`;
+  };
+  return (
+    <div className="lab">
+      <pre className="tsout">{'interface User {\n' + BASE.map(([k, t, o]) => `  ${k}${o ? '?' : ''}: ${t};`).join('\n') + '\n}'}</pre>
+      <div className="lab-row" style={{ marginTop: 8 }}><b>Utility:</b><Seg value={u} onChange={setU} options={['Partial', 'Required', 'Readonly', 'Pick', 'Omit', 'Record'].map((x) => [x, x])} /></div>
+      {keyed && <div className="lab-row">{BASE.map(([k]) => <Check key={k} checked={keys.includes(k)} onChange={() => toggle(k)}><code>{k}</code></Check>)}</div>}
+      <pre className="tsout">{apply()}</pre>
+      <p className="lab-note">{u === 'Partial' && 'Partial<T> = { [K in keyof T]?: T[K] } - every property optional. Typical for PATCH bodies.'}{u === 'Required' && 'Required<T> removes ? from every property (-?). Notice email becomes mandatory.'}{u === 'Readonly' && 'Readonly<T> marks every property readonly (compile-time only).'}{u === 'Pick' && 'Pick<T, K> keeps only the chosen keys. Typical for list rows.'}{u === 'Omit' && 'Omit<T, K> drops the chosen keys. Try omitting passwordHash for a public type.'}{u === 'Record' && 'Record<K, V> builds an object type from a union of keys, each mapped to V.'}</p>
+    </div>
+  );
+}
+
+/* ---------- TypeScript: narrowing a union with real runtime checks ---------- */
+const SAMPLES = { str: ['"hello"', 'hello'], num: ['42.5', 42.5], nul: ['null', null], arr: ['[3, 1, 2]', [3, 1, 2]], obj: ["{ kind: 'circle', r: 2 }", { kind: 'circle', r: 2 }] };
+function NarrowLab() {
+  const [pick, setPick] = useState('str');
+  const [label, v] = SAMPLES[pick];
+  const checks = [
+    ['x === null', 'null', () => v === null, () => "return 'none'"],
+    ["typeof x === 'string'", 'string', () => typeof v === 'string', () => `x.toUpperCase() → ${JSON.stringify(String(v).toUpperCase())}`],
+    ["typeof x === 'number'", 'number', () => typeof v === 'number', () => `x.toFixed(1) → ${JSON.stringify(Number(v).toFixed(1))}`],
+    ['Array.isArray(x)', 'number[]', () => Array.isArray(v), () => `Math.max(...x) → ${Math.max(...v)}`],
+    ["x.kind === 'circle'", "{ kind: 'circle'; r: number }", () => v && v.kind === 'circle', () => `Math.PI * x.r ** 2 → ${(Math.PI * v.r ** 2).toFixed(2)}`],
+  ];
+  let hit = -1; checks.forEach((c, i) => { if (hit < 0 && c[2]()) hit = i; });
+  return (
+    <div className="lab">
+      <pre className="tsout">{"type X = string | number | null | number[] | { kind: 'circle'; r: number };\nfunction describe(x: X) { /* guards below */ }"}</pre>
+      <div className="lab-row" style={{ marginTop: 8 }}><b>Runtime value of x:</b><Seg value={pick} onChange={setPick} options={Object.entries(SAMPLES).map(([k, [l]]) => [k, l])} /></div>
+      <div className="stage-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+        {checks.map(([cond, type, , op], i) => (
+          <div key={cond} className={`stage ${i === hit ? 'ran' : i < hit ? 'fail' : 'skip'}`}>
+            {i < hit ? '✘' : i === hit ? '✔' : '·'} if ({cond}) → <i>x: {type}</i>{i === hit && <div style={{ marginTop: 4, color: '#3ddc84' }}>{op()}</div>}
+            {i < hit && <span style={{ opacity: .7 }}>  (false; type shrinks, remaining union loses “{type}”)</span>}
+          </div>
+        ))}
+      </div>
+      <p className="lab-note">Each failed check removes a member from the union for the code that follows. Inside the matching branch x is narrowed to exactly one type, which is why that branch may call type-specific methods. {label}</p>
+    </div>
+  );
+}
+
+/* ---------- Next.js: render strategy simulator (virtual clock) ---------- */
+function StrategiesLab() {
+  const [mode, setMode] = useState('isr'); const [t, setT] = useState(0); const [cms, setCms] = useState(1);
+  const [built, setBuilt] = useState({ v: 1, at: 0 }); const [renders, setRenders] = useState(0); const [rows, setRows] = useState([]);
+  const REV = 30;
+  const reset = (m) => { setMode(m); setT(0); setCms(1); setBuilt({ v: 1, at: 0 }); setRenders(0); setRows([]); };
+  const visit = () => {
+    let r;
+    if (mode === 'csr') r = { src: 'browser', ttfb: 40, seen: cms, note: 'empty shell first, data fetched in browser (~900 ms to content, no HTML for crawlers)' };
+    else if (mode === 'ssr') { setRenders((n) => n + 1); r = { src: 'server render', ttfb: 320, seen: cms, note: 'rendered fresh on this request' }; }
+    else if (mode === 'ssg') r = { src: 'CDN (static)', ttfb: 25, seen: built.v, note: built.v < cms ? 'STALE until the next build/deploy' : 'matches the build' };
+    else {
+      const stale = t - built.at >= REV;
+      if (stale) { setRenders((n) => n + 1); r = { src: 'CDN (stale) + background regen', ttfb: 25, seen: built.v, note: `older than ${REV}s → serve stale, regenerate now` }; setBuilt({ v: cms, at: t }); }
+      else r = { src: 'CDN (cached)', ttfb: 25, seen: built.v, note: built.v < cms ? `within ${REV}s window → still old` : 'fresh' };
+    }
+    setRows((x) => [{ t, ...r, fresh: r.seen === cms }, ...x].slice(0, 7));
+  };
+  return (
+    <div className="lab">
+      <div className="lab-row"><b>Strategy:</b><Seg value={mode} onChange={reset} options={[['csr', 'CSR'], ['ssr', 'SSR'], ['ssg', 'SSG'], ['isr', `ISR (${REV}s)`]]} /></div>
+      <div className="lab-row">
+        <button className="lab-btn go" onClick={visit}>👤 visit page</button>
+        <button className="lab-btn" onClick={() => setT((x) => x + 10)}>⏱ +10s</button>
+        <button className="lab-btn" onClick={() => setCms((x) => x + 1)}>✏️ editor publishes (content v{cms + 1})</button>
+        {mode === 'ssg' && <button className="lab-btn" onClick={() => setBuilt({ v: cms, at: t })}>🔨 redeploy</button>}
+        <span className="lab-note">t = {t}s · CMS = <b>v{cms}</b> · {mode === 'ssg' || mode === 'isr' ? <>cached = <b>v{built.v}</b> · </> : null}server renders: <b>{renders}</b></span>
+      </div>
+      <div className="docs-wrap"><table className="docs"><thead><tr><th>t</th><th>served from</th><th>TTFB</th><th>content</th><th>why</th></tr></thead>
+        <tbody>{rows.length === 0 ? <tr><td colSpan={5}>Visit the page, publish new content, move the clock, and compare.</td></tr> : rows.map((r, i) => <tr key={i}><td>{r.t}s</td><td>{r.src}</td><td>{r.ttfb} ms</td><td style={{ color: r.fresh ? '#3ddc84' : '#ff9aa2' }}>v{r.seen} {r.fresh ? '(fresh)' : '(stale)'}</td><td style={{ whiteSpace: 'normal' }}>{r.note}</td></tr>)}</tbody></table></div>
+    </div>
+  );
+}
+
+/* ---------- Next.js: where does the JavaScript go? (server/client boundary) ---------- */
+const RSC_TREE = [
+  { id: 'page', name: 'ProductPage', kb: 2, parent: null, needs: false },
+  { id: 'md', name: 'Markdown (90 KB lib)', kb: 90, parent: 'page', needs: false },
+  { id: 'reviews', name: 'ReviewsList (date-fns 20 KB)', kb: 24, parent: 'page', needs: false },
+  { id: 'gallery', name: 'ImageGallery (swipe, state)', kb: 14, parent: 'page', needs: true },
+  { id: 'cart', name: 'AddToCartButton (onClick)', kb: 3, parent: 'page', needs: true },
+  { id: 'footer', name: 'Footer', kb: 1, parent: 'page', needs: false },
+];
+function RscLab() {
+  const [client, setClient] = useState([]);
+  const isClient = (id) => { const n = RSC_TREE.find((x) => x.id === id); return client.includes(id) || (n.parent && isClient(n.parent)); };
+  const toggle = (id) => setClient((c) => c.includes(id) ? c.filter((x) => x !== id) : [...c, id]);
+  const js = RSC_TREE.filter((n) => isClient(n.id)).reduce((a, n) => a + n.kb, 0);
+  const errs = RSC_TREE.filter((n) => n.needs && !isClient(n.id));
+  const all = RSC_TREE.reduce((a, n) => a + n.kb, 0);
+  return (
+    <div className="lab">
+      <p className="lab-note" style={{ marginTop: 0 }}>Click a component to toggle <code>"use client"</code>. Everything imported below a client component ships to the browser too.</p>
+      <div style={{ display: 'grid', gap: 6 }}>
+        {RSC_TREE.map((n) => {
+          const c = isClient(n.id); const bad = n.needs && !c;
+          return <button key={n.id} className={`stage ${bad ? 'fail' : c ? 'ran' : ''}`} style={{ marginLeft: n.parent ? 24 : 0, textAlign: 'left', cursor: 'pointer', color: 'inherit' }} onClick={() => toggle(n.id)}>
+            {c ? '🌐 client' : '🖥️ server'} · {n.name} · {n.kb} KB{n.needs ? ' · uses state/handlers' : ''}{bad ? '  ✘ useState/onClick in a Server Component!' : ''}</button>;
+        })}
+      </div>
+      <div className="lab-row" style={{ marginTop: 8 }}>
+        <div className="lab-card"><h5>JS sent to browser</h5><b style={{ fontSize: 22 }}>{js} KB</b> <span className="lab-note">of {all} KB total ({Math.round((js / all) * 100)}%)</span></div>
+        <div className="lab-card"><h5>Verdict</h5>{errs.length ? <span style={{ color: '#ff9aa2' }}>Build error: {errs.map((e) => e.name.split(' ')[0]).join(', ')} need "use client".</span> : js <= 20 ? <span style={{ color: '#3ddc84' }}>Lean: only interactive leaves are client components.</span> : <span style={{ color: '#f5c542' }}>Heavy: push "use client" down to the smallest leaves.</span>}</div>
+      </div>
+      <div className="lab-row"><button className="lab-btn" onClick={() => setClient(['page'])}>everything client (old SPA style)</button><button className="lab-btn go" onClick={() => setClient(['gallery', 'cart'])}>best practice: only the leaves</button></div>
+    </div>
+  );
+}
+
+/* ---------- NestJS: request lifecycle pipeline ---------- */
+function PipelineLab() {
+  const [fail, setFail] = useState('none');
+  const [on, setOn] = useState({ mw: true, guard: true, ic: true, pipe: true, filter: true });
+  const stages = [['mw', 'Middleware'], ['guard', 'Guard'], ['ic', 'Interceptor ↓'], ['pipe', 'Pipe'], ['handler', 'Handler'], ['ic2', 'Interceptor ↑']];
+  const failAt = { auth: 'guard', body: 'pipe', crash: 'handler', none: null }[fail];
+  const run = () => {
+    const st = {}; const log = []; let err = null;
+    for (const [id, name] of stages) {
+      const key = id === 'ic2' ? 'ic' : id;
+      if (err) { st[id] = 'skip'; continue; }
+      if (key in on && !on[key]) { st[id] = 'skip'; log.push(`${name} disabled → skipped`); continue; }
+      if (failAt === id) {
+        st[id] = 'fail';
+        err = id === 'guard' ? { code: 401, msg: 'Unauthorized' } : id === 'pipe' ? { code: 400, msg: 'qty must be an integer number' } : { code: 500, msg: 'Internal server error' };
+        log.push(`${name} threw ${err.code}`); continue;
+      }
+      st[id] = 'ran';
+      log.push({ mw: 'req id = a1b2 assigned', guard: 'JWT valid, role customer ✔', ic: 'timer started', pipe: 'body validated → CreateOrderDto', handler: 'order #43 created', ic2: 'wrapped { data }, 42 ms' }[id]);
+    }
+    if (failAt && !err) { st.guard = st.guard || 'ran'; }
+    if (failAt === 'guard' && !on.guard) log.push('(guard disabled: the anonymous request got through!)');
+    if (failAt === 'pipe' && !on.pipe) log.push('(pipe disabled: invalid data reached the handler!)');
+    let res;
+    if (err) res = on.filter ? { code: err.code, body: `{ "statusCode": ${err.code}, "message": "${err.msg}", "requestId": "a1b2" }` } : { code: err.code, body: `(default Nest error) ${err.msg}` };
+    else res = { code: 201, body: '{ "data": { "id": 43 } }' };
+    return { st, log, res, err };
+  };
+  const r = run();
+  const Tog = ({ k, label }) => <Check checked={on[k]} onChange={(v) => setOn((o) => ({ ...o, [k]: v }))}>{label}</Check>;
+  return (
+    <div className="lab">
+      <div className="lab-row"><b>Make this request fail at:</b><Seg value={fail} onChange={setFail} options={[['none', 'nothing (happy path)'], ['auth', 'no token (guard)'], ['body', 'bad body (pipe)'], ['crash', 'handler bug']]} /></div>
+      <div className="lab-row"><b>Enabled:</b><Tog k="mw" label="middleware" /><Tog k="guard" label="guard" /><Tog k="ic" label="interceptor" /><Tog k="pipe" label="ValidationPipe" /><Tog k="filter" label="custom exception filter" /></div>
+      <div className="stage-row">{stages.map(([id, name], i) => <span key={id} style={{ display: 'contents' }}><span className={`stage ${r.st[id] || ''}`}>{name}</span>{i < stages.length - 1 && <span className="stage-arrow">→</span>}</span>)}<span className="stage-arrow">→</span><span className={`stage ${r.err ? 'ran' : 'skip'}`}>Filter</span></div>
+      <div className="lab-grid2">
+        <div className="lab-card"><h5>What ran</h5>{r.log.map((l, i) => <div key={i} className="logline">{l}</div>)}</div>
+        <div className="lab-card"><h5>Response</h5><b style={{ color: r.res.code < 300 ? '#3ddc84' : '#ff9aa2', fontSize: 20 }}>{r.res.code}</b><pre className="tsout" style={{ whiteSpace: 'pre-wrap' }}>{r.res.body}</pre></div>
+      </div>
+      <p className="lab-note">Green = ran, red = threw, grey = skipped because an earlier stage failed. Errors always travel to the exception filter, which formats the response. Try disabling the guard or the pipe and notice what reaches your handler.</p>
+    </div>
+  );
+}
+
 export const LABS = {
   delegation: DelegationLab, debounce: DebounceLab, copy: CopyLab,
   batch: BatchLab, effect: EffectLab, render: RenderLab, keys: KeysLab, forms: FormsLab, memo: MemoLab,
   streams: StreamsLab, balancer: BalancerLab,
   index: IndexLab, agg: AggLab, replica: ReplicaLab, shard: ShardLab,
+  joins: JoinsLab, isolation: IsolationLab, utility: UtilityLab, narrow: NarrowLab,
+  strategies: StrategiesLab, rsc: RscLab, pipeline: PipelineLab,
 };

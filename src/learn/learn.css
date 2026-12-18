@@ -118,6 +118,22 @@
 .render-box.flash { animation: rflash .5s; }
 @keyframes rflash { from { background: rgba(245,197,66,.45); } to { background: rgba(255,255,255,.03); } }
 
+/* definition + real-world blocks */
+.lnl-def { margin: 14px 0; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--cc, #3ddc84); background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.01)); }
+.lnl-def b { color: var(--cc, #3ddc84); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.lnl-def p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.55; }
+.lnl-real { margin: 18px 0; padding: 14px 16px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.25); background: rgba(76,201,240,.06); }
+.lnl-real b { color: #4cc9f0; }
+.lnl-real p { margin: 6px 0; line-height: 1.55; }
+.lnl-real ol { margin: 6px 0 0 18px; padding: 0; display: grid; gap: 3px; font-size: 14px; }
+.tsout { font: 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; background: #0a0c16; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0 0; }
+.stage-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.stage { padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: #0a0c16; font: 700 12px ui-monospace, Menlo, monospace; transition: all .25s; }
+.stage.ran { border-color: #3ddc84; background: rgba(61,220,132,.18); }
+.stage.fail { border-color: #ff3b4e; background: rgba(255,59,78,.25); }
+.stage.skip { opacity: .35; }
+.stage-arrow { opacity: .5; }
+
 @media (max-width: 760px) {
   .lsim-main { grid-template-columns: minmax(0, 1fr); }
   .shards, .rnodes { gap: 6px; }

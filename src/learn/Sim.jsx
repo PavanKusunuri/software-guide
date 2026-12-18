@@ -39,9 +39,10 @@ function Panel({ def, items }) {
 }
 
 function One({ sim }) {
-  const [i, setI] = useState(0);
+  const [i0, setI] = useState(0);
   const [play, setPlay] = useState(false);
   const last = sim.steps.length - 1;
+  const i = Math.min(i0, last);   // never read past the end (lesson or tab changed)
   const timer = useRef(null);
 
   useEffect(() => { setI(0); setPlay(false); }, [sim]);
@@ -97,7 +98,7 @@ export default function Sim({ sim }) {
       <div className="lsim-tabs" role="tablist">
         {sim.sims.map((s, n) => <button key={s.label} role="tab" aria-selected={tab === n} className={tab === n ? 'on' : ''} onClick={() => setTab(n)}>{s.label}</button>)}
       </div>
-      <One sim={sim.sims[tab]} />
+      <One key={tab} sim={sim.sims[tab]} />
     </div>
   );
 }
