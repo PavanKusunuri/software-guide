@@ -17,6 +17,8 @@ import Architectures from './arch/Architectures.jsx';
 import Systems from './systems/Systems.jsx';
 import DesignPatterns from './patterns/DesignPatterns.jsx';
 import Security from './security/Security.jsx';
+import Learn from './learn/Learn.jsx';
+import { TRACKS } from './learn/tracks.js';
 import DevStack, { Python, Django, DjangoRest, FastApi, Pytest, RestApi, GraphQl, DockerSection, CiCd } from './devstack/DevStack.jsx';
 import GitCICD from './gitcicd/GitCICD.jsx';
 import JsPrep from './jsprep/JsPrep.jsx';
@@ -58,6 +60,7 @@ export const PAGES = {
   practice: Practice,
   progress: Progress, cheatsheet: CheatSheet, about: About,
   ...LESSON_PAGES,
+  ...Object.fromEntries(TRACKS.map((t) => [t.ep, () => <Learn track={t} />])),
   js: withJs('core'), jsmethods: JsMethods, jses: withJs('es'),
   playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, devstack: DevStack, python: Python, django: Django, drf: DjangoRest, fastapi: FastApi, pytest: Pytest, restapi: RestApi, graphql: GraphQl, docker: DockerSection, cicd: CiCd, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab, sqlcourse: SqlCourse,
   netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab, urlshort: UrlShortenerLab, incidents: IncidentLab, defense: DefenseLab,

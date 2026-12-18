@@ -18,6 +18,7 @@ import { IV_LESSONS, IV_CATS } from '../interviewqa/content.js';
 import { RD_LESSONS, RD_CATS } from '../reactdive/content.js';
 import { JL_LESSONS, JL_CATS } from '../jslab/content.js';
 import { NL_LESSONS, NL_CATS } from '../nodelab/content.js';
+import { TRACKS } from '../learn/tracks.js';
 import { SECTIONS, CASE_IDS } from './routes.js';
 
 const kw = (...parts) => parts.flat().filter(Boolean).join(' ').toLowerCase();
@@ -36,6 +37,7 @@ RD_LESSONS.forEach((l) => add('react', l.id, l.title, l.tagline, l.icon, [l.id.r
 JL_LESSONS.forEach((l) => add('jslab', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), JL_CATS[l.cat]?.label, l.question], `JavaScript Labs · ${String(l.n).padStart(2, '0')}`));
 NL_LESSONS.forEach((l) => add('nodelab', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), NL_CATS[l.cat]?.label, l.question], `Node.js Labs · ${String(l.n).padStart(2, '0')}`));
 DEV_LESSONS.forEach((l) => add(DEV_EP[l.cat], l.id, l.title, l.tagline, l.icon, [nice(l.id), DEV_CATS[l.cat]?.label], `${DEV_CATS[l.cat].label} · ${String(lessonsOf(l.cat).findIndex((x) => x.id === l.id) + 1).padStart(2, '0')}`));
+TRACKS.forEach((t) => t.lessons.forEach((l) => add(t.ep, l.id, l.title, l.tagline, l.icon, [nice(l.id), l.covers, t.name], `${t.name} · ${String(l.n).padStart(2, '0')}`)));
 NODE_TOPICS.forEach((t) => add('node', t.id, t.name, t.tagline, t.icon, [t.short, NODE_GROUPS.find((g) => g.id === t.group)?.name], 'Node.js'));
 AWS_TOPICS.forEach((t) => add('aws', t.id, t.name, t.tagline, t.icon, [t.full, nice(t.id), AWS_CATS.find((c) => c.id === t.cat)?.label], 'AWS'));
 JS_CORE.forEach((t) => add('js', t.id, t.title, t.tagline, t.icon, [nice(t.id), t.terms?.map((x) => x.t)], `JavaScript · ${String(t.n).padStart(2, '0')}`));
@@ -76,6 +78,7 @@ export const COUNTS = {
   nodelab: NL_LESSONS.length,
   devstack: DEV_LESSONS.length,
   ...Object.fromEntries(DEV_ORDER.map((c) => [DEV_EP[c], lessonsOf(c).length])),
+  ...Object.fromEntries(TRACKS.map((t) => [t.ep, t.lessons.length])),
   cases: CASE_IDS.length,
 };
 COUNTS.total = Object.values(COUNTS).reduce((a, b) => a + b, 0);
@@ -107,6 +110,7 @@ export const COUNT_LABEL = {
   jslab: `${COUNTS.jslab} labs`,
   nodelab: `${COUNTS.nodelab} labs`,
   devstack: `${DEV_ORDER.length} topics`,
+  ...Object.fromEntries(TRACKS.map((t) => [t.ep, `${t.lessons.length} lessons`])),
   ...Object.fromEntries(DEV_ORDER.map((c) => [DEV_EP[c], `${lessonsOf(c).length} lessons`])),
 };
 
