@@ -1,0 +1,59 @@
+.jm { max-width: 1040px; }
+.jm-sub { color: var(--muted); max-width: 640px; margin: 8px auto 0; }
+.jm-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.jm-tabs button, .jm-chips button, .jm-ctrl button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.jm-tabs button { padding: 9px 18px; font-weight: 700; }
+.jm-tabs button.on { border-color: var(--cyan); background: rgba(76, 201, 240, .14); }
+.jm-intro { text-align: center; color: var(--muted); font-size: 14px; margin: 12px auto 14px; max-width: 640px; }
+.jm-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 18px; }
+.jm-chips button { padding: 5px 12px; font: 600 13px ui-monospace, Menlo, monospace; }
+.jm-chips button:hover { border-color: rgba(255, 255, 255, .3); }
+.jm-chips button.on { background: var(--cyan); color: #04121a; border-color: transparent; }
+
+.jm-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.jm-card header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.jm-card h3 code { font: 700 18px ui-monospace, Menlo, monospace; color: var(--amber); overflow-wrap: anywhere; }
+.jm-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
+.jm-badge.warn { color: #ffb066; border-color: rgba(255, 176, 102, .5); background: rgba(255, 176, 102, .1); }
+.jm-badge.safe { color: #6fe8a4; border-color: rgba(46, 204, 113, .5); background: rgba(46, 204, 113, .1); }
+.jm-what { font-size: 16px; margin: 10px 0 14px; }
+.jm-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.jm-code { margin: 0; padding: 12px 14px; background: #0a0c16; border: 1px solid var(--line); border-radius: 12px; font: 13px/1.6 ui-monospace, Menlo, monospace; color: #d6dbe8; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.jm-stage { background: #0a0c16; border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
+.jm-row { min-height: 78px; }
+.jm-rowlabel { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.jm-cells { display: flex; flex-wrap: wrap; gap: 6px; min-height: 52px; align-items: flex-start; }
+.jm-empty { color: #5d667a; font-size: 13px; align-self: center; font-style: italic; }
+.jm-cell { position: relative; min-width: 44px; height: 44px; padding: 0 10px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 2px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); font: 700 18px ui-monospace, Menlo, monospace; }
+.jm-cell small { position: absolute; bottom: -17px; left: 0; right: 0; text-align: center; font: 11px ui-monospace, monospace; color: var(--muted); }
+.jm-row:first-child .jm-cells { padding-bottom: 18px; }
+.jm-cell.active { border-color: var(--amber); background: rgba(245, 197, 66, .2); box-shadow: 0 0 14px rgba(245, 197, 66, .4); }
+.jm-cell.keep { border-color: var(--green); background: rgba(46, 204, 113, .18); }
+.jm-cell.drop { border-color: #ff5d6c; background: rgba(255, 59, 78, .16); text-decoration: line-through; }
+.jm-cell.new { border-color: var(--cyan); background: rgba(76, 201, 240, .18); }
+.jm-arrow { text-align: center; color: var(--muted); font-size: 12px; margin: 2px 0 6px; }
+.jm-arrow code { color: var(--violet); overflow-wrap: anywhere; }
+.jm-note { min-height: 46px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); font-size: 14px; }
+.jm-note b { color: var(--cyan); margin-right: 6px; font-size: 12px; }
+.jm-ctrl { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.jm-ctrl button { padding: 7px 14px; font-weight: 700; }
+.jm-ctrl button.primary { background: var(--cyan); color: #04121a; border-color: transparent; }
+.jm-ctrl button:disabled { opacity: .35; cursor: default; }
+.jm-dots { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.jm-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .15); }
+.jm-dots i.on { background: var(--cyan); }
+
+.jm-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+.jm-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; border: 2px solid; }
+.jm-legend .active { border-color: var(--amber); background: rgba(245, 197, 66, .3); }
+.jm-legend .keep { border-color: var(--green); background: rgba(46, 204, 113, .3); }
+.jm-legend .drop { border-color: #ff5d6c; background: rgba(255, 59, 78, .3); }
+.jm-legend .new { border-color: var(--cyan); background: rgba(76, 201, 240, .3); }
+.jm-tip { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(245, 197, 66, .08); border: 1px solid rgba(245, 197, 66, .35); font-size: 14px; }
+
+@media (max-width: 720px) {
+  .jm-grid { grid-template-columns: minmax(0, 1fr); }
+  .jm-card { padding: 12px; }
+  .jm-cell { min-width: 38px; height: 38px; font-size: 16px; padding: 0 7px; }
+}

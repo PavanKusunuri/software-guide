@@ -4,6 +4,7 @@ import { PATTERNS, BY_ID, PCATS, PRINCIPLES, FINDER, ANTI } from './index.js';
 import CodeTabs from '../components/CodeTabs.jsx';
 import '../playbook/playbook.css';
 import './patterns.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 /* inline formatter: **bold**, `code`, *italic* */
 function rich(text) {
@@ -19,7 +20,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function readPattern() {
   try {
-    const p = new URLSearchParams(location.search).get('p');
+    const p = getParam('p');
     return BY_ID[p] ? p : PATTERNS[0].id;
   } catch { return PATTERNS[0].id; }
 }
@@ -113,8 +114,7 @@ export default function DesignPatterns() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'patterns'); u.searchParams.set('p', to);
-      history.replaceState(null, '', u);
+      replaceItem('patterns', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('pattern-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);

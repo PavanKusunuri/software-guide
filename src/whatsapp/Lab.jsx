@@ -7,6 +7,7 @@ import Controls from './Controls.jsx';
 import Metrics from './Metrics.jsx';
 import Trace, { Badge } from './Trace.jsx';
 import Definitions from './Definitions.jsx';
+import OrderingLab from './OrderingLab.jsx';
 import { simulate, DEFAULT_CONFIG, LIMITS, CAP, MISSIONS } from './sim.js';
 import { COMPONENTS, TRACES } from './data.js';
 import { fmt } from '../sim/netflix.js';
@@ -172,6 +173,7 @@ export default function WhatsAppLab() {
       </section>
 
       <CaseAfter data={WHATSAPP} onTry={tryScenario} />
+      <OrderingLab />
 
       <Definitions selected={selected} onSelect={setSelected} />
 

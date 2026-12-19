@@ -1,0 +1,42 @@
+.st { max-width: 900px; margin: 0 auto; padding: 72px 20px 40px; }
+.st h2 { font-size: clamp(22px, 3.2vw, 30px); margin: 0 0 6px; letter-spacing: -0.02em; }
+.st h3 { margin: 26px 0 8px; font-size: 18px; }
+.st p, .st li { color: var(--muted); line-height: 1.65; }
+.st p b, .st li b { color: var(--text); }
+.st-card { border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+.st-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+.st-btn { font: inherit; font-weight: 600; font-size: 14px; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--text); cursor: pointer; }
+.st-btn:hover { background: rgba(255,255,255,.1); }
+.st-btn.pri { background: linear-gradient(135deg, #6d5bff, #3ea6ff); border-color: transparent; color: #fff; }
+.st-btn.danger { color: #ff8a8a; }
+.st-area { width: 100%; min-height: 110px; box-sizing: border-box; font: 12px/1.45 ui-monospace, monospace; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.3); color: var(--text); resize: vertical; }
+.st-input { font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.3); color: var(--text); min-width: 0; }
+.st-note { font-size: 13px; }
+.st-ok { color: #6ee7a8 !important; } .st-err { color: #ff8a8a !important; }
+.st-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.st-table th, .st-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.st-table th { color: var(--text); }
+.cs-group { break-inside: avoid; margin: 18px 0; }
+.cs-group h3 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
+.cs-item { padding: 6px 0; border-bottom: 1px dashed var(--line); break-inside: avoid; }
+.cs-item b { color: var(--text); display: block; }
+.cs-item span { color: var(--muted); font-size: 14px; line-height: 1.55; }
+.cs-lesson { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 10px; }
+.offline-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 90; padding: 8px 14px; border-radius: 99px; background: #2a2340; color: #fff; font-size: 13px; border: 1px solid var(--line); }
+@media (max-width: 560px) { .st { padding-top: 56px; } .st-row > * { flex: 1 1 100%; } }
+
+/* Printing: lesson pages and the cheat sheet become clean black-on-white documents. */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  .nb, .nb-drawer, .sb, .footer, .skip, .no-print, .offline-bar, .sp-search, button, .pr-actions { display: none !important; }
+  main, .st, .section { padding: 0 !important; max-width: none !important; }
+  * { color: #111 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; }
+  a { text-decoration: none; }
+  pre, code { border: 1px solid #ccc; white-space: pre-wrap; }
+  h1, h2, h3 { break-after: avoid; }
+  .cs-cols { column-count: 2; column-gap: 24px; }
+  svg { max-width: 100%; }
+}
+.cs-cols { column-count: 1; }
+@media (min-width: 900px) { .cs-cols { column-count: 2; column-gap: 28px; } }
