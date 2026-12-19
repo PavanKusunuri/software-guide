@@ -366,3 +366,10 @@ em.ok, em.bad { font-style: normal; }
 .pbl-code { max-width: 100%; min-width: 0; } .pb-wf { min-width: 0; } .pb-wfrow > span { min-width: 0; }
 .pb-wfrow > span:last-child { overflow-wrap: anywhere; } .pb-wfrow { overflow: hidden; }
 .pbl-opt-t { font-style: normal; }
+
+/* JavaScript / Python switch inside the code header */
+.dp-lang { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+.pbl-code-head .dp-lang button { margin: 0; border: 0; background: transparent; color: var(--muted); border-radius: 8px; padding: 3px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.pbl-code-head .dp-lang button.on { background: rgba(255,255,255,.14); color: var(--text); }
+.pbl-code-head .dp-lang button:focus-visible, .pbl-code-head .dp-copy:focus-visible { outline: 2px solid var(--cc, #4cc9f0); outline-offset: 1px; }
+.pbl-code-head .dp-copy { margin-left: auto; }

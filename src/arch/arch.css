@@ -91,3 +91,9 @@
   .ax-bar { flex-wrap: wrap; }
   .ax-track { order: 5; flex-basis: 100%; }
 }
+
+/* depth sections */
+.ax-lead { margin: 0 0 10px; color: #cdd3e1; font-size: 15px; max-width: 78ch; }
+.ax-link { font: inherit; font-weight: 700; color: var(--cc, #4cc9f0); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.ax-link:hover { text-decoration: underline; }
+.ax-detail .pbl-box p { margin: 0; font-size: 15px; line-height: 1.6; color: #cdd3e1; }

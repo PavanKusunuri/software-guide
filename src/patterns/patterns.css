@@ -28,13 +28,6 @@
 .dp-anti b { font-size: 15px; color: #ff9aa4; }
 .dp-anti p { color: #cdd3e1; font-size: 14px; margin-top: 4px; line-height: 1.55; }
 
-/* JavaScript / Python switch inside the code header */
-.dp-lang { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
-.pbl-code-head .dp-lang button { margin: 0; border: 0; background: transparent; color: var(--muted); border-radius: 8px; padding: 3px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-.pbl-code-head .dp-lang button.on { background: rgba(255,255,255,.14); color: var(--text); }
-.pbl-code-head .dp-lang button:focus-visible, .pbl-code-head .dp-copy:focus-visible { outline: 2px solid var(--cc, #4cc9f0); outline-offset: 1px; }
-.pbl-code-head .dp-copy { margin-left: auto; }
-
 /* "Don't confuse it with…", classic mistake, Python note */
 .dp-inline { font: inherit; font-weight: 700; color: var(--cc, #4cc9f0); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .dp-inline:hover { text-decoration: underline; }
