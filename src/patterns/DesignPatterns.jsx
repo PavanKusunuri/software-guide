@@ -23,15 +23,35 @@ function readPattern() {
   } catch { return PATTERNS[0].id; }
 }
 
+function readLang() {
+  try { return localStorage.getItem('dp-lang') === 'py' ? 'py' : 'js'; } catch { return 'js'; }
+}
+
 function Code({ code }) {
   const [copied, setCopied] = useState(false);
+  const [pref, setPref] = useState(readLang);
+  const lang = code.py ? pref : 'js';
+  const src = lang === 'py' ? code.py : code.src;
+  const pick = (l) => {
+    setPref(l);
+    try { localStorage.setItem('dp-lang', l); } catch { /* ignore */ }
+  };
   const copy = async () => {
-    try { await navigator.clipboard.writeText(code.src); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* ignore */ }
+    try { await navigator.clipboard.writeText(src); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* ignore */ }
   };
   return (
     <div className="pbl-code">
-      <div className="pbl-code-head"><span>{code.title}</span><em>{code.lang}</em><button onClick={copy}>{copied ? '✓ copied' : 'Copy'}</button></div>
-      <pre><code>{code.src}</code></pre>
+      <div className="pbl-code-head">
+        <span>{code.title}</span>
+        {code.py ? (
+          <div className="dp-lang" role="tablist" aria-label="Language">
+            <button role="tab" aria-selected={lang === 'js'} className={lang === 'js' ? 'on' : ''} onClick={() => pick('js')}>JavaScript</button>
+            <button role="tab" aria-selected={lang === 'py'} className={lang === 'py' ? 'on' : ''} onClick={() => pick('py')}>Python</button>
+          </div>
+        ) : <em>{code.lang}</em>}
+        <button className="dp-copy" onClick={copy}>{copied ? '✓ copied' : 'Copy'}</button>
+      </div>
+      <pre><code>{src}</code></pre>
     </div>
   );
 }
@@ -80,10 +100,28 @@ function Pattern({ p, go }) {
         <p className="pbl-real"><b>🌎 In the real world.</b> {rich(p.real)}</p>
       </section>
 
+      {p.vs && (
+        <section className="pbl-sec">
+          <h3><span>⚖️</span> Don't confuse it with…</h3>
+          <div className="pbl-terms">
+            {p.vs.map((v) => BY_ID[v.with] && (
+              <div key={v.with}><b><button className="dp-inline" onClick={() => go(v.with)}>{BY_ID[v.with].icon} {BY_ID[v.with].title}</button></b><p>{rich(v.d)}</p></div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="pbl-sec pbl-two">
         <div className="pbl-box use"><h4>✅ Use it when</h4><ul>{p.use.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>
         <div className="pbl-box watch"><h4>⛔ Skip it / watch out when</h4><ul>{p.avoid.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>
       </section>
+
+      {(p.mistake || p.py) && (
+        <section className="pbl-sec dp-notes">
+          {p.mistake && <p className="dp-mistake"><b>🪤 The classic mistake.</b> {rich(p.mistake)}</p>}
+          {p.py && <p className="dp-pynote"><b>🐍 In Python.</b> {rich(p.py)}</p>}
+        </section>
+      )}
 
       <section className="pbl-sec">
         <h3><span>🔗</span> Related patterns</h3>
@@ -128,7 +166,7 @@ export default function DesignPatterns() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🧩 Design Patterns</span>
           <h2>{PATTERNS.length} proven solutions to problems you will meet again</h2>
-          <p>Every pattern has the same shape: <b>when you need it</b>, the <b>problem</b>, an <b>everyday analogy</b>, the <b>idea</b>, runnable <b>code</b>, and honest advice on <b>when not to use it</b>. Covers all 23 classic Gang-of-Four patterns plus the modern ones used daily in real code.</p>
+          <p>Every pattern has the same shape: <b>when you need it</b>, the <b>problem</b>, an <b>everyday analogy</b>, the <b>idea</b>, runnable <b>code in JavaScript and Python</b>, how to tell it apart from look-alikes, and honest advice on <b>when not to use it</b>. Covers all 23 classic Gang-of-Four patterns plus the modern ones used daily in real code.</p>
         </motion.div>
 
         <div className="dp-intro">
