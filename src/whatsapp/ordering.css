@@ -1,0 +1,29 @@
+.ol { margin-bottom: 18px; }
+.ol-levels { display: flex; gap: 8px; flex-wrap: wrap; }
+.ol .chip { flex: 0 1 auto; padding: 7px 14px; }
+.ol-promise { margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: rgba(37,211,102,.08); border: 1px solid rgba(37,211,102,.35); font-size: 14px; color: #d6f5e3; }
+.ol-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 14px; }
+.ol-controls label { font-size: 12.5px; color: var(--muted); }
+.ol-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ol-chart { background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+.ol-chart svg { width: 100%; height: auto; display: block; }
+.ol-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; padding: 4px 8px; }
+.ol-phone { border: 1px solid var(--line); border-radius: 18px; background: #0b141a; overflow: hidden; }
+.ol-phone header { padding: 8px 14px; background: #1f2c34; font-size: 13px; font-weight: 700; }
+.ol-msgs { display: flex; flex-direction: column; gap: 6px; padding: 12px; min-height: 280px; max-height: 420px; overflow-y: auto; }
+.ol-msgs em { color: var(--muted); font-size: 13px; }
+.ol-bubble { align-self: flex-start; background: #202c33; padding: 6px 12px; border-radius: 10px; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+.ol-bubble small { font-size: 10.5px; font-weight: 700; color: #ff8a93; }
+.ol-bubble.dupe { background: rgba(255,59,78,.2); }
+.ol-bubble.early { background: rgba(245,197,66,.2); }
+.ol-bubble.early small { color: var(--amber); }
+.ol-log { list-style: none; margin: 10px 0 0; padding: 0; font-size: 12.5px; color: var(--muted); display: grid; gap: 4px; min-height: 84px; }
+.ol-bar { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
+.ol-bar input[type='range'] { flex: 1; margin: 0; }
+.ol-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+.ol-stats > div { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+.ol-stats small { display: block; font-size: 11.5px; color: var(--muted); }
+.ol-stats b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.ol .green { color: #3ddc84; } .ol .red { color: #ff6b73; }
+.ol-lesson { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: rgba(76,201,240,.09); border: 1px solid rgba(76,201,240,.35); font-size: 14px; }
+@media (max-width: 860px) { .ol-main, .ol-controls { grid-template-columns: 1fr; } .ol-stats { grid-template-columns: repeat(2, 1fr); } }

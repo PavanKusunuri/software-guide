@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MODULES, BY_ID } from './index.js';
 import { DEMOS } from './Demos.jsx';
+import { getParam, replaceItem } from '../nav/routes.js';
 import '../playbook/playbook.css';
 import './frontend.css';
 
@@ -9,7 +10,7 @@ const rich = (text) => text.split(/(`[^`]+`)/g).map((p, i) => (p.startsWith('`')
 const pad = (n) => String(n).padStart(2, '0');
 
 function readMod() {
-  try { const m = new URLSearchParams(location.search).get('m'); return BY_ID[m] ? m : MODULES[0].id; } catch { return MODULES[0].id; }
+  try { const m = getParam('m'); return BY_ID[m] ? m : MODULES[0].id; } catch { return MODULES[0].id; }
 }
 
 export default function Frontend() {
@@ -21,7 +22,7 @@ export default function Frontend() {
 
   const go = (to) => {
     setId(to); setOpen(null); setQ('');
-    try { const u = new URL(location.href); u.searchParams.set('ep', 'frontend'); u.searchParams.set('m', to); history.replaceState(null, '', u); } catch { /* ignore */ }
+    replaceItem('fesd', to);
     requestAnimationFrame(() => document.getElementById('fe-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 

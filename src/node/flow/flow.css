@@ -1,0 +1,40 @@
+.nf-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; margin: 0 auto; }
+.nf-tabs button { display: grid; gap: 3px; text-align: left; font: inherit; color: var(--text); padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; transition: border-color .2s, background .2s; }
+.nf-tabs button span { font-size: 24px; }
+.nf-tabs button small { font-size: 12.5px; color: var(--muted); }
+.nf-tabs button:hover { border-color: rgba(255,255,255,.3); }
+.nf-tabs button.on { border-color: #3ddc84; background: rgba(61,220,132,.1); box-shadow: 0 0 28px -12px #3ddc84; }
+
+.nf-scen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+.nf-scen > span { font-size: 13px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+.nf-scen button { display: grid; text-align: left; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--text); padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+.nf-scen button small { font-weight: 400; font-size: 11.5px; color: var(--muted); }
+.nf-scen button:hover { border-color: rgba(255,255,255,.3); }
+.nf-scen button.on { border-color: var(--cc); background: color-mix(in srgb, var(--cc) 16%, transparent); }
+
+.nf-code { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 10px; margin-top: 10px; }
+.nf-file { border: 1px solid var(--line); border-radius: 12px; background: #090b15; overflow: hidden; min-width: 0; }
+.nf-file header { padding: 7px 12px; font-size: 12.5px; font-weight: 700; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.nf-file header small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.nf-file pre { margin: 0; padding: 10px 0; font: 12.5px/1.65 ui-monospace, Menlo, monospace; color: #b9c1d3; overflow-x: auto; min-height: 150px; }
+.nf-file pre span { display: block; padding: 0 12px; border-left: 3px solid transparent; white-space: pre; transition: background .25s; }
+.nf-file pre span.on { background: color-mix(in srgb, var(--cc) 22%, transparent); border-left-color: var(--cc); color: #fff; }
+.nf-file pre span.mute { color: #6b7691; }
+
+.nf-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.nf-rules > div { display: grid; gap: 6px; align-content: start; padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--cc); }
+.nf-rules span { font-size: 26px; }
+.nf-rules p { font-size: 13.8px; color: #b9c1d3; }
+
+.nf-quiz { display: grid; gap: 10px; }
+.nf-quiz > div { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.nf-quiz > div.on { border-color: var(--cc); }
+.nf-quiz button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 15px; color: var(--text); background: none; border: 0; padding: 14px 16px; cursor: pointer; }
+.nf-quiz button em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; color: var(--cc); white-space: nowrap; }
+.nf-quiz p { padding: 0 16px 14px 46px; font-size: 14.5px; color: #cdd3e1; }
+.ax-analogy code { font-size: .92em; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.1); }
+
+@media (max-width: 720px) {
+  .nf-code { grid-template-columns: 1fr; }
+  .nf-tabs { grid-template-columns: 1fr; }
+}
