@@ -2042,6 +2042,3644 @@ export const ANSWERS = {
     "https://www.apollographql.com/docs/react/api/core/ApolloClient (opened; H1 \"class ApolloClient\"; only the opening clause of the queryDeduplication sentence is quoted; the sentence continues and was not read verbatim)",
     "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults (opened; H1 \"Important Defaults\"; no \"dedupe\", \"deduplicate\" or \"deduplication\" text found, so nothing is quoted)"
    ]
+  },
+  "11": {
+   "title": "Request Cancellation",
+   "plain": "A request that has been started can be aborted. MDN's AbortController page says: \"Aborts an asynchronous operation before it has completed. This is able to abort fetch requests, consumption of any response bodies, and streams.\" The fetch guide shows the pattern: \"To make a request cancelable, create an AbortController, and assign its AbortSignal to the request's signal property.\" An old response that arrives late can then be stopped before it reaches the screen.",
+   "say": "\"When the user types a new search, I abort the previous fetch with its AbortController, so an old, slow response cannot land after the new one. A cancelled fetch rejects with AbortError, and I ignore that error because I cancelled on purpose. Cancelling stops my side of the request. It does not undo anything the server has already done.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a cancelled request has a clear, catchable error. MDN: \"The fetch() call will reject the promise with an AbortError exception.\"",
+    "Gain: cancellation also covers the body. MDN: \"If the request is aborted after the fetch() call has been fulfilled but before the response body has been read, then attempting to read the response body will reject with an AbortError exception.\"",
+    "Cost: cancelling does not undo server-side work. NEEDS SOURCE: the tip says this, but no opened page states what the server does when the client aborts.",
+    "Cost: the code must cancel at the right time, on unmount and on new input. NEEDS SOURCE: this is advice from the tip, not from an opened page."
+   ],
+   "followups": [
+    {
+     "q": "How do I make a fetch cancelable?",
+     "text": "The fetch guide says: \"To make a request cancelable, create an AbortController, and assign its AbortSignal to the request's signal property.\" Source: [MDN, Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)."
+    },
+    {
+     "q": "What error does a cancelled fetch throw?",
+     "text": "The fetch guide says: \"The fetch() call will reject the promise with an AbortError exception.\" Source: [MDN, Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)."
+    },
+    {
+     "q": "What if the response has already arrived?",
+     "text": "The fetch guide says: \"If the request is aborted after the fetch() call has been fulfilled but before the response body has been read, then attempting to read the response body will reject with an AbortError exception.\" Source: [MDN, Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch (opened; title \"Using the Fetch API - Web APIs | MDN\"; quotes are from the \"Canceling a request\" section and the Checking response status section)",
+    "https://developer.mozilla.org/en-US/docs/Web/API/AbortController (opened; title \"AbortController - Web APIs | MDN\"; the definition of abort() is quoted)"
+   ]
+  },
+  "12": {
+   "title": "Batching Requests",
+   "plain": "Batching combines many small loads into one call. The DataLoader README describes the mechanism: \"DataLoader will coalesce all individual loads which occur within a single frame of execution (a single tick of the event loop) and then call your batch function with all requested keys.\" The same README says: \"Batching is not an advanced feature, it's DataLoader's primary feature.\"",
+   "say": "\"I collect the ids that one render needs during a single tick, send one bulk request, and give each caller its own result. If one item fails, I return an error for that item only, so the other items still succeed. A loader is usually created per request, so users never share a cache.\"",
+   "example": "No public example verified yet. The DataLoader README says the library is \"often used when implementing a graphql-js service\", but it does not name a production app, so it is not used as an example.",
+   "tradeoffs": [
+    "Gain: fewer round trips. The README's coalescing sentence above is the mechanism.",
+    "Link brackets were removed from the README quotes in this topic (for example, \"[express][]\" is written as \"express\").",
+    "Cost: a whole batch can fail together. The README: \"If a batch load fails (that is, a batch function throws or returns a rejected Promise), then the requested values will not be cached.\"",
+    "Cost: the cache is shared by everyone who uses the loader. The README: \"Each DataLoader instance contains a unique memoized cache. Use caution when used in long-lived applications or those which serve many users with different access permissions and consider creating a new instance per web request.\"",
+    "Partial failure is handled per item. The README: \"if a batch function returns an Error instance for an individual value, that Error will be cached to avoid frequently loading the same Error.\"",
+    "GraphQL batching as an alternative is not sourced. NEEDS SOURCE: the tip names it, and no opened page covers it."
+   ],
+   "followups": [
+    {
+     "q": "What counts as one batch?",
+     "text": "Loads made in the same tick. The README: \"DataLoader will coalesce all individual loads which occur within a single frame of execution (a single tick of the event loop) and then call your batch function with all requested keys.\" Source: [DataLoader README](https://raw.githubusercontent.com/graphql/dataloader/main/README.md)."
+    },
+    {
+     "q": "Why create a loader per request?",
+     "text": "The README says: \"Typically instances are created per request when used within a web-server like express if different users can see different things.\" The link brackets are removed. Source: [DataLoader README](https://raw.githubusercontent.com/graphql/dataloader/main/README.md)."
+    },
+    {
+     "q": "What happens when one item in a batch fails?",
+     "text": "The README: \"if a batch function returns an Error instance for an individual value, that Error will be cached to avoid frequently loading the same Error.\" Source: [DataLoader README](https://raw.githubusercontent.com/graphql/dataloader/main/README.md)."
+    }
+   ],
+   "sources": [
+    "https://raw.githubusercontent.com/graphql/dataloader/main/README.md (opened; the README of graphql/dataloader; github.com/facebook/dataloader returned HTTP 403, so the raw file was used)"
+   ]
+  },
+  "13": {
+   "title": "BFF Pattern",
+   "plain": "A Backend For Frontend is a server built for one user interface. Sam Newman's pattern page says: \"The BFF is tightly coupled to a specific user experience, and will typically be maintained by the same team as the user interface\". It also says: \"The BFF is tightly focused on a single UI, and just that UI.\" The BFF sits between the client and the general-purpose services, so the client gets one response shaped for its screen.",
+   "say": "\"A BFF is a small server that the client team owns. It combines the calls the screen needs and returns one response shaped for that screen. The BFF can evolve at the same speed as the UI. I would keep it to one UI, and I would not let it become a second general backend.\"",
+   "example": "SoundCloud, as reported by Sam Newman in 2015. Newman writes: \"The other model, which I have seen in use at SoundCloud, uses one BFF per type of user interface.\" This is Newman's report of a team he saw. It is not a SoundCloud engineering post, so the claim is secondhand.",
+   "tradeoffs": [
+    "Gain: the team that owns the UI can change the BFF with it. Newman: \"They evolve the API of the BFF at the same time as creating the front end.\"",
+    "Cost: perimeter duties are debated. Newman: \"Some people use BFFs to implement generic perimeter concerns, such as authentication/authorisation or request logging. I'm torn about this.\"",
+    "Cost: more services to run. NEEDS SOURCE: the tip names this cost, and no opened page covers it.",
+    "The claim that a BFF \"keeps tokens out of the browser\" is NEEDS SOURCE. Newman's page does not say this.",
+    "The claim that a BFF \"reduces chattiness\" is NEEDS SOURCE.",
+    "The advice to keep the BFF \"as thin glue\" is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "Why one BFF per UI and not one for all?",
+     "text": "Newman: \"The BFF is tightly focused on a single UI, and just that UI.\" Source: [Sam Newman, Backends For Frontends](https://samnewman.io/patterns/architectural/bff/)."
+    },
+    {
+     "q": "Who should own the BFF?",
+     "text": "Newman: \"The BFF can help here, especially if it is owned by the team creating the user interface.\" Source: [Sam Newman, Backends For Frontends](https://samnewman.io/patterns/architectural/bff/)."
+    },
+    {
+     "q": "Should the BFF handle authentication?",
+     "text": "Newman: \"Some people use BFFs to implement generic perimeter concerns, such as authentication/authorisation or request logging. I'm torn about this.\" Source: [Sam Newman, Backends For Frontends](https://samnewman.io/patterns/architectural/bff/)."
+    }
+   ],
+   "sources": [
+    "https://samnewman.io/patterns/architectural/bff/ (opened; title \"Sam Newman - Backends For Frontends\"; this is Newman's own pattern write-up, written in 2015)"
+   ]
+  },
+  "14": {
+   "title": "CORS",
+   "plain": "Browsers stop scripts from reading responses from other origins unless the server allows it. MDN's CORS guide says: \"For security reasons, browsers restrict cross-origin HTTP requests initiated from scripts.\" For some requests, the browser first asks the server. MDN: \"CORS also relies on a mechanism by which browsers make a \"preflight\" request to the server hosting the cross-origin resource, in order to check that the server will permit the actual request.\"",
+   "say": "\"CORS is enforced by the browser. The server opts in with Access-Control headers. I allow named origins and never use a wildcard with credentials, because the browser rejects that combination. Requests that change data trigger a preflight, and I cache that preflight with Access-Control-Max-Age to avoid repeating it.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: the preflight result can be cached. MDN on Access-Control-Max-Age: \"The HTTP Access-Control-Max-Age response header indicates how long the results of a preflight request (that is, the information contained in the Access-Control-Allow-Methods and Access-Control-Allow-Headers headers) can be cached.\"",
+    "Cost: the wildcard cannot be used with credentials. MDN on Access-Control-Allow-Origin: \"Attempting to use the wildcard with credentials results in an error.\"",
+    "Cost: the error details are hidden from the script. MDN: \"CORS failures result in errors but for security reasons, specifics about the error are not available to JavaScript.\"",
+    "The statement \"CORS is a browser rule, not server security\" is partly supported by the first MDN quote above. The part that says CORS is not server security is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is a preflight?",
+     "text": "MDN says the browser is required to preflight some requests, \"soliciting supported methods from the server with the HTTP OPTIONS request method\". Source: [MDN, Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)."
+    },
+    {
+     "q": "Can I send credentials with a wildcard origin?",
+     "text": "MDN: \"Attempting to use the wildcard with credentials results in an error.\" Source: [MDN, Access-Control-Allow-Origin header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin)."
+    },
+    {
+     "q": "How long can a preflight be cached?",
+     "text": "MDN: \"The HTTP Access-Control-Max-Age response header indicates how long the results of a preflight request (that is, the information contained in the Access-Control-Allow-Methods and Access-Control-Allow-Headers headers) can be cached.\" Source: [MDN, Access-Control-Max-Age header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS (opened; title \"Cross-Origin Resource Sharing (CORS) - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin (opened; title \"Access-Control-Allow-Origin header - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age (opened; title \"Access-Control-Max-Age header - HTTP | MDN\")"
+   ]
+  },
+  "15": {
+   "title": "Handling Rate Limits",
+   "plain": "A server answers too many requests with 429 Too Many Requests. MDN says this is \"commonly called \"rate limiting\"\", and that \"A Retry-After header may be included to this response to indicate how long a client should wait before making the request again.\" GitHub's REST API uses the same idea and documents its own rules, including how long to wait.",
+   "say": "\"When I get a 429, I read Retry-After and wait that long. If there is no header, I back off, with each wait longer than the last, and stop after a fixed number of tries. I also throttle my own calls, so I do not trigger the limit in the first place.\"",
+   "example": "GitHub's REST API documentation. GitHub says: \"If the retry-after response header is present, you should not retry your request until after that many seconds has elapsed.\" It also says: \"Otherwise, wait for at least one minute before retrying.\" This is GitHub's documented rule for its own production API, not a case study. Community reports about GitHub are not used.",
+   "tradeoffs": [
+    "Gain: a clear retry rule that the server publishes. GitHub: \"If your request continues to fail due to a secondary rate limit, wait for an exponentially increasing amount of time between retries, and throw an error after a specific number of retries.\"",
+    "Cost: the concurrency cap is shared. GitHub: \"No more than 100 concurrent requests are allowed. This limit is shared across the REST API and GraphQL API.\"",
+    "Queueing and throttling client calls is advice from the tip. NEEDS SOURCE: no opened page covers it.",
+    "A friendly message to the user is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What does Retry-After tell the client?",
+     "text": "MDN: \"A Retry-After header may be included to this response to indicate how long a client should wait before making the request again.\" Source: [MDN, 429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429)."
+    },
+    {
+     "q": "What if the response has no reset time?",
+     "text": "GitHub's guidance covers the case where the remaining count is not zero, and says: \"Otherwise, wait for at least one minute before retrying.\" The sentence before it is: \"If the x-ratelimit-remaining header is 0, you should not retry your request until after the time, in UTC epoch seconds, specified by the x-ratelimit-reset header.\" Source: [GitHub Docs, Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)."
+    },
+    {
+     "q": "Why does the wait grow?",
+     "text": "GitHub: \"wait for an exponentially increasing amount of time between retries, and throw an error after a specific number of retries.\" Source: [GitHub Docs, Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429 (opened; title \"429 Too Many Requests - HTTP | MDN\")",
+    "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api (opened; title \"Rate limits for the REST API - GitHub Docs\")"
+   ]
+  },
+  "16": {
+   "title": "Offline Queue",
+   "plain": "An offline queue saves changes locally and sends them later. MDN's Background Synchronization page says the API \"allows web applications to defer server synchronization work to their service worker to handle at a later time, if the device is offline.\" The same page adds: \"The application frontend just registers a sync request and the service worker gets alerted when the network is present again and handles the sync.\" Local storage for the queue can be IndexedDB, which MDN describes as \"a low-level API for client-side storage of significant amounts of structured data, including files/blobs.\"",
+   "say": "\"When the network is down, I save the mutation in IndexedDB and show it as pending. When the connection returns, I replay it. Each replay carries an idempotency key, so a retry cannot create a second order. Background Sync runs the replay in the service worker, but it is not available in every browser, so the queue must also work when the page replays it.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: replay can run in the service worker, without the page open. MDN's sync description above is the source.",
+    "Cost: browser support is limited. MDN: \"This feature is not Baseline because it does not work in some of the most widely-used browsers.\"",
+    "Cost: a retry can repeat a side effect. AWS's Builders' Library says: \"A timeout or failure doesn't necessarily mean that side effects haven't happened.\" Idempotency keys are the fix. Stripe: \"When creating or updating an object, use an idempotency key.\"",
+    "Replay in order is advice. NEEDS SOURCE.",
+    "Conflict handling and showing a pending state are advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is Background Sync?",
+     "text": "MDN: \"The Background Synchronization API allows web applications to defer server synchronization work to their service worker to handle at a later time, if the device is offline.\" Source: [MDN, Background Synchronization API](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API)."
+    },
+    {
+     "q": "Why do replays need an idempotency key?",
+     "text": "Stripe: \"When creating or updating an object, use an idempotency key.\" Stripe also says: \"How you create unique keys is up to you, but we suggest using V4 UUIDs, or another random string with enough entropy to avoid collisions.\" Source: [Stripe, Idempotent requests](https://docs.stripe.com/api/idempotent_requests)."
+    },
+    {
+     "q": "Where should the queue live?",
+     "text": "MDN: \"IndexedDB is a low-level API for client-side storage of significant amounts of structured data, including files/blobs.\" Source: [MDN, IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API (opened; title \"Background Synchronization API - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API (opened; title \"IndexedDB API - Web APIs | MDN\")",
+    "https://docs.stripe.com/api/idempotent_requests (opened; title \"Idempotent requests | Stripe API Reference\")",
+    "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/ (opened; title \"Timeouts, retries, and backoff with jitter | AWS Builder Center\"; quoted in the trade-offs)"
+   ]
+  },
+  "17": {
+   "title": "Error Handling",
+   "plain": "There are several kinds of failure: the network fails, the server returns an error status, the data fails validation, or the code has a bug. fetch treats only the first as a rejection. MDN's fetch guide says: \"The promise returned by fetch() will reject on some errors, such as a network error or a bad scheme. However, if the server responds with an error like 404, then fetch() fulfills with a Response, so we have to check the status before we can read the response body.\"",
+   "say": "\"fetch rejects only when no response arrives, so I check response.ok and turn a bad status into a typed error. Rendering crashes are caught by an error boundary, which shows fallback UI in place of the part that crashed. Failures in async code do not reach an error boundary, so I handle them where the request is made.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: an error boundary keeps the rest of the page working. React: an error boundary \"lets you display some fallback UI instead of the part that crashed\".",
+    "Cost: an error boundary does not catch everything. React lists what it does not catch: \"Error boundaries do not catch errors for:\" and includes \"Asynchronous code (e.g. setTimeout or requestAnimationFrame callbacks)\".",
+    "Checking response.ok is the first check. MDN: \"The ok read-only property of the Response interface contains a Boolean stating whether the response was successful (status in the range 200-299) or not.\"",
+    "A typed error shape is advice from the tip. NEEDS SOURCE.",
+    "Logging with a request ID is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "Does fetch reject on a 404?",
+     "text": "No. MDN: \"However, if the server responds with an error like 404, then fetch() fulfills with a Response, so we have to check the status before we can read the response body.\" Source: [MDN, Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)."
+    },
+    {
+     "q": "What does response.ok check?",
+     "text": "MDN: \"The ok read-only property of the Response interface contains a Boolean stating whether the response was successful (status in the range 200-299) or not.\" Source: [MDN, Response: ok property](https://developer.mozilla.org/en-US/docs/Web/API/Response/ok)."
+    },
+    {
+     "q": "Will an error boundary catch a failed request?",
+     "text": "React's list of what error boundaries do not catch includes: \"Asynchronous code (e.g. setTimeout or requestAnimationFrame callbacks)\". A failed fetch is handled where the promise is awaited, not by the boundary. Source: [React, Component reference](https://react.dev/reference/react/Component)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch (opened; title \"Using the Fetch API - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Response/ok (opened; title \"Response: ok property - Web APIs | MDN\")",
+    "https://react.dev/reference/react/Component (opened; title \"Component - React\"; the Error Boundary section)"
+   ]
+  },
+  "18": {
+   "title": "Timeouts",
+   "plain": "fetch does not give up on its own in a set time. The fix is an AbortSignal with a time limit. MDN: \"The AbortSignal.timeout() static method returns an AbortSignal that will automatically abort after a specified time.\" MDN also says: \"The signal aborts with a TimeoutError DOMException on timeout.\"",
+   "say": "\"Every request gets its own time limit with AbortSignal.timeout. If it fires, the UI shows that the request took too long, and the request is treated as a failure. Because a timeout does not prove the server did nothing, I only retry requests that are safe to repeat.\"",
+   "example": "Amazon's Builders' Library article \"Timeouts, retries, and backoff with jitter\". It describes how Amazon uses timeouts, retries and backoff: \"How Amazon uses timeouts, retries, and exponential backoff with jitter to handle transient failures\". It also says: \"In most cases, the client is going to give up on the call anyway, because it has its own timeouts.\" This is Amazon describing its own practice.",
+   "tradeoffs": [
+    "Gain: the request ends on a known schedule. MDN: \"The timeout is based on active rather than elapsed time\", so time spent with the page suspended does not count.",
+    "Cost: a timeout cannot be cancelled. MDN: \"AbortSignal.timeout() does not provide a way to cancel its timeout.\"",
+    "Cost: a timeout is not proof of failure. AWS: \"A timeout or failure doesn't necessarily mean that side effects haven't happened.\"",
+    "The claim that fetch has no default timeout is NEEDS SOURCE. The MDN fetch guide that was opened does not cover this, and no page was found that says it.",
+    "Choosing a timeout per request type and surfacing \"taking longer than usual\" are advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What does AbortSignal.timeout return?",
+     "text": "MDN: \"The AbortSignal.timeout() static method returns an AbortSignal that will automatically abort after a specified time.\" Source: [MDN, AbortSignal: timeout() static method](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout)."
+    },
+    {
+     "q": "Can I cancel a timeout once it is set?",
+     "text": "MDN: \"AbortSignal.timeout() does not provide a way to cancel its timeout.\" Source: [MDN, AbortSignal: timeout() static method](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout)."
+    },
+    {
+     "q": "Can a timed-out request be retried safely?",
+     "text": "AWS: \"It's not always safe to retry.\" and \"A timeout or failure doesn't necessarily mean that side effects haven't happened.\" Source: [AWS Builder Center, Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout (opened; title \"AbortSignal: timeout() static method - Web APIs | MDN\")",
+    "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/ (opened; title \"Timeouts, retries, and backoff with jitter | AWS Builder Center\")"
+   ]
+  },
+  "19": {
+   "title": "API Contracts",
+   "plain": "An API contract is a shared, machine-readable description of requests and responses. The OpenAPI Specification says it \"defines a standard, language-agnostic interface to HTTP APIs which allows both humans and computers to discover and understand the capabilities of the service without access to source code\". A contract can be checked by code, and the frontend can validate responses against it. Zod is a library for that: \"Zod is a TypeScript-first validation library.\"",
+   "say": "\"We keep one contract as the source of truth, an OpenAPI document or a GraphQL schema. Typed clients come from it, and responses are checked at the boundary with Zod, so bad data fails early. Contract tests stop a backend change from breaking the UI without anyone noticing.\"",
+   "example": "Stripe publishes OpenAPI specifications for its API. Its repository README says the repository holds them, and it links a changelog. The README is at https://raw.githubusercontent.com/stripe/openapi/master/README.md. The example is the repository itself, not an account of how Stripe uses the files internally.",
+   "tradeoffs": [
+    "Gain: the contract is readable by people and by tools. OpenAPI: \"defines a standard, language-agnostic interface to HTTP APIs which allows both humans and computers to discover and understand the capabilities of the service without access to source code\".",
+    "Gain: Zod can validate data at runtime. Its introduction says: \"Using Zod, you can define schemas you can use to validate data, from a simple string to a complex nested object.\"",
+    "Cost: a contract can drift from the real service. NEEDS SOURCE: the tip names this risk, and no opened page covers it.",
+    "Generating typed clients from the schema is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is OpenAPI for?",
+     "text": "The specification: \"defines a standard, language-agnostic interface to HTTP APIs which allows both humans and computers to discover and understand the capabilities of the service without access to source code\". Source: [OpenAPI Specification v3.2.1](https://spec.openapis.org/oas/latest.html)."
+    },
+    {
+     "q": "If the types are checked at build time, why validate at runtime?",
+     "text": "Zod's introduction: \"Using Zod, you can define schemas you can use to validate data, from a simple string to a complex nested object.\" Source: [Zod, Introduction](https://zod.dev/)."
+    },
+    {
+     "q": "What are contract tests?",
+     "text": "Pact's introduction: \"Contract tests assert that inter-application messages conform to a shared understanding that is documented in a contract.\" Source: [Pact Docs, Introduction](https://docs.pact.io/)."
+    }
+   ],
+   "sources": [
+    "https://spec.openapis.org/oas/latest.html (opened; title \"OpenAPI Specification v3.2.1\")",
+    "https://zod.dev/ (opened; title \"Intro | Zod\")",
+    "https://docs.pact.io/ (opened; title \"Introduction | Pact Docs\")",
+    "https://raw.githubusercontent.com/stripe/openapi/master/README.md (opened; the README of stripe/openapi)"
+   ]
+  },
+  "20": {
+   "title": "HTTP/2 and HTTP/3",
+   "plain": "HTTP/2 sends many requests over one connection. RFC 9113 says: \"Multiplexing of requests is achieved by having each HTTP request/response exchange associated with its own stream\" (Section 5 of the RFC). HTTP/3 runs over QUIC, which avoids one kind of stall. RFC 9000 says: \"One of the benefits of QUIC is avoidance of head-of-line blocking across multiple streams. When a packet loss occurs, only streams with data in that packet are blocked waiting for a retransmission to be received, while other streams can continue making progress.\"",
+   "say": "\"HTTP/2 lets many requests share one connection. HTTP/3 runs over QUIC, so one lost packet stalls only its own stream. Because the connection handles parallel requests, I stop splitting assets across several domains, which HTTP/2 makes unnecessary. The CDN usually switches the protocol on.\"",
+   "example": "Meta's engineering post \"How Facebook is bringing QUIC to billions\". Meta writes: \"Today, more than 75 percent of our internet traffic uses QUIC and HTTP/3 (we refer to QUIC and HTTP/3 together as QUIC).\" It also says: \"QUIC and HTTP/3 generally outperform TCP and HTTP/2, which in turn outperform TCP and HTTP/1.1.\" Source: [Engineering at Meta, How Facebook is bringing QUIC to billions](https://engineering.fb.com/2020/10/21/networking-traffic/how-facebook-is-bringing-quic-to-billions/).",
+   "tradeoffs": [
+    "Gain: head-of-line blocking is reduced. The RFC 9000 sentence above is the source.",
+    "Cost: domain sharding now hurts. MDN's glossary: \"Multiple domains, however, is an anti-pattern, as DNS lookups slow initial load times.\" It adds: \"HTTP2 supports unlimited concurrent requests making domain sharding an obsolete requirement when HTTP/2 is enabled.\"",
+    "The claim that many small files are fine under HTTP/2 and HTTP/3 is NEEDS SOURCE.",
+    "The claim that the change is made at the CDN with no frontend code changes is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is head-of-line blocking?",
+     "text": "RFC 9000: \"One of the benefits of QUIC is avoidance of head-of-line blocking across multiple streams.\" The next sentence says only the streams in a lost packet wait. Source: [RFC 9000, QUIC: A UDP-Based Multiplexed and Secure Transport](https://www.rfc-editor.org/rfc/rfc9000.html)."
+    },
+    {
+     "q": "Why stop domain sharding?",
+     "text": "MDN's glossary: \"HTTP2 supports unlimited concurrent requests making domain sharding an obsolete requirement when HTTP/2 is enabled.\" Source: [MDN, Domain sharding (Glossary)](https://developer.mozilla.org/en-US/docs/Glossary/Domain_sharding)."
+    },
+    {
+     "q": "What happens if a server cannot serve HTTP/3?",
+     "text": "RFC 9114 defines the error H3_VERSION_FALLBACK: \"The requested operation cannot be served over HTTP/3. The peer should retry over HTTP/1.1.\" Source: [RFC 9114, HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html)."
+    }
+   ],
+   "sources": [
+    "https://www.rfc-editor.org/rfc/rfc9113.html (opened; title \"RFC 9113: HTTP/2\"; the multiplexing sentence is from Section 5)",
+    "https://www.rfc-editor.org/rfc/rfc9000.html (opened; title \"RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport\")",
+    "https://www.rfc-editor.org/rfc/rfc9114.html (opened; title \"RFC 9114: HTTP/3\"; the H3_VERSION_FALLBACK error code)",
+    "https://developer.mozilla.org/en-US/docs/Glossary/Domain_sharding (opened; title \"Domain sharding - Glossary | MDN\")",
+    "https://engineering.fb.com/2020/10/21/networking-traffic/how-facebook-is-bringing-quic-to-billions/ (opened; title \"How Facebook is bringing QUIC to billions - Engineering at Meta\")"
+   ]
+  }
+ },
+ "architecture": {
+  "1": {
+   "title": "Component Design",
+   "plain": "A component is a small, focused piece of UI with clear inputs (props). React's own guide breaks a screen into a hierarchy of components, under the heading \"Break the UI into a component hierarchy\". When a component needs a lot of its own markup from its parent, React suggests composition: \"Often, it indicates that you should split your components and pass children as JSX.\"",
+   "say": "\"I keep components small and give each one clear props. When a screen needs a custom shape, I pass children or nested components rather than adding a long list of configuration props. If one component is doing too many jobs, I split it. Logic that fetches or transforms data can live in hooks, so the visual component stays simple.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: composition lets the caller decide the structure. React's guide says that nesting your own components works the same way as nesting built-in tags: \"Sometimes you'll want to nest your own components the same way:\"",
+    "Cost: more small pieces means more files and more indirection. NEEDS SOURCE: this is a general cost, and no opened page states it.",
+    "The threshold of \"15 props\" as a sign to split is advice from the tip. NEEDS SOURCE.",
+    "Separating presentation from container logic with hooks is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "How do I decide where to split a UI?",
+     "text": "React: \"Start by drawing boxes around every component and subcomponent in the mockup and naming them.\" Source: [React, Thinking in React](https://react.dev/learn/thinking-in-react)."
+    },
+    {
+     "q": "When should I pass JSX as children instead of props?",
+     "text": "React: \"Often, it indicates that you should split your components and pass children as JSX.\" Source: [React, Passing Props to a Component](https://react.dev/learn/passing-props-to-a-component)."
+    },
+    {
+     "q": "Can a component nest my own components, not just built-in tags?",
+     "text": "React: \"Sometimes you'll want to nest your own components the same way:\" Source: [React, Passing Props to a Component](https://react.dev/learn/passing-props-to-a-component)."
+    }
+   ],
+   "sources": [
+    "https://react.dev/learn/thinking-in-react (opened; title \"Thinking in React - React\")",
+    "https://react.dev/learn/passing-props-to-a-component (opened; title \"Passing Props to a Component - React\"; the Passing JSX as children section)"
+   ]
+  },
+  "2": {
+   "title": "Design Systems",
+   "plain": "A design system is a shared set of building blocks that give every product the same look and behaviour. Storybook is a tool that documents components in isolation, which helps a design system stay usable. Storybook's page says: \"Build UIs in isolation\" and: \"Storybook is packaged as a small, development-only, workshop that lives alongside your app.\" GitHub's design system, Primer, describes itself as \"The design system for GitHub\".",
+   "say": "\"I'd start with tokens such as colour and spacing, plus a small set of core components. I'd document them in Storybook so teams can see each variant, and I'd version the library, because consumers depend on it. I'd treat the system as a product with its own users, not as a folder of shared files.\"",
+   "example": "GitHub's Primer. The Primer homepage says: \"The design system for GitHub\" and \"Build UI at GitHub with Primer Product UI\". This is a production design system used by GitHub's own product teams. Source: [Primer](https://primer.style/).",
+   "tradeoffs": [
+    "Gain: components can be built and checked in isolation. Storybook: \"You can render a specific variation in isolation by passing in props, mocking data, or faking events.\"",
+    "Cost: a shared system needs upkeep and owners. NEEDS SOURCE: the tip names this cost, and no opened page covers it.",
+    "The advice to start with tokens and about 10 core components is from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What does Storybook actually do?",
+     "text": "Storybook: \"Build UIs in isolation\". Source: [Storybook, Why Storybook?](https://storybook.js.org/docs/get-started/why-storybook)."
+    },
+    {
+     "q": "How do I show a component state without running the whole app?",
+     "text": "Storybook: \"You can render a specific variation in isolation by passing in props, mocking data, or faking events.\" Source: [Storybook, Why Storybook?](https://storybook.js.org/docs/get-started/why-storybook)."
+    },
+    {
+     "q": "Is there a real design system I can compare with?",
+     "text": "Primer describes itself as \"The design system for GitHub\". Source: [Primer](https://primer.style/)."
+    }
+   ],
+   "sources": [
+    "https://storybook.js.org/docs/get-started/why-storybook (opened; title \"Why Storybook? | Storybook docs\")",
+    "https://primer.style/ (opened; title \"Primer\"; short homepage, quotes come from the top navigation and intro)"
+   ]
+  },
+  "3": {
+   "title": "Atomic Design",
+   "plain": "Brad Frost's Atomic Design is a vocabulary for interface parts: atoms, molecules, organisms, templates and pages. Frost borrows the idea from chemistry. \"Atoms are the basic building blocks of all matter.\" \"Molecules are groups of two or more atoms held together by chemical bonds.\" \"Organisms are assemblies of molecules functioning together as a unit.\"",
+   "say": "\"Atomic design is useful vocabulary. A button is an atom, a search field made of a button and an input is a molecule, and a header is an organism. I use the words to talk about the UI. I don't force the folder layout to match them, because real projects often group by feature.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: shared words for parts of the UI. Frost's chapter is titled \"Atoms, molecules, organisms, templates, and pages\".",
+    "Cost: a rigid folder rule can work against how teams really build. NEEDS SOURCE: the tip says real projects often group by feature, and no opened page makes that claim.",
+    "Frost's definitions use chemistry, so the analogy does not give a rule for where code lives. This is our reading, not a sourced claim."
+   ],
+   "followups": [
+    {
+     "q": "What is an atom in this method?",
+     "text": "Frost: \"Atoms are the basic building blocks of all matter.\" Source: [Brad Frost, Atomic Design Methodology](https://atomicdesign.bradfrost.com/chapter-2/)."
+    },
+    {
+     "q": "How do molecules differ from atoms?",
+     "text": "Frost: \"Molecules are groups of two or more atoms held together by chemical bonds.\" Source: [Brad Frost, Atomic Design Methodology](https://atomicdesign.bradfrost.com/chapter-2/)."
+    },
+    {
+     "q": "What is an organism?",
+     "text": "Frost: \"Organisms are assemblies of molecules functioning together as a unit.\" Source: [Brad Frost, Atomic Design Methodology](https://atomicdesign.bradfrost.com/chapter-2/)."
+    }
+   ],
+   "sources": [
+    "https://atomicdesign.bradfrost.com/chapter-2/ (opened; title \"Atomic Design Methodology | Atomic Design by Brad Frost\"; chapter 2 of the book)"
+   ]
+  },
+  "4": {
+   "title": "Monorepos",
+   "plain": "A monorepo keeps several apps and packages in one repository. pnpm's workspace page says: \"pnpm has built-in support for monorepositories\" (the page then lists the other names for this kind of repository). Its workspace guide adds: \"You can create a workspace to unite multiple projects inside a single repository.\" Build tools then have to avoid repeating work. Turborepo's documentation says: \"Turborepo uses caching to speed up builds, ensuring you never do the same work twice.\"",
+   "say": "\"A monorepo lets one change update several packages in a single pull request, and the tooling is shared. To keep it fast, I use build caching and run only the tasks affected by a change. Ownership must be clear, because everyone sees the same code.\"",
+   "example": "Google. Its paper on the company's codebase, \"Why Google Stores Billions of Lines of Code in a Single Repository\", states in its abstract: \"Google's monolithic repository provides a common source of truth for tens of thousands of developers around the world.\" Source: [Google Research publication page](https://research.google/pubs/why-google-stores-billions-of-lines-of-code-in-a-single-repository/). The abstract is the part that was opened. The full paper was not read.",
+   "tradeoffs": [
+    "Gain: shared tooling and one place for shared code. pnpm: \"pnpm has built-in support for monorepositories.\"",
+    "Gain: caching avoids repeated work. Turborepo: \"Turborepo uses caching to speed up builds, ensuring you never do the same work twice.\"",
+    "Cost: a large repository needs clear ownership and scoped CI. NEEDS SOURCE: the tip says this, and no opened page covers the affected-only CI advice."
+   ],
+   "followups": [
+    {
+     "q": "What is a workspace?",
+     "text": "pnpm: \"You can create a workspace to unite multiple projects inside a single repository.\" Source: [pnpm, Workspace](https://pnpm.io/workspaces)."
+    },
+    {
+     "q": "Why does caching matter in a monorepo?",
+     "text": "Turborepo: \"Turborepo uses caching to speed up builds, ensuring you never do the same work twice.\" Source: [Turborepo, Caching](https://turborepo.com/docs/crafting-your-repository/caching)."
+    },
+    {
+     "q": "Does one repository scale to a large organisation?",
+     "text": "Google's abstract describes its monolithic repository as \"a common source of truth for tens of thousands of developers around the world.\" Source: [Google Research publication page](https://research.google/pubs/why-google-stores-billions-of-lines-of-code-in-a-single-repository/)."
+    }
+   ],
+   "sources": [
+    "https://pnpm.io/workspaces (opened; title \"Workspace | pnpm\")",
+    "https://turborepo.com/docs/crafting-your-repository/caching (opened; title \"Caching\")",
+    "https://research.google/pubs/why-google-stores-billions-of-lines-of-code-in-a-single-repository/ (opened; title \"Why Google Stores Billions of Lines of Code in a Single Repository\"; abstract only)"
+   ]
+  },
+  "5": {
+   "title": "Micro Frontends",
+   "plain": "Martin Fowler's article defines the style: \"An architectural style where independently deliverable frontend applications are composed into a greater whole\". Its main benefit is team independence: \"As a higher-order benefit of decoupling both our codebases and our release cycles, we get a long way towards having fully independent teams, who can own a section of a product from ideation through to production and beyond.\"",
+   "say": "\"A micro frontend splits a large UI into pieces that separate teams build and deploy on their own, and the pieces are composed at build time, on the server or in the browser. I'd use it when team independence is worth the cost: duplicated dependencies, inconsistent UX and performance. For most teams, a well-structured single app is the better first step.\"",
+   "example": "Zalando's modular portal, described in topic 6. Zalando writes: \"Modularity was key to enabling independent feature development and deployment across teams.\" Source: [Zalando Engineering Blog, Building a Modular Portal with Webpack Module Federation](https://engineering.zalando.com/posts/2024/10/building-modular-portal-with-webpack-module-federation.html).",
+   "tradeoffs": [
+    "Gain: teams release without waiting on each other. Fowler's sentence above is the source.",
+    "Cost: dependencies drift between independently built pieces. Zalando: \"With several teams working independently, version conflicts were a real concern.\"",
+    "The tip lists duplicated dependencies, inconsistent UX and performance as costs. NEEDS SOURCE for the UX and performance costs.",
+    "The advice that a modular monolith is usually better first is from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is the definition?",
+     "text": "Fowler: \"An architectural style where independently deliverable frontend applications are composed into a greater whole\". Source: [Martin Fowler, Micro Frontends](https://martinfowler.com/articles/micro-frontends.html)."
+    },
+    {
+     "q": "What does a team actually gain?",
+     "text": "Fowler: \"we get a long way towards having fully independent teams, who can own a section of a product from ideation through to production and beyond.\" Source: [Martin Fowler, Micro Frontends](https://martinfowler.com/articles/micro-frontends.html)."
+    },
+    {
+     "q": "What goes wrong in practice?",
+     "text": "Zalando: \"One of the significant challenges we encountered was managing shared dependencies across multiple federated modules.\" Source: [Zalando Engineering Blog](https://engineering.zalando.com/posts/2024/10/building-modular-portal-with-webpack-module-federation.html)."
+    }
+   ],
+   "sources": [
+    "https://martinfowler.com/articles/micro-frontends.html (opened; title \"Micro Frontends\")",
+    "https://engineering.zalando.com/posts/2024/10/building-modular-portal-with-webpack-module-federation.html (opened; title \"Building a Modular Portal with Webpack Module Federation\")"
+   ]
+  },
+  "6": {
+   "title": "Module Federation",
+   "plain": "Module Federation is a build feature for webpack and Rspack. The project's homepage says: \"Module Federation allows developers to share code between multiple projects in a decentralized way, making it easier to manage complex applications.\" One app can load code from another app at runtime, so the two can be built and released separately.",
+   "say": "\"Module Federation lets a host load a remote's code at runtime. I pin shared libraries, such as React, to one singleton version, and I plan a fallback for when a remote is down. Zalando used it to build a modular portal, where teams ship features on their own schedule.\"",
+   "example": "Zalando's portal. Zalando writes: \"We decided to use Webpack Module Federation while building a modular portal to address the challenges of scalability and development autonomy.\" Its post describes how the team used it to build the portal. Source: [Zalando Engineering Blog](https://engineering.zalando.com/posts/2024/10/building-modular-portal-with-webpack-module-federation.html).",
+   "tradeoffs": [
+    "Gain: independent feature development and deployment. Zalando: \"Modularity was key to enabling independent feature development and deployment across teams.\"",
+    "Cost: shared dependencies can conflict. Zalando: \"With several teams working independently, version conflicts were a real concern.\"",
+    "Pinning shared singleton versions and planning fallbacks for remote failures are advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What problem does it solve?",
+     "text": "The homepage: \"Module Federation allows developers to share code between multiple projects in a decentralized way, making it easier to manage complex applications.\" Source: [Module Federation](https://module-federation.io/)."
+    },
+    {
+     "q": "How do teams handle shared libraries?",
+     "text": "Zalando: \"One of the significant challenges we encountered was managing shared dependencies across multiple federated modules.\" Source: [Zalando Engineering Blog](https://engineering.zalando.com/posts/2024/10/building-modular-portal-with-webpack-module-federation.html)."
+    },
+    {
+     "q": "Is it tied to one bundler?",
+     "text": "The homepage says: \"Supports Rspack and Webpack builds, accelerating your application builds.\" Source: [Module Federation](https://module-federation.io/)."
+    }
+   ],
+   "sources": [
+    "https://module-federation.io/ (opened; title \"Module federation\")",
+    "https://engineering.zalando.com/posts/2024/10/building-modular-portal-with-webpack-module-federation.html (opened; title \"Building a Modular Portal with Webpack Module Federation\")"
+   ]
+  },
+  "7": {
+   "title": "Folder Structure",
+   "plain": "Feature-Sliced Design, a published convention, groups code in layers: \"There are 7 layers in total, arranged from most responsibility and dependency to least\". Its guide says: \"In practice, layers are folders with lowercase names\", with the example folders shared, pages and app. The idea behind feature folders is that code related to one feature sits together, rather than being sorted by file type.",
+   "say": "\"Once an app grows, I organise by feature, such as features/cart, rather than by file type. Each feature keeps its component, styles, tests and hooks together. A small shared folder holds only truly generic code. Feature-Sliced Design is one published convention for this layout, and I would only add the layers the project needs.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a published convention with clear layers. The layers page says: \"You don't have to use every layer in your project - only add them if you think it brings value to your project.\"",
+    "Cost: more layers mean more to learn and more to keep consistent. NEEDS SOURCE: a general cost, not stated in an opened page.",
+    "Co-locating component, styles, tests and hooks is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What layers does Feature-Sliced Design define?",
+     "text": "\"There are 7 layers in total, arranged from most responsibility and dependency to least\". Source: [Feature-Sliced Design, Layers](https://feature-sliced.design/docs/reference/layers)."
+    },
+    {
+     "q": "Do I have to use every layer?",
+     "text": "\"You don't have to use every layer in your project - only add them if you think it brings value to your project.\" Source: [Feature-Sliced Design, Layers](https://feature-sliced.design/docs/reference/layers)."
+    },
+    {
+     "q": "How do the layers appear on disk?",
+     "text": "\"In practice, layers are folders with lowercase names\", with the example folders shared, pages and app. Source: [Feature-Sliced Design, Layers](https://feature-sliced.design/docs/reference/layers)."
+    }
+   ],
+   "sources": [
+    "https://feature-sliced.design/docs/reference/layers (opened; title \"Layers | Feature-Sliced Design\")"
+   ]
+  },
+  "8": {
+   "title": "Feature Modules",
+   "plain": "A feature module is a folder that owns its UI, state, API calls and tests, and it exposes one entry point. Feature-Sliced Design calls that entry point a public API: \"A public API is a contract between a group of modules, like a slice, and the code that uses it.\" It also says the public API \"acts as a gate, only allowing access to certain objects, and only through that public API.\"",
+   "say": "\"Each feature exposes one entry point, such as index.ts. Other features import only from that entry point. A lint rule enforces the rule, so features cannot reach into each other's internals. That keeps each feature free to change its files.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a clear contract between features. The public API page's definition is quoted above.",
+    "Cost: the entry point has to be kept up to date, and it can become a bottleneck. NEEDS SOURCE.",
+    "The claim that lint rules such as eslint boundaries enforce this is advice from the tip. The eslint-plugin-boundaries README could not be opened (HTTP 403). NEEDS SOURCE for the lint claim. Nx's documentation has a page named \"Enforce module boundaries\" with a section \"Ban dependencies with tags\", which shows the idea exists in one tool, but its body was not read."
+   ],
+   "followups": [
+    {
+     "q": "What is a public API in this sense?",
+     "text": "\"A public API is a contract between a group of modules, like a slice, and the code that uses it.\" Source: [Feature-Sliced Design, Public API](https://feature-sliced.design/docs/reference/public-api)."
+    },
+    {
+     "q": "Why is it called a gate?",
+     "text": "The page says the public API \"acts as a gate, only allowing access to certain objects, and only through that public API.\" Source: [Feature-Sliced Design, Public API](https://feature-sliced.design/docs/reference/public-api)."
+    },
+    {
+     "q": "How is the rule enforced in one tool?",
+     "text": "Nx's documentation lists a section \"Ban dependencies with tags\" under \"Enforce module boundaries\". Source: [Nx, Enforce Module Boundaries](https://nx.dev/docs/features/enforce-module-boundaries). The section body was not read, so this only shows that the feature exists."
+    }
+   ],
+   "sources": [
+    "https://feature-sliced.design/docs/reference/public-api (opened; title \"Public API | Feature-Sliced Design\")",
+    "https://nx.dev/docs/features/enforce-module-boundaries (opened; title \"Enforce Module Boundaries | Nx\"; navigation only)"
+   ]
+  },
+  "9": {
+   "title": "Routing",
+   "plain": "Routing maps a URL to a screen, a layout and the data the screen needs. In Next.js's App Router, layouts are shared parts of the UI. The docs say: \"A layout is UI that is shared between multiple pages.\" They also say: \"On navigation, layouts preserve state, remain interactive, and do not rerender.\"",
+   "say": "\"I use nested layouts so shared parts of the page, such as the header and nav, stay mounted while the page inside changes. Data for each route loads in parallel. I handle 404s, redirects and auth guards in one place, so they are not scattered across screens.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: layouts keep state and do not re-render on navigation. Next.js: \"On navigation, layouts preserve state, remain interactive, and do not rerender.\"",
+    "Cost: loading data per route needs care. NEEDS SOURCE: the parallel loading advice is from the tip.",
+    "Choosing file-based or config-based routing is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is a layout?",
+     "text": "Next.js: \"A layout is UI that is shared between multiple pages.\" Source: [Next.js, Layouts and Pages](https://nextjs.org/docs/app/getting-started/layouts-and-pages)."
+    },
+    {
+     "q": "Does a layout re-render when the user navigates?",
+     "text": "Next.js: \"On navigation, layouts preserve state, remain interactive, and do not rerender.\" Source: [Next.js, Layouts and Pages](https://nextjs.org/docs/app/getting-started/layouts-and-pages)."
+    },
+    {
+     "q": "How do I define one?",
+     "text": "The same page says a layout is defined by default exporting a React component from a layout file. Source: [Next.js, Layouts and Pages](https://nextjs.org/docs/app/getting-started/layouts-and-pages)."
+    }
+   ],
+   "sources": [
+    "https://nextjs.org/docs/app/getting-started/layouts-and-pages (opened; title \"Layouts and Pages\")",
+    "https://reactrouter.com/start/framework/routing (opened; title \"Routing | React Router\"; navigation only, not quoted)"
+   ]
+  },
+  "10": {
+   "title": "Plugin Architecture",
+   "plain": "A plugin architecture has a stable core with named extension points. WordPress is a clear example. Its Plugin Handbook says: \"Hooks are a way for one piece of code to interact/modify another piece of code at specific, pre-defined spots.\" It adds: \"They make up the foundation for how plugins and themes interact with WordPress Core, but they're also used extensively by Core itself.\" There are two kinds: \"There are two types of hooks: Actions and Filters.\"",
+   "say": "\"The core exposes hooks, and plugins register callbacks on them. The API is small and versioned, so plugins keep working when the core changes. A plugin that throws should be contained, so one bad plugin cannot take down the host.\"",
+   "example": "WordPress. Its Plugin Handbook describes hooks as \"the foundation for how plugins and themes interact with WordPress Core\", and the handbook is public. Source: [WordPress Plugin Handbook, Hooks](https://developer.wordpress.org/plugins/hooks/).",
+   "tradeoffs": [
+    "Gain: plugins extend the product without changing its core code. WordPress: \"Hooks are a way for one piece of code to interact/modify another piece of code at specific, pre-defined spots.\"",
+    "Cost: a public API becomes a contract that must be kept stable. NEEDS SOURCE: the tip calls for a small, versioned API, and no opened page makes that point.",
+    "Isolating plugin failures is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is the difference between an action and a filter?",
+     "text": "WordPress: \"There are two types of hooks: Actions and Filters.\" Source: [WordPress Plugin Handbook, Hooks](https://developer.wordpress.org/plugins/hooks/)."
+    },
+    {
+     "q": "How does a plugin attach to the core?",
+     "text": "WordPress: \"you need to write a custom function known as a Callback, and then register it with a WordPress hook for a specific action\". Source: [WordPress Plugin Handbook, Hooks](https://developer.wordpress.org/plugins/hooks/)."
+    },
+    {
+     "q": "Does the core use its own hooks?",
+     "text": "WordPress: \"they're also used extensively by Core itself.\" Source: [WordPress Plugin Handbook, Hooks](https://developer.wordpress.org/plugins/hooks/)."
+    }
+   ],
+   "sources": [
+    "https://developer.wordpress.org/plugins/hooks/ (opened; title \"Hooks - Plugin Handbook | Developer.WordPress.org\")"
+   ]
+  },
+  "11": {
+   "title": "Shared Libraries",
+   "plain": "A shared library is a package that several apps depend on. Semantic Versioning tells consumers what an upgrade means. Its summary begins \"Given a version number MAJOR.MINOR.PATCH, increment the:\" and then lists three rules: \"MAJOR version when you make incompatible API changes\", \"MINOR version when you add functionality in a backward compatible manner\" and \"PATCH version when you make backward compatible bug fixes\".",
+   "say": "\"I publish the library with semantic versioning, so a major bump is a warning that consumers must change code. I keep it small and light on dependencies, and I wait until two or three real apps need the code before I extract it. Then I publish a changelog so each release is easy to read.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: consumers can judge risk from the version number. The semver rules above are the source.",
+    "Cost: a breaking change means a major version and a migration for every consumer. This follows from the MAJOR rule above.",
+    "Waiting for two or three real users before sharing is advice from the tip. NEEDS SOURCE.",
+    "Keeping the package dependency-light, avoiding a \"utils\" dumping ground and publishing a changelog are advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What does a major version mean?",
+     "text": "Semver: \"MAJOR version when you make incompatible API changes\". Source: [Semantic Versioning 2.0.0](https://semver.org/)."
+    },
+    {
+     "q": "What does a minor version mean?",
+     "text": "Semver: \"MINOR version when you add functionality in a backward compatible manner\". Source: [Semantic Versioning 2.0.0](https://semver.org/)."
+    },
+    {
+     "q": "What does a patch change?",
+     "text": "Semver: \"PATCH version when you make backward compatible bug fixes\". Source: [Semantic Versioning 2.0.0](https://semver.org/)."
+    }
+   ],
+   "sources": [
+    "https://semver.org/ (opened; title \"Semantic Versioning 2.0.0 | Semantic Versioning\")"
+   ]
+  },
+  "12": {
+   "title": "Theming",
+   "plain": "Theming changes how the UI looks without touching the components. CSS custom properties make this possible. MDN says: \"Custom properties (sometimes referred to as CSS variables or cascading variables) are entities defined by CSS authors that represent specific values to be reused\". The browser can also report the user's preference. MDN on prefers-color-scheme: \"The prefers-color-scheme CSS media feature is used to detect if a user has requested light or dark color themes.\" It adds: \"A user indicates their preference through an operating system setting (e.g., light or dark mode) or a user agent setting.\"",
+   "say": "\"Components use semantic tokens, such as a surface colour, rather than raw colour values. A theme is just a different set of token values. I respect the user's operating-system setting with prefers-color-scheme, and I load the saved choice before first paint so the page does not flash.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: one token change restyles the whole app. The custom-properties definition above is the source.",
+    "Gain: the theme can follow the user's system setting. MDN's prefers-color-scheme quote above is the source.",
+    "Cost: a flash of the wrong theme on load. NEEDS SOURCE: the tip names this risk, and no opened page covers it.",
+    "Naming tokens by purpose (for example, a surface colour) rather than by raw value is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What are CSS custom properties?",
+     "text": "MDN: \"Custom properties (sometimes referred to as CSS variables or cascading variables) are entities defined by CSS authors that represent specific values to be reused\". Source: [MDN, Using CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties)."
+    },
+    {
+     "q": "How do I detect dark mode?",
+     "text": "MDN: \"The prefers-color-scheme CSS media feature is used to detect if a user has requested light or dark color themes.\" Source: [MDN, prefers-color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme)."
+    },
+    {
+     "q": "Where does the preference come from?",
+     "text": "MDN: \"A user indicates their preference through an operating system setting (e.g., light or dark mode) or a user agent setting.\" Source: [MDN, prefers-color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties (opened; title \"Using CSS custom properties (variables) - CSS | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme (opened; title \"prefers-color-scheme CSS media feature - CSS | MDN\")"
+   ]
+  },
+  "13": {
+   "title": "Feature Flags",
+   "plain": "A feature flag is a switch that turns a feature on or off without a deploy. Martin Fowler's article describes release toggles: \"Release Toggles allow incomplete and un-tested codepaths to be shipped to production as latent code which may never be turned on.\" Flags let teams ship code that is not yet on, roll it out gradually and turn it off quickly.",
+   "say": "\"A flag separates deploy from release. I can ship the code dark, turn it on for a small group, watch the metrics, and roll it out in steps. If something breaks, a kill switch turns it off in seconds without a deploy. Once a flag is no longer needed, I remove it.\"",
+   "example": "Optimizely, writing about its own team. Its post says: \"We use feature flags to run canary tests for gradual, data-informed rollouts that turn risky releases into safe, scalable launches.\" It also says: \"we can disable problematic ones instantly through our feature flag dashboard.\" This is a vendor describing its own internal use, so it is the company's account of its practice. Source: [Optimizely, Flags on flags: How Optimizely uses feature flags](https://www.optimizely.com/insights/blog/how-optimizely-uses-feature-flags/).",
+   "tradeoffs": [
+    "Gain: code can ship before it is on. Fowler's sentence above is the source.",
+    "Gain: a bad feature can be disabled without a deploy. Optimizely's \"disable problematic ones instantly\" sentence is the source.",
+    "Cost: stale flags become technical debt. NEEDS SOURCE: the tip says this, and no opened page makes the claim.",
+    "Cost: long-lived toggles need their own handling. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is a release toggle?",
+     "text": "Fowler: \"Release Toggles allow incomplete and un-tested codepaths to be shipped to production as latent code which may never be turned on.\" Source: [Martin Fowler, Feature Toggles (aka Feature Flags)](https://martinfowler.com/articles/feature-toggles.html)."
+    },
+    {
+     "q": "How do teams roll a feature out safely?",
+     "text": "Optimizely: \"We use feature flags to run canary tests for gradual, data-informed rollouts that turn risky releases into safe, scalable launches.\" Source: [Optimizely, Flags on flags](https://www.optimizely.com/insights/blog/how-optimizely-uses-feature-flags/)."
+    },
+    {
+     "q": "What happens when a feature misbehaves?",
+     "text": "Optimizely: \"we can disable problematic ones instantly through our feature flag dashboard.\" Source: [Optimizely, Flags on flags](https://www.optimizely.com/insights/blog/how-optimizely-uses-feature-flags/)."
+    }
+   ],
+   "sources": [
+    "https://martinfowler.com/articles/feature-toggles.html (opened; title \"Feature Toggles (aka Feature Flags)\")",
+    "https://www.optimizely.com/insights/blog/how-optimizely-uses-feature-flags/ (opened; title \"Flags on flags: How Optimizely uses feature flags\")"
+   ]
+  },
+  "14": {
+   "title": "Config-Driven UI",
+   "plain": "Server-driven UI means the server describes a screen as data, and the app renders it. Careem's engineering post describes its framework this way: \"With AppEngine, our Server-Driven UI (SDUI) framework, we have transformed how we build, deploy, and scale new app experiences\". The company says that before this, \"Weeks of planning across Marketing, Product, Product Ops, and Engineering\" were needed to change discovery screens.",
+   "say": "\"The backend describes each screen as a typed schema: components and their props. The app knows how to render each component, so a campaign can change the layout without an app release. I keep the schema small and validate every payload, so a bad one fails in a safe state.\"",
+   "example": "Careem, whose app covers several services that its engineering site lists as Food, DineOut, Pay, Bike and Quik. Its post, dated March 22, 2025, describes AppEngine. It says that \"No engineering intervention is needed\" for a campaign, and that \"campaigns, promotions, and experiences can be launched in hours instead of weeks.\" Source: [Careem Engineering, How server-driven UI is revolutionizing mobile app experiences](https://engineering.careem.com/posts/app-engine-server-driven-ui).",
+   "tradeoffs": [
+    "Gain: content and layout change without a release. Careem: \"campaigns, promotions, and experiences can be launched in hours instead of weeks.\"",
+    "Cost: the schema becomes a small language that must be maintained. NEEDS SOURCE: the tip says this, and no opened page makes the claim.",
+    "The risk of building a worse programming language than the one you started with is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is server-driven UI?",
+     "text": "Careem's definition: \"With AppEngine, our Server-Driven UI (SDUI) framework, we have transformed how we build, deploy, and scale new app experiences\". Source: [Careem Engineering](https://engineering.careem.com/posts/app-engine-server-driven-ui)."
+    },
+    {
+     "q": "Why did Careem need it?",
+     "text": "Its post says the company needs \"to move fast to react to customer behaviour during different times of the year, such as Ramadan\". Source: [Careem Engineering](https://engineering.careem.com/posts/app-engine-server-driven-ui)."
+    },
+    {
+     "q": "Who makes the change?",
+     "text": "The post describes \"a self-serve authoring tool\" with \"No engineering intervention is needed\". Source: [Careem Engineering](https://engineering.careem.com/posts/app-engine-server-driven-ui)."
+    }
+   ],
+   "sources": [
+    "https://engineering.careem.com/posts/app-engine-server-driven-ui (opened; title \"How server-driven UI is revolutionizing mobile app experiences\"; dated March 22, 2025)"
+   ]
+  },
+  "15": {
+   "title": "Separation of Concerns",
+   "plain": "Separation of concerns means dividing a problem into parts that can be handled on their own. Wikipedia's article describes it this way: a complex problem \"should be divided into distinct \"concerns\"\" that \"can be analyzed, addressed or managed individually, even when they belong to the same system\". In an app, the usual concerns are UI, business rules, data access and side effects.",
+   "say": "\"I keep UI, business rules, data fetching and side effects in separate places, so each can change and be tested alone. Components stay thin. Hooks or services hold the logic. A mapper turns API shapes into the shapes the view needs, so the view does not depend on the API's format.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: each part can be tested and changed alone. Wikipedia's definition above describes the goal. The Clean Architecture article below states the testing benefit for business rules.",
+    "Cost: more layers and more indirection to follow. NEEDS SOURCE: a general cost, not stated in an opened page.",
+    "Moving logic into hooks and keeping components thin are advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is the goal?",
+     "text": "Wikipedia: a complex problem \"should be divided into distinct \"concerns\"\" that \"can be analyzed, addressed or managed individually\". Source: [Wikipedia, Separation of concerns](https://en.wikipedia.org/wiki/Separation_of_concerns)."
+    },
+    {
+     "q": "Can concerns be separated in more than one way?",
+     "text": "Wikipedia says separation \"can be achieved in several ways\", including by \"module boundary (modularity)\". Source: [Wikipedia, Separation of concerns](https://en.wikipedia.org/wiki/Separation_of_concerns)."
+    },
+    {
+     "q": "What does a clean split buy?",
+     "text": "Uncle Bob's article says business rules \"can be tested without the UI, Database, Web Server, or any other external element.\" Source: [Robert C. Martin, The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)."
+    }
+   ],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Separation_of_concerns (opened; title \"Separation of concerns - Wikipedia\")",
+    "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html (opened; title \"Clean Coder Blog\")"
+   ]
+  },
+  "16": {
+   "title": "Clean Architecture",
+   "plain": "Clean Architecture puts business rules at the centre and keeps frameworks, databases and the UI on the outside. Robert C. Martin states the rule that makes it work: \"The overriding rule that makes this architecture work is The Dependency Rule. This rule says that source code dependencies can only point inwards.\" He calls the inner circles policies and the outer circles mechanisms.",
+   "say": "\"Business rules sit at the centre and know nothing about React, HTTP or the database. The UI and the data adapters depend on the rules, never the reverse. That pays off for a long-lived, complex domain. For a simple CRUD app, the layers cost more than they give back.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: business rules can be tested alone. Martin: \"The business rules can be tested without the UI, Database, Web Server, or any other external element.\"",
+    "Gain: the UI can change without changing the rest. Martin lists \"Independent of UI\" as a property of the architecture.",
+    "Cost: more layers for a simple app. The claim that it is over-engineering for simple CRUD apps is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is the dependency rule?",
+     "text": "Martin: \"This rule says that source code dependencies can only point inwards.\" Source: [Robert C. Martin, The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)."
+    },
+    {
+     "q": "What sits in the centre?",
+     "text": "Martin: \"The inner circles are policies.\" Source: [Robert C. Martin, The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)."
+    },
+    {
+     "q": "Does the architecture depend on a framework?",
+     "text": "Martin lists \"Independent of Frameworks\" and says it allows you \"to use such frameworks as tools, rather than having to cram your system into their limited constraints.\" Source: [Robert C. Martin, The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)."
+    }
+   ],
+   "sources": [
+    "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html (opened; title \"Clean Coder Blog\"; the article is titled \"The Clean Architecture\")"
+   ]
+  },
+  "17": {
+   "title": "Code Ownership",
+   "plain": "Code ownership means every module has a team that answers for it. GitHub's CODEOWNERS feature records that: \"You can use a CODEOWNERS file to define individuals or teams that are responsible for code in a repository.\" GitHub also says code owners \"are automatically requested for review when someone opens a pull request that modifies code that they own.\"",
+   "say": "\"I put a CODEOWNERS file in the repository, so a pull request that touches a team's code asks that team for review automatically. The owners are also the people who get paged when that code breaks, so ownership is tied to on-call as well as to review.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: reviews reach the right people automatically. GitHub's sentence above is the source.",
+    "Cost: owners can become a review bottleneck. NEEDS SOURCE: a general cost, not stated in an opened page.",
+    "Linking owners to on-call and review turnaround targets is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What does CODEOWNERS record?",
+     "text": "GitHub: \"You can use a CODEOWNERS file to define individuals or teams that are responsible for code in a repository.\" Source: [GitHub Docs, About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)."
+    },
+    {
+     "q": "Does it route reviews?",
+     "text": "GitHub: \"Code owners are automatically requested for review when someone opens a pull request that modifies code that they own.\" Source: [GitHub Docs, About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)."
+    },
+    {
+     "q": "Can a team own a path, or only a person?",
+     "text": "GitHub's definition includes \"individuals or teams\". Source: [GitHub Docs, About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)."
+    }
+   ],
+   "sources": [
+    "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners (opened; title \"About code owners - GitHub Docs\")"
+   ]
+  },
+  "18": {
+   "title": "Dependency Boundaries",
+   "plain": "Dependency boundaries are rules about who may import whom. The clearest rule in the architecture sources is Martin's: \"This rule says that source code dependencies can only point inwards.\" Feature-Sliced Design adds that a public API \"acts as a gate, only allowing access to certain objects, and only through that public API.\" Tools can check these rules. Nx's documentation includes a section called \"Enforce module boundaries\", with a sub-section \"Ban dependencies with tags\".",
+   "say": "\"I write the import rules down and enforce them in continuous integration with a lint or graph tool. The UI may import the domain, but the domain may not import the UI, and one feature may not reach into another feature's internals. A cycle or a forbidden import then fails the build instead of reaching review.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: rules are checked by a tool, not by memory. Nx documents this as \"Enforce module boundaries\". The section was not read, so this shows only that the feature exists.",
+    "Cost: the rules need setup and upkeep. NEEDS SOURCE: a general cost, not stated in an opened page.",
+    "Naming eslint-plugin-boundaries, Nx and dependency-cruiser as checks, and calling cycles a problem to prevent, are advice from the tip. NEEDS SOURCE for the tool-specific claims."
+   ],
+   "followups": [
+    {
+     "q": "Which way should imports point?",
+     "text": "Martin: \"This rule says that source code dependencies can only point inwards.\" Source: [Robert C. Martin, The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)."
+    },
+    {
+     "q": "How does a module hide its internals?",
+     "text": "The public API \"acts as a gate, only allowing access to certain objects, and only through that public API.\" Source: [Feature-Sliced Design, Public API](https://feature-sliced.design/docs/reference/public-api)."
+    },
+    {
+     "q": "Is there a tool for this?",
+     "text": "Nx's documentation has a page, \"Enforce module boundaries\", with a section \"Ban dependencies with tags\". Source: [Nx, Enforce Module Boundaries](https://nx.dev/docs/features/enforce-module-boundaries). The section body was not read."
+    }
+   ],
+   "sources": [
+    "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html (opened; title \"Clean Coder Blog\")",
+    "https://feature-sliced.design/docs/reference/public-api (opened; title \"Public API | Feature-Sliced Design\")",
+    "https://nx.dev/docs/features/enforce-module-boundaries (opened; title \"Enforce Module Boundaries | Nx\"; navigation only)"
+   ]
+  },
+  "19": {
+   "title": "Scalability",
+   "plain": "Scaling a frontend means handling more code, more teams and more traffic. Build speed is one limit. Turborepo describes caching this way: \"Turborepo uses caching to speed up builds, ensuring you never do the same work twice.\" It restores results \"using a fingerprint from the first time the task ran\". At the largest scale, Google's monolithic repository \"provides a common source of truth for tens of thousands of developers around the world.\"",
+   "say": "\"To scale, I invest in build caching so unchanged work is skipped, in codemods for large migrations, and in strong typing so changes are safe. Build speed decides how many teams can work in one codebase, so I measure it.\"",
+   "example": "Google's monolithic repository, as described in its publication page. This is the same source as topic 4 of session 9. Its abstract says the repository serves \"tens of thousands of developers around the world.\" Source: [Google Research, Why Google Stores Billions of Lines of Code in a Single Repository](https://research.google/pubs/why-google-stores-billions-of-lines-of-code-in-a-single-repository/).",
+   "tradeoffs": [
+    "Gain: caching avoids repeated work. The Turborepo sentence above is the source.",
+    "Cost: the tooling needs its own maintenance. NEEDS SOURCE.",
+    "The point that bottlenecks are often people and process rather than technology is advice from the tip. NEEDS SOURCE.",
+    "Codemods and strong typing are advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "How does a cache know a task can be skipped?",
+     "text": "Turborepo: it restores results \"using a fingerprint from the first time the task ran.\" Source: [Turborepo, Caching](https://turborepo.com/docs/crafting-your-repository/caching)."
+    },
+    {
+     "q": "Does this approach work at very large scale?",
+     "text": "Google's publication page: its repository \"provides a common source of truth for tens of thousands of developers around the world.\" Source: [Google Research](https://research.google/pubs/why-google-stores-billions-of-lines-of-code-in-a-single-repository/)."
+    },
+    {
+     "q": "What does caching promise?",
+     "text": "Turborepo: \"Turborepo uses caching to speed up builds, ensuring you never do the same work twice.\" Source: [Turborepo, Caching](https://turborepo.com/docs/crafting-your-repository/caching)."
+    }
+   ],
+   "sources": [
+    "https://turborepo.com/docs/crafting-your-repository/caching (opened; title \"Caching\")",
+    "https://research.google/pubs/why-google-stores-billions-of-lines-of-code-in-a-single-repository/ (opened; abstract only)"
+   ]
+  },
+  "20": {
+   "title": "Documentation",
+   "plain": "An architecture decision record, or ADR, records one decision. Michael Nygard, who introduced the idea, writes: \"An architecture decision record is a short text file in a format similar to an Alexandrian pattern.\" A decision may be \"proposed\" or \"accepted\". AWS's guidance on the ADR process says: \"When the team accepts an ADR, it becomes immutable. If new insights require a different decision, the team proposes a new ADR. When the team accepts the new ADR, it supersedes the previous ADR.\"",
+   "say": "\"I keep ADRs in the repository next to the code. Each one records the context, the decision and why, including the options we rejected. Once accepted, a record is not rewritten. If the decision changes, a new record supersedes the old one, so the history stays visible.\"",
+   "example": "AWS Prescriptive Guidance, which publishes its own ADR process. It says that \"ADRs and the decision log they create represent decisions made by the team and provide a history of all decisions.\" Source: [AWS Prescriptive Guidance, Architectural decision record process](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html).",
+   "tradeoffs": [
+    "Gain: a history of why decisions were made. AWS: \"ADRs and the decision log they create represent decisions made by the team and provide a history of all decisions.\"",
+    "Cost: records need upkeep, and an accepted record is never edited. The immutability rule above is the source for the second part.",
+    "Writing \"why, not just how\" and documenting decisions you nearly reversed are advice from the tip. NEEDS SOURCE.",
+    "Keeping docs next to code and reviewing them in pull requests is advice from the tip. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What is an ADR?",
+     "text": "Nygard: \"An architecture decision record is a short text file in a format similar to an Alexandrian pattern.\" Source: [Michael Nygard, Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)."
+    },
+    {
+     "q": "What happens when a decision changes?",
+     "text": "AWS: \"If new insights require a different decision, the team proposes a new ADR. When the team accepts the new ADR, it supersedes the previous ADR.\" Source: [AWS Prescriptive Guidance, Architectural decision record process](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html)."
+    },
+    {
+     "q": "What statuses does a record have?",
+     "text": "Nygard: a decision may be \"proposed\" if the project stakeholders haven't agreed with it yet, or \"accepted\" once it is agreed. Source: [Michael Nygard, Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)."
+    }
+   ],
+   "sources": [
+    "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions (opened; title \"Documenting Architecture Decisions\")",
+    "https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html (opened; title \"Architectural decision record process - AWS Prescriptive Guidance\")"
+   ]
+  }
+ },
+ "caching": {
+  "1": {
+   "title": "Browser Cache",
+   "plain": "The browser keeps a copy of each response, keyed by URL, and decides from the `Cache-Control` header whether to reuse it. MDN says: \"The criterion for determining when a response is fresh and when it is stale is age.\" While the copy is fresh, the browser does not ask the server: web.dev says it \"can immediately use the value in the HTTP Cache, without having to make a network request to your web server at all.\" Hashed filenames with a long `max-age` are the usual foundation for this. NEEDS SOURCE: the tip says to check the Network tab for \"disk cache\" and \"memory cache\" labels, and no opened page gives those DevTools labels.",
+   "say": "\"The browser stores each response under its URL and uses the copy while it is fresh, with no request at all. Freshness comes from Cache-Control, usually max-age. For files whose name changes with their content, I set a long max-age. For the HTML that loads those files, I use no-cache, so the browser checks for a new version before it reuses the page.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a fresh hit skips the network. web.dev: \"it can immediately use the value in the HTTP Cache, without having to make a network request to your web server at all.\"",
+    "Gain: a stale copy can sometimes be reused after a cheap check. web.dev: \"If the fingerprint is still the same, then the resource hasn't changed and the browser can skip the download.\"",
+    "Cost: a changed file is not seen until the copy goes stale, and you cannot force the browser to drop it without a new URL. web.dev: \"You can't, at least not without changing the URL of the resource.\"",
+    "Cost: using no-store widely costs the back/forward cache. MDN: \"However, it's not recommended to grant no-store liberally, because you lose many advantages that HTTP and browsers have, including the browser's back/forward cache.\""
+   ],
+   "followups": [
+    {
+     "q": "How long does the browser reuse a response?",
+     "text": "MDN: \"The criterion for determining when a response is fresh and when it is stale is age.\" And: \"As long as the stored response remains fresh, it will be used to fulfill client requests.\" Source: [MDN, HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)."
+    },
+    {
+     "q": "What happens when a stored response goes stale?",
+     "text": "MDN: \"Stale responses are not immediately discarded. HTTP has a mechanism to transform a stale response into a fresh one by asking the origin server. This is called validation, or sometimes, revalidation.\" Source: [MDN, HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)."
+    },
+    {
+     "q": "What is the difference between no-cache and no-store?",
+     "text": "MDN: \"The no-cache directive does not prevent the storing of responses but instead prevents the reuse of responses without revalidation.\" And: \"If you don't want a response stored in any cache, use no-store.\" Source: [MDN, HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching (opened; title \"HTTP caching - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control (opened; title \"Cache-Control header - HTTP | MDN\")",
+    "https://web.dev/articles/http-cache (opened; title \"Prevent unnecessary network requests with the HTTP Cache | Articles | web.dev\")"
+   ]
+  },
+  "2": {
+   "title": "Service Workers",
+   "plain": "A service worker is a script that the browser runs apart from the page. MDN says: \"A service worker functions like a proxy server, allowing you to modify requests and responses replacing them with items from its own cache.\" That is how it serves cached data when the network is down. MDN adds that service workers \"will also allow access to push notifications and background sync APIs.\" They run only on secure pages: \"Service workers are only available in secure contexts: this means that their document is served over HTTPS\". A new install goes through a lifecycle. web.dev: \"The install event is your chance to cache everything you need before being able to control clients.\"",
+   "say": "\"A service worker is a proxy in the browser. It sits between the page and the network, so I can answer from a cache when the network fails. It needs HTTPS. At install I cache the app shell and the files it needs first. A new version waits until no page is still using the old one, so I plan the rollout, and I do not assume that a refresh will update users.\"",
+   "example": "Twitter Lite, in a web.dev case study. The page says: \"Repeat visits are nearly instant thanks to service worker caching of current views, feed updates, notifications, messages and settings.\" It also says Twitter adopted service workers in steps, \"starting with a custom offline page presented whenever a network connection wasn't available.\" The figures on the page are the case study's own reported results.",
+   "tradeoffs": [
+    "Gain: offline pages and fast repeat visits, as the Twitter Lite case study describes.",
+    "Cost: a new version waits. web.dev: \"Once successfully installed, the updated worker will wait until the existing worker is controlling zero clients.\"",
+    "Cost: service workers need HTTPS. MDN: \"Service workers are only available in secure contexts: this means that their document is served over HTTPS\".",
+    "The tip warns that users can get stuck on old versions. The waiting rule above supports that warning. The word \"stuck\" is the tip's, not the page's."
+   ],
+   "followups": [
+    {
+     "q": "Where can a service worker run?",
+     "text": "MDN: \"Service workers are only available in secure contexts: this means that their document is served over HTTPS, although browsers also treat http://localhost as a secure context, to facilitate local development.\" Source: [MDN, Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)."
+    },
+    {
+     "q": "Why does a refresh not update the service worker?",
+     "text": "web.dev: \"Even if you only have one tab open to the demo, refreshing the page isn't enough to let the new version take over.\" Source: [web.dev, The service worker lifecycle](https://web.dev/articles/service-worker-lifecycle)."
+    },
+    {
+     "q": "What does a service worker do with a request?",
+     "text": "MDN: \"A service worker functions like a proxy server, allowing you to modify requests and responses replacing them with items from its own cache.\" Source: [MDN, Using Service Workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API (opened; title \"Service Worker API - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers (opened; title \"Using Service Workers - Web APIs | MDN\")",
+    "https://web.dev/articles/service-worker-lifecycle (opened; title \"The service worker lifecycle | Articles | web.dev\")",
+    "https://web.dev/case-studies/twitter (opened; title \"Twitter Lite PWA Significantly Increases Engagement and Reduces Data Usage | web.dev\")"
+   ]
+  },
+  "3": {
+   "title": "Cache API",
+   "plain": "The Cache API stores pairs of Request and Response objects that your script manages. MDN: \"The Cache interface provides a persistent storage mechanism for Request / Response object pairs\". Nothing removes entries automatically. MDN: \"Items in a Cache do not get updated unless explicitly requested; they don't expire unless deleted.\" MDN also says the script is responsible for its own cleanup: \"You are also responsible for periodically purging cache entries.\" The Cache interface is not limited to service workers: MDN says \"Note that the Cache interface is exposed to windowed scopes as well as workers.\"",
+   "say": "\"The Cache API is a store my code controls. I open a named cache for each release, put request and response pairs in it, and match requests against it. Entries do not expire on their own, so when the new service worker activates I delete the old named caches. The browser can clear the storage under pressure, so the app must be able to fetch what it needs again.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: the script decides what is stored and when it is served. MDN: \"You are responsible for implementing how your script (e.g., in a ServiceWorker) handles Cache updates.\"",
+    "Cost: cleanup is manual. MDN: \"You are also responsible for periodically purging cache entries.\"",
+    "Cost: the browser can delete the data. MDN: \"The browser does its best to manage disk space, but it may delete the Cache storage for an origin.\"",
+    "Cost: each origin has a hard storage limit. MDN: \"Each browser has a hard limit on the amount of cache storage that a given origin can use.\"",
+    "The tip says the Cache API is used mainly from service workers. MDN's note above says the same interface is also exposed to page scopes, so the tip's \"mainly\" is a narrower claim than the source.",
+    "NEEDS SOURCE: the tip says the Cache API is \"not HTTP cache\". No opened page compares the two."
+   ],
+   "followups": [
+    {
+     "q": "Does the Cache API expire entries?",
+     "text": "MDN: \"Items in a Cache do not get updated unless explicitly requested; they don't expire unless deleted.\" Source: [MDN, Cache](https://developer.mozilla.org/en-US/docs/Web/API/Cache)."
+    },
+    {
+     "q": "How do I remove old caches when I release a new version?",
+     "text": "web.dev: \"In the demo above, I maintain a list of caches that I expect to be there, and in the activate event I get rid of any others, which removes the old static-v1 cache.\" Source: [web.dev, The service worker lifecycle](https://web.dev/articles/service-worker-lifecycle)."
+    },
+    {
+     "q": "What happens when the browser runs short of space?",
+     "text": "MDN: \"The browser does its best to manage disk space, but it may delete the Cache storage for an origin.\" Source: [MDN, Cache](https://developer.mozilla.org/en-US/docs/Web/API/Cache)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Cache (opened; title \"Cache - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/CacheStorage (opened; title \"CacheStorage - Web APIs | MDN\")",
+    "https://web.dev/articles/service-worker-lifecycle (opened; title \"The service worker lifecycle | Articles | web.dev\")"
+   ]
+  },
+  "4": {
+   "title": "IndexedDB",
+   "plain": "MDN says: \"IndexedDB is a low-level API for client-side storage of significant amounts of structured data, including files/blobs.\" It is transactional. Its calls are asynchronous: \"Operations performed using IndexedDB are done asynchronously, so as not to block applications.\" The schema is tied to a version number: \"The second parameter to the open method is the version of the database.\" Only one place can change the structure: \"As indicated previously, onupgradeneeded is the only place where you can alter the structure of the database.\"",
+   "say": "\"I use IndexedDB when the data is too large or too structured for localStorage, such as offline records or files. Its calls are asynchronous, so the UI stays responsive. I version the schema and change its structure only in the upgrade handler. For everyday code I use a small wrapper such as idb, which its README describes as mostly mirroring the IndexedDB API with small usability improvements.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: large structured data that does not block the page. MDN: \"Operations performed using IndexedDB are done asynchronously, so as not to block applications.\"",
+    "Gain: a wrapper makes the API easier to use. The idb README: \"mostly mirrors the IndexedDB API, but with small improvements that make a big difference to usability.\"",
+    "Cost: a schema change needs a higher version and upgrade code. MDN: \"As indicated previously, onupgradeneeded is the only place where you can alter the structure of the database.\"",
+    "Cost: the API is low-level, so the code is more involved than localStorage. MDN calls it \"a low-level API\".",
+    "NEEDS SOURCE: the tip says the raw API is \"clunky\". The idb README supports the usability point, but not that wording."
+   ],
+   "followups": [
+    {
+     "q": "What kind of data fits IndexedDB?",
+     "text": "MDN: \"IndexedDB is a low-level API for client-side storage of significant amounts of structured data, including files/blobs.\" Source: [MDN, IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)."
+    },
+    {
+     "q": "How do I change the database schema?",
+     "text": "MDN: \"As indicated previously, onupgradeneeded is the only place where you can alter the structure of the database.\" Source: [MDN, Using IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB)."
+    },
+    {
+     "q": "Does IndexedDB block the page?",
+     "text": "MDN: \"Operations performed using IndexedDB are done asynchronously, so as not to block applications.\" Source: [MDN, IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API (opened; title \"IndexedDB API - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB (opened; title \"Using IndexedDB - Web APIs | MDN\")",
+    "https://raw.githubusercontent.com/jakearchibald/idb/main/README.md (opened; the README of jakearchibald/idb, titled \"IndexedDB with usability.\")"
+   ]
+  },
+  "5": {
+   "title": "LocalStorage",
+   "plain": "localStorage is a per-origin key-value store for strings that stays after the browser closes. MDN: \"localStorage is similar to sessionStorage, except that while localStorage data has no expiration time, sessionStorage data gets cleared when the page session ends\". It holds strings only: \"Storage only supports storing and retrieving strings.\" Every tab on the same origin shares it: \"For localStorage, the storage space is shared between all tabs with the same origin.\" Its calls are synchronous: \"Both sessionStorage and localStorage in Web Storage are synchronous in nature.\"",
+   "say": "\"localStorage holds small string values per origin, across visits and across tabs. Its calls are synchronous, so I keep reads and writes small and rare. I do not store tokens or sensitive data in it, because a single cross-site scripting bug can read everything there. Larger or structured data goes to IndexedDB.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a simple API that keeps data across visits. MDN quote above (no expiration time).",
+    "Cost: calls block the page. MDN: \"the operations are performed synchronously, blocking the execution of other JavaScript code until the operation is completed\".",
+    "Cost: MDN points larger data to asynchronous storage: \"Asynchronous alternatives, such as IndexedDB, may be more suitable for scenarios where performance is a concern or when dealing with larger datasets.\"",
+    "Cost: security. OWASP: \"A single Cross Site Scripting can be used to steal all the data in these objects, so again it's recommended not to store sensitive information in local storage.\" OWASP also says it is \"appropriate to use local storage where access to the data is not assuming authentication or authorization\", which fits the tip's small preferences.",
+    "NEEDS SOURCE: the tip gives \"~5 MB\". MDN's quotas page says \"Browsers can store up to 5 MiB of local storage, and 5 MiB of session storage per origin\", but the same paragraph also says Web Storage \"is limited to 10 MiB of data maximum on all browsers\". The two figures conflict, so the exact limit is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "Is localStorage shared between tabs?",
+     "text": "MDN: \"For localStorage, the storage space is shared between all tabs with the same origin.\" Source: [MDN, Using the Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API)."
+    },
+    {
+     "q": "Does localStorage block the page?",
+     "text": "MDN: \"Both sessionStorage and localStorage in Web Storage are synchronous in nature.\" Source: [MDN, Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API)."
+    },
+    {
+     "q": "Is it safe to keep a token in localStorage?",
+     "text": "OWASP: \"so again it's recommended not to store sensitive information in local storage.\" Source: [OWASP, HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API (opened; title \"Web Storage API - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API (opened; title \"Using the Web Storage API - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage (opened; title \"Window: localStorage property - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria (opened; title \"Storage quotas and eviction criteria - Web APIs | MDN\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html (opened; title \"HTML5 Security - OWASP Cheat Sheet Series\")"
+   ]
+  },
+  "6": {
+   "title": "SessionStorage",
+   "plain": "sessionStorage works like localStorage but is scoped to a tab. MDN: \"sessionStorage is partitioned by browser tabs and by origin.\" It is removed with the tab: \"Closing the browser tab destroys all sessionStorage data associated with that tab.\" Iframes from the same origin in the same tab share it: \"For sessionStorage, the storage space is only shared within the tab, among all iframes from the same origin.\" A tab opened from a page starts with a copy, but the two are separate: \"If the page has an opener, the sessionStorage is initially a copy of the opener's sessionStorage object. However, they are still separate and changes to one do not affect the other.\"",
+   "say": "\"sessionStorage holds state for one tab. It survives reloads in that tab and is gone when the tab closes. I use it for a multi-step form or other state that belongs to one session. It is not shared between tabs, so state that every tab must see belongs in localStorage or on the server.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: less data is kept, and it goes away with the tab. OWASP: \"Use the object sessionStorage instead of localStorage if persistent storage is not needed.\"",
+    "Gain: a tab's data is isolated from other tabs. MDN: \"sessionStorage is partitioned by browser tabs and by origin.\"",
+    "Cost: data is lost on tab close. MDN: \"Closing the browser tab destroys all sessionStorage data associated with that tab.\"",
+    "Cost: the copy made from an opener is a snapshot, not a live share. MDN: \"However, they are still separate and changes to one do not affect the other.\"",
+    "NEEDS SOURCE: the tip's use case \"wizard drafts\" is advice. No opened page names this use."
+   ],
+   "followups": [
+    {
+     "q": "How long does sessionStorage last?",
+     "text": "MDN: \"Closing the browser tab destroys all sessionStorage data associated with that tab.\" Source: [MDN, Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API)."
+    },
+    {
+     "q": "Is sessionStorage shared between tabs?",
+     "text": "MDN: \"For sessionStorage, the storage space is only shared within the tab, among all iframes from the same origin.\" Source: [MDN, Using the Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API)."
+    },
+    {
+     "q": "When should I pick sessionStorage over localStorage?",
+     "text": "OWASP: \"Use the object sessionStorage instead of localStorage if persistent storage is not needed.\" Source: [OWASP, HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage (opened; title \"Window: sessionStorage property - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API (opened; title \"Web Storage API - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API (opened; title \"Using the Web Storage API - Web APIs | MDN\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html (opened; title \"HTML5 Security - OWASP Cheat Sheet Series\")"
+   ]
+  },
+  "7": {
+   "title": "Stale-While-Revalidate",
+   "plain": "RFC 5861 defines the extension. It \"allows a cache to immediately return a stale response while it revalidates it in the background, thereby hiding latency (both in the network and on the server) from clients.\" The stale period has a limit: \"caches MAY serve the response in which it appears after it becomes stale, up to the indicated number of seconds.\" MDN gives an example: \"After 7 days it becomes stale, but the cache is allowed to reuse it for any requests that are made in the following day (86400s), provided that they revalidate the response in the background.\" Data libraries use the same idea. The SWR docs say it is \"Named for stale-while-revalidate, the cache strategy from HTTP RFC 5861: serve cached data first, revalidate behind it, then update.\"",
+   "say": "\"For data where a slightly old value is fine, such as a feed, I return the cached copy at once and refresh it in the background. The stale window has a set limit, so the copy never gets arbitrarily old. The refreshed copy serves later requests. I do not use this for checkout or account balances, where a stale value is a real error.\"",
+   "example": "Google's Publisher Tag (GPT) team, in a web.dev case study. The GPT script is \"given a short time to live (TTL) of 15 minutes\", and in 2016 the team set \"cache-control: private, max-age=900, stale-while-revalidate=3600\" on its response. The case study says: \"By implementing a stale-while-revalidate HTTP header for GPT, the GPT team was able to improve the speed and performance of Google display ads for its publisher partners.\" It reports a \"0.5% increase in revenue\" for the group with the feature enabled, from Google's internal data for June to July 2019.",
+   "tradeoffs": [
+    "Gain: the screen does not wait for the refresh. The GPT page says the header \"helps developers balance between immediacy\" and \"ensuring updates to the cached content are used in the future.\"",
+    "Cost: a user can see data up to the stale limit. RFC 5861: \"up to the indicated number of seconds.\"",
+    "Cost: the refresh does not help the current request. GPT: \"a revalidation request will be made in the background to populate the cache with a fresh value for future use.\"",
+    "Cost: after the stale window ends, the next request waits. MDN: \"If no request happened during that period, the cache became stale and the next request will revalidate normally.\"",
+    "NEEDS SOURCE: the tip's advice that this is \"the best default for non-critical data\" and must not be used for checkout or balances is not in an opened page. JD.ID's case study is a related choice: \"JD.ID uses this strategy for the shopping cart and settlement page because those pages require very high data accuracy.\""
+   ],
+   "followups": [
+    {
+     "q": "What does stale-while-revalidate do?",
+     "text": "RFC 5861: \"allows a cache to immediately return a stale response while it revalidates it in the background, thereby hiding latency (both in the network and on the server) from clients.\" Source: [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861.html)."
+    },
+    {
+     "q": "How long can a stale copy be used?",
+     "text": "MDN: \"After 7 days it becomes stale, but the cache is allowed to reuse it for any requests that are made in the following day (86400s), provided that they revalidate the response in the background.\" Source: [MDN, Cache-Control header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)."
+    },
+    {
+     "q": "Is it right for every kind of data?",
+     "text": "web.dev: \"Check out the new stale-while-revalidate directive if some degree of staleness is acceptable in your Cache-Control policy.\" Source: [web.dev, Prevent unnecessary network requests with the HTTP Cache](https://web.dev/articles/http-cache)."
+    }
+   ],
+   "sources": [
+    "https://www.rfc-editor.org/rfc/rfc5861.html (opened; title \"RFC 5861: HTTP Cache-Control Extensions for Stale Content\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control (opened; title \"Cache-Control header - HTTP | MDN\")",
+    "https://web.dev/articles/http-cache (opened; title \"Prevent unnecessary network requests with the HTTP Cache | Articles | web.dev\")",
+    "https://web.dev/case-studies/ads-case-study-stale-while-revalidate (opened; title \"How Google improved ads performance with stale-while-revalidate | web.dev\")",
+    "https://web.dev/case-studies/jdid (opened; title \"JD.ID improves their mobile conversion rate by 53% with caching strategies, installation, and push notifications | web.dev\")",
+    "https://swr.vercel.app/ (opened; title \"SWR: React Hooks for Data Fetching - Vercel\")"
+   ]
+  },
+  "8": {
+   "title": "CDN Caching",
+   "plain": "A CDN is a set of servers spread across many locations. MDN: \"These servers store duplicate copies of data so that servers can fulfill data requests based on which servers are closest to the respective end-users.\" A CDN is a shared cache. RFC 9111 defines it: \"A \"shared cache\" is a cache that stores responses for reuse by more than one user\". The `s-maxage` directive applies only to shared caches: \"The s-maxage directive is ignored by private caches, and overrides the value specified by the max-age directive or the Expires header for shared caches, if they are present.\" The `Vary` header keeps variants apart: \"Including a Vary header ensures that responses are separately cached based on the headers listed in the Vary field.\"",
+   "say": "\"A CDN is a shared cache. I set s-maxage for it and keep max-age for the browser, so the CDN can hold a copy longer than the browser does. I add Vary for any request header that changes the response, so one user's variant is not served to another. I also need a way to purge a path or tag when content changes.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: servers closer to users cut distance. MDN: \"Most CDNs have servers all over the globe, so CDN servers may be geographically nearer to your users than your own servers. Geographical distance affects latency proportionally.\"",
+    "Cost: without Vary, the wrong variant can be served. MDN: \"Including a Vary header ensures that responses are separately cached based on the headers listed in the Vary field.\"",
+    "Cost: a third-party CDN can add connections. MDN: \"Contrary to popular belief, CDN may actually reduce performance. By establishing connection with a third-party website, the user's browser has to go through more rounds of DNS lookup, content negotiation, and so on.\"",
+    "Cost: responses to requests with an Authorization header must not go into a shared cache by default. MDN: \"Responses for requests with Authorization header fields must not be stored in a shared cache\".",
+    "NEEDS SOURCE: the tip says to know \"how to purge by tag or path\". No opened page covers purge features.",
+    "NEEDS SOURCE: the tip says CDNs cache \"sometimes dynamic responses\". The MDN glossary describes copies of data, not dynamic responses."
+   ],
+   "followups": [
+    {
+     "q": "Why use s-maxage instead of max-age for a CDN?",
+     "text": "MDN: \"The s-maxage directive is ignored by private caches, and overrides the value specified by the max-age directive or the Expires header for shared caches, if they are present.\" Source: [MDN, Cache-Control header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)."
+    },
+    {
+     "q": "What counts as a shared cache?",
+     "text": "RFC 9111: \"A \"shared cache\" is a cache that stores responses for reuse by more than one user\". Source: [RFC 9111, HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.html)."
+    },
+    {
+     "q": "Why does Vary matter on a CDN?",
+     "text": "MDN: \"Including a Vary header ensures that responses are separately cached based on the headers listed in the Vary field.\" Source: [MDN, Vary header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Vary)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Glossary/CDN (opened; title \"CDN - Glossary | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control (opened; title \"Cache-Control header - HTTP | MDN\")",
+    "https://www.rfc-editor.org/rfc/rfc9111.html (opened; title \"RFC 9111: HTTP Caching\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Vary (opened; title \"Vary header - HTTP | MDN\")"
+   ]
+  },
+  "9": {
+   "title": "Cache Busting",
+   "plain": "Cache busting changes a file's URL when its content changes, so the browser never reuses the old copy. web.dev: \"Typically, you do this by embedding a fingerprint of the file, or a version number, in its filename\". Because the URL changes, the file can be cached for a long time. web.dev: \"When responding to requests for URLs that contain \"fingerprint\" or versioning information, and whose contents are never meant to change, add Cache-Control: max-age=31536000 to your responses.\" MDN describes the same pattern: \"When you update the library or edit the picture, new content should have a new URL, and caches aren't reused. That is called the \"cache busting\" pattern.\"",
+   "say": "\"Each build gives static files a hash in the name, such as app.3f9a1c.js. Those files get a one-year max-age with immutable, so the browser does not revalidate them. The HTML that references them is not cached for long, so a new deploy is picked up on the next load. A changed file gets a new name, so the old one never gets served for the new content.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: long caching with quick updates. web.dev: \"You change the URL of the resource and force the user to download the new response whenever its content changes.\"",
+    "Gain: no revalidation on reload for static files. MDN: \"it's not necessary to revalidate those kinds of static resources even when a user reloads the browser, because they're never modified.\"",
+    "Cost: the build must produce hashed names. web.dev: \"Build tools like webpack can automate the process of assigning hash fingerprints to your asset URLs.\"",
+    "Cost: immutable is not honoured everywhere. web.dev: \"though it will be ignored in some browsers\"."
+   ],
+   "followups": [
+    {
+     "q": "Why does the file name change?",
+     "text": "web.dev: \"Typically, you do this by embedding a fingerprint of the file, or a version number, in its filename\". Source: [web.dev, Prevent unnecessary network requests with the HTTP Cache](https://web.dev/articles/http-cache)."
+    },
+    {
+     "q": "Why should the HTML not be cached for long?",
+     "text": "MDN: \"Use a no-cache to make sure that the HTML response itself is not cached.\" Source: [MDN, Cache-Control header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)."
+    },
+    {
+     "q": "What does immutable add?",
+     "text": "MDN: \"The immutable response directive indicates that the response will not be updated while it's fresh.\" Source: [MDN, Cache-Control header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)."
+    }
+   ],
+   "sources": [
+    "https://web.dev/articles/http-cache (opened; title \"Prevent unnecessary network requests with the HTTP Cache | Articles | web.dev\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control (opened; title \"Cache-Control header - HTTP | MDN\")"
+   ]
+  },
+  "10": {
+   "title": "PWA Basics",
+   "plain": "A PWA is a web app that the browser can install. MDN: \"For a web app to be a PWA it must be installable, and for it to be installable it must include a manifest.\" Chrome's install criteria (web.dev) require HTTPS and a manifest with icons: \"Be served over HTTPS.\" and \"icons - must include a 192px and a 512px icon\". The tip lists a service worker as part of a PWA, but MDN says it is not needed for installability: \"While not a requirement for a PWA to be installable, many PWAs use service workers to provide an offline experience.\" So the manifest and HTTPS make the app installable, and a service worker supplies offline support.",
+   "say": "\"A PWA is an installable web app. Chrome needs HTTPS, a manifest with a name, start URL, display mode and 192px and 512px icons, and enough user engagement before it shows the install prompt. Offline support is a separate feature, which a service worker provides, along with an offline page for when the network is missing.\"",
+   "example": "JD.ID, in a web.dev case study. The page reports that \"mCVR for users who installed the JD.ID PWA improved 200%\". It also reports an overall mobile conversion rate rise of 53%. The same case study covers caching, installation and push notifications together, so the figures do not isolate installation alone. The team \"used Workbox\" for its caching strategies.",
+   "tradeoffs": [
+    "Gain: an installed app appears on the device with its own icon. MDN: \"Once installed, a PWA appears to users on their device with its own icon on the homescreen\".",
+    "Gain: the JD.ID case study reports a higher conversion rate for installed users (see the real-world example).",
+    "Cost: installation needs HTTPS and a manifest. web.dev: \"Be served over HTTPS.\"",
+    "Cost: the install prompt waits for engagement. web.dev: \"The user needs to have spent at least 30 seconds viewing the page, at any time.\"",
+    "Correction to the tip: the criteria require 192px and 512px icons, not icons \"for all sizes\".",
+    "NEEDS SOURCE: the tip says to test with Lighthouse. The Lighthouse overview page opened does not describe PWA checks."
+   ],
+   "followups": [
+    {
+     "q": "What makes a site installable?",
+     "text": "MDN: \"For a web app to be a PWA it must be installable, and for it to be installable it must include a manifest.\" Source: [MDN, Making PWAs installable](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)."
+    },
+    {
+     "q": "Does a PWA need a service worker?",
+     "text": "MDN: \"While not a requirement for a PWA to be installable, many PWAs use service workers to provide an offline experience.\" Source: [MDN, Making PWAs installable](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)."
+    },
+    {
+     "q": "Which icon sizes does the manifest need?",
+     "text": "web.dev: \"icons - must include a 192px and a 512px icon\" Source: [web.dev, What does it take to be installable?](https://web.dev/articles/install-criteria)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps (opened; title \"Progressive web apps | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable (opened; title \"Making PWAs installable - Progressive web apps | MDN\")",
+    "https://web.dev/articles/install-criteria (opened; title \"What does it take to be installable? | web.dev\")",
+    "https://web.dev/case-studies/jdid (opened; title \"JD.ID improves their mobile conversion rate by 53% with caching strategies, installation, and push notifications | web.dev\")"
+   ]
+  },
+  "11": {
+   "title": "Offline First",
+   "plain": "Offline first means the app is built for a network that may be missing. It reads and writes data on the device and syncs with the server when it can. The Ink & Switch essay calls this local-first software, \"since it prioritizes the use of local storage (the disk built into your computer) and local networks (such as your home WiFi) over servers in remote datacenters\". The reason is the device itself: \"Personal mobile devices move through areas of varying network availability\". The Offline First community puts the problem the same way: \"We live in a disconnected & battery powered world\".",
+   "say": "\"The screen reads from the local store, so typing and tapping never wait on the network. Writes land in the local store first, and a background sync sends them to the server and brings back what other devices changed. The hard parts are conflicts when two devices change the same record, and migrating the local data format when the app updates. NEEDS SOURCE: the migration claim is from the topic tip, not from an opened page.\"",
+   "example": "Google Docs offline mode, as described in Google's Help Center. The page is titled \"Work on Google Docs, Sheets, & Slides offline\", and it says \"You must be connected to the internet\" before offline access is turned on. The page describes the feature only. It does not explain how sync works, so this example shows that the product works offline, not how it is built.",
+   "tradeoffs": [
+    "Gain: no waiting on input. The essay says local-first software \"has the potential to respond near-instantaneously to user input, never needing to show you a spinner while you wait\".",
+    "Gain: the app keeps working on a weak connection. MDN: \"Without network connectivity, most websites are just unusable\".",
+    "Cost: conflicts. The essay says: \"If several people edit the same file at the same time, conflicts may arise\".",
+    "Cost: migrations on the device. NEEDS SOURCE: the tip names this; no opened page covers it.",
+    "Cost: the server is not the only copy, so the server cannot be the single place that decides what is true. NEEDS SOURCE: this is the topic tip's framing (\"the server as a replica\"); the opened essay does not use this wording."
+   ],
+   "followups": [
+    {
+     "q": "How does the UI stay fast when the network is slow?",
+     "text": "The essay says local-first software \"has the potential to respond near-instantaneously to user input, never needing to show you a spinner while you wait\". Source: [Ink & Switch, Local-first software](https://www.inkandswitch.com/essay/local-first)."
+    },
+    {
+     "q": "What does a PWA need to work offline?",
+     "text": "MDN says the technologies \"enable a PWA to: Provide a good user experience even when the device has intermittent network connectivity\". Source: [MDN, Offline and background operation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation)."
+    },
+    {
+     "q": "Where do conflicts come from?",
+     "text": "The essay says: \"If several people edit the same file at the same time, conflicts may arise\". Source: [Ink & Switch, Local-first software](https://www.inkandswitch.com/essay/local-first)."
+    }
+   ],
+   "sources": [
+    "https://www.inkandswitch.com/essay/local-first (opened; the essay, reached through the meta refresh at /local-first/)",
+    "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation (opened; \"Offline and background operation - Progressive web apps | MDN\")",
+    "https://support.google.com/docs/answer/6388102 (opened; Google Help Center, \"Work on Google Docs, Sheets, & Slides offline\")",
+    "https://offlinefirst.org/ (opened; the Offline First community site)"
+   ]
+  },
+  "12": {
+   "title": "Background Sync",
+   "plain": "Background Sync lets a page hand work to its service worker, and the work finishes when the network returns, even if the page has closed. MDN: \"Background sync enables the app to ask its service worker to perform a task on its behalf.\" The MDN Background Synchronization API page describes the flow: \"The application frontend just registers a sync request and the service worker gets alerted when the network is present again and handles the sync.\" The spec gives the reason: web apps \"often run in environments with unreliable networks (e.g., mobile phones) and unknown lifetimes (the browser might be killed or the user might navigate away)\".",
+   "say": "\"When the user sends a message while offline, I save it in a local queue and register a sync with a name. When the network returns, the service worker gets a sync event with that name and sends the queue. Where the browser does not support Background Sync, I keep the queue and send it while the app is open, so the user still gets their message. The user sees a pending state until the server confirms it.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: the work can finish after the page closes. MDN's offline guide says background sync \"enables the app to ask its service worker to perform a task on its behalf\".",
+    "Cost: browser support is limited. MDN says: \"This feature is not Baseline because it does not work in some of the most widely-used browsers\". A fallback is needed.",
+    "Cost: a sync can be retried, so the request should be safe to repeat. NEEDS SOURCE: the retry behaviour is not in an opened page. For the definition of a safe-to-repeat request, RFC 9110 says: \"A request method is considered \"idempotent\" if the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request\".",
+    "Cost: the topic tip says support is Chromium-centric. NEEDS SOURCE: the opened MDN page says only that the feature does not work in some widely used browsers; it does not name which ones."
+   ],
+   "followups": [
+    {
+     "q": "How does the page register a sync?",
+     "text": "MDN describes SyncManager: \"SyncManager.register() Create a new sync registration and return a Promise\". Source: [MDN, SyncManager](https://developer.mozilla.org/en-US/docs/Web/API/SyncManager)."
+    },
+    {
+     "q": "What runs when the network returns?",
+     "text": "MDN: \"The application frontend just registers a sync request and the service worker gets alerted when the network is present again and handles the sync\". Source: [MDN, Background Synchronization API](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API)."
+    },
+    {
+     "q": "Is it available in every browser?",
+     "text": "MDN: \"This feature is not Baseline because it does not work in some of the most widely-used browsers\". Source: [MDN, Background Synchronization API](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API (opened; \"Background Synchronization API - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/SyncManager (opened; \"SyncManager - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation (opened)",
+    "https://wicg.github.io/background-sync/spec/ (opened; the Background Synchronization specification, \"web applications often run in environments with unreliable networks\")",
+    "https://www.rfc-editor.org/rfc/rfc9110 (opened; RFC 9110, section on idempotent methods)"
+   ]
+  },
+  "13": {
+   "title": "Precaching",
+   "plain": "Precaching downloads a fixed list of files when the service worker installs, so they are ready offline. MDN describes the idea: \"When the service worker is installed, it can fetch the resources from the server for the pages it controls (including pages, styles, scripts, and images, for example) and add them to a local cache.\" Workbox is a library that helps with this: its README calls it \"a collection of JavaScript libraries\" for Progressive Web Apps. What the Workbox precaching module does, and the term precache manifest, are NEEDS SOURCE: the only page opened for them is on a host that the source rules exclude (see Source gaps).",
+   "say": "\"At install, the service worker fetches a fixed list of files into a cache, so those files work offline from the first visit. With Workbox I register that list and the library serves the files from the cache. I keep the list short, because install downloads every file on it, and I register precaching before other routes.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: the listed files work offline from the start. The MDN guide quoted above describes this for pages, styles, scripts and images.",
+    "Cost: install downloads every file on the list. This follows from the MDN quote, which says the service worker can \"fetch the resources from the server\" at install, so a long list makes install slower.",
+    "Cost: the list should stay small to limit install size. NEEDS SOURCE: this is advice from the topic tip; no allowed page states it.",
+    "Cost: the order in which Workbox routes are registered matters. NEEDS SOURCE: the only page that states it is on a host that the source rules exclude.",
+    "The topic tip says to use a build manifest. NEEDS SOURCE: no allowed page says how the build creates the list."
+   ],
+   "followups": [
+    {
+     "q": "What does precaching do?",
+     "text": "MDN says: \"When the service worker is installed, it can fetch the resources from the server for the pages it controls (including pages, styles, scripts, and images, for example) and add them to a local cache.\" Source: [MDN, Offline and background operation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation)."
+    },
+    {
+     "q": "What is Workbox?",
+     "text": "Its README calls it \"a collection of JavaScript libraries\" for Progressive Web Apps. Source: [Workbox README](https://raw.githubusercontent.com/GoogleChrome/workbox/master/README.md)."
+    },
+    {
+     "q": "Does the order of route registration matter in Workbox?",
+     "text": "NEEDS SOURCE. The page that states it is on a host that the source rules exclude, so no answer is given here."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation (opened)",
+    "https://raw.githubusercontent.com/GoogleChrome/workbox/master/README.md (opened; the Workbox README)"
+   ]
+  },
+  "14": {
+   "title": "App Shell",
+   "plain": "The app shell is the frame of the interface, cached so it loads at once. The web.dev PWA architecture lesson describes the model: \"where the app shell is cached, then served, and content is loaded on the client side\". The shell draws first, and the data arrives after. The same lesson says the model can be combined with streaming: \"both app shell and content can be combined in the service worker and streamed to the browser\".",
+   "say": "\"I cache the shell when the service worker installs, so the frame draws with no network. Then the app fetches the screen's data and shows skeleton placeholders while it loads. For a content site, I would cache whole pages instead, because the content is the page.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: the frame draws without waiting for data. The web.dev lesson says the shell \"is cached, then served\".",
+    "Gain: the shell and the content can be streamed together through the service worker, which the same lesson describes using the Streams API.",
+    "Cost: the data appears after the frame, because \"content is loaded on the client side\". The user sees placeholders until the data arrives.",
+    "Cost: for content sites, caching whole pages may be better. NEEDS SOURCE: this comes from the topic tip; the opened lesson does not compare the two approaches.",
+    "Cost: skeleton screens reduce the wait. NEEDS SOURCE: the tip says to pair the shell with skeleton screens; no opened page covers skeleton screens."
+   ],
+   "followups": [
+    {
+     "q": "What is the app shell model?",
+     "text": "The lesson says it is a model \"where the app shell is cached, then served, and content is loaded on the client side\". Source: [web.dev, PWA architecture](https://web.dev/learn/pwa/architecture/)."
+    },
+    {
+     "q": "Can the shell and the content be streamed together?",
+     "text": "The lesson says: \"both app shell and content can be combined in the service worker and streamed to the browser\". Source: [web.dev, PWA architecture](https://web.dev/learn/pwa/architecture/)."
+    },
+    {
+     "q": "How does the shell work offline?",
+     "text": "MDN says that when the service worker is installed, it \"can fetch the resources from the server for the pages it controls\" and \"add them to a local cache\". Source: [MDN, Offline and background operation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation)."
+    }
+   ],
+   "sources": [
+    "https://web.dev/learn/pwa/architecture/ (opened; the PWA architecture lesson, reached from the Google developers app-shell URL, which redirects to it)",
+    "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation (opened)"
+   ]
+  },
+  "15": {
+   "title": "Cache Keys",
+   "plain": "A cache key decides when two requests can share a stored response. For HTTP caches, the URL is the main part of the key, and the Vary header adds request headers to it. MDN says: \"Most often, this is used to create a cache key when content negotiation is in use.\" It also says: \"Including a Vary header ensures that responses are separately cached based on the headers listed in the Vary field\". Vary \"describes the parts of the request message (aside from the method and URL) that influenced the content of the response it occurs in\".",
+   "say": "\"The key includes everything that changes the response, such as language or the signed-in user, and it leaves out parameters that do not change the content. The Vary header must match on every response for a URL, because MDN says: 'The same Vary header value should be used on all responses for a given URL'. Responses that are personal must not go in a shared cache. NEEDS SOURCE: the shared-cache rule is from the topic tip; the opened MDN page only defines the two cache types.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: each variant gets its own entry. MDN says responses are \"separately cached based on the headers listed in the Vary field\".",
+    "Cost: more variants means fewer cache hits and more storage use. NEEDS SOURCE: this is reasoning from the key design, not from an opened page.",
+    "Cost: a wrong key serves the wrong data. NEEDS SOURCE: the tip says wrong keys cause stale, mixed or leaked data; no opened page makes this claim.",
+    "Cost: caches of personal data can leak data between users. MDN separates the two kinds of cache: \"It can be either a shared cache or a private cache\". The leak rule itself is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What does the Vary header do?",
+     "text": "MDN: \"The HTTP Vary response header describes the parts of the request message (aside from the method and URL) that influenced the content of the response it occurs in\". Source: [MDN, Vary header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Vary)."
+    },
+    {
+     "q": "How is Vary used for a cache key?",
+     "text": "MDN: \"Most often, this is used to create a cache key when content negotiation is in use.\" Source: [MDN, Vary header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Vary)."
+    },
+    {
+     "q": "Do items in the Cache API refresh by themselves?",
+     "text": "MDN: \"Items in a Cache do not get updated unless explicitly requested; they don't expire unless deleted\". Source: [MDN, Cache](https://developer.mozilla.org/en-US/docs/Web/API/Cache)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Vary (opened; \"Vary header - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Cache (opened; \"Cache - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control (opened; for the shared and private cache definitions)"
+   ]
+  },
+  "16": {
+   "title": "Versioned Assets",
+   "plain": "Versioning gives each deploy its own file names or cache name, so old and new code never share a name. The service worker lifecycle keeps one version in control at a time. The web.dev lesson says: \"This state is called \"waiting\", and it's how the browser ensures that only one version of your service worker is running at a time\". The new version \"delays activating until the existing service worker is no longer controlling clients\".",
+   "say": "\"Each build gives its files new hashed names, so a deploy never overwrites a file an open tab is using. The new service worker waits until the old one stops controlling pages, then activates. On activate, I delete old caches. I keep the previous build's files for a while, because a tab that is still open may request them after the deploy. NEEDS SOURCE: the last point is from the topic tip, not from an opened page.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: only one version runs at a time, per the lifecycle lesson's waiting state.",
+    "Cost: users can stay on the old version until their tabs close, because the new version waits. The lesson describes this waiting state.",
+    "Cost: calling skipWaiting makes the new version activate at once. The lesson says: \"self.skipWaiting() prevents the waiting, meaning the service worker activates as soon as it's finished installing\". The risk of mixed versions in open tabs is NEEDS SOURCE.",
+    "Cost: old caches keep taking storage until they are deleted. The Cache API page says: \"Items in a Cache do not get updated unless explicitly requested; they don't expire unless deleted\"."
+   ],
+   "followups": [
+    {
+     "q": "Why does the new service worker wait?",
+     "text": "The lesson says the waiting state is \"how the browser ensures that only one version of your service worker is running at a time\". Source: [web.dev, The service worker lifecycle](https://web.dev/articles/service-worker-lifecycle)."
+    },
+    {
+     "q": "How do I activate without waiting?",
+     "text": "The lesson says: \"self.skipWaiting() prevents the waiting, meaning the service worker activates as soon as it's finished installing\". Source: [web.dev, The service worker lifecycle](https://web.dev/articles/service-worker-lifecycle)."
+    },
+    {
+     "q": "Who deletes old caches?",
+     "text": "The Cache API page says: \"You are responsible for implementing how your script\" handles cache updates, and that items \"don't expire unless deleted\". Source: [MDN, Cache](https://developer.mozilla.org/en-US/docs/Web/API/Cache)."
+    }
+   ],
+   "sources": [
+    "https://web.dev/articles/service-worker-lifecycle (opened; \"The service worker lifecycle | Articles | web.dev\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Cache (opened)"
+   ]
+  },
+  "17": {
+   "title": "Storage Quotas",
+   "plain": "Each origin has a storage quota, and browsers can delete data when space runs short. MDN says the quotas \"apply to an entire origin\", and that best-effort data \"persists as long as the origin is below its quota, the device has enough storage space, and the user doesn't choose to delete the data via their browser's settings\". To keep data, an origin can ask for persistent storage: the persist() method \"requests permission to use persistent storage\".",
+   "say": "\"I check how much space the origin uses with navigator.storage.estimate(). For data that must stay, I ask for persistent storage, but I treat the answer as a request, because MDN says the browser 'may or may not honor the request'. Writes can fail once the quota is reached, so I catch QuotaExceededError and tell the user what to free up.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: an origin can keep its data in a persistent way. MDN: \"an origin can opt-in to store its data in a persistent way\", and persist() is the request for it.",
+    "Cost: the request can be refused. MDN: \"The browser may or may not honor the request, depending on browser-specific rules\".",
+    "Cost: writes fail at the limit. MDN: \"Once this limit is reached, browsers throw a QuotaExceededError exception which should be handled by using a try...catch block\".",
+    "Cost: the quota is shared by everything on the origin. MDN: the quotas \"apply to an entire origin\"."
+   ],
+   "followups": [
+    {
+     "q": "How do I see how much space is used?",
+     "text": "MDN: the estimate() method \"asks the Storage Manager for how much storage the current origin takes up\". Source: [MDN, StorageManager.estimate()](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate)."
+    },
+    {
+     "q": "Will the browser delete my data?",
+     "text": "MDN says best-effort data persists \"as long as the origin is below its quota, the device has enough storage space, and the user doesn't choose to delete the data via their browser's settings\". Source: [MDN, Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)."
+    },
+    {
+     "q": "How do I ask to keep data?",
+     "text": "MDN: persist() \"requests permission to use persistent storage\". Source: [MDN, StorageManager.persist()](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria (opened; \"Storage quotas and eviction criteria - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist (opened)",
+    "https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate (opened)"
+   ]
+  },
+  "18": {
+   "title": "Data Sync",
+   "plain": "Data sync keeps the device copy and the server copy close together. A common pattern asks the server only for changes since the last sync, using a token. Google's Drive API documentation describes it: \"To request the page token for the current state of the account\", then \"Store and use this token in your initial call to changes.list\". Later calls to changes.list use the stored token. The same guide says: \"To retrieve the list of changes for the currently signed in user, send a GET\".",
+   "say": "\"I keep a cursor from the last sync. On start or focus, I ask the server for changes after that cursor and apply them locally. Then I upload my queued edits. Every write must be safe to repeat, because a retry can send it twice. RFC 9110 defines it this way: 'A request method is considered \"idempotent\" if the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request'.\"",
+   "example": "Google Drive API, change tracking. Google's documentation describes a change feed with a start page token, quoted above. This is API documentation rather than an account of how the Drive app syncs internally, so it shows the design of the API, not the app's client.",
+   "tradeoffs": [
+    "Gain: each sync asks only for changes after the cursor. This is the design the Drive guide describes.",
+    "Cost: the cursor must be stored durably, or the client must start over. NEEDS SOURCE: this is reasoning from the design; no opened page says what happens when the token is lost.",
+    "Cost: retries need safe writes. RFC 9110 defines idempotent methods as quoted above, but whether a given write is idempotent depends on the API. The idempotency-key design is NEEDS SOURCE.",
+    "Cost: uploads are batched to cut round trips. NEEDS SOURCE: this is from the topic tip, not an opened page.",
+    "Pull on start and on focus. NEEDS SOURCE: this timing comes from the topic tip."
+   ],
+   "followups": [
+    {
+     "q": "What is a page token?",
+     "text": "The Drive guide says: \"To request the page token for the current state of the account\". Source: [Google Drive API, Retrieve changes](https://developers.google.com/workspace/drive/api/guides/manage-changes)."
+    },
+    {
+     "q": "How do I ask only for changes?",
+     "text": "The guide says: \"To retrieve the list of changes for the currently signed in user, send a GET\". Source: [Google Drive API, Retrieve changes](https://developers.google.com/workspace/drive/api/guides/manage-changes)."
+    },
+    {
+     "q": "What does idempotent mean?",
+     "text": "RFC 9110: \"A request method is considered \"idempotent\" if the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request\". Source: [RFC 9110, HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110)."
+    }
+   ],
+   "sources": [
+    "https://developers.google.com/workspace/drive/api/guides/manage-changes (opened; \"Retrieve changes | Google Drive | Google for Developers\")",
+    "https://www.rfc-editor.org/rfc/rfc9110 (opened; RFC 9110, HTTP Semantics)"
+   ]
+  },
+  "19": {
+   "title": "Conflict Resolution",
+   "plain": "A conflict happens when the same data is changed in two places. Figma's engineering post explains the family of answers: \"In distributed computing, a conflict-free replicated data type (CRDT) is a data structure that is replicated across multiple computers in a network\". Figma says its approach is \"inspired by something called CRDTs\". Its own rule is simpler: \"Figma's multiplayer servers keep track of the latest value that any client has sent for a given property on a given object\". Two edits to different properties do not conflict: \"two clients changing unrelated properties on the same object won't conflict\".",
+   "say": "\"I choose the strategy by what the data means. Last-write-wins is fine for a simple setting. For shared text, I need a merge, such as a CRDT. For money, I ask the user to choose. Figma keeps the conflict window small by treating each property as its own value, so two people editing different fields never clash. NEEDS SOURCE: the choice by data type is from the topic tip, not from an opened page.\"",
+   "example": "Figma's multiplayer system, described in Figma's engineering blog post. The post says its servers keep \"the latest value that any client has sent for a given property on a given object\", and that \"a conflict happens when two clients change the same property on the same object, in which case the document will just end up with the last value that was sent to the server\". This is Figma's own description of its product, so it is a company claim, not an independent test.",
+   "tradeoffs": [
+    "Gain: last-write-wins is simple. The result is \"the last value that was sent to the server\".",
+    "Cost: last-write-wins drops the earlier edit. The same quote shows that the last value sent replaces the earlier one.",
+    "Gain: property-level values make conflicts rare, because \"two clients changing unrelated properties on the same object won't conflict\".",
+    "Cost: CRDTs are harder to build and run. NEEDS SOURCE: the complexity claim is not in an opened page.",
+    "The Automerge home page says its library \"prevents conflicts\". This is the library's own claim, not an independent test, and is not used as a guarantee."
+   ],
+   "followups": [
+    {
+     "q": "What is a CRDT?",
+     "text": "Figma's post defines it: \"a data structure that is replicated across multiple computers in a network\". Source: [Figma, How Figma's multiplayer technology works](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/)."
+    },
+    {
+     "q": "What happens when two people change the same property?",
+     "text": "Figma says: \"the document will just end up with the last value that was sent to the server\". Source: [Figma, How Figma's multiplayer technology works](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/)."
+    },
+    {
+     "q": "Is there a library for local-first merging?",
+     "text": "Automerge's home page describes itself as \"a local-first sync engine for multiplayer apps that works offline, prevents conflicts, and runs fast\". Source: [Automerge](https://automerge.org/)."
+    }
+   ],
+   "sources": [
+    "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/ (opened; \"How Figma's multiplayer technology works\")",
+    "https://automerge.org/ (opened; library home page, a vendor claim)",
+    "https://www.inkandswitch.com/essay/local-first (opened; the essay describes CRDTs as \"data structures that are multi-user from the ground up while also being fundamentally local and private\")"
+   ]
+  },
+  "20": {
+   "title": "Push Notifications",
+   "plain": "Web Push lets a service worker receive a message from a server when the site is closed. MDN: \"For an app to receive push messages, it has to have an active service worker\". The subscription \"includes all the information that the application needs to send a push message\". The server identifies itself to the push service with VAPID: \"An application server can use the Voluntary Application Server Identification (VAPID) method described in this document to voluntarily identify itself to a push service\".",
+   "say": "\"I ask for permission after the user does something that makes the benefit clear, never on page load. Every notification must be useful and time-sensitive, and the user is offered an easy way to opt out. When the browser reports that a subscription has changed, my server refreshes or removes it. NEEDS SOURCE: the VAPID key setup is from the topic tip, and no opened page states the key requirement.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: the app can reach the user when the site is closed. This needs the active service worker from the MDN page.",
+    "Cost: permission can be refused. web.dev says: \"Never ask on page load or without user interaction\".",
+    "Cost: the user may turn off notifications if they are not useful. MDN: \"Every push notification should be useful and time-sensitive, and the user should always be asked for permission before sending the first one, and be offered an easy way to opt out of getting more in the future\".",
+    "Cost: subscriptions can expire or be invalidated. MDN describes the pushsubscriptionchange event \"when a push subscription has been invalidated, or is about to be invalidated\"."
+   ],
+   "followups": [
+    {
+     "q": "Do I need a service worker for push?",
+     "text": "MDN: \"For an app to receive push messages, it has to have an active service worker\". Source: [MDN, Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API)."
+    },
+    {
+     "q": "What if a subscription expires?",
+     "text": "MDN's Push API page describes the event that fires \"when a push subscription has been invalidated, or is about to be invalidated\". Source: [MDN, Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API)."
+    },
+    {
+     "q": "How does the server identify itself?",
+     "text": "RFC 8292: \"An application server can use the Voluntary Application Server Identification (VAPID) method described in this document to voluntarily identify itself to a push service\". Source: [RFC 8292, VAPID for Web Push](https://www.rfc-editor.org/rfc/rfc8292)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Push_API (opened; \"Push API - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Push_API/Best_Practices (opened; \"Web Push API Notifications best practices - Web APIs | MDN\")",
+    "https://web.dev/articles/permissions-best-practices (opened; \"Permissions best practices | Articles | web.dev\")",
+    "https://www.rfc-editor.org/rfc/rfc8292 (opened; RFC 8292, VAPID for Web Push)"
+   ]
+  }
+ },
+ "security": {
+  "1": {
+   "title": "XSS",
+   "plain": "Cross-site scripting happens when an attacker gets their own script to run inside your site. MDN defines it this way: \"A cross-site scripting (XSS) attack is one in which an attacker is able to get a target site to execute malicious code as though it was part of the website.\" MDN says the injected code \"can then do anything that the site's own code can do\", so it can read the page and act as the user. The usual cause is untrusted input placed into the page without escaping. OWASP notes that \"Automatic encoding and escaping functions are built into most frameworks.\" The fix is to escape output by default, and to sanitize HTML only where rich text is needed.",
+   "say": "\"XSS means an attacker's script runs on my origin, so it can read the page and act as the user. My first defense is output encoding. Most frameworks escape by default, so I keep that on and never pass untrusted strings to innerHTML or dangerouslySetInnerHTML without sanitizing them first. I add a Content Security Policy as a backup, so that if injected code gets into the page, the browser still refuses to run it.\"",
+   "example": "Dropbox, in its 2015 engineering post on Content Security Policy. The post says: \"Pyxl converts HTML tags into Python objects and automatically escapes untrusted data during serialization.\" Pyxl is Dropbox's server-side HTML library, so the escaping happens at output time on the server. The same post says Dropbox uses \"DOMPurify for client-side HTML sanitization.\" The post is old, so check it against current practice.",
+   "tradeoffs": [
+    "Gain: escaping by default blocks most injection with no extra code. MDN: \"One of the most important parts of preventing XSS attacks is to use a well-regarded templating engine which performs robust output encoding.\"",
+    "Cost: every escape hatch is a place where bugs appear. MDN: \"Templating engines typically allow developers to disable output encoding. This is necessary when developers want to insert untrusted content as HTML, not text.\"",
+    "Cost: sanitizing is hard to get right. MDN: \"Since sanitization, like output encoding, is difficult to get right, it's advisable to use a reputable third-party library for it.\"",
+    "Cost: the dangerous surface is wider than one API. MDN: \"If you're implementing client-side rendering in the browser, there are a number of Web APIs that are unsafe if called with unsanitized untrusted content.\"",
+    "Cost: React's own warning applies. React's docs say of dangerouslySetInnerHTML: \"This should be used with extreme caution!\""
+   ],
+   "followups": [
+    {
+     "q": "What is the difference between output encoding and sanitization?",
+     "text": "MDN explains: \"Output encoding is the process by which characters in the input string that potentially make it dangerous are escaped, so they are treated as text instead of being treated as part of a language like HTML.\" It adds: \"Sanitization is the process of removing unsafe features from a string of HTML\". Source: [MDN, Cross-site scripting (XSS)](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS)."
+    },
+    {
+     "q": "Does a Content Security Policy stop XSS?",
+     "text": "MDN's CSP guide says: \"This is mainly used as a defense against cross-site scripting (XSS) attacks\". The XSS page adds that CSP is \"a backup defense\". Source: [MDN, Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)."
+    },
+    {
+     "q": "Which DOM APIs are dangerous?",
+     "text": "MDN lists \"Element.innerHTML (which is also used internally by React's dangerouslySetInnerHTML)\" among the unsafe APIs. Source: [MDN, Cross-site scripting (XSS)](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS (opened; title \"Cross-site scripting (XSS) - Security | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP (opened; title \"Content Security Policy (CSP) - HTTP | MDN\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html (opened; title \"Cross Site Scripting Prevention - OWASP Cheat Sheet Series\")",
+    "https://react.dev/reference/react-dom/components/common (opened; the dangerouslySetInnerHTML entry)",
+    "https://dropbox.tech/security/unsafe-inline-and-nonce-deployment (opened; title \"[CSP] Unsafe-inline and nonce deployment - Dropbox\", dated Sep 22, 2015)"
+   ]
+  },
+  "2": {
+   "title": "CSRF",
+   "plain": "Cross-site request forgery is when another site makes your user's browser send an authenticated request to your site. MDN: \"In a cross-site request forgery (CSRF) attack, an attacker tricks the user or the browser into making an HTTP request to the target site from a malicious site.\" The browser attaches the cookies automatically, so the server sees a valid session. Defenses are a CSRF token on state-changing requests, a check of the Fetch metadata, custom request headers, and the SameSite cookie attribute. A GET request should never change data, because \"if the website uses a GET request to carry out the action, then the attacker can avoid having to use a form at all\".",
+   "say": "\"CSRF is when another site makes my user's browser send an authenticated request to my API. The browser attaches cookies on its own, so the server has to check intent. I set SameSite on session cookies as a first layer. Every state-changing request carries a CSRF token or a custom header. I never change data on a GET request.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: SameSite stops many cross-site requests with no code change. MDN's Set-Cookie page says of Strict: \"Send the cookie only for requests originating from the same site that set the cookie.\"",
+    "Cost: strict settings can break legitimate cross-site flows. For Lax, MDN says: \"This would exclude, for example, requests made using the fetch() API, or requests for subresources from <img> or <script> elements, or navigations inside <iframe> elements.\"",
+    "Gain: JavaScript APIs with custom headers are blocked cross-origin by default. MDN: \"these requests are by default not allowed cross-origin, so a CSRF attack would not succeed.\"",
+    "Cost: every state-changing endpoint needs the protection. MDN: \"To take advantage of this protection you must understand all the places in your website where you are using state-changing HTTP requests, and ensure you're using the defense provided by your chosen framework.\"",
+    "SameSite is a layer, not a full defense. MDN says it can be used \"to provide defense in depth alongside either of the previous methods.\""
+   ],
+   "followups": [
+    {
+     "q": "What is a CSRF token and where does it go?",
+     "text": "MDN: \"In this defense, when the server serves a page, it embeds an unpredictable value in the page, called the CSRF token.\" Source: [MDN, Cross-site request forgery (CSRF)](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF)."
+    },
+    {
+     "q": "Why can a fetch() call with a custom header not be forged cross-site?",
+     "text": "MDN says those requests \"are by default not allowed cross-origin, so a CSRF attack would not succeed.\" Source: [MDN, Cross-site request forgery (CSRF)](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF)."
+    },
+    {
+     "q": "Should the token go in a header or a form field?",
+     "text": "OWASP: \"Since requests with custom headers are automatically subject to the same-origin policy, it is more secure to insert the CSRF token in a custom HTTP request header via JavaScript than adding a CSRF token in the hidden field form parameter.\" Source: [OWASP, CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF (opened; title \"Cross-site request forgery (CSRF) - Security | MDN\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html (opened; title \"Cross-Site Request Forgery Prevention - OWASP Cheat Sheet Series\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie (opened; title \"Set-Cookie header - HTTP | MDN\"; SameSite section)"
+   ]
+  },
+  "3": {
+   "title": "Content Security Policy",
+   "plain": "CSP is a response header that tells the browser which scripts, styles and connections the page may use. MDN: \"The primary use case for CSP is to control which resources, in particular JavaScript resources, a document is allowed to load.\" The safest form for scripts uses a nonce or a hash, not a list of hosts. MDN: \"A nonce is the recommended approach for restricting the loading of <script> and <style> resources.\" A nonce is a random value per response. MDN: \"In practice this means that the nonce must be different for every HTTP response, and must not be predictable.\"",
+   "say": "\"CSP is a response header that tells the browser which scripts and connections are allowed. I start in report-only mode, read the violation reports, and then enforce. I prefer nonces or hashes to host allowlists, I set object-src to 'none', and the nonce is new for every response. CSP is my safety net under output escaping, not a replacement for it.\"",
+   "example": "GitHub's engineering post \"GitHub's CSP journey\". The post says: \"In this post we will focus on our ever evolving use of Content Security Policy (CSP), as it is our single most effective mitigation.\" It also says: \"GitHub was an early adopter of CSP, having shipped our initial implementation approximately three years ago.\" The post gives no date in the text we opened.",
+   "tradeoffs": [
+    "Gain: CSP limits what injected code can do. MDN on XSS: \"This is a backup defense: if the first defense fails and executable input makes it into a page, then a properly configured CSP should prevent the browser from executing it.\"",
+    "Gain: strict policies do not depend on host lists. web.dev: \"Strict CSPs based on cryptographic nonces or hashes avoid these pitfalls.\" The same page says 'strict-dynamic' is set \"to reduce the effort of deploying a nonce- or hash-based CSP\".",
+    "Cost: nonces force server-side rendering. MDN: \"This in turn means that the server cannot serve static HTML, because it must insert a new nonce each time.\"",
+    "Cost: shared caches can reuse a nonce. MDN: \"You should also prevent shared HTTP caches (such as CDNs or reverse proxies) from storing and reusing responses that contain a nonce.\"",
+    "Cost: rollout takes time. Dropbox: \"At Dropbox, we were in report-only mode with the nonce for nearly a month.\""
+   ],
+   "followups": [
+    {
+     "q": "What makes a nonce safe?",
+     "text": "MDN: \"In practice this means that the nonce must be different for every HTTP response, and must not be predictable.\" Source: [MDN, Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)."
+    },
+    {
+     "q": "What is a strict CSP?",
+     "text": "web.dev: \"Strict CSPs based on cryptographic nonces or hashes avoid these pitfalls.\" Source: [web.dev, Mitigate cross-site scripting (XSS) with a strict Content Security Policy (CSP)](https://web.dev/articles/strict-csp)."
+    },
+    {
+     "q": "How do I roll out a CSP without breaking the site?",
+     "text": "MDN: \"To ease deployment, CSP can be deployed in report-only mode.\" Source: [MDN, Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP (opened; title \"Content Security Policy (CSP) - HTTP | MDN\")",
+    "https://web.dev/articles/strict-csp (opened; title \"Mitigate cross-site scripting (XSS) with a strict Content Security Policy (CSP) | Articles | web.dev\")",
+    "https://github.blog/engineering/platform-security/githubs-csp-journey/ (opened; title \"GitHub's CSP journey - The GitHub Blog\")",
+    "https://dropbox.tech/security/unsafe-inline-and-nonce-deployment (opened; Dropbox, dated Sep 22, 2015)"
+   ]
+  },
+  "4": {
+   "title": "CORS",
+   "plain": "Browsers stop scripts from reading responses from other origins unless the server allows it. MDN: \"For security reasons, browsers restrict cross-origin HTTP requests initiated from scripts.\" CORS is a set of response headers that tell the browser which origins may read the response. For some requests the browser first asks the server with a preflight. MDN: \"Unlike simple requests, for preflighted requests the browser first sends an HTTP request using the OPTIONS method to the resource on the other origin, in order to determine if the actual request is safe to send.\"",
+   "say": "\"CORS is enforced by the browser. My API names the origins that may read its responses. I never use a wildcard when credentials are sent, because the browser rejects that combination. Requests that change data trigger a preflight, and I cache the preflight result with Access-Control-Max-Age. CORS is not my authorization layer, so the server checks permissions on every request.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: the preflight result can be cached. MDN: \"The HTTP Access-Control-Max-Age response header indicates how long the results of a preflight request (that is, the information contained in the Access-Control-Allow-Methods and Access-Control-Allow-Headers headers) can be cached.\"",
+    "Cost: the wildcard cannot be used with credentials. MDN: \"Attempting to use the wildcard with credentials results in an error.\"",
+    "Cost: when the server echoes a specific origin, caches must vary on it. MDN: \"the response should also include a Vary response header with the value Origin\".",
+    "Cost: the script cannot see why a request failed. MDN: \"CORS failures result in errors but for security reasons, specifics about the error are not available to JavaScript.\"",
+    "CORS does not replace server-side authorization. NEEDS SOURCE: the tip says so, but the pages we opened do not state it in these words.",
+    "Never reflect an Origin with credentials. NEEDS SOURCE: the tip gives this rule, and no opened page states it."
+   ],
+   "followups": [
+    {
+     "q": "What is a preflight?",
+     "text": "MDN: \"Unlike simple requests, for preflighted requests the browser first sends an HTTP request using the OPTIONS method to the resource on the other origin, in order to determine if the actual request is safe to send.\" Source: [MDN, Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)."
+    },
+    {
+     "q": "Can I send credentials with a wildcard origin?",
+     "text": "MDN: \"Attempting to use the wildcard with credentials results in an error.\" Source: [MDN, Access-Control-Allow-Origin header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin)."
+    },
+    {
+     "q": "How long can a preflight result be cached?",
+     "text": "MDN: \"The HTTP Access-Control-Max-Age response header indicates how long the results of a preflight request (that is, the information contained in the Access-Control-Allow-Methods and Access-Control-Allow-Headers headers) can be cached.\" Source: [MDN, Access-Control-Max-Age header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS (opened; title \"Cross-Origin Resource Sharing (CORS) - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin (opened; title \"Access-Control-Allow-Origin header - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age (opened; title \"Access-Control-Max-Age header - HTTP | MDN\")"
+   ]
+  },
+  "5": {
+   "title": "Clickjacking",
+   "plain": "In a clickjacking attack, a hidden frame makes the user click something they did not intend. MDN: \"In a clickjacking attack, an attacker tricks the user into interacting with a target site in a way that they didn't intend.\" The attacker embeds your page in an iframe and \"hides the <iframe>, for example by setting its opacity to zero\", then puts a decoy button over your real one. The main defense is to control who may frame your page.",
+   "say": "\"Clickjacking means an attacker frames my page, hides it, and tricks a user into clicking my buttons. I send Content-Security-Policy frame-ancestors 'self' to say who may embed the page, and I keep X-Frame-Options as a fallback for older browsers. Sensitive actions also need a fresh check from the user.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: frame-ancestors is precise. MDN: \"With this directive, you can control exactly which other documents are allowed to embed yours.\"",
+    "Cost: X-Frame-Options is coarse. MDN: \"This header is less fine-grained: it just enables you to disable embedding entirely, or allow it only for same-origin documents.\"",
+    "Partial help from cookies. MDN: \"As an additional partial mitigation, sites should set the SameSite cookie attribute for session cookies to Lax or Strict.\"",
+    "Re-authentication for sensitive actions stops a decoy click from completing. NEEDS SOURCE: the tip gives this advice, but no opened page states it."
+   ],
+   "followups": [
+    {
+     "q": "Should I use frame-ancestors or X-Frame-Options?",
+     "text": "MDN: \"The frame-ancestors directive is a replacement for X-Frame-Options.\" Source: [MDN, Clickjacking](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Clickjacking)."
+    },
+    {
+     "q": "What does frame-ancestors 'none' do?",
+     "text": "MDN: \"Setting this directive to 'none' is similar to X-Frame-Options: deny (which is also supported in older browsers).\" Source: [MDN, Content-Security-Policy: frame-ancestors directive](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors)."
+    },
+    {
+     "q": "Do cookies help against clickjacking?",
+     "text": "MDN: \"As an additional partial mitigation, sites should set the SameSite cookie attribute for session cookies to Lax or Strict.\" Source: [MDN, Clickjacking](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Clickjacking)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Clickjacking (opened; title \"Clickjacking - Security | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors (opened; title \"Content-Security-Policy: frame-ancestors directive - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options (opened; title \"X-Frame-Options header - HTTP | MDN\")"
+   ]
+  },
+  "6": {
+   "title": "Secure Cookies",
+   "plain": "Cookie attributes limit who can read a cookie and where it is sent. MDN's cookie guide: \"A cookie with the HttpOnly attribute can't be accessed by JavaScript, for example using Document.cookie; it can only be accessed when it reaches the server.\" The Secure attribute says: \"A cookie with the Secure attribute is only sent to the server with an encrypted request over the HTTPS protocol.\" The __Host- prefix adds rules: MDN says \"__Host-: Cookies with names starting with __Host- must be set with the Secure attribute by a secure page (HTTPS).\" MDN's cookie guide says: \"Cookies that persist user sessions for example should have the HttpOnly attribute set.\"",
+   "say": "\"A session cookie gets HttpOnly, so script cannot read it, which limits what an XSS bug can take. It gets Secure, so it never travels over plain HTTP. It gets SameSite=Lax at minimum. Where I can, I use the __Host- prefix, so the cookie is bound to one host. I keep sessions short and rotate them.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: HttpOnly keeps the value away from script. MDN's cookie guide quote above.",
+    "Cost: HttpOnly does not stop script from making requests as the user. MDN: \"Note that a cookie that has been created with HttpOnly will still be sent with JavaScript-initiated requests, for example, when calling XMLHttpRequest.send() or fetch().\"",
+    "Cost: a broad Domain attribute widens exposure. MDN: \"Setting the domain makes the cookie available to that domain and all its subdomains.\"",
+    "Cost: a strict SameSite value stops cookies on cross-site navigations as well. MDN: \"Send the cookie only for requests originating from the same site that set the cookie.\"",
+    "Short session life and rotation. NEEDS SOURCE: the tip gives this advice, and the pages we opened do not state it."
+   ],
+   "followups": [
+    {
+     "q": "Does HttpOnly stop a script from using the session?",
+     "text": "MDN: \"Note that a cookie that has been created with HttpOnly will still be sent with JavaScript-initiated requests, for example, when calling XMLHttpRequest.send() or fetch().\" Source: [MDN, Set-Cookie header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)."
+    },
+    {
+     "q": "What does the __Host- prefix require?",
+     "text": "MDN: \"__Host-: Cookies with names starting with __Host- must be set with the Secure attribute by a secure page (HTTPS).\" Source: [MDN, Set-Cookie header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)."
+    },
+    {
+     "q": "Why should Domain be left out?",
+     "text": "MDN: \"Setting the domain makes the cookie available to that domain and all its subdomains.\" Source: [MDN, Set-Cookie header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie (opened; title \"Set-Cookie header - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies (opened; title \"Using HTTP cookies - HTTP | MDN\")"
+   ]
+  },
+  "7": {
+   "title": "Token Storage",
+   "plain": "An access token that a script can read can be stolen by any injected script. The IETF draft for browser-based OAuth describes the safer pattern. A backend for the frontend (BFF) keeps the tokens: \"The BFF manages OAuth access and refresh tokens in the context of a cookie-based session, avoiding the direct exposure of any tokens to the browser-based application.\" The draft also compares storage: \"Universally accessible storage areas, such as Local Storage [WebStorage], are easier to access from malicious JavaScript than more isolated storage areas, such as a Web Worker [WebWorker].\"",
+   "say": "\"I keep tokens where page script cannot read them. My preferred design is a BFF that holds the tokens on the server and gives the browser an HttpOnly session cookie. If I must keep tokens in JavaScript, they are short-lived, and I accept that malicious code running in the page can still use them while it runs.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: with a BFF, the application survives most of the attacks the draft lists. The draft: \"If an attacker is able to execute malicious code within the browser-based application, the application architecture is able to withstand most of the attack scenarios discussed before.\"",
+    "Cost: localStorage is the easiest place for script to read. The draft says Local Storage is \"easier to access from malicious JavaScript\" than a Web Worker.",
+    "Cost: no frontend mechanism stops a running attacker. The draft: \"There are no practical security mechanisms for frontend applications that counter this attack scenario.\"",
+    "Cost: a BFF is one more server to run. NEEDS SOURCE: the tip names this cost, and the draft does not discuss operating cost.",
+    "Keeping tokens only in memory, with silent refresh. NEEDS SOURCE: the tip gives this option, and the pages we opened do not describe it."
+   ],
+   "followups": [
+    {
+     "q": "Why is a BFF safer than a token in the browser?",
+     "text": "The draft: \"The BFF manages OAuth access and refresh tokens in the context of a cookie-based session, avoiding the direct exposure of any tokens to the browser-based application.\" Source: [IETF draft, OAuth 2.0 for Browser-Based Applications](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps)."
+    },
+    {
+     "q": "What is the difference between localStorage and sessionStorage?",
+     "text": "The draft: \"sessionStorage is similar to localStorage, except that the lifetime of sessionStorage is linked to the lifetime of a browser tab.\" Source: [IETF draft, OAuth 2.0 for Browser-Based Applications](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps)."
+    },
+    {
+     "q": "How long should the BFF session last?",
+     "text": "The draft says: \"it makes sense to configure the lifetime of the cookie-based session managed by the BFF to be equal to the maximum lifetime of the refresh token\". Source: [IETF draft, OAuth 2.0 for Browser-Based Applications](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps)."
+    }
+   ],
+   "sources": [
+    "https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps (opened; title \"draft-ietf-oauth-browser-based-apps-27\"; Sections 6.1 and 8)"
+   ]
+  },
+  "8": {
+   "title": "OAuth with PKCE",
+   "plain": "The Authorization Code flow with PKCE protects a public client, such as a single-page app, against a stolen authorization code. RFC 7636 starts from the problem: \"OAuth 2.0 public clients utilizing the Authorization Code Grant are susceptible to the authorization code interception attack.\" PKCE adds a secret verifier to the request and a challenge derived from it. The S256 method is the standard. RFC 7636: \"If the client is capable of using \"S256\", it MUST use \"S256\", as \"S256\" is Mandatory To Implement (MTI) on the server.\" The implicit flow is not allowed for browser clients. The OAuth browser draft says: \"Browser-based clients MUST use the Authorization Code grant type and MUST NOT use the Implicit grant type to obtain access tokens.\"",
+   "say": "\"A single-page app uses Authorization Code with PKCE and the S256 method. The code is useless without the verifier, so an intercepted code cannot be redeemed. I do not use the implicit flow. I also check the state value on the callback, and I register exact redirect URIs.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a stolen code cannot be used. RFC 7636 describes the attack that PKCE blocks, quoted above.",
+    "Cost: S256 needs server support for the best protection. RFC 7636: \"Clients are permitted to use \"plain\" only if they cannot support \"S256\" for some technical reason and know via out-of-band configuration that the server supports \"plain\".\"",
+    "Cost: rotation and short lifetimes do not stop an attacker who runs code in the app. The draft: \"Short access token lifetimes and refresh token rotation are ineffective, since the attacker has a fresh, independent set of tokens.\"",
+    "Validating state and using exact redirect URIs. NEEDS SOURCE: the tip gives this advice, and the pages we opened do not discuss the state parameter or redirect URI matching."
+   ],
+   "followups": [
+    {
+     "q": "Why is S256 better than plain?",
+     "text": "RFC 7636: \"The plain transformation is for compatibility with existing deployments and for constrained environments that can't use the S256\". Source: [RFC 7636, Proof Key for Code Exchange](https://www.rfc-editor.org/rfc/rfc7636)."
+    },
+    {
+     "q": "Why is the implicit flow banned?",
+     "text": "The draft: \"The security properties of the Implicit grant type make it no longer a recommended best practice.\" Source: [IETF draft, OAuth 2.0 for Browser-Based Applications](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps)."
+    },
+    {
+     "q": "Does rotating refresh tokens stop token theft?",
+     "text": "The draft: \"Short access token lifetimes and refresh token rotation are ineffective, since the attacker has a fresh, independent set of tokens.\" Source: [IETF draft, OAuth 2.0 for Browser-Based Applications](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps)."
+    }
+   ],
+   "sources": [
+    "https://www.rfc-editor.org/rfc/rfc7636 (opened; title \"RFC 7636: Proof Key for Code Exchange by OAuth Public Clients\")",
+    "https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps (opened; title \"draft-ietf-oauth-browser-based-apps-27\")"
+   ]
+  },
+  "9": {
+   "title": "JWT Handling",
+   "plain": "A JSON Web Token carries claims that a server issued. RFC 7519: \"JSON Web Token (JWT) is a compact, URL-safe means of representing claims to be transferred between two parties.\" The claims can be \"digitally signed or integrity protected with a Message Authentication Code (MAC) and/or encrypted.\" A signature protects integrity. It does not hide the claims. The server must check the token itself. RFC 8725 says the application \"MUST validate the audience value\" and reject a token whose audience does not match.",
+   "say": "\"A JWT is a signed statement from the issuer. The server verifies the signature, the expiry, the audience and the issuer, and it never decides authorization from claims the client sends. I keep the token short-lived, and I do not put secrets inside it, because signing does not hide the claims.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: the server can check a token without a lookup. NEEDS SOURCE: this is a general property of signed tokens, and the RFC pages we opened do not state it as a benefit.",
+    "Cost: signing does not encrypt the claims. The RFC says the claims may be \"digitally signed or integrity protected with a Message Authentication Code (MAC) and/or encrypted\", so encryption is a separate choice.",
+    "Cost: the library must pin the algorithms. RFC 8725: \"Libraries MUST enable the caller to specify a supported set of algorithms and MUST NOT use any other algorithms when performing cryptographic operations.\"",
+    "Cost: revoking a token before it expires is hard. NEEDS SOURCE: the tip names a revocation story, and no opened page covers it.",
+    "Short token lifetime limits what a stolen token can do. NEEDS SOURCE: the tip gives this advice, and the RFC 8725 text we opened does not discuss lifetimes.",
+    "The client can read the claims. NEEDS SOURCE: the tip says so, and the RFC text we opened does not state it for the client."
+   ],
+   "followups": [
+    {
+     "q": "Why must the server check the audience?",
+     "text": "RFC 8725: \"the relying party or application MUST validate the audience value, and if the audience value is not present or not associated with the recipient, it MUST reject the JWT.\" Source: [RFC 8725, JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)."
+    },
+    {
+     "q": "Why check the issuer?",
+     "text": "RFC 8725: \"MUST validate that the cryptographic keys used for the cryptographic operations in the JWT belong to the issuer.\" Source: [RFC 8725, JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)."
+    },
+    {
+     "q": "Should the server follow header values such as jku?",
+     "text": "RFC 8725: \"blindly following a \"jku\" (JWK set URL) or \"x5u\" (X.509 URL) header, which may contain an arbitrary URL, could result in server-side request forgery (SSRF) attacks.\" Source: [RFC 8725, JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)."
+    }
+   ],
+   "sources": [
+    "https://www.rfc-editor.org/rfc/rfc7519 (opened; title \"RFC 7519: JSON Web Token (JWT)\")",
+    "https://www.rfc-editor.org/rfc/rfc8725 (opened; title \"RFC 8725: JSON Web Token Best Current Practices\")"
+   ]
+  },
+  "10": {
+   "title": "Input Sanitization",
+   "plain": "Input sanitization has two parts. Validation checks that input is in the shape the application accepts. OWASP: \"Define what the application accepts and reject values outside those rules. Do not try to recognize every malicious string.\" Sanitization removes dangerous content from HTML that must stay HTML. OWASP: \"HTML Sanitization will strip dangerous HTML from a variable and return a safe string of HTML.\" OWASP \"recommends DOMPurify for HTML Sanitization\". Trusted Types enforce that unsanitized strings do not reach dangerous browser APIs. MDN: \"The Trusted Types API gives web developers a way to ensure that input has been passed through a user-specified transformation function before being passed to an API that might execute that input.\"",
+   "say": "\"I validate input on the server against an allowlist, because client-side checks can be bypassed. When the user needs real HTML, I sanitize it with DOMPurify. I can enforce that with Trusted Types, so an unsanitized string cannot reach innerHTML. Grafana adopted Trusted Types with DOMPurify in Grafana 10.\"",
+   "example": "Grafana, in its July 2023 post \"Trusted Types: How we mitigate XSS threats in Grafana 10\". The post says: \"we've implemented Trusted Types as an experimental feature for self-hosted instances of Grafana 10.\" It adds: \"Conveniently, DOMPurify, which is the default HTML sanitizer used in Grafana, has support for Trusted Types through the RETURN_TRUSTED_TYPE config option.\"",
+   "tradeoffs": [
+    "Gain: allowlists reject what the application does not expect. OWASP's rule above.",
+    "Cost: sanitizing can remove the formatting users wanted. OWASP: \"Output encoding in this case will prevent XSS, but it will break the intended functionality of the application.\"",
+    "Cost: a default policy that is too strict breaks features. Grafana: \"the risk with using a default policy that's too harsh is that your application may unexpectedly break.\"",
+    "Cost: Trusted Types does not sanitize on its own. Grafana: \"It is important to mention that Trusted Types don't do any explicit sanitizing, nor do they provide any recommendations on how to do so.\"",
+    "Cost: sanitizer libraries need patches. OWASP: \"You must regularly patch DOMPurify or other HTML Sanitization libraries that you use.\""
+   ],
+   "followups": [
+    {
+     "q": "Why must validation happen on the server?",
+     "text": "OWASP: \"Client-side validation is bypassable; use it for immediate feedback.\" Source: [OWASP, Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html)."
+    },
+    {
+     "q": "Allowlist or denylist?",
+     "text": "OWASP: \"Define what the application accepts and reject values outside those rules. Do not try to recognize every malicious string.\" Source: [OWASP, Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html)."
+    },
+    {
+     "q": "What does the Trusted Types API do?",
+     "text": "MDN: \"The Trusted Types API gives web developers a way to ensure that input has been passed through a user-specified transformation function before being passed to an API that might execute that input.\" Source: [MDN, Trusted Types API](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API)."
+    }
+   ],
+   "sources": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html (opened; title \"Input Validation - OWASP Cheat Sheet Series\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html (opened; title \"Cross Site Scripting Prevention - OWASP Cheat Sheet Series\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API (opened; title \"Trusted Types API - Web APIs | MDN\")",
+    "https://grafana.com/blog/trusted-types-how-we-mitigate-xss-threats-in-grafana-10/ (opened; title \"Trusted Types: How we mitigate XSS threats in Grafana 10 | Grafana Labs\", dated 2023-07-12)",
+    "https://web.dev/articles/trusted-types (opened; title \"Prevent DOM-based cross-site scripting vulnerabilities with Trusted Types\")"
+   ]
+  },
+  "11": {
+   "title": "Dependency Audits",
+   "plain": "A dependency audit compares the packages your project installs with a list of known vulnerabilities. npm's docs say: \"The audit command submits a description of the dependencies configured in your project to your default registry and asks for a report of known vulnerabilities.\" GitHub's Dependabot does the same job continuously. GitHub says: \"Dependabot alerts notify you about vulnerable dependencies so you can upgrade to secure versions and protect your project.\"",
+   "say": "\"I run npm audit in CI and set the audit level so that only serious findings fail the build. I commit the lockfile and install with npm ci, so CI builds exactly the dependency tree that was reviewed. Dependabot alerts cover the time between builds, because they fire when a new advisory is published. An audit only knows about known problems, so a clean result is not a guarantee.\"",
+   "example": "npm's own report on the event-stream incident. npm wrote: \"On the morning of November 26th, npm's security team was notified of a malicious package that had made its way into event-stream, a popular npm package.\" The report adds: \"The attacker, posing as a maintainer, took over maintainership of the event-stream module.\" npm also said: \"For npm users, you can check if your project contains the vulnerable dependency by running npm audit.\" This is an incident report, not a description of a team's audit setup. Source: [npm Blog Archive, Details about the event-stream incident](https://blog.npmjs.org/post/180565383195/details-about-the-event-stream-incident).",
+   "tradeoffs": [
+    "Gain: an automated report on known vulnerabilities. The npm audit sentence above is the source.",
+    "Gain: repeatable installs. The npm lockfile docs say a lockfile exists to \"Describe a single representation of a dependency tree such that teammates, deployments, and continuous integration are guaranteed to install exactly the same dependencies.\"",
+    "Gain: less exposure to install-time code. OWASP: \"When installing packages make sure to add the --ignore-scripts suffix to disable the execution of any scripts by third-party packages.\"",
+    "Cost: not every finding can be fixed automatically. npm: \"Note that some vulnerabilities cannot be fixed automatically and will require manual intervention or review.\"",
+    "Cost: a strict audit can fail builds. npm: \"By default, the audit command will exit with a non-zero code if any vulnerability is found.\"",
+    "Cost: upgrading in a hurry is risky. OWASP: \"Rushing to constantly upgrade dependencies to their latest releases is not necessarily a good practice if it is done without reviewing release notes, the code changes, and generally testing new upgrades in a comprehensive manner.\"",
+    "The tip's claim that third-party packages are \"the largest attack surface\" is NEEDS SOURCE. OWASP says the npm ecosystem is the largest library repository, which is a different claim.",
+    "The advice to prefer fewer, well-maintained packages and to review new dependencies before adding them is NEEDS SOURCE.",
+    "The claim that an audit cannot detect a malicious package that is not yet reported is NEEDS SOURCE. It follows from the \"known vulnerabilities\" wording but no opened page states it."
+   ],
+   "followups": [
+    {
+     "q": "How do I use npm audit in CI without failing on every minor issue?",
+     "text": "npm: \"It may be useful in CI environments to include the --audit-level parameter to specify the minimum vulnerability level that will cause the command to fail.\" The docs add: \"This option does not filter the report output, it simply changes the command's failure threshold.\" Source: [npm Docs, npm-audit](https://docs.npmjs.com/cli/v10/commands/npm-audit)."
+    },
+    {
+     "q": "Why npm ci instead of npm install in CI?",
+     "text": "The npm docs say: \"This command is similar to npm install, except it's meant to be used in automated environments such as test platforms, continuous integration, and deployment\". They also say: \"If dependencies in the package lock do not match those in package.json, npm ci will exit with an error, instead of updating the package lock.\" The lockfile docs say: \"This file is intended to be committed into source repositories\". Sources: [npm Docs, npm-ci](https://docs.npmjs.com/cli/v10/commands/npm-ci) and [npm Docs, package-lock.json](https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json)."
+    },
+    {
+     "q": "How do I find out when a new vulnerability affects a package I already use?",
+     "text": "GitHub says Dependabot sends alerts when \"A new vulnerability is added to the GitHub Advisory Database\" and when \"Your dependency graph changes\". Source: [GitHub Docs, Dependabot alerts](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts)."
+    }
+   ],
+   "sources": [
+    "https://docs.npmjs.com/cli/v10/commands/npm-audit (opened; title \"npm-audit | npm Docs\")",
+    "https://docs.npmjs.com/cli/v10/commands/npm-ci (opened; title \"npm-ci | npm Docs\")",
+    "https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json (opened; title \"package-lock.json | npm Docs\")",
+    "https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts (opened; title \"Dependabot alerts - GitHub Docs\"; reached by redirect from the older about-dependabot-alerts URL)",
+    "https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html (opened; title \"NPM Security - OWASP Cheat Sheet Series\")",
+    "https://blog.npmjs.org/post/180565383195/details-about-the-event-stream-incident (opened; title \"npm Blog Archive: Details about the event-stream incident\")"
+   ]
+  },
+  "12": {
+   "title": "Subresource Integrity",
+   "plain": "SRI lets the browser check that a file from a CDN is the file you expected. MDN: \"Subresource Integrity (SRI) is a security feature that enables browsers to verify that resources they fetch (for example, from a CDN) are delivered without unexpected manipulation.\" MDN adds: \"It works by allowing you to provide a cryptographic hash that a fetched resource must match.\"",
+   "say": "\"I add an integrity attribute with a hash to third-party script and link tags. The browser hashes what the CDN sends, and if it does not match, the browser refuses to load the file. I also add crossorigin anonymous, because SRI only works on CORS requests. The hash belongs to one exact file, so when the version changes, the hash has to change with it.\"",
+   "example": "The polyfill.io supply chain attack. Sansec reported: \"The polyfill.js is a popular open source library to support older browsers. 100K+ sites embed it using the cdn.polyfill.io domain.\" Sansec continued: \"However, in February this year, a Chinese company bought the domain and the Github account.\" and \"Since then, this domain was caught injecting malware on mobile devices via any site that embeds cdn.polyfill.io.\" Cloudflare described the risk: \"The concerns are that any website embedding a link to the original polyfill.io domain, will now be relying on Funnull to maintain and secure the underlying project to avoid the risk of a supply chain attack.\" Sansec also noted: \"The polyfill code is dynamically generated based on the HTTP headers, so multiple attack vectors are likely.\" Neither page says whether SRI would have protected these sites. NEEDS SOURCE: a fixed hash cannot match content that changes per request, but no opened page states this for polyfill.io. Sources: [Sansec, Polyfill supply chain attack hits 100K+ sites](https://sansec.io/research/polyfill-supply-chain-attack) and [Cloudflare Blog, polyfill.io now available on cdnjs](https://blog.cloudflare.com/polyfill-io-now-available-on-cdnjs-reduce-your-supply-chain-risk/).",
+   "tradeoffs": [
+    "Gain: a changed file is not run. MDN: \"if the actual value matches any of the specified values, then the browser will load the resource, otherwise it will refuse to load the resource, and return a network error.\"",
+    "Gain: a site can require integrity everywhere. MDN: \"the policy allows a website to require that the integrity attribute is specified for loaded resources.\"",
+    "Gain: the policy can be tried safely first. MDN: \"When an Integrity-Policy-Report-Only header is specified, the browser allows requests that violate the policy, but will report violations to the reporting endpoint\".",
+    "Cost: the CDN must support CORS. MDN: \"Cross-origin requests that use subresource integrity must use the Cross-Origin Resource Sharing (CORS) protocol.\"",
+    "Cost: the markup needs `crossorigin`. MDN: \"browsers will not allow no-cors requests to use subresource integrity, so a request like this will always fail\".",
+    "Cost: a mismatch is a network error, so a CDN change that alters the file breaks the feature that depends on it. This follows from the MDN sentence in the first Gain, and the \"network error\" wording is the source.",
+    "The tip's advice to update the hash with every version is not stated as a rule on an opened page. NEEDS SOURCE. It follows from the \"must match\" sentence in the plain explanation.",
+    "The claim that SRI is recommended for \"any third-party script or CSS\" is NEEDS SOURCE. MDN describes the feature but does not say this."
+   ],
+   "followups": [
+    {
+     "q": "Why do I need crossorigin=\"anonymous\"?",
+     "text": "MDN: \"As a consequence of the requirement to use CORS when requesting a resource with integrity, you must include the crossorigin attribute in your markup\". Source: [MDN, Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity)."
+    },
+    {
+     "q": "What happens if the hash does not match?",
+     "text": "MDN: \"if the actual value matches any of the specified values, then the browser will load the resource, otherwise it will refuse to load the resource, and return a network error.\" Which hash function is stronger? MDN: \"The different hash functions have different strengths: from weaker to stronger, the order is SHA-256, SHA-384, SHA-512.\" Source: [MDN, Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity)."
+    },
+    {
+     "q": "How can I make sure every script has an integrity attribute?",
+     "text": "MDN describes the Integrity-Policy header: \"the policy allows a website to require that the integrity attribute is specified for loaded resources.\" Source: [MDN, Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity (opened; title \"Subresource Integrity - Security | MDN\"; reached by redirect from the older Web/Security/Subresource_Integrity URL)",
+    "https://sansec.io/research/polyfill-supply-chain-attack (opened; title \"Polyfill supply chain attack hits 100K+ sites | Sansec\")",
+    "https://blog.cloudflare.com/polyfill-io-now-available-on-cdnjs-reduce-your-supply-chain-risk/ (opened; title \"polyfill.io now available on cdnjs: reduce your supply chain risk | Cloudflare Blog\")"
+   ]
+  },
+  "13": {
+   "title": "HTTPS Everywhere",
+   "plain": "Serve every page and every connection over HTTPS, and tell browsers not to fall back to HTTP. web.dev: \"Always protect all your websites with HTTPS, even if they don't handle sensitive communications.\" It adds: \"HTTPS helps prevent intruders from tampering with communication between your sites and your users' browsers.\" MDN describes HSTS: \"The HTTP Strict-Transport-Security response header (often abbreviated as HSTS) informs browsers that the host should only be accessed using HTTPS, and that any future attempts to access it using HTTP should automatically be upgraded to HTTPS.\"",
+   "say": "\"I serve the whole site over HTTPS and redirect HTTP to HTTPS. I add Strict-Transport-Security so the browser stops trying HTTP on later visits. The first visit is still exposed, which is what the preload list is for, and preload needs a max-age of at least one year plus includeSubDomains. I fix mixed content instead of relying on the browser, and I use wss for WebSockets.\"",
+   "example": "Mozilla announced a plan to phase out non-secure HTTP in Firefox. The Mozilla Security Blog says: \"Today we are announcing our intent to phase out non-secure HTTP.\" and \"Mozilla is committing to focus new development efforts on the secure web, and start removing capabilities from the non-secure web.\" This is a 2015 plan announcement, not a report of the final state. Source: [Mozilla Security Blog, Deprecating Non-Secure HTTP](https://blog.mozilla.org/security/2015/04/30/deprecating-non-secure-http/).",
+   "tradeoffs": [
+    "Gain: integrity and access to features. web.dev: \"HTTPS is required for many new browser features, especially those required for progressive web apps.\"",
+    "Gain: HSTS upgrades future requests. MDN: \"Although it is a response header, it does not affect how the browser handles the current response, but rather how it makes future requests.\"",
+    "Cost: the first visit is not protected without preload. MDN: \"If the browser loads an insecure http URL prior to knowing that the host is an HSTS host, the initial request is vulnerable to network attacks.\"",
+    "Cost: preload has requirements. MDN: \"When using preload, the max-age directive must be at least 31536000 (1 year), and the includeSubDomains directive must be present.\" The preload site also requires: \"Redirect from HTTP to HTTPS on the same host, if you are listening on port 80.\"",
+    "Cost: mixed content has to be cleaned up. MDN: \"Browsers mitigate the risks of mixed content by auto-upgrading image, video, and audio mixed content requests from HTTP to HTTPS, and block insecure requests for all other resource types.\"",
+    "Cost: removing HTTP features can break sites. Mozilla: \"Removing features from the non-secure web will likely cause some sites to break.\"",
+    "NEEDS SOURCE: the operating cost of certificates and renewals. No opened page covers it.",
+    "NEEDS SOURCE: that a preloaded domain is slow or hard to remove again. No opened page states how removal works."
+   ],
+   "followups": [
+    {
+     "q": "What does HSTS protect, and what does it miss?",
+     "text": "MDN: \"Although it is a response header, it does not affect how the browser handles the current response, but rather how it makes future requests.\" The preload site explains the fix: \"To account for this first-load problem, Chrome maintains a list of domains that have a strong HSTS policy and are HTTPS only.\" Sources: [MDN, Strict-Transport-Security header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) and [HSTS Preload List Submission](https://hstspreload.org/)."
+    },
+    {
+     "q": "What is mixed content and how do browsers treat it?",
+     "text": "MDN: \"Browsers mitigate the risks of mixed content by auto-upgrading image, video, and audio mixed content requests from HTTP to HTTPS, and block insecure requests for all other resource types.\" Source: [MDN, Mixed content](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Mixed_content)."
+    },
+    {
+     "q": "Should WebSockets use wss?",
+     "text": "MDN: \"In a real application, web pages should be served using HTTPS, and the WebSocket connection should use wss as the protocol.\" It also says: \"WebSockets should not be used in a mixed content environment; that is, you shouldn't open a non-secure WebSocket connection from a page loaded using HTTPS or vice versa.\" Source: [MDN, Writing WebSocket client applications](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_client_applications)."
+    }
+   ],
+   "sources": [
+    "https://web.dev/articles/why-https-matters (opened; title \"Why HTTPS matters | Articles | web.dev\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security (opened; title \"Strict-Transport-Security header - HTTP | MDN\")",
+    "https://hstspreload.org/ (opened; title \"HSTS Preload List Submission\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Mixed_content (opened; title \"Mixed content - Security | MDN\"; reached by redirect from the older Web/Security/Mixed_content URL)",
+    "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_client_applications (opened; title \"Writing WebSocket client applications - Web APIs | MDN\")",
+    "https://blog.mozilla.org/security/2015/04/30/deprecating-non-secure-http/ (opened; title \"Deprecating Non-Secure HTTP - Mozilla Security Blog\")"
+   ]
+  },
+  "14": {
+   "title": "Iframe Sandboxing",
+   "plain": "The `sandbox` attribute puts an embedded page in a restricted box. MDN: \"Controls the restrictions applied to the content embedded in the `<iframe>`.\" The value works like an allow-list for powers: \"The value of the attribute can either be empty to apply all restrictions, or space-separated tokens to lift particular restrictions\".",
+   "say": "\"I start with an empty sandbox attribute, which applies every restriction, and add back only the tokens the embed needs. I do not combine allow-scripts with allow-same-origin on a same-origin embed, because the embedded page could then remove its own sandbox. I also remember that sandbox only protects while the content stays inside the frame.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: default-deny for embedded content. MDN's empty-value sentence in the plain explanation is the source.",
+    "Gain: the same idea works from a header. MDN: \"The HTTP Content-Security-Policy (CSP) sandbox directive enables a sandbox for the requested resource similar to the `<iframe>` sandbox attribute.\"",
+    "Cost: the dangerous token pair. MDN: \"it is strongly discouraged to use both allow-scripts and allow-same-origin, as that lets the embedded document remove the sandbox attribute - making it no more secure than not using the sandbox attribute at all.\"",
+    "Cost: without allow-same-origin the frame loses its normal origin. MDN: \"If this token is not used, the resource is treated as being from a special origin that always fails the same-origin policy (potentially preventing access to data storage/cookies and some JavaScript APIs).\"",
+    "Cost: top navigation is blocked unless allowed. MDN: \"A sandboxed frame blocks all top navigation unless the sandbox attribute values are set to allow-top-navigation or allow-top-navigation-by-user-activation.\"",
+    "Cost: some failures are silent. MDN: \"form submission in that new browsing context will silently fail\".",
+    "Limit: MDN: \"Sandboxing is useless if the attacker can display content outside a sandboxed iframe - such as if the viewer opens the frame in a new tab.\"",
+    "The tip's advice to embed untrusted content with sandbox is NEEDS SOURCE as a stated rule on an opened page. MDN describes the attribute but does not say who should use it."
+   ],
+   "followups": [
+    {
+     "q": "What does an empty sandbox attribute do?",
+     "text": "MDN: \"The value of the attribute can either be empty to apply all restrictions, or space-separated tokens to lift particular restrictions\". Source: [MDN, iframe element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe)."
+    },
+    {
+     "q": "Why not use allow-scripts and allow-same-origin together?",
+     "text": "MDN: \"it is strongly discouraged to use both allow-scripts and allow-same-origin, as that lets the embedded document remove the sandbox attribute - making it no more secure than not using the sandbox attribute at all.\" Source: [MDN, iframe element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe)."
+    },
+    {
+     "q": "Can a sandboxed ad open a link that is not sandboxed?",
+     "text": "MDN describes allow-popups-to-escape-sandbox: \"This will allow, for example, a third-party advertisement to be safely sandboxed without forcing the same restrictions upon the page the ad links to.\" Source: [MDN, iframe element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe (opened; title \"<iframe> HTML inline frame element - HTML | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/sandbox (opened; title \"Content-Security-Policy: sandbox directive - HTTP | MDN\")"
+   ]
+  },
+  "15": {
+   "title": "Permissions Policy",
+   "plain": "Permissions Policy lets a page switch browser features on or off for itself and its frames. MDN: \"The HTTP Permissions-Policy response header provides a mechanism to allow and deny the use of browser features in a document or within any `<iframe>` elements in the document.\" The W3C spec says: \"This specification defines a mechanism that allows developers to selectively enable and disable use of various browser features and APIs.\"",
+   "say": "\"I send a Permissions-Policy header that turns off the features my site never uses, such as camera, microphone and geolocation, with an empty allowlist. Where an embedded frame needs a feature, I allow it for that origin only. The empty allowlist disables the feature in the page and in every nested frame, and the iframe allow attribute can only narrow what the header allows.\"",
+   "example": "No public example verified yet. A WordPress core contributor proposed adding a Permissions-Policy value to turn off FLoC, but that page is a proposal, not a report of production use, so it is not used here.",
+   "tradeoffs": [
+    "Gain: features are explicit. MDN: \"This allows you to enforce best practices, even as the codebase evolves - as well as more safely compose third-party content.\"",
+    "Gain: a simple starting point. OWASP: \"Set it and disable all the features that your site does not need or allow them only to the authorized domains: Permissions-Policy: geolocation=(), camera=(), microphone=()\"",
+    "Cost: features not listed keep their defaults. MDN: \"Directives have a default allowlist, which applies when the directive is not explicitly listed in a policy\". Deny by default only holds for the features you list.",
+    "Cost: frames can only be narrowed further. MDN: \"A Permissions Policy specified by the allow attribute implements a further restriction on top of the policy specified in the Permissions-Policy header.\"",
+    "Cost: the name changed, which can confuse older guides. MDN: \"Permissions Policy used to be called Feature Policy.\"",
+    "NEEDS SOURCE: the full list of features that default to allowed, and browser support for each directive. The MDN header page points to per-directive pages that were not opened."
+   ],
+   "followups": [
+    {
+     "q": "What is the difference between `()`, `self` and `",
+     "text": "`?* MDN: \"() (empty allowlist) The feature is disabled in top-level and nested browsing contexts.\" For `*`: \"* (wildcard) The feature will be allowed in this document, and all nested browsing contexts (`<iframe>`s) regardless of their origin.\" Source: [MDN, Permissions-Policy header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy)."
+    },
+    {
+     "q": "How does one iframe get a feature the page otherwise blocks?",
+     "text": "It cannot. MDN: \"A Permissions Policy specified by the allow attribute implements a further restriction on top of the policy specified in the Permissions-Policy header.\" The attribute itself: \"allow Specifies a Permissions Policy for the `<iframe>`.\" Source: [MDN, iframe element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe)."
+    },
+    {
+     "q": "How is it different from CSP?",
+     "text": "MDN: \"Permissions Policy is similar to Content Security Policy but controls features instead of security behavior.\" Source: [MDN, Permissions Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Permissions_Policy)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy (opened; title \"Permissions-Policy header - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Permissions_Policy (opened; title \"Permissions Policy - HTTP | MDN\")",
+    "https://www.w3.org/TR/permissions-policy/ (opened; title \"Permissions Policy\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe (opened; title \"<iframe> HTML inline frame element - HTML | MDN\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html (opened; title \"HTTP Headers - OWASP Cheat Sheet Series\")"
+   ]
+  },
+  "16": {
+   "title": "No Secrets in Frontend",
+   "plain": "Anything that is shipped to the browser can be read by the user. Vite says: \"Variables prefixed with VITE_ will be exposed in client-side source code after Vite bundling.\" Vite also warns: \"VITE_* variables should not contain sensitive information such as API keys.\" Next.js says its public prefix inlines the value into the bundle: \"It will be inlined into any JavaScript sent to the browser.\"",
+   "say": "\"I treat the browser bundle as public. Secrets stay on the server, and the frontend calls a backend or edge function that holds them. The VITE_ and NEXT_PUBLIC_ prefixes are a signal that a value will be published. Keys that are meant for the browser, like a Stripe publishable key, are designed to be public, and a maps key should be restricted to my site.\"",
+   "example": "Stripe's API key documentation shows the pattern in a product. Stripe says: \"A publishable key (pk_test_... or pk_live_...) identifies your Stripe account in client-side code, such as a checkout page or mobile app.\" It adds: \"You can use it on the client side and expose it publicly, but it supports only limited API operations.\" And for the other key: \"Never put a secret key directly in your code, or use a secret key from client code such as a browser session or mobile app.\" This is Stripe's own guidance for its product, not a postmortem. Source: [Stripe Documentation, API keys](https://docs.stripe.com/keys).",
+   "tradeoffs": [
+    "Gain: a secret on the server cannot be read from the bundle. Vite: \"For production deployments, consider a backend server or serverless/edge functions to properly secure secrets.\"",
+    "Cost: you need a backend or edge function for anything private. The Vite sentence above is the source.",
+    "Cost: a public key can still be abused. Google: \"You are financially responsible for charges caused by abuse of unrestricted API keys.\"",
+    "Mitigation: restrict the key. Google: \"You can limit the use of an API key to specific platforms: Android or iOS applications, or specific websites for client-side applications, or specific IP addresses or CIDR subnets for server-side apps issuing web service REST API calls.\"",
+    "Cost: referrer restrictions have limits. Google: \"Be careful when authorizing full-path referrers, for example, https://google.com/some/path, since most web browsers will for privacy reasons strip the path from cross-origin requests.\"",
+    "Cost: Next.js public values are fixed at build time. Next.js: \"all NEXT_PUBLIC_ variables will be frozen with the value evaluated at build time\".",
+    "NEEDS SOURCE: that private URLs and feature secrets are also readable in shipped code. The opened pages cover API keys and environment values, not private URLs.",
+    "NEEDS SOURCE: that minifying or obfuscating a bundle does not hide a secret."
+   ],
+   "followups": [
+    {
+     "q": "Can I put an API key in a VITE_ variable?",
+     "text": "Vite: \"VITE_* variables should not contain sensitive information such as API keys.\" and \"Variables prefixed with VITE_ will be exposed in client-side source code after Vite bundling.\" Source: [Vite, Env Variables and Modes](https://vite.dev/guide/env-and-mode)."
+    },
+    {
+     "q": "What does the NEXT_PUBLIC_ prefix do?",
+     "text": "Next.js: \"Non-`NEXT_PUBLIC_` environment variables are only available in the Node.js environment, meaning they aren't accessible to the browser (the client runs in a different environment).\" and \"To tell it to do this, you just have to prefix the variable with NEXT_PUBLIC_.\" Source: [Next.js, How to use environment variables](https://nextjs.org/docs/app/guides/environment-variables)."
+    },
+    {
+     "q": "Which keys are safe in the browser, and how do I limit abuse?",
+     "text": "Stripe: \"You can use it on the client side and expose it publicly, but it supports only limited API operations.\" Google: \"Important: Restrict your API keys to prevent unauthorized usage.\" Sources: [Stripe Documentation, API keys](https://docs.stripe.com/keys) and [Google Maps Platform security guidance](https://developers.google.com/maps/api-security-best-practices)."
+    }
+   ],
+   "sources": [
+    "https://vite.dev/guide/env-and-mode (opened; title \"Env Variables and Modes | Vite\")",
+    "https://nextjs.org/docs/app/guides/environment-variables (opened; title \"How to use environment variables in Next.js\")",
+    "https://docs.stripe.com/keys (opened; title \"API keys | Stripe Documentation\")",
+    "https://developers.google.com/maps/api-security-best-practices (opened; title \"Google Maps Platform security guidance | Google for Developers\")"
+   ]
+  },
+  "17": {
+   "title": "Auth Flows",
+   "plain": "Authentication is a set of flows: login, logout, password reset and multi-factor checks. Each flow can be abused in its own way. OWASP's rule for responses: \"Using any of the authentication mechanisms (login, password reset, or password recovery), an application must respond with a generic error message regardless of whether: The user ID or password was incorrect.\" The reason: \"The objective is to prevent the creation of a discrepancy factor, allowing an attacker to mount a user enumeration action against the application.\"",
+   "say": "\"For each flow I ask what an attacker can do with it. Login returns the same error for a wrong password and an unknown user, and uses lockout counted per account. Reset returns the same message whether or not the account exists, and uses single-use tokens that expire. MFA is the strongest defence against password attacks. On logout the server ends the session and the client clears what it stored.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: generic errors block account enumeration. The OWASP sentence in the plain explanation is the source.",
+    "Cost: generic errors confuse real users. OWASP: \"A legitimate user might feel confused with the generic messages, thus making it hard for them to use the application, and might after several retries, leave the application because of its complexity.\" OWASP adds: \"The decision to return a generic error message can be determined based on the criticality of the application and its data.\"",
+    "Gain: MFA. OWASP: \"Multi-factor authentication (MFA) is by far the best defense against the majority of password-related attacks, including brute-force attacks, with analysis by Microsoft suggesting that it would have stopped 99.9% of account compromises.\"",
+    "Cost: MFA locks some users out. OWASP's MFA sheet: \"Requiring MFA may prevent some users from accessing the application.\"",
+    "Cost: lockout can be turned into a denial of service. OWASP: \"When designing an account lockout system, care must be taken to prevent it from being used to cause a denial of service by locking out other users' accounts.\"",
+    "Cost: browser events cannot end a session. OWASP: \"Browser close events cannot reliably enforce logout.\"",
+    "NEEDS SOURCE: the tip's advice to use a proven provider or library. OWASP's authentication sheet says: \"Use OIDC for authentication/SSO; use OAuth for authorization to APIs.\" That names the protocols but does not recommend a provider.",
+    "NEEDS SOURCE: details of social login flows beyond the OIDC sentence above, including account linking."
+   ],
+   "followups": [
+    {
+     "q": "Why return the same error for a wrong password and an unknown user?",
+     "text": "OWASP: \"Using any of the authentication mechanisms (login, password reset, or password recovery), an application must respond with a generic error message regardless of whether: The user ID or password was incorrect.\" Source: [OWASP, Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)."
+    },
+    {
+     "q": "How should a password reset behave?",
+     "text": "OWASP's forgot password sheet: \"Return a consistent message for both existent and non-existent accounts.\" Tokens should be \"Single use and expire after an appropriate period.\" Abuse control: \"Implement protections against excessive automated submissions such as rate-limiting on a per-account basis, requiring a CAPTCHA, or other controls.\" Source: [OWASP, Forgot Password Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html)."
+    },
+    {
+     "q": "What should logout do?",
+     "text": "OWASP: \"Once logout of that session completes, none of these IDs may be accepted for authentication or renewal of the terminated session.\" For client state, MDN: \"The HTTP Clear-Site-Data response header sends a signal to the client that it should remove all browsing data of certain types (cookies, storage, cache) associated with the requesting website.\" Sources: [OWASP, Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [MDN, Clear-Site-Data header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Clear-Site-Data)."
+    }
+   ],
+   "sources": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html (opened; title \"Authentication - OWASP Cheat Sheet Series\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html (opened; title \"Forgot Password - OWASP Cheat Sheet Series\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html (opened; title \"Multifactor Authentication - OWASP Cheat Sheet Series\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html (opened; title \"Session Management - OWASP Cheat Sheet Series\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Clear-Site-Data (opened; title \"Clear-Site-Data header - HTTP | MDN\")"
+   ]
+  },
+  "18": {
+   "title": "Session Timeout",
+   "plain": "A session must end. OWASP: \"In order to minimize the time period an attacker can launch attacks over active sessions and hijack them, it is mandatory to set expiration timeouts for every session, establishing the amount of time a session will remain active.\" There are two limits, idle and absolute. OWASP: \"Both the idle and absolute timeout values are highly dependent on how critical the web application and its data are.\"",
+   "say": "\"I use two limits, an idle timeout and an absolute timeout, and the server enforces both. OWASP's common ranges are 2 to 5 minutes idle for high-value apps and 15 to 30 for low-risk ones, and 4 to 8 hours absolute for an app used all day. In the client I warn the user before time runs out and give them a simple way to extend, and I ask for re-authentication after risky events.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a shorter window for hijacking. OWASP: \"Insufficient session expiration by the web application increases the exposure of other session-based attacks, as for the attacker to be able to reuse a valid session ID and hijack the associated session, it must still be active.\"",
+    "Cost: usability. OWASP: \"The session expiration timeout values must be set accordingly with the purpose and nature of the web application, and balance security and usability, so that the user can comfortably complete the operations within the web application without the session frequently expiring.\"",
+    "Cost: the server must do the real work. OWASP: \"Enforce session expiration on the server and invalidate the session when the user logs out; deleting a cookie alone does not invalidate a stolen copy of the session ID.\"",
+    "Cost: expiry has two sides. OWASP: \"When a session expires, the web application must take active actions to invalidate the session on both sides, client and server.\"",
+    "Cost: client-side logout is only a convenience. OWASP: \"Use server-side idle and absolute timeouts and an explicit logout action to invalidate sessions.\"",
+    "Gain: re-authentication for sensitive actions. OWASP: \"Web applications should require reauthentication after high-risk events such as: Changes to critical user information (e.g., password, email address)\".",
+    "NEEDS SOURCE: the tip's design of short access tokens with a sliding refresh. No opened page describes it.",
+    "NEEDS SOURCE: using one tab to log out all other tabs. MDN describes tab messaging in general (see follow-up 3), but no opened page ties it to logout."
+   ],
+   "followups": [
+    {
+     "q": "What is the difference between an idle and an absolute timeout?",
+     "text": "OWASP gives ranges: \"Common idle timeouts ranges are 2-5 minutes for high-value applications and 15-30 minutes for low risk applications.\" and \"If the application is intended to be used by an office worker for a full day, an appropriate absolute timeout range could be between 4 and 8 hours.\" On upper bounds from NIST, OWASP says: \"AAL2: the overall reauthentication timeout SHOULD be no more than 24 hours, and the inactivity timeout SHOULD be no more than 1 hour.\" Source: [OWASP, Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)."
+    },
+    {
+     "q": "How do I warn a user before the session ends?",
+     "text": "WCAG 2.2.1 lists this option for a time limit: \"The user is warned before time expires and given at least 20 seconds to extend the time limit with a simple action\". OWASP describes client logout: \"JavaScript code can be used by the web application in all (or critical) pages to automatically logout client sessions after the idle timeout expires, for example, by redirecting the user to the logout page\". Sources: [W3C, Understanding Success Criterion 2.2.1: Timing Adjustable](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html) and [OWASP, Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)."
+    },
+    {
+     "q": "How can one tab tell the other tabs something?",
+     "text": "MDN: \"It allows communication between different documents (in different windows, tabs, frames or iframes) of the same origin.\" Sending: \"BroadcastChannel.postMessage() Sends the message, of any type of object, to each BroadcastChannel object listening to the same channel.\" Using it for logout is NEEDS SOURCE. Source: [MDN, BroadcastChannel](https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel)."
+    }
+   ],
+   "sources": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html (opened; title \"Session Management - OWASP Cheat Sheet Series\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html (opened; title \"Understanding Success Criterion 2.2.1: Timing Adjustable | WAI | W3C\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel (opened; title \"BroadcastChannel - Web APIs | MDN\")"
+   ]
+  },
+  "19": {
+   "title": "Security Headers",
+   "plain": "A small set of response headers that tell the browser how to treat your pages. OWASP's header sheet describes several. For CSP: \"Content Security Policy (CSP) is a security feature that is used to specify the origin of content that is allowed to be loaded on a website or in a web application.\" For nosniff: \"The X-Content-Type-Options response HTTP header is used by the server to indicate to the browsers that the MIME types advertised in the Content-Type headers should be followed and not guessed.\"",
+   "say": "\"I set a baseline: Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options nosniff, Referrer-Policy and Permissions-Policy, and COOP and COEP when I need cross-origin isolation. I check the result with Mozilla's HTTP Observatory. Each header closes one specific gap, so I add them one at a time and test.\"",
+   "example": "No public example verified yet. Mozilla's HTTP Observatory is a tool that scans sites, but that is not a report of a company's own header setup.",
+   "tradeoffs": [
+    "Gain: nosniff stops mislabelled files being run. MDN: \"if a server sends a response with Content-Type: text/plain and X-Content-Type-Options: nosniff, the browser will not interpret it as HTML, even if the content contains HTML markup.\"",
+    "Gain: a privacy default exists and can be tightened. MDN: \"This is the default policy if no policy is specified, or if the provided value is invalid\".",
+    "Gain: a scanner gives feedback. MDN: \"Developed by Mozilla, the HTTP Observatory performs an in-depth assessment of a site's HTTP headers and other key security configurations.\"",
+    "Cost: HSTS needs care. OWASP: \"NOTE: Read carefully how this header works before using it.\"",
+    "Cost: COEP blocks cross-origin resources that do not opt in. OWASP: \"The HTTP Cross-Origin-Embedder-Policy (COEP) response header prevents a document from loading any cross-origin resources that don't explicitly grant the document permission (using CORP or CORS).\"",
+    "Gain: isolation unlocks powerful features. web.dev: \"Use COOP and COEP to set up a cross-origin isolated environment and enable powerful features like SharedArrayBuffer\".",
+    "NEEDS SOURCE: the tip's advice to test with securityheaders.com. That site returned HTTP 403 and was not opened.",
+    "NEEDS SOURCE: the tip's advice to enforce headers in CI or at the CDN. No opened page covers it."
+   ],
+   "followups": [
+    {
+     "q": "What does nosniff do?",
+     "text": "MDN: \"The header allows you to avoid MIME type sniffing by specifying that the MIME types are deliberately configured.\" Source: [MDN, X-Content-Type-Options header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options)."
+    },
+    {
+     "q": "What does Referrer-Policy control, and what is the default?",
+     "text": "MDN: \"The HTTP Referrer-Policy response header controls how much referrer information (sent with the Referer header) should be included with requests.\" On the default: \"This is the default policy if no policy is specified, or if the provided value is invalid\". Source: [MDN, Referrer-Policy header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy)."
+    },
+    {
+     "q": "What are COOP and COEP for?",
+     "text": "OWASP: \"The HTTP Cross-Origin-Opener-Policy (COOP) response header allows you to ensure a top-level document does not share a browsing context group with cross-origin documents.\" web.dev: \"Use COOP and COEP to set up a cross-origin isolated environment and enable powerful features like SharedArrayBuffer\". Sources: [OWASP, HTTP Headers Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html) and [web.dev, Make your website cross-origin isolated using COOP and COEP](https://web.dev/articles/coop-coep)."
+    }
+   ],
+   "sources": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html (opened; title \"HTTP Headers - OWASP Cheat Sheet Series\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options (opened; title \"X-Content-Type-Options header - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy (opened; title \"Referrer-Policy header - HTTP | MDN\")",
+    "https://web.dev/articles/coop-coep (opened; title \"Make your website cross-origin isolated using COOP and COEP | Articles | web.dev\")",
+    "https://developer.mozilla.org/en-US/observatory (opened; title \"HTTP Header Security Test - HTTP Observatory | MDN\")"
+   ]
+  },
+  "20": {
+   "title": "Third-Party Scripts",
+   "plain": "Third-party scripts are code on your page that you did not write. web.dev: \"Third-party JavaScript generally refers to scripts embedded in your website that are: Not authored by you Served from third-party servers\". web.dev adds: \"Third-party scripts can provide powerful functionality, but that's not the whole story.\" They also affect privacy, security, and page behavior, and they can hurt performance.",
+   "say": "\"Every third-party script is code I do not control, so I keep the list short and remove any script that does not add clear value. I load the ones I keep with async or defer so they do not block parsing. For heavy ones I can move them to a web worker with Partytown, knowing it may not work everywhere. I also limit what the page may load with CSP, and I use SRI when the file is fixed.\"",
+   "example": "Telegraph, in a web.dev article: \"For example, Telegraph deferred all their scripts, including ads and analytics, and improved the ad loading time by an average of four seconds.\" This is web.dev's account of Telegraph's change. The polyfill.io case in topic 12 is a security example of the same risk. Source: [web.dev, Efficiently load third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript).",
+   "tradeoffs": [
+    "Gain: removing a script is the cheapest fix. web.dev: \"If a third-party script is slowing down your page load, you have two options to improve performance: Remove it if it doesn't add clear value to your site.\"",
+    "Gain: async loading. web.dev: \"Because synchronous scripts delay DOM construction and rendering, you should always load third-party scripts asynchronously unless the script has to run before the page can be rendered.\"",
+    "Gain: a worker keeps the main thread free. Partytown: \"Its goal is to help speed up sites by dedicating the main thread to your code, and offloading third-party scripts to a web worker.\"",
+    "Cost: async order is not guaranteed. web.dev: \"This means it's possible (and likely) that async scripts won't run in the order in which they appear in the HTML.\"",
+    "Cost: Partytown has limits. Partytown: \"Partytown is not guaranteed to work in every scenario.\" Its trade-offs page: \"DOM operations within the worker are purposely throttled, slowing down their execution compared to the same code running on the main thread.\"",
+    "Cost: the supply chain. Cloudflare on polyfill.io: \"The concerns are that any website embedding a link to the original polyfill.io domain, will now be relying on Funnull to maintain and secure the underlying project to avoid the risk of a supply chain attack.\"",
+    "NEEDS SOURCE: that third-party scripts run with the page's full power. web.dev says they affect \"privacy, security, and page behavior\" but does not state the full-power claim.",
+    "NEEDS SOURCE: the advice to audit scripts regularly and to load them through a tag manager with an approval step.",
+    "Isolation in a worker is partial. Partytown: \"It allows code executed from the web worker to access DOM synchronously.\" So the script still reaches the page. For frames, topic 14 gives the sandbox facts.",
+    "NEEDS SOURCE: the tip's claim that iframes or workers fully isolate a script. The Partytown sentence above points the other way for workers."
+   ],
+   "followups": [
+    {
+     "q": "What is the difference between async and defer?",
+     "text": "web.dev: \"async Scripts with the async attribute execute at the first opportunity after they finish downloading and before the window's load event.\" and \"defer ensures that scripts run in the order they appear in the HTML and don't block the parser.\" Source: [web.dev, Efficiently load third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript)."
+    },
+    {
+     "q": "What does Partytown do, and when does it not fit?",
+     "text": "Partytown: \"Partytown is a lazy-loaded library to help relocate resource-intensive scripts into a web worker, and off of the main thread.\" Limit: \"For a third-party script that is UI intensive, meaning the script builds up a mini-app within your page, Partytown may not be best suited for that script.\" Opt-in: \"Partytown does not automatically move all scripts to the web worker, but prefers an opt-in approach.\" Sources: [Partytown](https://partytown.qwik.dev/), [Partytown, Trade-Offs](https://partytown.qwik.dev/trade-offs/) and [Partytown, How Does Partytown Work](https://partytown.qwik.dev/how-does-partytown-work/)."
+    },
+    {
+     "q": "How can I limit what a page may load?",
+     "text": "MDN on CSP: \"It consists of a series of instructions from a website to a browser, which instruct the browser to place restrictions on the things that the code comprising the site is allowed to do.\" For scripts: \"script-src sets allowed sources for JavaScript.\" Source: [MDN, Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)."
+    }
+   ],
+   "sources": [
+    "https://web.dev/articles/efficiently-load-third-party-javascript (opened; title \"Efficiently load third-party JavaScript | Articles | web.dev\")",
+    "https://web.dev/articles/third-party-javascript (opened; title \"Third-party JavaScript performance | Articles | web.dev\")",
+    "https://partytown.qwik.dev/ (opened; title \"Introduction\")",
+    "https://partytown.qwik.dev/trade-offs/ (opened; title \"Trade-Offs\")",
+    "https://partytown.qwik.dev/how-does-partytown-work/ (opened; title \"How Does Partytown Work\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP (opened; title \"Content Security Policy (CSP) - HTTP | MDN\")",
+    "https://blog.cloudflare.com/polyfill-io-now-available-on-cdnjs-reduce-your-supply-chain-risk/ (opened; title \"polyfill.io now available on cdnjs: reduce your supply chain risk | Cloudflare Blog\")"
+   ]
+  }
+ },
+ "a11y": {
+  "1": {
+   "title": "Semantic HTML",
+   "plain": "Semantic HTML means choosing the element whose name says what the content is. MDN says: \"Use semantic HTML, aka \"The right element for the right job\", because the browser provides so many built-in accessibility hooks.\" A native `<button>` already responds to the mouse, the keyboard, a finger and voice commands. MDN describes it as \"an interactive element activated by a user with a mouse, keyboard, finger, voice command, or other assistive technology.\" The ARIA guide says the same thing about native elements: \"native elements have built-in keyboard accessibility, roles and states.\"",
+   "say": "\"I pick the element that matches the job: a real button for an action, a real link for navigation, and a main element for the page content. That gives me keyboard focus, the right role and the right announcement without extra code. A div with a click handler gets none of that by default, so I would have to add the role, the focus and the key handling myself. I also keep headings in a logical order, because screen reader users use them to move around the page.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: built-in behaviour and meaning. The ARIA guide: \"native elements have built-in keyboard accessibility, roles and states.\"",
+    "Gain: landmarks come for free. The ARIA guide: \"HTML landmark elements (<main>, <header>, <nav>, etc.) have built-in implicit ARIA roles, so there is no need to duplicate them.\"",
+    "Cost: a native element can clash with the design. The W3C guide allows an exception: \"If the visual design constraints rule out the use of a particular native element, because the element cannot be styled as required.\" Then ARIA is needed.",
+    "The advice to use exactly one `h1` per page is NEEDS SOURCE. The opened pages do not say it.",
+    "The claim that a div with a click handler \"is not a button\" is only partly covered. The keyboard guide quoted in follow-up 1 supports the manual steps, but no page states the rule in those words. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "Why is a div with a click handler not a button?",
+     "text": "The keyboard guide says: \"Authors can also make a <div> or <span> keyboard accessible by adding a tabindex of 0.\" That is extra work that a native `<button>` does not need, as the MDN button page shows. Source: [MDN, Keyboard-navigable JavaScript widgets](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Keyboard-navigable_JavaScript_widgets) and [MDN, button element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button)."
+    },
+    {
+     "q": "Why does heading order matter?",
+     "text": "The WAI checks say: \"Screen reader users often use page headings as a way to navigate a web page.\" Source: [W3C WAI, Easy Checks](https://www.w3.org/WAI/test-evaluate/easy-checks/)."
+    },
+    {
+     "q": "What is a landmark?",
+     "text": "The MDN ARIA page says: \"HTML landmark elements (<main>, <header>, <nav>, etc.) have built-in implicit ARIA roles, so there is no need to duplicate them.\" Source: [MDN, ARIA](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML (opened; title \"HTML: A good basis for accessibility - Learn web development | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button (opened; title \"<button> HTML button element - HTML | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA (opened; title \"ARIA - Accessibility | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Keyboard-navigable_JavaScript_widgets (opened; title \"Keyboard-navigable JavaScript widgets - Accessibility | MDN\")",
+    "https://www.w3.org/TR/using-aria/ (opened; title \"Using ARIA\")",
+    "https://www.w3.org/WAI/test-evaluate/easy-checks/ (opened; title \"[Draft] Easy Checks – A First Review of Web Accessibility | Web Accessibility Initiative (WAI) | W3C\")"
+   ]
+  },
+  "2": {
+   "title": "ARIA Roles",
+   "plain": "ARIA adds attributes that tell assistive technology what an element is and what state it is in. MDN says ARIA \"supplements HTML so that interactions and widgets commonly used in applications can be passed to assistive technologies when there is not otherwise a mechanism.\" Roles such as `role` describe the element. States such as `aria-expanded` describe what it is doing. MDN: \"The aria-expanded attribute is set on an element to indicate if a control is expanded or collapsed, and whether or not the controlled elements are displayed or hidden.\"",
+   "say": "\"I reach for ARIA only when no native element does the job. The first rule of ARIA is: if a native element has the semantics and behaviour I need, use it. When I do use ARIA, it has to match the real state of the control. A disclosure button that shows its panel must say `aria-expanded=\"true\"`, and I update that attribute in the same change that opens the panel.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: ARIA covers widgets that HTML does not have. The MDN ARIA page: \"ARIA roles can be used to describe elements that don't natively exist in HTML or those which exist but don't yet have wide browser support.\"",
+    "Gain: states are exposed through the accessibility tree. The MDN ARIA page: \"ARIA attributes enable modifying an element's states and properties as defined in the accessibility tree.\"",
+    "Cost: change native semantics only when you must. The W3C guide: \"Do not change native semantics, unless you really have to.\"",
+    "Cost: keep states in sync. The instruction to keep `aria-expanded` in step with the panel is the author's own rule. NEEDS SOURCE: no opened page states it as a requirement.",
+    "The tip's claim that \"bad ARIA is worse than none\" is NEEDS SOURCE. The opened pages do not say it.",
+    "The claim that ARIA adds no keyboard behaviour of its own is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "When should I use ARIA?",
+     "text": "The W3C guide says: \"If you can use a native HTML element or attribute with the semantics and behavior you require already built in, instead of re-purposing an element and adding an ARIA role, state or property to make it accessible, then do so.\" Source: [W3C, Using ARIA](https://www.w3.org/TR/using-aria/)."
+    },
+    {
+     "q": "What does aria-expanded tell a screen reader?",
+     "text": "The MDN page says: \"The aria-expanded attribute is set on an element to indicate if a control is expanded or collapsed, and whether or not the controlled elements are displayed or hidden.\" Source: [MDN, aria-expanded attribute](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded)."
+    },
+    {
+     "q": "Can ARIA change what a native element is?",
+     "text": "The W3C guide says: \"Do not change native semantics, unless you really have to.\" Source: [W3C, Using ARIA](https://www.w3.org/TR/using-aria/)."
+    }
+   ],
+   "sources": [
+    "https://www.w3.org/TR/using-aria/ (opened; title \"Using ARIA\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA (opened; title \"ARIA - Accessibility | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded (opened; title \"ARIA: aria-expanded attribute - ARIA | MDN\")"
+   ]
+  },
+  "3": {
+   "title": "Keyboard Navigation",
+   "plain": "Keyboard navigation means every function works with a keyboard alone. WCAG 2.1.1 says: \"Everything can be done with a keyboard except freehand movements.\" By default, Tab moves between links and form controls. Custom widgets need more. MDN: \"Web applications often use JavaScript to mimic desktop widgets such as menus, tree views, rich text fields, and tab panels.\" For those widgets, the page has to handle the arrow keys itself: \"Once keyboard focus lands on the containing <ul> element, the JavaScript developer must programmatically manage focus and respond to arrow keys.\"",
+   "say": "\"I test every page with the keyboard alone and check that Tab reaches each control in a sensible order. Menus and other composite widgets use arrow keys inside them. Esc closes an overlay. I never use a positive tabindex, because it puts those elements ahead of everything else and breaks the order for the whole page. The focus outline must stay visible.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: one way of working for every user. WCAG 2.1.1 says: \"Everything can be done with a keyboard except freehand movements.\"",
+    "Gain: a visible focus indicator helps keyboard users see where they are. WCAG 2.4.7 says: \"Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.\"",
+    "Cost: custom widgets need code for arrow keys. The MDN quote above shows that the developer must manage it.",
+    "Cost: positive tabindex values break the order. MDN: \"Elements with a positive tabindex are put before the default interactive elements on the page, which means page authors will have to set (and maintain) tabindex values for all focusable elements on the page whenever they use one or more positive values for tabindex.\"",
+    "The Enter and Space behaviour for each control is NEEDS SOURCE. The opened pages do not list the keys for each control.",
+    "The advice \"test by unplugging your mouse\" is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "What does tabindex=\"-1\" do?",
+     "text": "The MDN page says: \"tabindex=\"-1\" may be useful for elements that should not be navigated to directly using the Tab key, but need to have keyboard focus set to them.\" Source: [MDN, tabindex global attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex)."
+    },
+    {
+     "q": "Why should I avoid positive tabindex?",
+     "text": "The keyboard guide says: \"Avoid using positive values for tabindex.\" Source: [MDN, Keyboard-navigable JavaScript widgets](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Keyboard-navigable_JavaScript_widgets)."
+    },
+    {
+     "q": "What must a focus indicator do?",
+     "text": "WCAG 2.4.7 says: \"Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.\" Source: [W3C WAI, Understanding 2.4.7 Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)."
+    }
+   ],
+   "sources": [
+    "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html (opened; title \"Understanding Success Criterion 2.1.1: Keyboard | WAI | W3C\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html (opened; title \"Understanding Success Criterion 2.4.7: Focus Visible | WAI | W3C\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex (opened; title \"tabindex HTML global attribute - HTML | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Keyboard-navigable_JavaScript_widgets (opened; title \"Keyboard-navigable JavaScript widgets - Accessibility | MDN\")"
+   ]
+  },
+  "4": {
+   "title": "Focus Management",
+   "plain": "Focus is the element that receives keyboard input. When a dialog opens, a route changes or new content appears, focus has to go somewhere sensible, or the user loses their place. The dialog pattern from the W3C says: \"When a dialog opens, focus moves to an element inside the dialog.\" It also says: \"When a dialog closes, focus returns to the element that invoked the dialog unless either:\" and then lists the exceptions on the page. MDN adds that when a dialog opens, \"the browser, by default, gives focus to the first element that can be focused within the dialog.\"",
+   "say": "\"When a dialog opens, focus moves inside it, to the control the user most likely needs. Tab stays inside while the dialog is open. When the dialog closes, focus goes back to the button that opened it. After a route change in a single-page app, I move focus to the new page heading so a screen reader announces where the user is now. Only a modal traps focus. A non-modal panel does not.\" The rule for moving focus to the heading after a single-page app route change is NEEDS SOURCE (see Trade-offs).",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: users keep their place. The dialog pattern's focus return is what makes this work: \"When a dialog closes, focus returns to the element that invoked the dialog unless either:\"",
+    "Cost: a modal has to keep focus inside. The dialog pattern says: \"That is, Tab and Shift + Tab do not move focus outside the dialog.\"",
+    "Cost: the page behind a modal must be inert. MDN on `showModal()`: \"Elements inside the same document as the dialog, except the dialog and its descendants, become inert (as if the inert attribute is specified).\"",
+    "The rule to focus the heading after navigation in a single-page app is NEEDS SOURCE.",
+    "The rule for moving focus when dynamic content changes is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "Where should focus go when a dialog opens?",
+     "text": "The dialog pattern says: \"Generally, focus is initially set on the first focusable element.\" It adds: \"However, the most appropriate focus placement will depend on the nature and size of the content.\" Source: [W3C APG, Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialogmodal/)."
+    },
+    {
+     "q": "What keeps focus inside a modal?",
+     "text": "The dialog pattern says: \"However, unlike most non-modal dialogs, modal dialogs do not provide means for moving keyboard focus outside the dialog window without closing the dialog.\" Source: [W3C APG, Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialogmodal/)."
+    },
+    {
+     "q": "What happens to the page behind an open modal?",
+     "text": "MDN on `showModal()`: \"Elements inside the same document as the dialog, except the dialog and its descendants, become inert (as if the inert attribute is specified).\" Source: [MDN, HTMLDialogElement: showModal() method](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal)."
+    }
+   ],
+   "sources": [
+    "https://www.w3.org/WAI/ARIA/apg/patterns/dialogmodal/ (opened; title \"Dialog (Modal) Pattern | APG | WAI | W3C\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog (opened; title \"<dialog> HTML dialog element - HTML | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal (opened; title \"HTMLDialogElement: showModal() method - Web APIs | MDN\")"
+   ]
+  },
+  "5": {
+   "title": "Screen Readers",
+   "plain": "A screen reader is software that reads the page aloud from the accessibility tree, a structured version of the page that the browser builds. MDN describes ARIA states as \"defined in the accessibility tree.\" Users move around the page with headings and links. The W3C checks say: \"Screen reader users often use page headings as a way to navigate a web page.\" The names of the products in the topic text (NVDA, JAWS, VoiceOver, TalkBack) are NEEDS SOURCE: the opened pages do not list them.",
+   "say": "\"A screen reader does not see the page. It reads the accessibility tree, so I check what it announces, not only what the code says. I make sure headings and link text make sense when read on their own, because many users jump between them. Before release, I test with at least one screen reader on a real device.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: manual tests with a screen reader find problems that code checks miss. This claim is NEEDS SOURCE: the axe page was not reachable, and the opened pages do not make the comparison.",
+    "Cost: testing takes time and skill. NEEDS SOURCE.",
+    "Link text should describe the destination. WCAG 2.4.4 says: \"Provide descriptive names or context for all links.\"",
+    "The claim that users navigate \"by headings, landmarks and links\" is only partly covered. Headings are quoted in follow-up 2. Landmarks and links are NEEDS SOURCE for the wording.",
+    "The advice to test with VoiceOver or NVDA is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "Why does link text need to work out of context?",
+     "text": "WCAG 2.4.4 says: \"Provide descriptive names or context for all links.\" Source: [W3C WAI, Understanding 2.4.4 Link Purpose (In Context)](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html)."
+    },
+    {
+     "q": "Why do headings matter to screen reader users?",
+     "text": "The WAI checks say: \"Headings communicate the organization of the content on the page, like a table of contents. Screen reader users often use page headings as a way to navigate a web page.\" Source: [W3C WAI, Easy Checks](https://www.w3.org/WAI/test-evaluate/easy-checks/)."
+    },
+    {
+     "q": "What does a screen reader read?",
+     "text": "The MDN ARIA page says that ARIA states are \"defined in the accessibility tree.\" Source: [MDN, ARIA](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA)."
+    }
+   ],
+   "sources": [
+    "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html (opened; title \"Understanding Success Criterion 2.4.4: Link Purpose (In Context) | WAI | W3C\")",
+    "https://www.w3.org/WAI/test-evaluate/easy-checks/ (opened; title \"[Draft] Easy Checks – A First Review of Web Accessibility | Web Accessibility Initiative (WAI) | W3C\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA (opened; title \"ARIA - Accessibility | MDN\")"
+   ]
+  },
+  "6": {
+   "title": "Color Contrast",
+   "plain": "Text has to stand out from its background. WCAG 1.4.3 (Level AA) says: \"The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following:\" Large text has a lower bar: \"Large-scale text and images of large-scale text have a contrast ratio of at least 3:1;\" The WCAG page defines large text as: \"text is at least 18 point if not bold and at least 14 point if bold.\" WCAG 1.4.11 (Level AA) sets 3:1 for meaningful visual cues: \"Ensure meaningful visual cues achieve 3:1 against the background.\"",
+   "say": "\"Body text needs a contrast ratio of at least 4.5 to 1 against its background. Large text, meaning at least 18 point or 14 point bold, needs 3 to 1. Icons and other visual cues that carry meaning also need 3 to 1. I never use colour alone to show an error or a state. I add text or an icon too. I check the ratios with a contrast checker during design, not at the end.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: text is readable for more people. The WAI checks say: \"Some people cannot read text or find elements if there is insufficient contrast between colors.\"",
+    "Gain: a second signal helps everyone. WCAG 1.4.1 says: \"Color is not the only way of distinguishing information.\"",
+    "Cost: the palette has to meet the ratios. The cost to brand colour choices is NEEDS SOURCE.",
+    "Cost: the exceptions in WCAG 1.4.3 are specific and must be read. The WCAG page lists them after \"except for the following:\"."
+   ],
+   "followups": [
+    {
+     "q": "Does 4.5:1 apply to all text?",
+     "text": "WCAG 1.4.3 says: \"The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following:\" Source: [W3C WAI, Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)."
+    },
+    {
+     "q": "What counts as large text?",
+     "text": "The WCAG page says: \"text is at least 18 point if not bold and at least 14 point if bold.\" Source: [W3C WAI, Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)."
+    },
+    {
+     "q": "Is colour alone enough to signal an error?",
+     "text": "WCAG 1.4.1 says: \"Color is not the only way of distinguishing information.\" Source: [W3C WAI, Understanding 1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)."
+    }
+   ],
+   "sources": [
+    "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html (opened; title \"Understanding Success Criterion 1.4.3: Contrast (Minimum) | WAI | W3C\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html (opened; title \"Understanding Success Criterion 1.4.1: Use of Color | WAI | W3C\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html (opened; title \"Understanding Success Criterion 1.4.11: Non-text Contrast | WAI | W3C\")",
+    "https://www.w3.org/WAI/test-evaluate/easy-checks/ (opened; title \"[Draft] Easy Checks – A First Review of Web Accessibility | Web Accessibility Initiative (WAI) | W3C\")"
+   ]
+  },
+  "7": {
+   "title": "Alt Text",
+   "plain": "Alt text is the text alternative for an image, which a screen reader reads aloud when the user cannot see the image. WAI says: \"Images must have text alternatives that describe the information or function represented by them. This ensures that images can be used by people with various disabilities.\" Decorative images get an empty alt: \"Provide a null text alternative (alt=\"\") when the only purpose of an image is to add visual decoration to the page, rather than to convey information that is important to understanding the page.\" An image used as a button describes the action: \"The text alternative of an image used as a link or as a button should describe the functionality of the link or button rather than the visual image.\"",
+   "say": "\"I ask what the image is for. If it carries information, the alt says that information. If it is decoration, alt is empty so a screen reader skips it. If the image is a button or a link, the alt names the action, like \"Print\", not \"printer icon\". For a chart, I give a short text summary or a data table (NEEDS SOURCE).\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: people who cannot see the image get the same information. The WAI tutorial quoted above says the text alternative \"ensures that images can be used by people with various disabilities.\"",
+    "Cost: the author must judge the context. WAI: \"The text alternative needs to be determined by the author, depending on the usage, context, and content of an image.\"",
+    "Cost: charts and complex images need more work. The advice to give a summary or data table is NEEDS SOURCE.",
+    "The advice to describe the function, not the picture (\"image of\" is a weak start) is covered by the functional image quote, not by a separate rule."
+   ],
+   "followups": [
+    {
+     "q": "When should alt be empty?",
+     "text": "WAI says: \"Decorative images: Provide a null text alternative (alt=\"\") when the only purpose of an image is to add visual decoration to the page, rather than to convey information that is important to understanding the page.\" Source: [W3C WAI, Images Tutorial](https://www.w3.org/WAI/tutorials/images/)."
+    },
+    {
+     "q": "What should an icon-only button say?",
+     "text": "WAI says: \"The text alternative of an image used as a link or as a button should describe the functionality of the link or button rather than the visual image.\" Source: [W3C WAI, Images Tutorial](https://www.w3.org/WAI/tutorials/images/)."
+    },
+    {
+     "q": "How long should alt text be?",
+     "text": "The WAI checks say: \"Image alternative text (“alt text”) is a short description that conveys the purpose of an image.\" Source: [W3C WAI, Easy Checks](https://www.w3.org/WAI/test-evaluate/easy-checks/)."
+    }
+   ],
+   "sources": [
+    "https://www.w3.org/WAI/tutorials/images/ (opened; title \"Images Tutorial | Web Accessibility Initiative (WAI) | W3C\")",
+    "https://www.w3.org/WAI/test-evaluate/easy-checks/ (opened; title \"[Draft] Easy Checks – A First Review of Web Accessibility | Web Accessibility Initiative (WAI) | W3C\")"
+   ]
+  },
+  "8": {
+   "title": "Forms and Labels",
+   "plain": "Every form control needs a name that assistive technology can read. That name is a label, tied to the control. WAI says: \"A label and a form control should be associated with each other either implicitly or explicitly.\" It advises: \"Whenever possible, use the label element to associate text with form elements explicitly.\" Errors also have to be announced in words. WCAG 3.3.1 says: \"Provide descriptive notification of errors.\"",
+   "say": "\"Every input has a visible label tied to it with a `label` element and `for`, which must match the input's `id`. When validation fails, I show an error summary that links to each field, and I connect each field's error with `aria-describedby`. I never use placeholder text as the label, because it disappears while the user types.\"",
+   "example": "GOV.UK Design System, the UK government's design system. Its text input page says: \"Do not use placeholder text in place of a label, or for hints or examples, as:\" and gives the reasons \"it vanishes when the user starts typing, which can cause problems for users with memory conditions or when reviewing answers\" and \"not all screen readers read it out\". Its error summary page says: \"When a user makes an error, you must show both an error summary and an Error message component next to each answer that contains an error.\"",
+   "tradeoffs": [
+    "Gain: a label gives a bigger click area and a clear name. WAI: \"Web browsers provide the label as a larger clickable area, for example, to select or activate the control.\"",
+    "Gain: marking required fields helps everyone. The WAI checks say: \"Marking which fields are required in a form makes it easier for everyone to complete forms.\"",
+    "Gain: keeping autocomplete tokens lets the browser fill fields. WCAG 1.3.5 says: \"The HTML autocomplete attribute only accepts a certain number of specific well-defined fixed values.\"",
+    "Cost: error summaries add UI and code. The cost is NEEDS SOURCE: the GOV.UK pages require the pattern, but the trade-off is not stated."
+   ],
+   "followups": [
+    {
+     "q": "Why not use placeholder text as the label?",
+     "text": "The GOV.UK page says the placeholder \"vanishes when the user starts typing, which can cause problems for users with memory conditions or when reviewing answers\". Source: [GOV.UK Design System, Text input](https://design-system.service.gov.uk/components/text-input/)."
+    },
+    {
+     "q": "How do I link an error to its field?",
+     "text": "The MDN page says: \"The global aria-describedby attribute identifies the element (or elements) that describes the element on which the attribute is set.\" The GOV.UK error summary page says: \"link to each of the answers that have validation errors\". Source: [MDN, aria-describedby attribute](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-describedby) and [GOV.UK Design System, Error summary](https://design-system.service.gov.uk/components/error-summary/)."
+    },
+    {
+     "q": "What does autocomplete do?",
+     "text": "The MDN page says: \"The HTML autocomplete attribute lets web developers specify what if any permission the user agent has to provide automated assistance in filling out form field values, as well as guidance to the browser as to the type of information expected in the field.\" Source: [MDN, autocomplete attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete)."
+    }
+   ],
+   "sources": [
+    "https://www.w3.org/WAI/tutorials/forms/labels/ (opened; title \"Labeling Controls | Web Accessibility Initiative (WAI) | W3C\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html (opened; title \"Understanding Success Criterion 3.3.1: Error Identification | WAI | W3C\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html (opened; title \"Understanding Success Criterion 1.3.5: Identify Input Purpose | WAI | W3C\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete (opened; title \"autocomplete HTML attribute - HTML | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-describedby (opened; title \"ARIA: aria-describedby attribute - ARIA | MDN\")",
+    "https://design-system.service.gov.uk/components/ (opened; title \"Components – GOV.UK Design System\")",
+    "https://design-system.service.gov.uk/components/text-input/ (opened; title \"Text input – GOV.UK Design System\")",
+    "https://design-system.service.gov.uk/components/error-summary/ (opened; title \"Error summary – GOV.UK Design System\")",
+    "https://www.w3.org/WAI/test-evaluate/easy-checks/ (opened; title \"[Draft] Easy Checks – A First Review of Web Accessibility | Web Accessibility Initiative (WAI) | W3C\")"
+   ]
+  },
+  "9": {
+   "title": "Skip Links",
+   "plain": "A skip link is the first interactive element on a page. The WAI checks say: \"A skip link is the first interactive element on a page.\" Keyboard users can use it to jump past repeated navigation to the main content. WCAG 2.4.1 says: \"A mechanism is available to bypass blocks of content that are repeated on multiple web pages.\" A skip link is one such mechanism.",
+   "say": "\"The first thing a keyboard user reaches is a \"Skip to main content\" link. It stays hidden until it gets focus, then it appears. It points at the main element, and I give that element tabindex=\"-1\" so the focus really moves there. I do this on every page that repeats navigation, so keyboard users do not have to tab through the menu each time.\"",
+   "example": "GOV.UK Design System, the UK government's design system. Its skip link page says: \"All GOV.UK pages must include a skip link.\" It also says: \"Including the skip link component gives users the option to bypass the top-level navigation links and jump to the main content on a page.\" And: \"The skip link component is visually hidden until a keyboard press activates it.\"",
+   "tradeoffs": [
+    "Gain: keyboard users skip past many links. The GOV.UK page: \"Including the skip link component gives users the option to bypass the top-level navigation links and jump to the main content on a page.\"",
+    "Gain: the target is reachable. MDN on tabindex: \"tabindex=\"-1\" may be useful for elements that should not be navigated to directly using the Tab key, but need to have keyboard focus set to them.\"",
+    "Cost: the link adds one more element to maintain. NEEDS SOURCE: the opened pages do not describe the maintenance cost.",
+    "The claim that the skip link should not sit in a navigation region is supported by the GOV.UK page: \"Do not wrap the skip link in a <nav> region, or move it inside the header.\""
+   ],
+   "followups": [
+    {
+     "q": "Where should the skip link go?",
+     "text": "The GOV.UK page says: \"Usually, you should place the skip link immediately after the opening <body> tag.\" Source: [GOV.UK Design System, Skip link](https://design-system.service.gov.uk/components/skip-link/)."
+    },
+    {
+     "q": "Why does the main element need tabindex=\"-1\"?",
+     "text": "The MDN page says: \"tabindex=\"-1\" may be useful for elements that should not be navigated to directly using the Tab key, but need to have keyboard focus set to them.\" Source: [MDN, tabindex global attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex)."
+    },
+    {
+     "q": "Is a skip link required?",
+     "text": "WCAG 2.4.1 says: \"A mechanism is available to bypass blocks of content that are repeated on multiple web pages.\" A skip link is one mechanism that meets this. Source: [W3C WAI, Understanding 2.4.1 Bypass Blocks](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html)."
+    }
+   ],
+   "sources": [
+    "https://design-system.service.gov.uk/components/skip-link/ (opened; title \"Skip link – GOV.UK Design System\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html (opened; title \"Understanding Success Criterion 2.4.1: Bypass Blocks | WAI | W3C\")",
+    "https://www.w3.org/WAI/test-evaluate/easy-checks/ (opened; title \"[Draft] Easy Checks – A First Review of Web Accessibility | Web Accessibility Initiative (WAI) | W3C\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex (opened; title \"tabindex HTML global attribute - HTML | MDN\")"
+   ]
+  },
+  "10": {
+   "title": "Reduced Motion",
+   "plain": "The `prefers-reduced-motion` media feature reads a device setting. MDN says: \"The prefers-reduced-motion CSS media feature is used to detect if a user has enabled a setting on their device to minimize the amount of non-essential motion.\" The setting tells the page that the user \"prefers an interface that removes, reduces, or replaces motion-based animations.\" In CSS, the reduced rule is written as \"@media (prefers-reduced-motion: reduce)\". The value \"no-preference\" means that the user has made no choice: MDN says it \"Indicates that a user has made no preference known on the device.\"",
+   "say": "\"People can get sick from motion effects, so I respect the device setting. Non-essential animation gets a reduced version: a fade or a static change instead of a slide or a zoom. I skip parallax and auto-playing motion in that mode. Motion that the content needs to convey stays. Moving or auto-updating content that runs on its own also needs a way to pause it under WCAG 2.2.2.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: fewer people are affected by motion. MDN: \"Readers with vestibular motion disorders may wish to enable the reduce motion feature on their device before viewing the animation.\"",
+    "Cost: each animation needs a reduced version. The design work is NEEDS SOURCE: the opened pages do not describe it.",
+    "Cost: essential motion must stay. WCAG 2.3.3 says: \"Motion animation triggered by interaction can be disabled, unless the animation is essential to the functionality or the information being conveyed.\"",
+    "The advice to replace parallax with a static alternative is NEEDS SOURCE. No opened page names parallax."
+   ],
+   "followups": [
+    {
+     "q": "Who is affected by motion?",
+     "text": "WCAG 2.3.3 says: \"People can get sick from motion effects.\" MDN says: \"Readers with vestibular motion disorders may wish to enable the reduce motion feature on their device before viewing the animation.\" Source: [W3C WAI, Understanding 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) and [MDN, prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)."
+    },
+    {
+     "q": "What does \"no-preference\" mean?",
+     "text": "The MDN page says: \"Indicates that a user has made no preference known on the device.\" Source: [MDN, prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)."
+    },
+    {
+     "q": "Does auto-playing content count?",
+     "text": "WCAG 2.2.2 says: \"For moving, blinking, scrolling, or auto-updating information, all of the following are true:\" and then lists the conditions, including that it starts automatically. Source: [W3C WAI, Understanding 2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion (opened; title \"prefers-reduced-motion CSS media feature - CSS | MDN\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html (opened; title \"Understanding Success Criterion 2.3.3: Animation from Interactions | WAI | W3C\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html (opened; title \"Understanding Success Criterion 2.2.2: Pause, Stop, Hide | WAI | W3C\")"
+   ]
+  },
+  "11": {
+   "title": "Live Regions",
+   "plain": "A live region is a part of the page whose changes are announced by a screen reader. MDN says: “ARIA live regions fill this gap and provide a way to programmatically expose dynamic content changes in a way that can be announced by assistive technologies.” A live region is marked with the `aria-live` attribute: “A live region is explicitly denoted using the aria-live attribute.” The setting has three values: “off, polite or assertive”.",
+   "say": "\"When part of the page changes without a reload, like a search result count or a form error, sighted users see it but screen reader users may not. I put the changing text inside an element with `aria-live=\"polite\"`, so it is read when the user is idle. I use `assertive` only for urgent messages, because it interrupts. And the region has to be in the page before I change its text, so I render it empty first and fill it later.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: updates reach the user without moving their focus. MDN's aria-live page: “When aria-live's attribute is set to polite, assistive technologies will notify users of updates but generally do not interrupt the current task, with the updates having a low priority.”",
+    "Cost: `assertive` is disruptive. MDN: “As such, it can be extremely annoying and disruptive and should only be used sparingly.”",
+    "Cost: behaviour is not uniform. MDN: “Behavior can vary across browser and assistive technology combinations.”",
+    "Cost: the content is read as plain text. MDN: “Live regions are typically announced as plain text, so links, buttons, and other semantics in the updated content may not be conveyed in the announcement itself.”",
+    "Cost: a region added late can be missed. NEEDS SOURCE for how many real screen reader and browser pairs miss it; MDN only says that the most reliable way is initial markup."
+   ],
+   "followups": [
+    {
+     "q": "When do I use `polite` and when `assertive`?",
+     "text": "MDN: “Normally, only aria-live=\"polite\" is used.” and “aria-live=\"assertive\" should only be used for time-sensitive/critical notifications that absolutely require the user's immediate attention.” Source: [MDN, ARIA live regions](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions)."
+    },
+    {
+     "q": "Why must the region exist before the content changes?",
+     "text": "MDN: “Establish the live region before updating its content. Start with an empty live region, then allow time for it to be exposed to assistive technologies before updating its content.” It adds: “The most reliable way to ensure that live regions are registered is to include them in the initial markup.” Source: [MDN, ARIA live regions](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions)."
+    },
+    {
+     "q": "Should I use `role=\"alert\"` instead?",
+     "text": "MDN's table says the role is for an “Error or warning message that flashes on the screen. Alerts are particularly important for client-side validation notices to users.” It also warns: “However, adding both aria-live and role=\"alert\" causes double speaking issues in VoiceOver on iOS.” Source: [MDN, ARIA live regions](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions (opened; title \"ARIA live regions - ARIA | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live (opened; title \"ARIA: aria-live attribute - ARIA | MDN\")"
+   ]
+  },
+  "12": {
+   "title": "Accessible Modals",
+   "plain": "A modal dialog sits on top of the page and blocks the rest of it until the user closes it. MDN says: “Modal dialog boxes block interaction with other UI elements, making the rest of the page inert, while non-modal dialog boxes allow interaction with the rest of the page.” The W3C ARIA Authoring Practices pattern adds the focus rules: when a dialog opens, focus moves inside; Tab and Shift + Tab stay inside; Escape closes it; when it closes, focus goes back to the element that opened it.",
+   "say": "\"I use the native `<dialog>` element and open it with `showModal()`. That makes the rest of the page inert, shows a backdrop, and lets Escape close it. I give the dialog a label with `aria-labelledby`, put focus on the right control on open, and return focus to the button that opened it on close. If I cannot use the native element, I use a tested library, because the focus handling is easy to get wrong.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: the native element does a lot for free. MDN's showModal page: “Elements inside the same document as the dialog, except the dialog and its descendants, become inert (as if the inert attribute is specified).”",
+    "Gain: Escape works by default. MDN: “By default, a dialog invoked by the showModal() method can be dismissed by pressing the Esc key.”",
+    "Cost of a hand-rolled dialog: MDN says the native element “provides usability and accessibility features that must be replicated if you use other elements for a similar purpose.”",
+    "Cost of marking a dialog modal wrongly. APG: “users of those technologies will experience severe negative ramifications if a dialog is marked modal but does not behave as a modal for other users.”",
+    "Library docs list the behaviours they handle. Radix: “Focus is automatically trapped within modal.” and “Esc closes the component automatically.” React Aria: “By default, a modal restores focus to the trigger element when it closes.”",
+    "NEEDS SOURCE: that `showModal()` alone keeps Tab inside the dialog. The inert text above implies it, but no opened page says it in those words.",
+    "NEEDS SOURCE: the tip's description of Radix and React Aria as \"battle-tested\". The docs describe features, not track record."
+   ],
+   "followups": [
+    {
+     "q": "Why use the native `<dialog>`?",
+     "text": "MDN: “While dialogs can be created using other elements, the native <dialog> element provides usability and accessibility features that must be replicated if you use other elements for a similar purpose. If you're creating a custom dialog implementation, ensure that all expected default behaviors are supported and proper labeling recommendations are followed.” Source: [MDN, the dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)."
+    },
+    {
+     "q": "Where does focus go when it opens and closes?",
+     "text": "APG: “When a dialog opens, focus moves to an element inside the dialog.” and “When a dialog closes, focus returns to the element that invoked the dialog unless either:” the invoking element no longer exists or the workflow makes another element more logical. Source: [W3C APG, Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)."
+    },
+    {
+     "q": "How is the dialog labelled?",
+     "text": "APG: the dialog has either “A value set for the aria-labelledby property that refers to a visible dialog title.” or “A label specified by aria-label.” Source: [W3C APG, Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog (opened; title \"<dialog> HTML dialog element - HTML | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal (opened; title \"HTMLDialogElement: showModal() method - Web APIs | MDN\")",
+    "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ (opened; title \"Dialog (Modal) Pattern | APG | WAI | W3C\")",
+    "https://www.radix-ui.com/primitives/docs/components/dialog (opened; title \"Dialog – Radix Primitives\")",
+    "https://react-aria.adobe.com/Modal (opened; title \"Modal | React Aria\")"
+   ]
+  },
+  "13": {
+   "title": "Testing with axe",
+   "plain": "axe-core is an open source engine that checks a page against accessibility rules. Its README says: “Axe is an accessibility testing engine for websites and other HTML-based user interfaces. It's fast, secure, lightweight, and was built to seamlessly integrate with any existing test environment so you can automate accessibility testing alongside your regular functional testing.” It cannot judge everything: “axe-core will return elements as \"incomplete\" where axe-core could not be certain, and manual review is needed.”",
+   "say": "\"I run axe in three places: the browser extension while I build, jest-axe in component tests, and the Playwright integration in end to end tests. It catches real, common problems like missing labels and bad contrast, and it is built to avoid false positives. But it is not a full audit. Many problems, like a confusing reading order or a poor screen reader experience, need a person. So I add manual keyboard and screen reader passes.\"",
+   "example": "The GOV.UK accessibility team (GDS) tested ten automated tools, including aXe, on a page it built with 143 known failures. Its blog post says: “Of the 143 barriers we created, a total of 42 were missed by all of the tools we tested.” It also says: “While the tools picked up the majority of the accessibility barriers we created – 71% – there was a large minority that would only have been picked up by manual checking.” This was a deliberately broken test page, not a production deployment of axe. Source: [Accessibility in government, What we found when we tested tools on the world's least-accessible webpage](https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/).",
+   "tradeoffs": [
+    "Gain: axe-core's README claims: “It returns zero false positives (bugs notwithstanding).”",
+    "Gain: it fits existing tests. README: “It integrates with your existing functional/acceptance automated tests.”",
+    "Cost: it misses things. GDS: “No tool will be able to pick up every accessibility barrier on a website. So just because a tool hasn't picked up any accessibility issues on a website, doesn't mean those issues don't exist.”",
+    "Cost: jest-axe cannot check colour contrast in jsdom. Its README: “Color contrast checks do not work in JSDOM so are turned off in jest-axe.”",
+    "The coverage figure is disputed. The topic text says \"roughly 30–40%\". axe-core's README says “you can find **on average 57% of WCAG issues automatically**” and Deque's study says 57 percent of issues by volume. Deque notes the older belief: “the widely-accepted belief that automated accessibility testing only provides 20-30 percent of coverage”. NEEDS SOURCE for the \"30–40%\" figure itself. State the range and how it is measured, and do not quote a single number as fact.",
+    "NEEDS SOURCE: that focus order specifically is missed by automation. GDS lists other missed barriers (italics on long text, empty table cells, links identified by colour alone), not focus order."
+   ],
+   "followups": [
+    {
+     "q": "How much does automated testing actually find?",
+     "text": "axe-core README: “With axe-core, you can find on average 57% of WCAG issues automatically.” Deque's press release explains the measure: “Measuring the total volume of issues detected by severity and impact is a more meaningful and accurate metric.” Sources: [axe-core README](https://raw.githubusercontent.com/dequelabs/axe-core/develop/README.md) and [Deque, study press release](https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues/)."
+    },
+    {
+     "q": "What does automation miss, and what do I add?",
+     "text": "Playwright's docs: “Automated accessibility tests can detect some common accessibility problems such as missing or invalid properties. But many accessibility problems can only be discovered through manual testing. We recommend using a combination of automated testing, manual accessibility assessments, and inclusive user testing.” Source: [Playwright, Accessibility testing](https://playwright.dev/docs/accessibility-testing)."
+    },
+    {
+     "q": "How do I run axe in end to end tests?",
+     "text": "Playwright: “The following examples rely on the @axe-core/playwright package which adds support for running the axe accessibility testing engine as part of your Playwright tests.” The example test calls `new AxeBuilder({ page }).analyze()`. Source: [Playwright, Accessibility testing](https://playwright.dev/docs/accessibility-testing)."
+    }
+   ],
+   "sources": [
+    "https://raw.githubusercontent.com/dequelabs/axe-core/develop/README.md (opened; raw README of dequelabs/axe-core)",
+    "https://raw.githubusercontent.com/nickcolley/jest-axe/main/README.md (opened; raw README of jest-axe)",
+    "https://playwright.dev/docs/accessibility-testing (opened; title \"Accessibility testing | Playwright\")",
+    "https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues/ (opened; title \"Automated Testing Identifies 57% Digital Accessibility | Deque\")",
+    "https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/ (opened; title \"What we found when we tested tools on the world's least-accessible webpage\")"
+   ]
+  },
+  "14": {
+   "title": "WCAG Levels",
+   "plain": "WCAG is the W3C's standard for accessible web content. The W3C overview says: “The WCAG 2.2 has 13 guidelines. The guidelines are organized under 4 principles: perceivable, operable, understandable, and robust.” Each guideline has testable success criteria: “The success criteria are at three levels: A, AA, and AAA.” The four principles spell POUR.",
+   "say": "\"WCAG has four principles, perceivable, operable, understandable and robust, and three conformance levels, A, AA and AAA. Level AA means meeting all the A and AA criteria. I target WCAG 2.2 AA. AAA is not usually a whole-site requirement because some AAA criteria cannot be met for all content. And I would check which version the law or contract in my market names, because it may not be 2.2.\"",
+   "example": "GOV.UK's guidance for public sector bodies says they must “meet the Web Content Accessibility Guidelines (WCAG) 2.2 AA accessibility standard - although there may be valid legal reasons for not meeting accessibility standards”. Source: [GOV.UK, Understanding accessibility requirements for public sector bodies](https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps).",
+   "tradeoffs": [
+    "Gain: later versions are backwards compatible. W3C: “Content that meets WCAG 2.2 also meets WCAG 2.1 and WCAG 2.0.”",
+    "Cost of aiming for AAA everywhere. W3C: “It is not recommended that Level AAA conformance be required as a general policy for entire sites because it is not possible to satisfy all Level AAA success criteria for some content.”",
+    "The legal baseline is not one number. The US Department of Justice page for state and local governments says: “complying with WCAG 2.1 Level AA is required under the rule.” Section508.gov says the 508 refresh was harmonized with “WCAG 2.0”. The W3C says for the European Accessibility Act: “The 2026 version of EN 301 549 uses WCAG 2.2.” So the topic text's \"WCAG 2.2 AA is the usual legal and procurement baseline (ADA, EAA, Section 508)\" is only partly supported. NEEDS SOURCE for the claim as worded, and for any procurement baseline."
+   ],
+   "followups": [
+    {
+     "q": "What are POUR and the levels?",
+     "text": "W3C overview: “The WCAG 2.2 has 13 guidelines. The guidelines are organized under 4 principles: perceivable, operable, understandable, and robust.” Source: [W3C WAI, WCAG 2 Overview](https://www.w3.org/WAI/standards-guidelines/wcag/)."
+    },
+    {
+     "q": "What does Level AA mean?",
+     "text": "W3C: “For Level AA conformance, the web page satisfies all the Level A and Level AA success criteria, or a Level AA conforming alternate version is provided.” Source: [W3C WAI, Understanding Conformance](https://www.w3.org/WAI/WCAG22/Understanding/conformance)."
+    },
+    {
+     "q": "Why target 2.2 rather than 2.1?",
+     "text": "W3C: “W3C encourages you to use the latest version of WCAG.” and “WCAG 2.0, 2.1, and 2.2 are designed to be “backwards compatible”, which means content that conforms to WCAG 2.2 also conforms to WCAG 2.1 and WCAG 2.0.” Source: [W3C WAI, WCAG 2 Overview](https://www.w3.org/WAI/standards-guidelines/wcag/)."
+    }
+   ],
+   "sources": [
+    "https://www.w3.org/WAI/standards-guidelines/wcag/ (opened; title \"WCAG 2 Overview | Web Accessibility Initiative (WAI) | W3C\")",
+    "https://www.w3.org/WAI/WCAG22/Understanding/conformance (opened; title \"Understanding Conformance | WAI | W3C\")",
+    "https://www.w3.org/TR/WCAG22/ (opened; title \"Web Content Accessibility Guidelines (WCAG) 2.2\"; the four principle statements were read)",
+    "https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps (opened; title \"Understanding accessibility requirements for public sector bodies - GOV.UK\")",
+    "https://www.ada.gov/resources/web-rule-first-steps/ (opened; title \"State and Local Governments: First Steps Toward Complying with the Americans with Disabilities Act Title II Web and Mobile Application Accessibility Rule\")",
+    "https://www.section508.gov/manage/laws-and-policies/ (opened; title \"IT Accessibility Laws and Policies | Section508.gov\")"
+   ]
+  },
+  "15": {
+   "title": "Internationalization",
+   "plain": "Internationalization (i18n) is building the product so it can be translated and adapted later. The W3C says: “Internationalization is the design and development of a product, application or document content that enables easy localization for target audiences that vary in culture, region, or language.” Localization is the adaptation itself. In W3C's words: “Designers and developers internationalize products, so that they can be easily localized by translators and localizers.”",
+   "say": "\"I take every user-facing string out of the components and into message files, keyed by id. I never build a sentence by gluing pieces together, because other languages reorder them, so each message is a whole sentence with placeholders, in ICU message format. I leave room for text to grow. And I do this at the start, because retrofitting is much harder.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: cheaper localisation later. W3C: “Retrofitting a linguistically- and culturally-centered deliverable for a global market is obviously much more difficult and time-consuming than designing a deliverable with the intent of presenting it globally.”",
+    "Gain: it helps even if you never translate. W3C: these practices “may have significant utility even if no localization ever takes place.”",
+    "Cost: more up-front work. W3C lists the work: “taking care over the concatenation of strings, avoiding dependance in code of user-interface string values, etc.”",
+    "Cost: layouts must handle longer text. W3C's translation page: “text will normally expand, but note carefully how the smaller the source message, the higher the likely translation length.” The page's table gives average expansion by source length (for example 200–300% for up to 10 characters and 130% for over 70), not per language. NEEDS SOURCE for \"German ~30% longer\": no opened page gives a German figure."
+   ],
+   "followups": [
+    {
+     "q": "What is the difference between i18n and l10n?",
+     "text": "W3C: “Localization refers to the adaptation of a product, application or document content to meet the language, cultural and other requirements of a specific target market (a locale).” Source: [W3C, Localization vs. Internationalization](https://www.w3.org/International/questions/qa-i18n)."
+    },
+    {
+     "q": "Why not build a sentence from pieces?",
+     "text": "The ICU guide: “For this to work in many languages, a message has to be written and translated as a single unit, typically a string with placeholder syntax for the variable elements.” It adds: “If the user-visible string were concatenated directly from fragments and formatted elements, then translators would not be able to rearrange the pieces”. Source: [ICU documentation, Formatting Messages](https://unicode-org.github.io/icu/userguide/format_parse/messages/)."
+    },
+    {
+     "q": "How much room does translated text need?",
+     "text": "W3C: “The general message is that text will normally expand, but note carefully how the smaller the source message, the higher the likely translation length.” Source: [W3C, Text size in translation](https://www.w3.org/International/articles/article-text-size)."
+    }
+   ],
+   "sources": [
+    "https://www.w3.org/International/questions/qa-i18n (opened; title \"Localization vs. Internationalization\")",
+    "https://unicode-org.github.io/icu/userguide/format_parse/messages/ (opened; title \"Formatting Messages | ICU Documentation\")",
+    "https://www.w3.org/International/articles/article-text-size (opened; title \"Text size in translation\")"
+   ]
+  },
+  "16": {
+   "title": "RTL Support",
+   "plain": "Arabic and Hebrew are written right to left, so the layout is mirrored. In HTML you declare the base direction with the `dir` attribute. MDN says: “Even for documents in a single script, it is recommended to explicitly set dir on the root element, which is especially important for RTL scripts, because the default LTR base direction is wrong. The lang attribute declares the language, but does not imply the base direction.” With the direction set, CSS can follow it. W3C: “If you write the style sheet correctly, CSS will automatically mirror the layout.”",
+   "say": "\"I set `dir=\"rtl\"` on the root element for right-to-left languages. In CSS I use logical properties like `margin-inline-start` instead of `margin-left`, so the same rule works in both directions. Icons that show direction, like a back arrow, get mirrored; symmetric icons do not. I would test the layout with a real RTL language or a pseudo-locale.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: one stylesheet serves both directions. MDN on logical properties: “The logical properties defined in this module enable defining properties relative to the content's writing direction, rather than a physical direction. This means content translated into languages with different writing modes will be rendered as intended.”",
+    "Gain: the browser mirrors a lot. W3C: with `dir` on the html element, “Paragraphs and other blocks will be right-aligned.” and “Table columns will progress from right-to-left, and their contents will be right-aligned.”",
+    "Cost: you must retire physical properties. MDN: logical properties are “direction-relative equivalents to their corresponding physical properties.”, so existing `left` and `right` rules need to change.",
+    "Cost: icons need individual decisions. A developer's blog (not a primary source) says: “Symmetrical icons don't need to be flipped between LTR and RTL layouts.” and “For some icons, though, it's important to flip their direction in RTL layouts, so that they can be clearly understood by the user.”",
+    "NEEDS SOURCE: that logos are not mirrored. No opened page says it. The same blog says playback icons “represent the direction of the tape being played, not the direction of the time”, which supports leaving media controls unflipped."
+   ],
+   "followups": [
+    {
+     "q": "How do I declare direction?",
+     "text": "MDN's dir page: “ltr, which sets a left-to-right base direction; rtl, which sets a right-to-left base direction; auto, which lets the user agent determine the base direction from the text”. It also says: “The auto value should be used for data with an unknown directionality, like data coming from user input or external data.” Source: [MDN, dir global attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir)."
+    },
+    {
+     "q": "What is a logical property?",
+     "text": "MDN: “The margin-inline-start CSS property defines the logical inline start margin of an element, which maps to a physical margin depending on the element's writing mode, directionality, and text orientation.” Source: [MDN, margin-inline-start](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-inline-start)."
+    },
+    {
+     "q": "Do I use the CSS `direction` property or the `dir` attribute?",
+     "text": "MDN: “Where possible, authors are encouraged to avoid using the direction CSS property and use the HTML dir global attribute instead.” Source: [MDN, direction](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/direction)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir (opened; title \"dir HTML global attribute - HTML | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/direction (opened; title \"direction CSS property - CSS | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values (opened; redirects to /Guides/Logical_properties_and_values; title \"CSS logical properties and values - CSS | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-inline-start (opened; title \"margin-inline-start CSS property - CSS | MDN\")",
+    "https://www.w3.org/International/questions/qa-html-dir (opened; title \"Structural markup and right-to-left text in HTML\")",
+    "https://rtlstyling.com/posts/rtl-styling (opened; a personal technical blog, so used only for the icon guidance and labelled as such)"
+   ]
+  },
+  "17": {
+   "title": "Date and Number Formats",
+   "plain": "Dates, numbers, currency and units are written differently in different places, and JavaScript has built-in formatters for this. MDN: “The Intl.DateTimeFormat object enables language-sensitive date and time formatting.” and “The Intl.NumberFormat object enables language-sensitive number formatting.” and “The Intl.RelativeTimeFormat object enables language-sensitive relative time formatting.”",
+   "say": "\"I keep the real value, a timestamp or a number, and format it only at display time with `Intl.DateTimeFormat` and `Intl.NumberFormat`, using the user's locale. A timestamp is one instant, so I can show it in any time zone. I never format by slicing strings, because the order and separators change by locale.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: no hand-written locale tables. The formatters take the locale and options for you.",
+    "Gain: an instant is the same everywhere. MDN's Date page: “This timestamp is timezone-agnostic and uniquely defines an instant in history.”",
+    "Gain: you choose the zone at display time. MDN, `timeZone` option: “The default is the runtime's time zone, the same time zone used by Date.prototype.toString().”",
+    "Cost: a Date's local-time methods surprise. MDN: “While the time value at the heart of a Date object is UTC, the basic methods to fetch the date and time or its components all work in the local (i.e., host system) time zone and offset.”",
+    "NEEDS SOURCE: \"store UTC\" as a database rule. The Date page supports the idea that a timestamp is zone-free, but no opened page gives the storage advice.",
+    "NEEDS SOURCE: \"never format by string slicing\". The reason is implied by the Intl pages but not stated in any opened page."
+   ],
+   "followups": [
+    {
+     "q": "Why use `Intl` instead of my own formatting?",
+     "text": "MDN: “The Intl.DateTimeFormat object enables language-sensitive date and time formatting.” and “The Intl.NumberFormat object enables language-sensitive number formatting.” Sources: [MDN, Intl.DateTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat) and [MDN, Intl.NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat)."
+    },
+    {
+     "q": "Which time zone does it use?",
+     "text": "MDN: “The time zone to use. Can be any IANA time zone name, including named identifiers such as \"UTC\", \"America/New_York\", and \"Etc/GMT+8\", and offset identifiers such as \"+01:00\", \"-2359\", and \"+23\".” Source: [MDN, Intl.DateTimeFormat() constructor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat)."
+    },
+    {
+     "q": "How do I show \"yesterday\" or \"in 3 days\"?",
+     "text": "MDN: “The Intl.RelativeTimeFormat object enables language-sensitive relative time formatting.” The page's example with `numeric: \"auto\"` produces the literal \"yesterday\". Source: [MDN, Intl.RelativeTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat (opened; title \"Intl.DateTimeFormat - JavaScript | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat (opened; title \"Intl.DateTimeFormat() constructor - JavaScript | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat (opened; title \"Intl.NumberFormat - JavaScript | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat (opened; title \"Intl.RelativeTimeFormat - JavaScript | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date (opened; title \"Date - JavaScript | MDN\")"
+   ]
+  },
+  "18": {
+   "title": "Pluralization",
+   "plain": "Languages count nouns in different ways, so \"1 item / 2 items\" does not carry over. MDN: “English has two forms for expressing cardinal numbers: one for the singular \"item\" (1 hour, 1 dog, 1 fish) and the other for zero or any other number of \"items\" (0 hours, 2 lemmings, 100000.5 fish), while Chinese has only one form, and Arabic has six!” The standard set of category names is from CLDR: zero, one, two, few, many and other.",
+   "say": "\"I never write `count === 1 ? 'item' : 'items'`. I write the message as an ICU `plural` message, or ask `Intl.PluralRules` which category a number falls in. English needs one and other; Arabic needs six. The translator then adds whatever forms the target language needs. The code does not change.\"",
+   "example": "Mozilla's Project Fluent page uses a Firefox message to show plural handling: “The tabs-close-warning message appears in Firefox when the user tries to close a window with more than one tab.” It also says: “The names of the variants, [one] and [other], are standard names of the plural categories defined by the Unicode in CLDR.” The page describes Fluent as “a research project by Mozilla”, and it does not say in these words that Firefox ships Fluent, so this is an example of Mozilla's own message design, not a deployment claim. Source: [Project Fluent](https://projectfluent.org/).",
+   "tradeoffs": [
+    "Gain: correct grammar in every language. CLDR: the categories allow “more natural phrasing than constructions like “1 hour(s)””.",
+    "Gain: translators control the forms. The ICU guide: “The translation system and the translator together need to add “one”, “few” etc. if and as necessary per target language.”",
+    "Cost: more work for translators and tools, and a message with a plural inside it needs full sentences. ICU: “If possible, use complex arguments as the outermost structure of a message, and write full sentences in their sub-messages.”",
+    "Cost: the categories are not the old grammar categories. CLDR: “The CLDR plural categories do not necessarily match the traditional grammatical categories.”",
+    "The topic text says Russian has 3 forms. The CLDR chart lists Russian cardinals as one, few, many, and also other, which is used for fractions like 1.5 (sample text in the chart: “из 1,5 книги за 1,5 дня”). For whole numbers that is three forms, so the statement holds for integers only. State it that way.",
+    "NEEDS SOURCE: that `count === 1 ? ... : ...` is wrong in general. The sources show why it fails for languages with more forms, but none calls the pattern a mistake in those words."
+   ],
+   "followups": [
+    {
+     "q": "How many plural forms are there?",
+     "text": "MDN: “The full set of tags that might be returned are: zero, one, two, few, many, and other (the \"general\" plural form, also used if the language only has one form).” Source: [MDN, Intl.PluralRules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules)."
+    },
+    {
+     "q": "How do I pick the right form in JavaScript?",
+     "text": "MDN: “Given a particular language and set of formatting options, the methods Intl.PluralRules.prototype.select() and Intl.PluralRules.prototype.selectRange() return a tag that represents the plural form of a single or a range of numbers, cardinal or ordinal.” Source: [MDN, Intl.PluralRules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules)."
+    },
+    {
+     "q": "How does an ICU message handle it?",
+     "text": "ICU: “Use a \"plural\" argument to select sub-messages based on a numeric value, together with the plural rules for the specified language.” Source: [ICU documentation, Formatting Messages](https://unicode-org.github.io/icu/userguide/format_parse/messages/). The per-language categories are in the [CLDR language plural rules chart](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules (opened; title \"Intl.PluralRules - JavaScript | MDN\")",
+    "https://cldr.unicode.org/index/cldr-spec/plural-rules (opened; title \"Plural Rules\")",
+    "https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html (opened; title \"Language Plural Rules\"; Arabic rows: zero, one, two, few, many, other; Russian rows: one, few, many, other)",
+    "https://unicode-org.github.io/icu/userguide/format_parse/messages/ (opened; title \"Formatting Messages | ICU Documentation\")",
+    "https://projectfluent.org/ (opened; title \"Project Fluent\")"
+   ]
+  },
+  "19": {
+   "title": "Locale Routing",
+   "plain": "Locale routing decides which language a visitor sees. The simplest reliable signal is the URL. Next.js's guide: “Routing can be internationalized by either the sub-path (/fr/products) or domain (my-site.fr/products).” The browser's language preference is a weaker hint. MDN: “This header serves as a hint when the server cannot determine the target content language otherwise (for example, use a specific URL that depends on an explicit user decision).”",
+   "say": "\"I put the locale in the URL, like `/fr/...`, so every language version has its own address that can be linked, cached and indexed. If there is no locale in the URL, I use the `Accept-Language` header as a hint to pick a default, then let the user switch and remember their choice. I link the language versions to each other with `hreflang`. I avoid forcing a redirect based on a guess.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: separate URLs per language. Google: “Google recommends using different URLs for each language version of a page rather than using cookies or browser settings to adjust the content language on the page.”",
+    "Gain: a subdirectory is cheap to run. Google's URL options table lists for subdirectories: “Easy to set up” and “Low maintenance (same host)”. Its cons: “Single server location” and “Separation of sites harder”.",
+    "Cost: automatic redirects. Google: “Avoid automatically redirecting users from one language version of a site to a different language version of a site.”",
+    "Cost: header-based detection is unreliable. MDN: “It's best for site designers to avoid using language detection via this header as it can lead to a poor user experience.”",
+    "NEEDS SOURCE: the order \"URL, then cookie, then Accept-Language\" as a standard rule. MDN and Next.js support the URL and header parts; no opened page gives the full order.",
+    "NEEDS SOURCE: \"persist the choice\" through a cookie. MDN says the server “should never override an explicit user language choice”, but names no storage method.",
+    "NEEDS SOURCE: that path prefixes are better \"for SEO\". Google lists subdirectories as one option and does not rank them above others."
+   ],
+   "followups": [
+    {
+     "q": "What does `Accept-Language` give me, and should I trust it?",
+     "text": "MDN: “The server should never override an explicit user language choice. The content of Accept-Language is often out of a user's control (when traveling, for instance).” Source: [MDN, Accept-Language header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language)."
+    },
+    {
+     "q": "How do I link the language versions?",
+     "text": "Google: “Each language version must list itself as well as all other language versions.” and “If two pages don't both point to each other, the tags will be ignored.” It also says: “Consider adding a fallback page for unmatched languages”, using the `x-default` value. Source: [Google Search Central, Localized versions of your pages](https://developers.google.com/search/docs/specialty/international/localized-versions)."
+    },
+    {
+     "q": "Should I let the user override the detected language?",
+     "text": "MDN's content negotiation guide: “They should always provide a way to override the server-chosen language, e.g., by providing a language menu on the site.” Google: “Consider adding hyperlinks to other language versions of a page. That way users can click to choose a different language version of the page.” Sources: [MDN, Content negotiation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Content_negotiation) and [Google Search Central, Managing multi-regional and multilingual sites](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language (opened; title \"Accept-Language header - HTTP | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Content_negotiation (opened; title \"Content negotiation - HTTP | MDN\")",
+    "https://developers.google.com/search/docs/specialty/international/localized-versions (opened; title \"Localized Versions of your Pages | Google Search Central\")",
+    "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites (opened; title \"Managing Multi-Regional and Multilingual Sites | Google Search Central\")",
+    "https://nextjs.org/docs/app/guides/internationalization (opened; title \"Internationalization\")"
+   ]
+  },
+  "20": {
+   "title": "Translation Workflow",
+   "plain": "The workflow is how text gets from your code to translators and back. Tools called translation management systems hold the strings, the translators and the context. Crowdin's manager guide describes the context tools: “Screenshots are another great way to provide additional context so translators can understand better how they should translate the source strings.” Your side of the work is to keep strings extractable and to catch mistakes before they reach translators.",
+   "say": "\"Developers extract strings into key files. A translation management system, like Crowdin or Lokalise, receives them, and translators work there with context, such as screenshots and descriptions. After review the translations are synced back to the repo and shipped. On my side, I add a pseudo-locale in testing, so hard-coded text and broken layouts show up before anything is sent out, and I check for missing keys.\"",
+   "example": "The Android platform ships pseudolocales for developers. Android's documentation: “A pseudolocale is a locale that is designed to simulate characteristics of languages that cause UI, layout, and other translation-related problems when an app is translated.” and “Hardcoded strings, which can't be sent to translation, display as unaccented text in the pseudolocale to make them noticeable.” This is a platform feature from Google, not a claim about one app. Source: [Android Developers, Test your app with pseudolocales](https://developer.android.com/guide/topics/resources/pseudolocales).",
+   "tradeoffs": [
+    "Gain: problems are found early and cheaply. Android: “Pseudolocales save time and money because you can make adjustments to the UI text and its layout before you commit your messages to the source repository to be sent for translation later.”",
+    "Gain: pseudo-locales find split sentences. Android: “String concatenation, which displays as one message split across two or more brackets.”",
+    "Gain: pseudo-locales help RTL work. Android: “Pseudolocales can help you make an RTL version of your app, even if you don't write or speak any RTL languages.”",
+    "Cost: translators cannot guess. Crowdin's page headline: “No Context, No Quality.” So screenshots and descriptions must be maintained.",
+    "Cost: translators need freedom in grammar. Mozilla's Fluent: “Translators should be able to use the entire expressive power of their language without asking developers for permission.”",
+    "NEEDS SOURCE: the exact pipeline \"extract keys, send to a TMS, review, sync back, ship\" as one standard process. Crowdin's page lists upload, integrations, translation memory and roles, but not that sequence in order.",
+    "NEEDS SOURCE: running pseudo-localization \"in CI\". The Android page describes enabling it in builds and on a device, not in a CI job.",
+    "NEEDS SOURCE: linting for missing keys. No opened page describes such a lint."
+   ],
+   "followups": [
+    {
+     "q": "How do I give translators context?",
+     "text": "Crowdin: “To upload screenshots, open your project and go to the Screenshots tab. Tag the source strings on the screenshots. This way, screenshots with tagged strings will appear under each string in the Editor's Context and Translations section.” Source: [Crowdin Docs, For Managers](https://support.crowdin.com/for-managers/)."
+    },
+    {
+     "q": "What is pseudo-localization and what does it catch?",
+     "text": "Android: “English (XA): adds Latin accents to the base English UI text, expands the original text by adding non-accented text, and brackets each message unit to expose potential issues from expanded text.” Source: [Android Developers, Test your app with pseudolocales](https://developer.android.com/guide/topics/resources/pseudolocales)."
+    },
+    {
+     "q": "What if a language needs a different sentence structure?",
+     "text": "Android: “String concatenation can also make correct translation impossible, because different languages might require a different order of parts or a completely different sentence structure.” Mozilla's Fluent: “In Fluent, translations are asymmetric. A simple string in English can map to a complex multi-variant translation in another language.” Sources: [Android Developers, Test your app with pseudolocales](https://developer.android.com/guide/topics/resources/pseudolocales) and [Project Fluent](https://projectfluent.org/)."
+    }
+   ],
+   "sources": [
+    "https://developer.android.com/guide/topics/resources/pseudolocales (opened; title \"Test your app with pseudolocales | App architecture | Android Developers\")",
+    "https://support.crowdin.com/for-managers/ (opened; title \"For Managers | Crowdin Docs\")",
+    "https://projectfluent.org/ (opened; title \"Project Fluent\")"
+   ]
+  }
+ },
+ "observability": {
+  "1": {
+   "title": "Error Tracking",
+   "plain": "Error tracking means catching failures in real users' browsers and sending them to a service that groups them, so you see one issue with a count instead of thousands of separate messages. The browser gives you two global hooks. MDN says of the error event: \"This event is only generated for script errors thrown synchronously, such as during initial loading or within event handlers.\" For promises, MDN says: \"If a promise was rejected (including an uncaught throw within an async function) and no rejection handlers were attached, an unhandledrejection event is fired instead.\" For rendering errors in React, the React docs say: \"If you define componentDidCatch, React will call it when some child component (including distant children) throws an error during rendering.\" A tracker then groups repeats. Sentry's grouping page says: \"Events with the same fingerprint are grouped together into an issue.\"",
+   "say": "\"I hook three places: the window error event for plain script errors, unhandledrejection for promises that nobody caught, and an error boundary around the React tree for render errors. Each report carries the release, a user identifier that does not expose personal data, and breadcrumbs, so I can tell which deploy broke what and what the user did just before. The tracker groups repeats into one issue, so the team sees counts and trends instead of a flood of messages.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: repeats become one issue. Sentry: \"Sentry fingerprints error events based on information like stacktrace, exception, and message.\"",
+    "Gain: context from before the failure. Sentry: \"Sentry uses breadcrumbs to create a trail of events that happened prior to an issue.\"",
+    "Gain: errors can be tied to a deploy. Sentry says that with release information you can \"Determine issues and regressions introduced in a new release\".",
+    "Cost: an error boundary does not see everything. The React docs say: \"Error boundaries do not catch errors for: Event handlers (learn more) Server side rendering Errors thrown in the error boundary itself (rather than its children) Asynchronous code (e.g. setTimeout or requestAnimationFrame callbacks)\".",
+    "Cost: some promise rejections are hidden from the page. MDN: \"Because this event can leak data, Promise rejections that originate from a cross-origin script won't fire this event.\"",
+    "The tip's advice to include an anonymised user is only partly covered. Sentry says: \"If you do not wish to use the default PII behavior, you can also choose to identify users in a more controlled manner, using our user identity context.\" No opened page says to anonymise the identifier. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "Why do I need both an error handler and an unhandledrejection handler?",
+     "text": "MDN says the error event is \"only generated for script errors thrown synchronously, such as during initial loading or within event handlers.\" A rejected promise with no handler goes elsewhere: \"If a promise was rejected (including an uncaught throw within an async function) and no rejection handlers were attached, an unhandledrejection event is fired instead.\" Source: [MDN, Window error event](https://developer.mozilla.org/en-US/docs/Web/API/Window/error_event) and [MDN, Window unhandledrejection event](https://developer.mozilla.org/en-US/docs/Web/API/Window/unhandledrejection_event)."
+    },
+    {
+     "q": "Does an error boundary catch every error in a React app?",
+     "text": "No. The React docs say: \"Error boundaries do not catch errors for: Event handlers (learn more) Server side rendering Errors thrown in the error boundary itself (rather than its children) Asynchronous code (e.g. setTimeout or requestAnimationFrame callbacks)\". Source: [React, Component](https://react.dev/reference/react/Component)."
+    },
+    {
+     "q": "How does a tracker turn thousands of reports into one issue?",
+     "text": "Sentry says: \"A fingerprint is a way to uniquely identify an event, and all events have one.\" and \"Events with the same fingerprint are grouped together into an issue.\" Source: [Sentry, Issue Grouping](https://docs.sentry.io/concepts/data-management/event-grouping/)."
+    }
+   ],
+   "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Window/error_event (opened; title \"Window: error event - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Window/unhandledrejection_event (opened; title \"Window: unhandledrejection event - Web APIs | MDN\")",
+    "https://react.dev/reference/react/Component (opened; title \"Component – React\")",
+    "https://docs.sentry.io/concepts/data-management/event-grouping/ (opened; title \"Issue Grouping | Sentry Docs\")",
+    "https://docs.sentry.io/platforms/javascript/enriching-events/breadcrumbs/ (opened; title \"Breadcrumbs | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/configuration/releases/ (opened; title \"Releases & Health | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/data-management/sensitive-data/ (opened; title \"Scrubbing Sensitive Data | Sentry for JavaScript\")"
+   ]
+  },
+  "2": {
+   "title": "Sentry",
+   "plain": "Sentry is a hosted platform that receives errors and performance data from an SDK in your app. Its JavaScript docs describe the error part as \"Sentry's core error monitoring product that automatically reports errors, uncaught exceptions, and crashes.\" You tell it which version is running: \"A release is a version of your code that is deployed to an environment.\" Production code is minified, so you also upload source maps: \"To enable readable stack traces in your Sentry errors, you need to upload your source maps to Sentry.\"",
+   "say": "\"I initialise the SDK with a release and an environment, upload source maps from CI so the stack traces are readable, sample traces so the bill stays under control, scrub personal data before events leave the browser, and filter known noise such as browser extension errors. Then I check that the release in the error matches the release I uploaded the maps for.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: environments separate production from staging. Sentry: \"Environments tell you where an error occurred, whether that's in your production system, your staging server, or elsewhere.\"",
+    "Gain: volume control. Sentry: \"To send a representative sample of your errors to Sentry, set the sampleRate option in your SDK configuration to a number between 0 (0% of errors sent) and 1 (100% of errors sent).\"",
+    "Cost: sampling hides detail. Sentry: \"In addition, setting an SDK sample rate limits visibility into the source of events.\" and \"Changing the error sample rate requires re-deployment.\"",
+    "Gain: data can be stripped before it is sent. Sentry: \"Because it's called immediately before the event is sent to the server, this is your last chance to decide not to send data or to edit it.\"",
+    "Cost: scrubbing in the SDK needs a release to change. Sentry: \"Different SDKs have different capabilities, and configuration changes require a redeployment of your application.\"",
+    "Gain: noise filters exist. Sentry: \"You can use our pre-defined inbound filters (e.g. filtering known browser extensions), as well as add your own message-based filters.\"",
+    "The risk that a filter also hides a real error is NEEDS SOURCE. No opened page states it.",
+    "The cost of Sentry's plans and quotas is NEEDS SOURCE. No pricing page was opened."
+   ],
+   "followups": [
+    {
+     "q": "What does the release tag give me?",
+     "text": "Sentry says: \"When you give Sentry information about your releases, you can: Determine issues and regressions introduced in a new release Predict which commit caused an issue and who is likely responsible\". It also says: \"Therefore, it's important to set the release name when building and deploying your application.\" Source: [Sentry, Releases and Health](https://docs.sentry.io/platforms/javascript/configuration/releases/)."
+    },
+    {
+     "q": "Why upload source maps from CI?",
+     "text": "Sentry says: \"To enable readable stack traces in your Sentry errors, you need to upload your source maps to Sentry.\" It also says: \"Note: Source maps are only generated and uploaded during production builds.\" Source: [Sentry, Source Maps](https://docs.sentry.io/platforms/javascript/sourcemaps/)."
+    },
+    {
+     "q": "How do I keep personal data out of Sentry?",
+     "text": "Sentry says: \"As with any third-party service it's important to understand what data is being sent to Sentry, and where relevant ensure sensitive data either never reaches the Sentry servers, or at the very least it doesn’t get stored.\" Source: [Sentry, Scrubbing Sensitive Data](https://docs.sentry.io/platforms/javascript/data-management/sensitive-data/)."
+    }
+   ],
+   "sources": [
+    "https://docs.sentry.io/platforms/javascript/ (opened; title \"Browser JavaScript | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/configuration/releases/ (opened; title \"Releases & Health | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/ (opened; title \"Source Maps | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/sampling/ (opened; title \"Sampling | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/data-management/sensitive-data/ (opened; title \"Scrubbing Sensitive Data | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/configuration/filtering/ (opened; title \"Filtering | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/configuration/environments/ (opened; redirects to the Options page, title \"Options | Sentry for JavaScript\")"
+   ]
+  },
+  "3": {
+   "title": "Frontend Logging",
+   "plain": "Frontend logging means writing log records in the browser and sending them to a backend. OpenTelemetry defines a log like this: \"A log is a timestamped text record, either structured (recommended) or unstructured, with optional metadata.\" To join a browser log with what the server did, both sides need a shared identifier. The W3C Trace Context standard exists for that: \"traceparent describes the position of the incoming request in its trace graph in a portable, fixed-length format.\" Sending is the hard part, because the page may close. MDN says `sendBeacon()` \"asynchronously sends an HTTP POST request containing a small amount of data to a web server.\"",
+   "say": "\"I log structured records with a level and a correlation ID, and I ship them in the background. I never put tokens, passwords or personal data in a log line. For the final send I use the visibilitychange event, going to hidden, and sendBeacon, because unload is not reliable. The ID I attach is the trace or request ID the backend already uses, so I can follow one request from the browser to the server.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: structured logs are easier to query. OpenTelemetry: \"A log is a timestamped text record, either structured (recommended) or unstructured, with optional metadata.\"",
+    "Gain: one ID joins browser and backend. W3C: \"Traces that are collected by different tracing vendors cannot be correlated as there is no shared unique identifier.\" That is the problem a shared header solves.",
+    "Cost: a beacon is small. MDN: \"The total size of queued data is limited to 64 KiB (65,536 bytes).\"",
+    "Cost: logs can leak data. OWASP: \"The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted: Application source code Session identification values\".",
+    "Correction to the tip: it says to use sendBeacon on unload. web.dev says: \"This can be problematic, however, since both the beforeunload and unload events are not reliable (especially on mobile) and their use is not recommended (since they can prevent a page from being eligible for the Back-Forward Cache).\" The sources point to visibilitychange instead.",
+    "Sampling noisy logs is NEEDS SOURCE. No opened page covers it.",
+    "Sending logs in batches is NEEDS SOURCE. No opened page describes batching.",
+    "OpenTelemetry's logs page has a status table, and the row for JavaScript reads \"Development\" (not stable) at the time it was opened."
+   ],
+   "followups": [
+    {
+     "q": "Why sendBeacon instead of a normal request when the page closes?",
+     "text": "MDN says: \"In this situation the browser may be about to unload the page, and in that case the browser may choose not to send asynchronous XMLHttpRequest requests.\" When you need more control, MDN says: \"For use cases that need the ability to send requests with methods other than POST, or to change any request properties, or that need access to the server response, instead use the fetch() method with keepalive set to true.\" Source: [MDN, Navigator sendBeacon](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon)."
+    },
+    {
+     "q": "Which event should trigger the last send?",
+     "text": "MDN says: \"Transitioning to hidden is the last event that's reliably observable by the page, so developers should treat it as the likely end of the user's session (for example, for sending analytics data).\" Source: [MDN, visibilitychange event](https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event) and [web.dev, Best practices for measuring Web Vitals in the field](https://web.dev/articles/vitals-field-measurement-best-practices)."
+    },
+    {
+     "q": "How do I join a browser log with a backend trace?",
+     "text": "OpenTelemetry says: \"OpenTelemetry automatically correlates your logs and traces.\" The W3C standard defines the header both sides read: \"traceparent describes the position of the incoming request in its trace graph in a portable, fixed-length format.\" Source: [OpenTelemetry, Logs](https://opentelemetry.io/docs/concepts/signals/logs/) and [W3C, Trace Context](https://www.w3.org/TR/trace-context/)."
+    }
+   ],
+   "sources": [
+    "https://opentelemetry.io/docs/concepts/signals/logs/ (opened; title \"Logs | OpenTelemetry\")",
+    "https://www.w3.org/TR/trace-context/ (opened; title \"Trace Context\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon (opened; title \"Navigator: sendBeacon() method - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event (opened; title \"Document: visibilitychange event - Web APIs | MDN\")",
+    "https://web.dev/articles/vitals-field-measurement-best-practices (opened; title \"Best practices for measuring Web Vitals in the field | Articles | web.dev\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html (opened; title \"Logging - OWASP Cheat Sheet Series\")"
+   ]
+  },
+  "4": {
+   "title": "RUM Analytics",
+   "plain": "Real User Monitoring (RUM) measures how pages perform for actual visitors. web.dev defines the two ways to measure: \"In the lab: using tools to simulate a page load in a consistent, controlled environment In the field: on real users actually loading and interacting with the page\". RUM is the field side. web.dev explains why it matters: \"Without field data, it's impossible to know for sure whether the changes you're making to your site are actually achieving their desired results.\" The browser exposes timing through the Performance API, for example one navigation entry per page and one resource entry per file.",
+   "say": "\"I collect Web Vitals and navigation and resource timings from real visitors, then report the 75th percentile, split by device type, network and release. A lab run on my laptop tells me about a controlled setup, while field data shows the devices and networks people really have, so I use lab data to catch regressions before release and RUM to see what users experience.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: it reflects real conditions. web.dev: \"Because field data is based on real-user visits, it reflects the actual devices, network conditions, and geographic locations of your users.\"",
+    "Gain: the percentile is the agreed target. web.dev: \"To ensure you're hitting the recommended target for these metrics for most of your users, a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.\"",
+    "Cost: averages mislead. web.dev: \"Averages are problematic because they don't represent any single user's session.\" and \"Whenever possible, rely on percentiles instead of averages.\"",
+    "Cost: lab and field data can disagree. web.dev: \"The problem is that sometimes the data reported by lab tools can be quite a bit different from the data reported by field tools!\"",
+    "Segmenting by geography and by release is NEEDS SOURCE. The opened pages name device and network segments, but not release.",
+    "The privacy and cost impact of collecting data from every visitor is NEEDS SOURCE. No opened page covers it."
+   ],
+   "followups": [
+    {
+     "q": "Why report the 75th percentile and not the average?",
+     "text": "web.dev says: \"Whenever possible, rely on percentiles instead of averages.\" For Interaction to Next Paint it says: \"The 75th percentile of all page views is then reported as usual, which further removes outliers to give a value that the vast majority of users experience or better.\" Source: [web.dev, Best practices for measuring Web Vitals in the field](https://web.dev/articles/vitals-field-measurement-best-practices) and [web.dev, Interaction to Next Paint](https://web.dev/articles/inp)."
+    },
+    {
+     "q": "Do I still need lab tests if I have RUM?",
+     "text": "Yes. web.dev says: \"Before features are released in production, it's impossible to measure their performance characteristics on real users, so testing them in the lab before the feature is released is the best way to prevent performance regressions.\" Source: [web.dev, User-centric performance metrics](https://web.dev/articles/user-centric-performance-metrics)."
+    },
+    {
+     "q": "What browser APIs give me the timings?",
+     "text": "MDN says: \"Every resource on a document will be represented by a PerformanceResourceTiming entry (extending the PerformanceEntry interface)\". For the page itself: \"Only the current document is included, so usually there is only one PerformanceNavigationTiming object to observe.\" Source: [MDN, Resource timing](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Resource_timing) and [MDN, Navigation timing](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Navigation_timing)."
+    }
+   ],
+   "sources": [
+    "https://web.dev/articles/user-centric-performance-metrics (opened; title \"User-centric performance metrics | Articles | web.dev\")",
+    "https://web.dev/articles/vitals (opened; title \"Web Vitals | Articles | web.dev\")",
+    "https://web.dev/articles/vitals-field-measurement-best-practices (opened; title \"Best practices for measuring Web Vitals in the field | Articles | web.dev\")",
+    "https://web.dev/articles/lab-and-field-data-differences (opened; title \"Why lab and field data can be different (and what to do about it) | Articles | web.dev\")",
+    "https://web.dev/articles/inp (opened; title \"Interaction to Next Paint (INP) | web.dev\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Resource_timing (opened; title \"Resource timing - Web APIs | MDN\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Navigation_timing (opened; title \"Navigation timing - Web APIs | MDN\")"
+   ]
+  },
+  "5": {
+   "title": "Session Replay",
+   "plain": "Session replay rebuilds what a user saw so you can watch it after the fact. Sentry describes it as: \"Session Replay gives you video-like reproductions of real user sessions so you can see exactly what a user did before, during, and after a bug or performance issue.\" It is not a video. The open-source rrweb library says its record package \"builds on an initial snapshot to record all HTML state changes (mutations) and user interactions as the user browses the web page.\" The player then rebuilds the page from those events.",
+   "say": "\"Replay records page changes and interactions, not pixels, and plays them back later. Because it can capture what people type, I treat privacy as the first requirement: mask text and inputs by default, block sensitive elements, sample sessions, respect consent, and attach each replay to the error it belongs to. I would test the masking before turning it on in production.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: you see the steps before a failure. Sentry: \"Errors, traces, network requests, and console logs are all connected to the replay timeline so you can correlate what happened in the UI with what happened under the hood.\"",
+    "Cost: privacy risk if masking is wrong. Sentry: \"Before enabling Session Replay in production, verify your masking configuration to ensure no sensitive data is captured.\"",
+    "Gain: sensible defaults exist. Sentry: the SDK will \"block all media elements (img, svg, video, object, picture, embed, map, audio) on the client, before it is sent to the server.\" Individual elements can be excluded: \"It's also possible to add the following CSS classes to specific DOM elements to prevent recording their contents: sentry-block, sentry-ignore, and sentry-mask.\"",
+    "Cost: guidance for inputs. OWASP says to treat form fields carefully: \"Mask their values or exclude the fields when recording session replays\".",
+    "Consent: OWASP's logging guidance lists \"Information a user has opted out of collection, or not consented to\" among things that should not be recorded. That page is about logs. Whether a given replay product needs consent in a given country is NEEDS SOURCE.",
+    "The performance cost of recording the page is NEEDS SOURCE. No opened page measures it.",
+    "Sentry's setup page gives default sample rates: 0.1 for ordinary sessions and 1 for sessions that contain an error. These are Sentry's defaults, not a rule."
+   ],
+   "followups": [
+    {
+     "q": "How is a replay built if it is not a video?",
+     "text": "rrweb says: \"The snapshot is used to convert the DOM and its state into a serializable data structure with a unique identifier; the rebuilding feature is to rebuild the snapshot into corresponding DOM.\" MDN describes the browser feature for watching the page: \"The MutationObserver interface provides the ability to watch for changes being made to the DOM tree.\" This answer does not claim that every product uses MutationObserver. Source: [rrweb README](https://raw.githubusercontent.com/rrweb-io/rrweb/master/README.md) and [MDN, MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver)."
+    },
+    {
+     "q": "What is masked by default?",
+     "text": "Sentry says: \"Before enabling Session Replay in production, verify your masking configuration to ensure no sensitive data is captured.\" and \"Our default settings aggressively mask potentially sensitive data, but if you modify these settings or update UI frameworks or system SDKs, you must thoroughly test your application.\" Source: [Sentry, Session Replay privacy](https://docs.sentry.io/platforms/javascript/session-replay/privacy/)."
+    },
+    {
+     "q": "Why sample replays?",
+     "text": "Sentry's setup page lets you set a rate for ordinary sessions and a separate rate for sessions with an error: \"Add Replay Integration Add replayIntegration() to your initialization and configure the sample rates.\" Source: [Sentry, Set Up Session Replay](https://docs.sentry.io/platforms/javascript/session-replay/)."
+    }
+   ],
+   "sources": [
+    "https://docs.sentry.io/product/explore/session-replay/ (opened; redirects to the product page, title \"Session Replay | Sentry Docs\")",
+    "https://docs.sentry.io/platforms/javascript/session-replay/privacy/ (opened; title \"Privacy | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/session-replay/ (opened; title \"Set Up Session Replay | Sentry for JavaScript\")",
+    "https://raw.githubusercontent.com/rrweb-io/rrweb/master/README.md (opened; raw README of the rrweb repository)",
+    "https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver (opened; title \"MutationObserver - Web APIs | MDN\")",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html (opened; title \"Logging - OWASP Cheat Sheet Series\")"
+   ]
+  },
+  "6": {
+   "title": "Performance Monitoring",
+   "plain": "Performance monitoring tracks speed over time and across releases, not just once. web.dev gives the target to track for Core Web Vitals: \"a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices\". It also gives a number for responsiveness: \"An INP below or at 200 milliseconds means a page has good responsiveness.\" MDN says the long task interface \"provides information about tasks that occupy the UI thread for 50 milliseconds or more.\" To find where time goes between the browser and the server, you use traces. OpenTelemetry says: \"Traces give us the big picture of what happens when a request is made to an application.\"",
+   "say": "\"I watch p75 and p95 of the vitals, long tasks and API latency per release, and I alert when a deploy moves them. I compare before and after each deploy so a regression is tied to a change. For a slow click I use a trace that starts in the browser and continues in the backend, so I can see which side is slow.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: percentiles show what most users get. web.dev: \"Whenever possible, rely on percentiles instead of averages.\"",
+    "Gain: traces connect the frontend and the backend. Sentry: \"Sentry captures distributed traces consisting of transactions and spans, which measure individual services and individual operations within those services, respectively.\"",
+    "Cost: tracing every request adds load. Sentry: \"Capturing a single trace involves minimal overhead, but capturing traces for every page load or every API request may add an undesirable load to your system.\"",
+    "Cost: sampling loses data. Sentry: \"Choose a sampling rate with the goal of finding a balance between performance and volume concerns with data accuracy.\"",
+    "Comparing before and after each deploy, and alerting on regressions, is NEEDS SOURCE. The opened pages do not describe that workflow.",
+    "Tracking bundle size over releases is NEEDS SOURCE. No opened page covers it.",
+    "API latency as a monitored metric is NEEDS SOURCE for the same reason, apart from the trace pages above."
+   ],
+   "followups": [
+    {
+     "q": "Why p75?",
+     "text": "web.dev says: \"To ensure you're hitting the recommended target for these metrics for most of your users, a good threshold to measure is the 75th percentile of page loads, segmented across mobile and desktop devices.\" Source: [web.dev, Web Vitals](https://web.dev/articles/vitals)."
+    },
+    {
+     "q": "What is a long task and why track it?",
+     "text": "MDN says: \"The PerformanceLongTaskTiming interface provides information about tasks that occupy the UI thread for 50 milliseconds or more.\" and \"Long tasks that block the main thread for 50ms or more cause, among other issues: Delayed Time to interactive (TTI).\" Source: [MDN, PerformanceLongTaskTiming](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming)."
+    },
+    {
+     "q": "How does a trace follow a click from the browser to the backend?",
+     "text": "Sentry says: \"Sentry captures distributed traces consisting of transactions and spans, which measure individual services and individual operations within those services, respectively.\" The W3C standard defines the header that carries the trace between services: \"traceparent describes the position of the incoming request in its trace graph in a portable, fixed-length format.\" Source: [Sentry, Set Up Tracing](https://docs.sentry.io/platforms/javascript/tracing/) and [W3C, Trace Context](https://www.w3.org/TR/trace-context/)."
+    }
+   ],
+   "sources": [
+    "https://web.dev/articles/vitals (opened; title \"Web Vitals | Articles | web.dev\")",
+    "https://web.dev/articles/inp (opened; title \"Interaction to Next Paint (INP) | web.dev\")",
+    "https://web.dev/articles/vitals-field-measurement-best-practices (opened; title \"Best practices for measuring Web Vitals in the field | Articles | web.dev\")",
+    "https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming (opened; title \"PerformanceLongTaskTiming - Web APIs | MDN\")",
+    "https://opentelemetry.io/docs/concepts/signals/traces/ (opened; title \"Traces | OpenTelemetry\")",
+    "https://docs.sentry.io/platforms/javascript/tracing/ (opened; title \"Set Up Tracing | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/sampling/ (opened; title \"Sampling | Sentry for JavaScript\")",
+    "https://www.w3.org/TR/trace-context/ (opened; title \"Trace Context\")"
+   ]
+  },
+  "7": {
+   "title": "Product Analytics",
+   "plain": "Product analytics records what people do in your product so you can answer questions about adoption and drop-off. PostHog says: \"Use the events you capture to explore adoption, conversion, and retention with trends, funnels, paths, stickiness, and lifecycle insights.\" A funnel shows where people leave a flow. PostHog: \"Funnels enable you to visualize your flows and understand where the friction points are so that you can improve them.\" Retention shows who comes back. Mixpanel describes cohorts: \"group users into cohorts by what they did or who they are.\" The names of events and their properties should be planned first. Amplitude says: \"A taxonomy defines which events and properties you track, what you name them, and how they fit together.\"",
+   "say": "\"Before I add any tracking, I write a tracking plan: the business question, the event names, and the properties each event carries. I track outcomes such as completing a purchase, not every click, and I check them in funnels and retention. I keep personal data out of event properties and I respect the user's consent choice.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a plan keeps data consistent. Amplitude: \"A solid taxonomy keeps analyses consistent, prevents data gaps, and avoids costly schema rework later.\"",
+    "Gain: planning starts from goals. Amplitude: \"Build one in three steps: define your business objectives, break down key metrics, then optimize the resulting events and properties.\"",
+    "Gain: autocapture gives data early. PostHog: \"Pageviews, clicks, and form submissions captured for you, so you have data before you instrument.\"",
+    "Cost: autocapture records clicks, not outcomes. That is why the plan matters. The statement that clicks are a weak measure of success is the author's own advice. NEEDS SOURCE.",
+    "Cost: retention and funnels depend on correct identity. PostHog: \"Link anonymous and logged-in activity to one person so funnels and retention count real users.\"",
+    "Privacy and consent requirements for analytics are NEEDS SOURCE. No opened page covers them."
+   ],
+   "followups": [
+    {
+     "q": "What is a funnel and what do I learn from it?",
+     "text": "PostHog says: \"Funnels enable you to visualize your flows and understand where the friction points are so that you can improve them.\" It lists, among other things: \"Where people are getting stuck during your flow\". Source: [PostHog, Funnels](https://posthog.com/docs/product-analytics/funnels)."
+    },
+    {
+     "q": "What is retention for?",
+     "text": "PostHog says: \"Retention insights are also a vital tool for evaluating whether you've achieved product-market fit.\" Source: [PostHog, Retention](https://posthog.com/docs/product-analytics/retention)."
+    },
+    {
+     "q": "Why write a tracking plan first?",
+     "text": "Amplitude says: \"A solid taxonomy keeps analyses consistent, prevents data gaps, and avoids costly schema rework later.\" Source: [Amplitude, Plan your taxonomy](https://amplitude.com/docs/data/data-planning-playbook)."
+    }
+   ],
+   "sources": [
+    "https://posthog.com/docs/product-analytics (opened; title \"Product analytics - Docs - PostHog\")",
+    "https://posthog.com/docs/product-analytics/funnels (opened; title \"Funnels - Docs - PostHog\")",
+    "https://posthog.com/docs/product-analytics/retention (opened; title \"Retention - Docs - PostHog\")",
+    "https://docs.mixpanel.com/docs/what-is-mixpanel (opened; title \"What is Mixpanel? - Mixpanel\")",
+    "https://amplitude.com/docs/data/data-planning-playbook (opened; title \"Plan your taxonomy | Amplitude Docs\")"
+   ]
+  },
+  "8": {
+   "title": "A/B Testing",
+   "plain": "An A/B test splits users at random between variants and compares a metric. The main trap is stopping when the numbers look good. Evan Miller writes: \"If you run A/B tests on your website and regularly check ongoing experiments for significant results, you might be falling prey to what statisticians call repeated significance testing errors.\" The reason: \"However, the significance calculation makes a critical assumption that you have probably violated without even realizing it: that the sample size was fixed in advance.\" So the sample size and the metric are chosen before the test starts.",
+   "say": "\"I define the success metric and the sample size before launch and I do not stop early because a result looks significant. Each user keeps the same variant, and I watch guardrail metrics such as error rate and page load time, so a win on one number does not hide damage elsewhere. For a page-level change I assign the variant on the server or at the edge, so the page does not flash from one version to the other.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a fixed plan keeps the result honest. Miller: \"that the sample size was fixed in advance.\"",
+    "Gain: guardrails catch side effects. GrowthBook: \"Guardrail Metrics help ensure an experiment isn’t inadvertently hurting core metrics like error rate or page load time\".",
+    "Gain: data thresholds stop early conclusions. GrowthBook: \"Minimum Data Thresholds so you aren’t drawing conclusions too early (e.g. when it’s 5 vs 2 conversions)\".",
+    "Gain: tools exist for peeking. GrowthBook: \"you can enable sequential testing to mitigate concerns with peeking.\"",
+    "Gain: users can keep their variant. GrowthBook: \"Sticky bucketing ensures users continue to see the same variation when you make changes to a running experiment.\"",
+    "Cost: the test needs enough traffic and time. This is the author's own point. NEEDS SOURCE.",
+    "Flicker and the claim that server or edge assignment avoids it are NEEDS SOURCE. The web.dev A/B testing page returned HTTP 404 and the GrowthBook pages opened do not state it."
+   ],
+   "followups": [
+    {
+     "q": "What is wrong with checking the results every day?",
+     "text": "Miller says: \"If you run A/B tests on your website and regularly check ongoing experiments for significant results, you might be falling prey to what statisticians call repeated significance testing errors.\" Source: [Evan Miller, How Not To Run an A/B Test](https://www.evanmiller.org/how-not-to-run-an-ab-test.html)."
+    },
+    {
+     "q": "Can I peek safely?",
+     "text": "GrowthBook says its engine can reduce the problem: \"you can reduce variance (via CUPED) and you can enable sequential testing to mitigate concerns with peeking.\" Source: [GrowthBook, Statistics Overview](https://docs.growthbook.io/statistics/overview)."
+    },
+    {
+     "q": "What is a guardrail metric?",
+     "text": "GrowthBook says: \"Guardrail Metrics help ensure an experiment isn’t inadvertently hurting core metrics like error rate or page load time\". Source: [GrowthBook, Statistics Overview](https://docs.growthbook.io/statistics/overview)."
+    }
+   ],
+   "sources": [
+    "https://www.evanmiller.org/how-not-to-run-an-ab-test.html (opened; title \"How Not To Run an A/B Test – Evan Miller\")",
+    "https://docs.growthbook.io/statistics/overview (opened; title \"GrowthBook's Statistics - GrowthBook Documentation\")",
+    "https://docs.growthbook.io/app/sticky-bucketing (opened; title \"Sticky Bucketing - GrowthBook Documentation\")"
+   ]
+  },
+  "9": {
+   "title": "Unit Tests",
+   "plain": "A unit test checks a small piece of code on its own, and it runs fast. Martin Fowler writes: \"Firstly there is a notion that unit tests are low-level, focusing on a small part of the software system.\" The Practical Test Pyramid article says: \"Your unit tests make sure that a certain unit (your subject under test) of your codebase works as intended.\" and advises: \"Write lots of small and fast unit tests.\" In frontend projects the usual tools are Vitest and Jest. The Vitest docs say: \"Given Jest's massive adoption, Vitest provides a compatible API that allows you to use it as a drop-in replacement in most projects.\"",
+   "say": "\"I unit test pure logic: formatting, validation, reducers and helpers, with edge cases. I test what the function returns for given inputs, not which internal calls it makes, so a refactor does not break the tests. I move logic out of components into plain functions so it is easy to test.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: broad coverage that is fast. The pyramid article: \"They should ensure that all your non-trivial code paths are tested (including happy path and edge cases).\"",
+    "Cost: tests tied to the implementation. The same article: \"At the same time they shouldn't be tied to your implementation too closely.\" and \"Test for observable behaviour instead.\"",
+    "Cost: the urge to test private code is a signal. The article: \"If you ever find yourself in a situation where you really really need to test a private method you should take a step back and ask yourself why.\"",
+    "Cost: the word \"unit\" is loosely used. Fowler says: \"Despite the variations, there are some common elements.\"",
+    "The tip's claim that logic extracted from components is the easiest to test is NEEDS SOURCE. The pyramid article is about general unit tests, not component extraction.",
+    "A comparison of speed between Vitest and Jest is not made here. Vitest's own page says only that \"Some ports have seen test running an order of magnitude faster.\""
+   ],
+   "followups": [
+    {
+     "q": "What is a unit?",
+     "text": "Fowler says: \"Firstly there is a notion that unit tests are low-level, focusing on a small part of the software system.\" and \"Secondly unit tests are usually written these days by the programmers themselves using their regular tools\". He also says: \"Like most software development terminology, however, it's very ill-defined, and I see confusion can often occur when people think that it's more tightly defined than it actually is.\" Source: [Martin Fowler, Unit Test](https://martinfowler.com/bliki/UnitTest.html)."
+    },
+    {
+     "q": "How do I stop unit tests from breaking on every refactor?",
+     "text": "The pyramid article says: \"Don't reflect your internal code structure within your unit tests. Test for observable behaviour instead.\" Source: [Martin Fowler, The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)."
+    },
+    {
+     "q": "Vitest or Jest?",
+     "text": "The Vitest docs say: \"Existing options like Jest were created in a different context.\" and \"Given Jest's massive adoption, Vitest provides a compatible API that allows you to use it as a drop-in replacement in most projects.\" Jest's own getting-started page says: \"Jest is not supported by Vite due to incompatibilities with the Vite plugin system.\" Source: [Vitest, Why Vitest](https://vitest.dev/guide/why) and [Jest, Getting Started](https://jestjs.io/docs/getting-started)."
+    }
+   ],
+   "sources": [
+    "https://martinfowler.com/bliki/UnitTest.html (opened; title \"Unit Test\")",
+    "https://martinfowler.com/articles/practical-test-pyramid.html (opened; title \"The Practical Test Pyramid\")",
+    "https://vitest.dev/guide/why (opened; title \"Why Vitest | Guide | Vitest\")",
+    "https://jestjs.io/docs/getting-started (opened; title \"Getting Started · Jest\")"
+   ]
+  },
+  "10": {
+   "title": "Component Tests",
+   "plain": "A component test renders a component and interacts with it the way a user would, then checks what is visible. The Testing Library principles say: \"It should be generally useful for testing the application components in the way the user would use it.\" For React, the docs add: \"So rather than dealing with instances of rendered React components, your tests will work with actual DOM nodes.\" Storybook offers the same idea inside stories: \"You then use a play function to simulate user behavior like clicks, typing, and submitting a form and then assert on the end result.\"",
+   "say": "\"I render the component, find elements by role and label the way a user or screen reader would, click and type, and assert on what is on screen. I mock the network at the request level, for example with Mock Service Worker, rather than mocking my own modules. I avoid checking state or internal method calls, because those change when I refactor.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: tests resemble real use. Testing Library: \"Based on the Guiding Principles, your test should resemble how users interact with your code (component, page, etc.) as much as possible.\"",
+    "Gain: role queries also check accessibility. Testing Library: \"getByRole: This can be used to query every element that is exposed in the accessibility tree.\" and \"There's not much you can't get with this (if you can't, it's possible your UI is inaccessible).\"",
+    "Gain: the network can be mocked without patching fetch. MSW: \"MSW uses the Service Worker API to intercept actual production requests on the network level.\"",
+    "Cost: a simulated environment is not a real browser. Testing Library: \"We are making some trade-offs here because we're using a computer and often a simulated browser environment\".",
+    "Cost: a render test proves little. Storybook: \"A render test is a simple version of an interaction test that only tests the ability of a component to render successfully in a given state.\"",
+    "The advice to avoid testing internals is covered by the Testing Library principle that utilities \"should not encourage dealing with component instances.\" The cost of maintaining mock handlers is NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "Which query should I use first?",
+     "text": "Testing Library says: \"With this in mind, we recommend this order of priority: Queries Accessible to Everyone Queries that reflect the experience of visual/mouse users as well as those that use assistive technology.\" It also says getByRole \"should be your top preference for just about everything.\" Source: [Testing Library, About Queries](https://testing-library.com/docs/queries/about)."
+    },
+    {
+     "q": "Why mock at the network level?",
+     "text": "MSW says: \"Instead of patching fetch and meddling with your application's integrity, MSW bets on the platform, utilizing the standard browser API to implement a revolutionary request interception logic.\" Source: [Mock Service Worker, Introduction](https://mswjs.io/docs/)."
+    },
+    {
+     "q": "What is a Storybook interaction test?",
+     "text": "Storybook says: \"You can simulate user behavior and assert on functional aspects like DOM structure or function calls using the play function.\" Source: [Storybook, Interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing)."
+    }
+   ],
+   "sources": [
+    "https://testing-library.com/docs/guiding-principles/ (opened; title \"Guiding Principles | Testing Library\")",
+    "https://testing-library.com/docs/queries/about (opened; title \"About Queries | Testing Library\")",
+    "https://testing-library.com/docs/react-testing-library/intro/ (opened; title \"React Testing Library | Testing Library\")",
+    "https://mswjs.io/docs/ (opened; title \"Introduction - Mock Service Worker\")",
+    "https://storybook.js.org/docs/writing-tests/interaction-testing (opened; title \"Interaction tests | Storybook docs\")"
+   ]
+  },
+  "11": {
+   "title": "E2E Tests",
+   "plain": "An end-to-end test drives a real browser through a user journey against a running stack. Playwright's best practices say what to check: \"Automated tests should verify that the application code works for the end users, and avoid relying on implementation details such as things which users will not typically use, see, or even know about such as the name of a function, whether something is an array, or the CSS class of some element.\" The Practical Test Pyramid says how many to write: \"Write some more coarse-grained tests and very few high-level tests that test your application from end to end.\"",
+   "say": "\"I keep end-to-end tests for a few journeys that must never break, such as signing up or paying, and I test everything else lower down where tests are faster and steadier. I seed the data myself, I stub third-party services, and I let the tool wait for the page instead of using fixed sleeps. Each test runs on its own so one failure does not cause others.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: they test what the user does. Playwright: \"Automated tests should verify that the application code works for the end users\".",
+    "Gain: isolation makes them easier to debug. Playwright: \"Test isolation improves reproducibility, makes debugging easier and prevents cascading test failures.\"",
+    "Cost: they flake. The pyramid article: \"They are notoriously flaky and often fail for unexpected and unforeseeable reasons.\"",
+    "Cost: they should stay few. The pyramid article: \"The more high-level you get the fewer tests you should have\".",
+    "Cost: you must control your data and your dependencies. Playwright: \"If working with a database then make sure you control the data.\" and \"Don't try to test links to external sites or third party servers that you do not control.\"",
+    "Which journeys count as critical (sign-up, checkout) is the tip's own example. NEEDS SOURCE.",
+    "The rule \"no sleeps\" as a ban is NEEDS SOURCE. Playwright does say that \"Playwright includes auto-retrying assertions that remove flakiness by waiting until the condition is met, similarly to auto-waiting before actions.\" but no opened page forbids sleeps."
+   ],
+   "followups": [
+    {
+     "q": "How many end-to-end tests should I write?",
+     "text": "The pyramid article says: \"The more high-level you get the fewer tests you should have\". It also says: \"Write some more coarse-grained tests and very few high-level tests that test your application from end to end.\" Source: [Martin Fowler, The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)."
+    },
+    {
+     "q": "Why do end-to-end tests become flaky, and what do I do about it?",
+     "text": "Fowler defines the problem: \"A test is non-deterministic when it passes sometimes and fails sometimes, without any noticeable change in the code, tests, or environment.\" Playwright reduces one cause, timing: \"It auto-waits for all the relevant checks to pass and only then performs the requested action.\" Source: [Martin Fowler, Eradicating Non-Determinism in Tests](https://martinfowler.com/articles/nonDeterminism.html) and [Playwright, Auto-waiting](https://playwright.dev/docs/actionability)."
+    },
+    {
+     "q": "How do I keep third-party services out of my tests?",
+     "text": "Playwright says: \"Don't try to test links to external sites or third party servers that you do not control.\" and \"Playwright provides APIs to mock and modify network traffic, both HTTP and HTTPS.\" Source: [Playwright, Best Practices](https://playwright.dev/docs/best-practices) and [Playwright, Mock APIs](https://playwright.dev/docs/mock)."
+    }
+   ],
+   "sources": [
+    "https://playwright.dev/docs/best-practices (opened; title \"Best Practices | Playwright\")",
+    "https://playwright.dev/docs/actionability (opened; title \"Auto-waiting | Playwright\")",
+    "https://playwright.dev/docs/test-assertions (opened; title \"Assertions | Playwright\")",
+    "https://playwright.dev/docs/mock (opened; title \"Mock APIs | Playwright\")",
+    "https://martinfowler.com/articles/practical-test-pyramid.html (opened; title \"The Practical Test Pyramid\")",
+    "https://martinfowler.com/articles/nonDeterminism.html (opened; title \"Eradicating Non-Determinism in Tests\")"
+   ]
+  },
+  "12": {
+   "title": "Playwright",
+   "plain": "Playwright is an end-to-end test framework. Its install page says: \"Playwright Test is an end-to-end test framework for modern web apps. It bundles test runner, assertions, isolation, parallelization and rich tooling.\" It runs in all three browser engines: \"Playwright supports Chromium, WebKit and Firefox on Windows, Linux and macOS, locally or in CI, headless or headed, with native mobile emulation for Chrome (Android) and Mobile Safari.\" Actions wait for the page: \"It auto-waits for all the relevant checks to pass and only then performs the requested action.\"",
+   "say": "\"I use role-based locators such as getByRole, because they match what the user sees. I use expect with auto-retry, so I do not write sleeps. Each test gets a fresh browser context, so tests do not share state. When a test fails on CI I open the trace in the trace viewer, which shows the steps, the page at each step and the network calls.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: resilient locators. Playwright: \"To make tests resilient, we recommend prioritizing user-facing attributes and explicit contracts such as page.getByRole().\"",
+    "Gain: assertions that retry. Playwright: \"Prefer auto-retrying assertions whenever possible.\"",
+    "Gain: isolation is cheap. Playwright: \"They are fast and cheap to create and are completely isolated, even when running in a single browser.\"",
+    "Gain: parallel by default. Playwright: \"By default, test files are run in parallel.\"",
+    "Cost: tests inside one file run in order. Playwright: \"Tests in a single file are run in order, in the same worker process.\"",
+    "Cost: CI is more conservative than local runs. The Playwright CI page says that if you have \"a powerful self-hosted CI system, you may enable parallel tests.\" and offers sharding: \"For wider parallelization, consider sharding - distributing tests across multiple CI jobs.\"",
+    "Gain: traces for CI. Playwright: \"For CI failures, use the Playwright trace viewer instead of videos and screenshots.\"",
+    "Cost: traces are recorded only on a retry by default. Playwright: \"Traces are setup to run on-first-retry, meaning they run on the first retry of a failed test.\""
+   ],
+   "followups": [
+    {
+     "q": "How do I pick elements so tests do not break on a redesign?",
+     "text": "Playwright says: \"To make tests resilient, we recommend prioritizing user-facing attributes and explicit contracts such as page.getByRole().\" It also says: \"When locating by role, you should usually pass the accessible name as well, so that the locator pinpoints the exact element.\" Source: [Playwright, Locators](https://playwright.dev/docs/locators)."
+    },
+    {
+     "q": "How are tests isolated from each other?",
+     "text": "Playwright says: \"Playwright achieves this using BrowserContexts which are equivalent to incognito-like profiles.\" Source: [Playwright, Isolation](https://playwright.dev/docs/browser-contexts)."
+    },
+    {
+     "q": "How do I debug a test that only fails on CI?",
+     "text": "Playwright says: \"Traces are normally run in a Continuous Integration (CI) environment, because locally you can use UI Mode for developing and debugging tests.\" Source: [Playwright, Trace viewer](https://playwright.dev/docs/trace-viewer-intro)."
+    }
+   ],
+   "sources": [
+    "https://playwright.dev/docs/intro (opened; title \"Installation | Playwright\")",
+    "https://playwright.dev/docs/actionability (opened; title \"Auto-waiting | Playwright\")",
+    "https://playwright.dev/docs/locators (opened; title \"Locators | Playwright\")",
+    "https://playwright.dev/docs/test-assertions (opened; title \"Assertions | Playwright\")",
+    "https://playwright.dev/docs/browser-contexts (opened; title \"Isolation | Playwright\")",
+    "https://playwright.dev/docs/test-parallel (opened; title \"Parallelism | Playwright\")",
+    "https://playwright.dev/docs/ci (opened; title \"Continuous Integration | Playwright\")",
+    "https://playwright.dev/docs/best-practices (opened; title \"Best Practices | Playwright\")",
+    "https://playwright.dev/docs/trace-viewer-intro (opened; title \"Trace viewer | Playwright\")"
+   ]
+  },
+  "13": {
+   "title": "Visual Regression",
+   "plain": "Visual regression testing compares screenshots between builds. Percy defines the problem: \"Visual regression refers to unintended changes in the visual appearance of a web or mobile application due to code updates.\" Playwright describes the mechanism: \"On first execution, Playwright test will generate reference screenshots.\" and \"Subsequent runs will compare against the reference.\" Chromatic works the same way for Storybook: \"Then, whenever you push code, Chromatic compares your new snapshots to baseline versions to identify visual changes.\"",
+   "say": "\"Screenshots are only useful if they are stable, so I run them in one fixed environment, stop animations, hide anything that changes such as dates or live data, and compare per component, so a diff points to one thing. A person reviews each diff and approves or rejects it, so a deliberate change becomes the new baseline.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: it catches changes no assertion checks. Chromatic: \"Visual Tests are a powerful tool for catching visual regressions and ensuring your app functions as expected.\"",
+    "Gain: per component. Storybook: \"When you enable visual testing, every story is automatically turned into a test.\"",
+    "Cost: rendering differs between machines. Playwright: \"Browser rendering can vary based on the host OS, version, settings, hardware, power source (battery vs. power adapter), headless mode, and other factors.\"",
+    "Cost: baselines must come from the same setup. Playwright: \"For consistent screenshots, run tests in the same environment where the baseline screenshots were generated.\"",
+    "Gain: noise can be controlled. Playwright's screenshot options include masking: \"Specify locators that should be masked when the screenshot is taken.\" An animation option exists too: it \"stops CSS animations, CSS transitions and Web Animations.\"",
+    "Cost: a small tolerance can hide real changes. Playwright: \"maxDiffPixels is an acceptable amount of pixels that could be different.\"",
+    "Stabilising fonts, dates and data is the tip's advice. NEEDS SOURCE for fonts, dates and data. No opened page covers them.",
+    "Reviewing diffs per component to limit noise is NEEDS SOURCE as a rule. Storybook's per-story behaviour is quoted above."
+   ],
+   "followups": [
+    {
+     "q": "What is a baseline?",
+     "text": "Storybook says you can \"take snapshots of every story in your Storybook and compare those snapshots to baselines\". Percy says it compares \"new screenshots against previously approved ones (baseline) to highlight any unintended visual differences.\" Source: [Storybook, Visual tests](https://storybook.js.org/docs/writing-tests/visual-testing) and [Percy, Visual testing basics](https://www.browserstack.com/docs/percy/overview/visual-testing-basics)."
+    },
+    {
+     "q": "Why do my screenshots differ on CI?",
+     "text": "Playwright says: \"Browser rendering can vary based on the host OS, version, settings, hardware, power source (battery vs. power adapter), headless mode, and other factors.\" Source: [Playwright, Visual comparisons](https://playwright.dev/docs/test-snapshots)."
+    },
+    {
+     "q": "How do I hide the parts that always change?",
+     "text": "Playwright says: \"Specify locators that should be masked when the screenshot is taken.\" and \"Masked elements will be overlaid with a pink box #FF00FF (customized by maskColor) that completely covers its bounding box.\" Source: [Playwright, PageAssertions](https://playwright.dev/docs/api/class-pageassertions)."
+    }
+   ],
+   "sources": [
+    "https://playwright.dev/docs/test-snapshots (opened; title \"Visual comparisons | Playwright\")",
+    "https://playwright.dev/docs/api/class-pageassertions (opened; title \"PageAssertions | Playwright\")",
+    "https://www.chromatic.com/docs/visual/ (opened; title \"Visual tests • Chromatic docs\")",
+    "https://storybook.js.org/docs/writing-tests/visual-testing (opened; title \"Visual tests | Storybook docs\")",
+    "https://www.browserstack.com/docs/percy/overview/visual-testing-basics (opened; title \"Visual Testing with Percy | BrowserStack Docs\")"
+   ]
+  },
+  "14": {
+   "title": "Contract Tests",
+   "plain": "A contract test checks that two applications agree on the messages they exchange, without running both in one environment. Pact says: \"Contract tests assert that inter-application messages conform to a shared understanding that is documented in a contract.\" For a frontend, the consumer is the one that makes the request: \"For applications that use HTTP, the consumer is always the application that initiates the HTTP request (eg. the web front end), regardless of the direction of data flow.\" The agreement is written down by the consumer's tests: \"A contract between a consumer and provider is called a pact.\"",
+   "say": "\"The frontend states what it expects from the API: the request it sends and the parts of the response it uses. Those expectations become a contract file. The backend replays the contract against its real code in its own pipeline, so a breaking API change fails before it is deployed. That is faster and steadier than a full end-to-end environment.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: no shared test environment. Pact: \"Without contract testing, the only way to ensure that applications will work correctly together is by using expensive and brittle integration tests.\"",
+    "Gain: the provider checks only what consumers use. Pact: \"In provider verification, each request is sent to the provider, and the actual response it generates is compared with the minimal expected response described in the consumer test.\"",
+    "Gain: protects your stubs from drifting. Fowler: \"A good way to deal with this is to continue to run your own tests against the double, but in addition to periodically run a separate set of contract tests.\"",
+    "Cost: both teams must run the process. The contract file is produced by the consumer tests: \"Once all of the interactions have been tested on the consumer side, the Pact framework generates a pact file, which describes each interaction\".",
+    "Cost: a contract covers what consumers wrote down, not the whole API. This is the author's reading of the \"minimal expected response\" quote. NEEDS SOURCE.",
+    "Validating responses against an OpenAPI or GraphQL schema in CI is the tip's advice. The OpenAPI page defines the format but does not say to run it in CI. NEEDS SOURCE."
+   ],
+   "followups": [
+    {
+     "q": "Why not just use end-to-end tests?",
+     "text": "Pact says: \"Without contract testing, the only way to ensure that applications will work correctly together is by using expensive and brittle integration tests.\" Fowler's pyramid also says: \"End-to-End tests come with their own kind of problems.\" Source: [Pact, Introduction](https://docs.pact.io/) and [Martin Fowler, The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)."
+    },
+    {
+     "q": "Who writes the contract?",
+     "text": "The consumer's tests. Pact says: \"Using the Pact DSL, the expected request and response are registered with the mock service.\" Then: \"The consumer test code fires a real request to a mock provider (created by the Pact framework).\" Source: [Pact, How Pact works](https://docs.pact.io/getting_started/how_pact_works)."
+    },
+    {
+     "q": "How is this different from an OpenAPI description?",
+     "text": "OpenAPI describes the interface: \"The OpenAPI Specification (OAS) defines a standard, programming language-agnostic interface description for HTTP APIs, which allows both humans and computers to discover and understand the capabilities of a service without requiring access to source code, additional documentation, or inspection of network traffic.\" Pact's contract is built from consumer tests and replayed against the provider, as quoted above. Source: [OpenAPI Specification](https://spec.openapis.org/oas/latest.html) and [Pact, How Pact works](https://docs.pact.io/getting_started/how_pact_works)."
+    }
+   ],
+   "sources": [
+    "https://docs.pact.io/ (opened; title \"Introduction | Pact Docs\")",
+    "https://docs.pact.io/getting_started/how_pact_works (opened; title \"How Pact works | Pact Docs\")",
+    "https://martinfowler.com/bliki/ContractTest.html (opened; title \"Contract Test\")",
+    "https://martinfowler.com/articles/practical-test-pyramid.html (opened; title \"The Practical Test Pyramid\")",
+    "https://spec.openapis.org/oas/latest.html (opened; title \"OpenAPI Specification v3.2.1\")"
+   ]
+  },
+  "15": {
+   "title": "CI Checks",
+   "plain": "CI checks are automated gates that run on every change. Martin Fowler describes the core idea: \"The whole point of Continuous Integration is to provide rapid feedback.\" The build must test itself, and it must stay quick: \"For most projects, however, the XP guideline of a ten minute build is perfectly within reason.\" In GitHub Actions a workflow is split into jobs, and \"A workflow run is made up of one or more jobs, which run in parallel by default.\"",
+   "say": "\"On every pull request I run type-check, lint, unit and component tests, the build, and a short end-to-end smoke test, with jobs in parallel and dependencies cached. I try to run only what the change affects, and I keep the whole pipeline near ten minutes. A flaky test is quarantined at once and then fixed, because a test nobody trusts is worse than none.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: fast feedback. Fowler: \"The whole point of Continuous Integration is to provide rapid feedback.\"",
+    "Gain: parallel jobs. GitHub: \"By default, GitHub will maximize the number of jobs run in parallel depending on runner availability.\"",
+    "Gain: caching. GitHub: \"Using expressions to create a key allows you to automatically create a new cache when dependencies change.\"",
+    "Gain: affected-only runs. Nx: \"Most pull requests change a few files, so CI should only run the tasks those files affect.\"",
+    "Cost: a slow pipeline loses its value, so the ten-minute guideline is a limit to design to. Fowler: \"For most projects, however, the XP guideline of a ten minute build is perfectly within reason.\"",
+    "Cost: flaky tests. Fowler: \"Left uncontrolled, non-deterministic tests can completely destroy the value of an automated regression suite.\" and \"Initially quarantine helps to reduce their damage to other tests, but you still have to fix them soon.\"",
+    "Cost: an unbounded run can hang. Playwright: \"Always set a global timeout in CI.\"",
+    "The tip's rule that a quarantined test needs a named owner is NEEDS SOURCE. Fowler's page says to fix quarantined tests soon, but names no owner.",
+    "The exact list of gates (bundle size, accessibility, end-to-end smoke) is NEEDS SOURCE. No opened page lists them."
+   ],
+   "followups": [
+    {
+     "q": "Why keep the pipeline short?",
+     "text": "Fowler says: \"The whole point of Continuous Integration is to provide rapid feedback.\" Source: [Martin Fowler, Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)."
+    },
+    {
+     "q": "What do I do with a flaky test?",
+     "text": "Fowler says: \"Initially quarantine helps to reduce their damage to other tests, but you still have to fix them soon.\" Source: [Martin Fowler, Eradicating Non-Determinism in Tests](https://martinfowler.com/articles/nonDeterminism.html)."
+    },
+    {
+     "q": "How do I avoid running everything on every pull request?",
+     "text": "Nx says: \"nx affected selects and runs only the tasks that need to run for the given changes.\" Source: [Nx, Run Only Tasks Affected by a PR](https://nx.dev/ci/features/affected)."
+    }
+   ],
+   "sources": [
+    "https://martinfowler.com/articles/continuousIntegration.html (opened; title \"Continuous Integration\")",
+    "https://martinfowler.com/articles/nonDeterminism.html (opened; title \"Eradicating Non-Determinism in Tests\")",
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax (opened; title \"Workflow syntax for GitHub Actions - GitHub Docs\")",
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching (opened; title \"Dependency caching reference - GitHub Docs\")",
+    "https://nx.dev/ci/features/affected (opened; redirects to nx.dev/docs/features/ci-features/affected, title \"Run Only Tasks Affected by a PR | Nx\")",
+    "https://playwright.dev/docs/ci (opened; title \"Continuous Integration | Playwright\")"
+   ]
+  },
+  "16": {
+   "title": "Canary Releases",
+   "plain": "A canary release sends a new version to a small part of your traffic first. Google's SRE Workbook defines it: \"We define canarying as a partial and time-limited deployment of a change in a service and its evaluation.\" Martin Fowler describes the setup: \"Similar to a BlueGreenDeployment, you start by deploying the new version of your software to a subset of your infrastructure, to which no users are routed.\" Vercel's version for web apps: \"After you enable Rolling Releases, Vercel does not immediately serve new deployments to 100% of traffic.\"",
+   "say": "\"I release to a small share of users, compare the canary's error rate and Web Vitals with the current version for the same period, and only then widen. If the canary looks worse, I send the traffic back to the old version. I look at the canary group's own numbers, because a problem in a small group is hidden inside the overall average.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: limited damage and an easy way back. Fowler: \"If you find any problems with the new version, the rollback strategy is simply to reroute users back to the old version until you have fixed the problem.\"",
+    "Gain: a real production test. Fowler: \"A benefit of using canary releases is the ability to do capacity testing of the new version in a production environment with a safe rollback strategy if issues are found.\"",
+    "Gain: a comparison, not a guess. Google: \"Canarying is effectively an A/B testing process.\"",
+    "Gain: metrics side by side. Vercel: \"You can leave your rolling release in this state for as long as you want, and Vercel shows you a breakdown of key metrics, such as Speed Insights, between the canary and current deployment.\"",
+    "Cost: a small group dilutes the signal. Google's worked example shows a caption: \"Error rate of canary deployment; because the canary population is a small subset of production, the overall error rate is reduced\".",
+    "Gain: automation is possible. Google: \"We can now tune our deployment to automatically react based on the HTTP error rate by App Engine version.\"",
+    "Pairing canaries with feature flags is the tip's advice. NEEDS SOURCE. Fowler's feature toggle article does say: \"Toggles introduce complexity.\""
+   ],
+   "followups": [
+    {
+     "q": "How is a canary different from blue-green?",
+     "text": "Fowler's canary page says the canary starts \"by deploying the new version of your software to a subset of your infrastructure, to which no users are routed\" and then users are moved over. Blue-green swaps two full environments: \"At any time one of them, let's say blue for the example, is live.\" Source: [Martin Fowler, Canary Release](https://martinfowler.com/bliki/CanaryRelease.html) and [Martin Fowler, Blue Green Deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html)."
+    },
+    {
+     "q": "What do I watch during a canary?",
+     "text": "Google's worked example tracks error rate by version: \"we can look at our key metric (HTTP response codes) by App Engine application version\". For a frontend, Vercel shows \"key metrics, such as Speed Insights, between the canary and current deployment.\" Source: [Google SRE Workbook, Canarying Releases](https://sre.google/workbook/canarying-releases/) and [Vercel, Rolling Releases](https://vercel.com/docs/rolling-releases)."
+    },
+    {
+     "q": "What makes it a canary and not a normal release?",
+     "text": "Google defines it by two limits and an evaluation: \"We define canarying as a partial and time-limited deployment of a change in a service and its evaluation.\" Source: [Google SRE Workbook, Canarying Releases](https://sre.google/workbook/canarying-releases/)."
+    }
+   ],
+   "sources": [
+    "https://martinfowler.com/bliki/CanaryRelease.html (opened; title \"Canary Release\")",
+    "https://martinfowler.com/bliki/BlueGreenDeployment.html (opened; title \"Blue Green Deployment\")",
+    "https://sre.google/workbook/canarying-releases/ (opened; title \"Google SRE - Canary Release: Deployment Safety and Efficiency\")",
+    "https://vercel.com/docs/rolling-releases (opened; title \"Rolling Releases\")",
+    "https://martinfowler.com/articles/feature-toggles.html (opened; title \"Feature Toggles (aka Feature Flags)\")"
+   ]
+  },
+  "17": {
+   "title": "Rollbacks",
+   "plain": "A rollback returns users to the last good version. Vercel describes the platform feature: \"Vercel provides Instant Rollback as a way to quickly revert to a previous production deployment.\" Blue-green deployment gives the same ability by switching traffic back: \"Blue-green deployment also gives you a rapid way to rollback - if anything goes wrong you switch the router back to your blue environment.\" A frontend has an extra problem, which Vercel calls version skew: \"Version skew occurs when different versions of your application run on client and server, causing application errors and other unexpected behavior.\"",
+   "say": "\"Every deploy is a separate version I can switch back to in one step. The risky part is not the frontend but what it talks to, so API and database changes are made backward compatible, in an expand then contract order, so the old frontend still works after a rollback. Browser tabs that stay open from before the deploy keep working because the old assets stay available.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: speed. Vercel: \"Vercel provides Instant Rollback as a way to quickly revert to a previous production deployment.\"",
+    "Cost: configuration can be stale after a rollback. Vercel: \"The configuration used for the rolled-back deployment may become stale\".",
+    "Cost: environment variable changes do not follow. Vercel: \"Vercel won't update environment variables if you change them in the project settings and will roll back to a previous build\".",
+    "Gain: open tabs stay consistent with their own version. Vercel: \"Users get the latest version on their next full-page navigation while their current page stays stable.\"",
+    "Cost: backward compatibility takes more work. Fowler describes the order: \"So first apply a database refactoring to change the schema to support both the new and old version of the application, deploy that, check everything is working fine so you have a rollback point, then deploy the new version of the application.\"",
+    "The tip's advice that deploys should be immutable is NEEDS SOURCE as a rule. The opened pages treat each deployment as a restored version, but do not state immutability as a requirement.",
+    "How long old assets should be kept is NEEDS SOURCE. Vercel has a threshold setting, but no opened page gives a recommended duration."
+   ],
+   "followups": [
+    {
+     "q": "What is version skew and why does a rollback make it worse?",
+     "text": "Vercel says: \"Version skew occurs when different versions of your application run on client and server, causing application errors and other unexpected behavior.\" Its example: \"imagine your newest deployment modifies the data structure by adding a required field to a user's profile.\" Source: [Vercel, Skew Protection](https://vercel.com/docs/skew-protection)."
+    },
+    {
+     "q": "How do I make an API change safe to roll back?",
+     "text": "Fowler describes parallel change: \"Parallel change, also known as expand and contract, is a pattern to implement backward-incompatible changes to an interface in a safe manner, by breaking the change into three distinct phases: expand, migrate, and contract.\" Source: [Martin Fowler, Parallel Change](https://martinfowler.com/bliki/ParallelChange.html)."
+    },
+    {
+     "q": "What is the fastest way back?",
+     "text": "Switching traffic. Fowler: \"if anything goes wrong you switch the router back to your blue environment.\" Source: [Martin Fowler, Blue Green Deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html)."
+    }
+   ],
+   "sources": [
+    "https://vercel.com/docs/instant-rollback (opened; title \"Performing an Instant Rollback on a Deployment\")",
+    "https://vercel.com/docs/skew-protection (opened; title \"Skew Protection\")",
+    "https://martinfowler.com/bliki/BlueGreenDeployment.html (opened; title \"Blue Green Deployment\")",
+    "https://martinfowler.com/bliki/ParallelChange.html (opened; title \"Parallel Change\")"
+   ]
+  },
+  "18": {
+   "title": "Source Maps",
+   "plain": "A source map links the code the browser runs to the code you wrote. Mozilla's docs say: \"A source map is a file that maps from the transformed source to the original source, enabling the browser to reconstruct the original source and present the reconstructed original in the debugger.\" The reason: \"sources are often combined and minified to make delivering them from the server more efficient.\" The format is a standard: \"This Ecma Standard defines the Source map format, used for mapping transpiled source code back to the original sources.\" One stated goal of the format is \"Support server-side stack trace deobfuscation\".",
+   "say": "\"I generate source maps in the production build and upload them to the error tracker during CI, tied to the release ID, so stack traces show the original file and line. If I do not want the public to read the source, I use hidden maps, which are built but not referenced from the shipped files, and I upload them privately.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: readable stack traces. Sentry: \"To enable readable stack traces in your Sentry errors, you need to upload your source maps to Sentry.\"",
+    "Gain: a hidden option exists. Vite: \"'hidden' works like true except that the corresponding sourcemap comments in the bundled files are suppressed.\"",
+    "Cost: they must match the release. Sentry: \"releases are used for applying source maps to minified JavaScript to view original, untransformed source code.\"",
+    "Cost: setup is part of the build. Sentry: \"Note: Source maps are only generated and uploaded during production builds.\"",
+    "Cost: a map is a second file per bundle. Vite: \"If true, a separate sourcemap file will be created.\"",
+    "The risk that public source maps expose sensitive source code is the tip's own warning. NEEDS SOURCE. The opened pages describe the hidden option but do not describe the risk.",
+    "The browser finds a map through a comment in the file. Mozilla: \"include a comment in the transformed file, that points to the source map\"."
+   ],
+   "followups": [
+    {
+     "q": "What is in a source map and who made the format?",
+     "text": "The Ecma standard says: \"This Ecma Standard defines the Source map format, used for mapping transpiled source code back to the original sources.\" Source: [Ecma-426, Source map format specification](https://tc39.es/ecma426/)."
+    },
+    {
+     "q": "How do I keep source maps private?",
+     "text": "Vite documents the build option: \"'hidden' works like true except that the corresponding sourcemap comments in the bundled files are suppressed.\" Sentry's upload guides cover the next step: \"We provide guides on uploading source maps to Sentry for the most popular JavaScript build tools.\" Source: [Vite, Build Options](https://vite.dev/config/build-options.html) and [Sentry, Uploading Source Maps](https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/)."
+    },
+    {
+     "q": "Why does the release ID have to match?",
+     "text": "Sentry says: \"Additionally, releases are used for applying source maps to minified JavaScript to view original, untransformed source code.\" Source: [Sentry, Releases and Health](https://docs.sentry.io/platforms/javascript/configuration/releases/)."
+    }
+   ],
+   "sources": [
+    "https://firefox-source-docs.mozilla.org/devtools-user/debugger/how_to/use_a_source_map/index.html (opened; title \"Use a source map\" in the Firefox Source Docs)",
+    "https://tc39.es/ecma426/ (opened; title \"Source map format specification\")",
+    "https://vite.dev/config/build-options.html (opened; title \"Build Options | Vite\")",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/ (opened; title \"Source Maps | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/ (opened; title \"Uploading Source Maps | Sentry for JavaScript\")",
+    "https://docs.sentry.io/platforms/javascript/configuration/releases/ (opened; title \"Releases & Health | Sentry for JavaScript\")"
+   ]
+  },
+  "19": {
+   "title": "Alerting",
+   "plain": "Alerting tells a person when something needs action. Google's SRE book says what a monitoring system must answer: \"Your monitoring system should address two questions: what’s broken, and why?\" Grafana's guidance is to alert on the first: \"The best practice of alerting is to alert on symptoms rather than causes, so alerting should be done on RED dashboards.\" The SRE Workbook ties alerts to objectives: \"Your goal is to be notified for a significant event: an event that consumes a large fraction of the error budget.\"",
+   "say": "\"I alert on what users feel, such as an error-rate spike or a Web Vitals regression, and not on every internal metric. Each alert has an owner and a clear action, and before I add one I ask whether it is urgent and actionable. Alerts that nobody acts on get removed or turned into tickets, because too many alerts make people ignore all of them.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: a test for each alert. SRE book: \"Does this rule detect an otherwise undetected condition that is urgent, actionable, and actively or imminently user-visible?\"",
+    "Cost: too many pages cause fatigue. SRE book: \"I can only react with a sense of urgency a few times a day before I become fatigued.\"",
+    "Cost: routine pages are a warning sign. SRE book: \"Pages with rote, algorithmic responses should be a red flag.\"",
+    "Gain: a way to measure alert quality. SRE Workbook: \"Precision The proportion of events detected that were significant.\" and \"Recall The proportion of significant events detected.\"",
+    "Gain: routing. Sentry: \"Send a notification to your team's Slack channel when a new issue is created.\"",
+    "Gain: dashboards behind alerts. Grafana: \"Most dashboards should be linked to by alerts.\"",
+    "Including runbook links in alerts is the tip's advice. NEEDS SOURCE. The opened SRE pages mention playbook-style responses only as a warning about routine pages.",
+    "Routing by owner as a rule is NEEDS SOURCE beyond the Sentry example above."
+   ],
+   "followups": [
+    {
+     "q": "Why alert on symptoms and not causes?",
+     "text": "The SRE book says: \"Your monitoring system should address two questions: what’s broken, and why?\" Grafana says: \"RED reports on user experience and is more likely to report symptoms of problems.\" Source: [Google SRE book, Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/) and [Grafana, Dashboard best practices](https://grafana.com/docs/grafana/latest/dashboards/build-dashboards/best-practices/)."
+    },
+    {
+     "q": "How do I avoid alert fatigue?",
+     "text": "The SRE book says: \"Every time the pager goes off, I should be able to react with a sense of urgency.\" and \"I can only react with a sense of urgency a few times a day before I become fatigued.\" Source: [Google SRE book, Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/)."
+    },
+    {
+     "q": "What is an SLO-based alert?",
+     "text": "The SRE Workbook says: \"This chapter explains how to turn your SLOs into actionable alerts on significant events.\" Source: [Google SRE Workbook, Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)."
+    }
+   ],
+   "sources": [
+    "https://sre.google/sre-book/monitoring-distributed-systems/ (opened; title as served \"Google SRE: SRE Responsibilities and Management Frameworks\"; the chapter text reads \"Monitoring Distributed Systems\")",
+    "https://sre.google/workbook/alerting-on-slos/ (opened; title \"Google SRE - Prometheus Alerting: Turn SLOs into Alerts\")",
+    "https://docs.sentry.io/product/monitors-and-alerts/alerts/ (opened; title \"Alerts | Sentry Docs\")",
+    "https://grafana.com/docs/grafana/latest/dashboards/build-dashboards/best-practices/ (opened; title \"Grafana dashboard best practices | Grafana documentation\")"
+   ]
+  },
+  "20": {
+   "title": "Dashboards",
+   "plain": "A dashboard is a shared view of system health. Sentry describes its own: \"Sentry's Dashboards provide you with a broad overview of your application’s health by allowing you to navigate through error and performance data across multiple projects.\" Grafana's best practices give a starting set of charts, the four golden signals: \"According to the Google SRE handbook, if you can only measure four metrics of your user-facing system, focus on these four.\" For services, the RED method fits: \"A well-designed RED dashboard is a proxy for user experience.\"",
+   "say": "\"One overview per team, with a few charts that drive decisions: error rate, Web Vitals at p75, API latency, the release in use and the key funnel step. Every chart marks deploys, so a change in the line can be tied to a release. I link the dashboard from the alerts that point at it and I keep it in version control.\"",
+   "example": "No public example verified yet.",
+   "tradeoffs": [
+    "Gain: one place to look. Sentry: \"Dashboards are made up of one or more widgets, and each widget visualizes one or more dataset.\"",
+    "Gain: deploy markers. Grafana: \"Annotations provide a way to mark points on a visualization with rich events.\" and \"They are visualized as vertical lines and icons on all graph panels.\"",
+    "Gain: less sprawl. Grafana: \"Prevent sprawl by using template variables.\"",
+    "Gain: dashboards behind alerts. Grafana: \"Most dashboards should be linked to by alerts.\"",
+    "Cost: a chart that is not tied to a decision is clutter. This is the author's view. NEEDS SOURCE.",
+    "Choosing one overview board per team with only a few charts is the tip's advice. NEEDS SOURCE. Grafana's best practices page lists maturity levels and methods, but no opened passage sets a number of charts.",
+    "Release adoption and funnel conversion as dashboard content are the tip's list. NEEDS SOURCE for those two."
+   ],
+   "followups": [
+    {
+     "q": "Which metrics go on the first dashboard?",
+     "text": "Grafana says: \"According to the Google SRE handbook, if you can only measure four metrics of your user-facing system, focus on these four.\" For services it names rate, errors and duration: \"Rate - Requests per second Errors - Number of requests that are failing Duration - Amount of time these requests take, distribution of latency measurements\". Source: [Grafana, Dashboard best practices](https://grafana.com/docs/grafana/latest/dashboards/build-dashboards/best-practices/)."
+    },
+    {
+     "q": "How do I show when a release went out?",
+     "text": "Grafana says: \"Annotations provide a way to mark points on a visualization with rich events.\" Source: [Grafana, Annotate visualizations](https://grafana.com/docs/grafana/latest/dashboards/build-dashboards/annotate-visualizations/)."
+    },
+    {
+     "q": "Can a dashboard cover frontend health?",
+     "text": "Sentry says its curated views give \"a high-level overview of your application's health with widgets for Web Vitals, queries, outbound API requests, session health, and more.\" Source: [Sentry, Dashboards](https://docs.sentry.io/product/dashboards/)."
+    }
+   ],
+   "sources": [
+    "https://grafana.com/docs/grafana/latest/dashboards/build-dashboards/best-practices/ (opened; title \"Grafana dashboard best practices | Grafana documentation\")",
+    "https://grafana.com/docs/grafana/latest/dashboards/build-dashboards/annotate-visualizations/ (opened; title \"Annotate visualizations | Grafana documentation\")",
+    "https://docs.sentry.io/product/dashboards/ (opened; title \"Dashboards | Sentry Docs\")"
+   ]
   }
  }
 };

@@ -6,8 +6,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const MODULE_BY_FILE = { m1: 'rendering', m2: 'performance', m3: 'state', m4: 'networking' };
-const FILES = ['m1-part1', 'm1-part2', 'm2-part1', 'm2-part2', 'm3-part1', 'm3-part2', 'm4-part1'];
+const MODULE_BY_FILE = {
+  m1: 'rendering', m2: 'performance', m3: 'state', m4: 'networking', m5: 'architecture',
+  m6: 'caching', m7: 'security', m8: 'a11y', m9: 'observability',
+};
+const FILES = Object.keys(MODULE_BY_FILE).flatMap((m) => [`${m}-part1`, `${m}-part2`]);
 const LABELS = {
   'Plain explanation.': 'plain',
   'Say it to the interviewer.': 'say',
