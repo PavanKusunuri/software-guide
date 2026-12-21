@@ -8,7 +8,7 @@ Status key: ⬜ not started · 🟨 in progress · ✅ done
 | S2 | 1 Rendering | 11–20: Reflow and Repaint → Choosing a Strategy | ✅ | 6 |
 | S3 | 2 Performance | 1–10: Core Web Vitals → Font Loading | ✅ | 12 |
 | S4 | 2 Performance | 11–20: Bundle Analysis → Real User Monitoring | ✅ | 16 |
-| S5 | 3 State | 1–10: Local vs Global State → Optimistic Updates | ⬜ | – |
+| S5 | 3 State | 1–10: Local vs Global State → Optimistic Updates | ✅ | 14 |
 | S6 | 3 State | 11–20: Cache Invalidation → Choosing a Store | ⬜ | – |
 | S7 | 4 Networking | 1–10: REST vs GraphQL → Request Deduping | ⬜ | – |
 | S8 | 4 Networking | 11–20: Request Cancellation → HTTP/2 and HTTP/3 | ⬜ | – |
@@ -33,4 +33,5 @@ Status key: ⬜ not started · 🟨 in progress · ✅ done
 - Branch: claude/project-thread-up664p in pavankusunuri/software-guide. Nothing pushed.
 - S3 is done: answers/m2-part1.md, 10 topics, 5 parts each. Sources were opened with the web-fetch agent (WebFetch is not available here) and quotes were taken verbatim from its reports. Real-world examples: all 10 "No public example verified yet". 12 NEEDS SOURCE lines: topic 2 (lazy-loading rule, twice), topic 4 trade-offs, topic 5 (CDN and caching lower TTFB, plus trade-offs), topic 6 waterfalls, topic 7 barrel files, topic 8 (lazy-loading rule, twice), topic 9 trade-offs, topic 10 visible text change. Unreachable: developer.chrome.com and webpack.js.org (DNS failed), web.dev browser-level-lazy-loading and codecs-by-content-type (404).
 - S4 is done: answers/m2-part2.md, 10 topics, 5 parts each. Sources were opened with the web-fetch agent (WebFetch is not available here). Real-world examples: topic 20 uses Fotocasa (web.dev case study, opened); the other 9 are "No public example verified yet." 16 NEEDS SOURCE lines. Unreachable: lodash.com and developer.chrome.com (DNS failed). medium.com not opened. developer.mozilla.org/.../Transferable returned 404; Transferable_objects was used instead.
-- Next: S5 (State 1–10: Local vs Global State → Optimistic Updates).
+- S5 is done: answers/m3-part1.md, 10 topics, 5 parts each. Sources were opened with the web-fetch agent (WebFetch is not available here), and quotes are verbatim from its reports. Real-world examples: topic 10 uses Duolingo's mobile app (Duolingo blog post "Seeing the future: frontend prediction", opened); the other 9 are "No public example verified yet." 14 NEEDS SOURCE lines. No fetch failures. Gaps: TanStack deduplication claim (topic 5), memoized selectors and compute-during-render (topic 8), and Redux and Zustand trade-off advice (topics 3 and 4) have no opened source. Searched but not used: PrimeStack and LeoVegas Zustand pages (content not opened).
+- Next: S6 (State 11–20: Cache Invalidation → Choosing a Store).
