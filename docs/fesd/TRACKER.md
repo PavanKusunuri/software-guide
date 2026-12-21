@@ -5,7 +5,7 @@ Status key: ⬜ not started · 🟨 in progress · ✅ done
 | Session | Module | Topics (number: name) | Status | NEEDS SOURCE lines |
 |---|---|---|---|---|
 | S1 | 1 Rendering | 1–10: CSR vs SSR → Critical Rendering Path | ✅ | 11 |
-| S2 | 1 Rendering | 11–20: Reflow and Repaint → Choosing a Strategy | ⬜ | – |
+| S2 | 1 Rendering | 11–20: Reflow and Repaint → Choosing a Strategy | ✅ | 6 |
 | S3 | 2 Performance | 1–10: Core Web Vitals → Font Loading | ⬜ | – |
 | S4 | 2 Performance | 11–20: Bundle Analysis → Real User Monitoring | ⬜ | – |
 | S5 | 3 State | 1–10: Local vs Global State → Optimistic Updates | ⬜ | – |
@@ -27,5 +27,7 @@ Status key: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Notes
 - S1 is done: 10 topics, 5 parts each, verified sources. Real-world examples that could not be verified are marked NEEDS SOURCE, not invented.
+- S2 is done: answers/m1-part2.md, 10 topics, 5 parts each. Pages were read with curl, not WebFetch, because WebFetch is not available in this session. 6 NEEDS SOURCE lines: topic 13 key remount, topic 14 helper libraries, topic 15 compositor-only list, topic 18 bots list, topic 20 Netflix example (Medium host blocked, not re-verified), topic 20 decision rule. Topic 12, 17 and 19 real-world examples are "No public example verified yet".
+- Network: the default environment blocked the doc hosts. A personal environment "software-guide (FESD doc sources)" was created with developer.mozilla.org, web.dev, react.dev, developers.google.com and vuejs.org, and this session uses it. legacy.reactjs.org and medium.com are still blocked.
 - The three samples in samples.md were written before this session. Their follow-up links and wording are superseded by answers/m1-part1.md.
 - Branch: claude/project-thread-up664p in pavankusunuri/software-guide. Nothing pushed.
