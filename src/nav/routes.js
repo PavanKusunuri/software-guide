@@ -37,7 +37,7 @@ export const SECTIONS = {
   python: { id: 'python', icon: '🐍', name: 'Python', short: 'Python', param: 't', blurb: 'Generators, decorators, the GIL, asyncio, references and copying, data structures, context managers, classes, exceptions and memory, with step-through tracers.' },
   django: { id: 'django', icon: '🎸', name: 'Django', short: 'Django', param: 't', blurb: 'Models and relationships, ORM and query tools, transactions, middleware, auth and CSRF, signals, caching, views, migrations, Celery and deployment settings.' },
   drf: { id: 'drf', icon: '🧰', name: 'Django REST Framework', short: 'DRF', param: 't', blurb: 'Serializers and viewsets, authentication and permissions, pagination, filtering and throttling.' },
-  fastapi: { id: 'fastapi', icon: '⚡', name: 'FastAPI', short: 'FastAPI', param: 't', blurb: 'Async vs sync endpoints, dependency injection, Pydantic validation and running it in production.' },
+  fastapi: { id: 'fastapi', icon: '⚡', name: 'FastAPI', short: 'FastAPI', param: 't', blurb: 'Learn FastAPI from your first endpoint to production: parameters, Pydantic validation, errors, dependency injection, auth, databases, testing, WebSockets and deployment.' },
   pytest: { id: 'pytest', icon: '🧪', name: 'Testing with pytest', short: 'pytest', param: 't', blurb: 'Fixtures, mocking and test doubles, and a test strategy that stays fast and trustworthy.' },
   restapi: { id: 'restapi', icon: '🧭', name: 'REST API Design', short: 'REST API', param: 't', blurb: 'Resources, status codes, errors, idempotency, versioning and caching headers.' },
   graphql: { id: 'graphql', icon: '🕸️', name: 'GraphQL', short: 'GraphQL', param: 't', blurb: 'Schema and resolvers, GraphQL vs REST, DataLoader batching and query security.' },

@@ -3,13 +3,14 @@ import { PY2 } from './py2.js';
 import { DJ } from './django.js';
 import { DJ2 } from './django2.js';
 import { FA } from './fastapi.js';
+import { FA2 } from './fastapi2.js';
 import { DOCKER, CICD } from './infra.js';
 import { DRF, TESTING, API, GQL } from './api.js';
 
 export const DEV_CATS = {
   python: { id: 'python', label: 'Python core', icon: '🐍', color: '#4cc9f0', blurb: 'Generators, decorators, the GIL, asyncio, references and copying, data structures, context managers, classes, exceptions and memory.' },
   django: { id: 'django', label: 'Django', icon: '🎸', color: '#3ddc84', blurb: 'Models, ORM performance and query tools, transactions, middleware, auth and CSRF, signals, caching, views, migrations, Celery and deployment settings.' },
-  fastapi: { id: 'fastapi', label: 'FastAPI', icon: '⚡', color: '#b57bff', blurb: 'Async vs sync, dependency injection, Pydantic and running it in production.' },
+  fastapi: { id: 'fastapi', label: 'FastAPI', icon: '⚡', color: '#b57bff', blurb: 'First app, parameters, validation, forms and files, errors, async vs sync, dependency injection, routers, middleware and CORS, auth with JWT, databases and Alembic, pagination, testing, WebSockets and production.' },
   docker: { id: 'docker', label: 'Docker', icon: '🐳', color: '#f5c542', blurb: 'Layers and caching, small secure images, Compose networking and volumes.' },
   drf: { id: 'drf', label: 'Django REST Framework', icon: '🧰', color: '#2ec4b6', blurb: 'Serializers, viewsets, permissions, throttling and pagination.' },
   testing: { id: 'testing', label: 'Testing with pytest', icon: '🧪', color: '#ff9f1c', blurb: 'Fixtures, mocking, and a test strategy that stays fast and trustworthy.' },
@@ -18,7 +19,7 @@ export const DEV_CATS = {
   cicd: { id: 'cicd', label: 'CI/CD', icon: '🔁', color: '#ff7a59', blurb: 'Pipelines, deployment strategies, migrations and secrets in the release flow.' },
 };
 
-export const DEV_LESSONS = [...PY, ...PY2, ...DJ, ...DJ2, ...FA, ...DOCKER, ...CICD, ...DRF, ...TESTING, ...API, ...GQL].sort((a, b) => a.n - b.n);
+export const DEV_LESSONS = [...PY, ...PY2, ...DJ, ...DJ2, ...FA, ...FA2, ...DOCKER, ...CICD, ...DRF, ...TESTING, ...API, ...GQL].sort((a, b) => a.n - b.n);
 
 /* Each category is its own section (own URL, own menu entry). cat id -> section id. */
 export const DEV_EP = { python: 'python', django: 'django', drf: 'drf', fastapi: 'fastapi', testing: 'pytest', api: 'restapi', graphql: 'graphql', docker: 'docker', cicd: 'cicd' };
