@@ -6,10 +6,6 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/probe-root",
-      "destination": "/"
-    },
-    {
       "source": "/(.*)",
       "destination": "/"
     }
