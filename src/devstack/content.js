@@ -5,6 +5,7 @@ import { DJ2 } from './django2.js';
 import { FA } from './fastapi.js';
 import { DOCKER, CICD } from './infra.js';
 import { DRF, TESTING, API, GQL } from './api.js';
+import { API_LAB_LESSONS } from './apiLabs.js';
 
 export const DEV_CATS = {
   python: { id: 'python', label: 'Python core', icon: '🐍', color: '#4cc9f0', blurb: 'Generators, decorators, the GIL, asyncio, references and copying, data structures, context managers, classes, exceptions and memory.' },
@@ -13,12 +14,12 @@ export const DEV_CATS = {
   docker: { id: 'docker', label: 'Docker', icon: '🐳', color: '#f5c542', blurb: 'Layers and caching, small secure images, Compose networking and volumes.' },
   drf: { id: 'drf', label: 'Django REST Framework', icon: '🧰', color: '#2ec4b6', blurb: 'Serializers, viewsets, permissions, throttling and pagination.' },
   testing: { id: 'testing', label: 'Testing with pytest', icon: '🧪', color: '#ff9f1c', blurb: 'Fixtures, mocking, and a test strategy that stays fast and trustworthy.' },
-  api: { id: 'api', label: 'REST API design', icon: '🧭', color: '#e07bff', blurb: 'Resources, status codes, errors, idempotency, versioning and caching headers.' },
+  api: { id: 'api', label: 'REST API design', icon: '🧭', color: '#e07bff', blurb: 'Resources, status codes, errors, idempotency, caching, pagination, rate limiting, retries, auth, webhooks, CORS and a design drill, with live labs.' },
   graphql: { id: 'graphql', label: 'GraphQL', icon: '🕸️', color: '#e535ab', blurb: 'Schema and resolvers, REST trade-offs, DataLoader batching and query security.' },
   cicd: { id: 'cicd', label: 'CI/CD', icon: '🔁', color: '#ff7a59', blurb: 'Pipelines, deployment strategies, migrations and secrets in the release flow.' },
 };
 
-export const DEV_LESSONS = [...PY, ...PY2, ...DJ, ...DJ2, ...FA, ...DOCKER, ...CICD, ...DRF, ...TESTING, ...API, ...GQL].sort((a, b) => a.n - b.n);
+export const DEV_LESSONS = [...PY, ...PY2, ...DJ, ...DJ2, ...FA, ...DOCKER, ...CICD, ...DRF, ...TESTING, ...API, ...API_LAB_LESSONS, ...GQL].sort((a, b) => a.n - b.n);
 
 /* Each category is its own section (own URL, own menu entry). cat id -> section id. */
 export const DEV_EP = { python: 'python', django: 'django', drf: 'drf', fastapi: 'fastapi', testing: 'pytest', api: 'restapi', graphql: 'graphql', docker: 'docker', cicd: 'cicd' };

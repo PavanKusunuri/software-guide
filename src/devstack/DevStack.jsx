@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
+import { ApiLab, API_LABS } from './ApiLabs.jsx';
 import { DEV_LESSONS, DEV_CATS, DEV_EP, DEV_ORDER, lessonsOf } from './content.js';
 import { Link } from '../nav/NavContext.jsx';
 import '../playbook/playbook.css';
@@ -55,6 +56,7 @@ function DevLesson({ lesson, lessons, done, onPass, go }) {
   const idx = lessons.findIndex((l) => l.id === lesson.id);
   const prev = lessons[idx - 1]; const next = lessons[idx + 1];
   const cat = DEV_CATS[lesson.cat];
+  const lab = API_LABS[lesson.id];
   return (
     <motion.article key={lesson.id} className="pbl sxl" style={{ '--cc': cat.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
       <header className="pbl-head">
@@ -74,8 +76,9 @@ function DevLesson({ lesson, lessons, done, onPass, go }) {
       </section>
 
       <section className="pbl-sec">
-        <h3><span>🎮</span> Step through it</h3>
-        <div className="pbl-demo"><StepDemo key={lesson.id} demo={lesson.demo} /></div>
+        <h3><span>{lab ? '🧪' : '🎮'}</span> {lab ? 'Interactive lab' : 'Step through it'}</h3>
+        {lab && <p className="al-lab-title">{lab.title}</p>}
+        <div className="pbl-demo">{lab ? <ApiLab id={lesson.id} /> : <StepDemo key={lesson.id} demo={lesson.demo} />}</div>
         <div className="pbl-try"><b>Try this</b><ol>{lesson.tryIt.map((t, i) => <li key={i}>{rich(t)}</li>)}</ol></div>
       </section>
 
@@ -136,7 +139,7 @@ function DevSection({ ep, cat: catId }) {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">{cat.icon} {cat.label}</span>
           <h2>{cat.label}: {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'} interviewers actually ask</h2>
-          <p>{cat.blurb} Each lesson has the <b>problem</b>, a <b>step-through tracer</b> you control, the <b>trap vs the fix</b> in code, an <b>interview angle</b> and a quick check.</p>
+          <p>{cat.blurb} Each lesson has the <b>problem</b>, a <b>step-through tracer or live lab</b> you control, the <b>trap vs the fix</b> in code, an <b>interview angle</b> and a quick check.</p>
         </motion.div>
         <nav className="ds-track" aria-label="Python and backend topics">
           <Link ep="devstack" className="ds-tab all">🗺️ All backend topics</Link>
