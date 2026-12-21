@@ -5,7 +5,6 @@ import Explain from './Explain.jsx';
 import Flaw from './Flaw.jsx';
 import Mock from './Mock.jsx';
 import Canvas from './Canvas.jsx';
-import Ai from './Ai.jsx';
 import Ready from './Ready.jsx';
 import '../learn/learn.css';
 import './practice.css';
@@ -14,7 +13,7 @@ import { getParam, replaceItem } from '../nav/routes.js';
 const TABS = [
   ['ready', '📈', 'Readiness', Ready], ['drill', '❓', 'Question drill', Drill], ['cards', '🃏', 'Flashcards', Cards],
   ['explain', '🗣️', 'Explain it', Explain], ['flaw', '🔍', 'Spot the flaw', Flaw], ['mock', '⏱️', 'Timed mock', Mock],
-  ['canvas', '🧩', 'Architecture canvas', Canvas], ['ai', '🤖', 'AI interviewer', Ai],
+  ['canvas', '🧩', 'Architecture canvas', Canvas],
 ];
 
 export default function Practice() {

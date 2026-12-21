@@ -40,4 +40,4 @@ npm run build      # vite build + prerender
 
 ## Deploy
 
-Push to `main`. CI runs build, lint and tests, and Vercel deploys `main` to production. Other branches only create preview deployments, so work directly on `main`. See `CLAUDE.md`, `TRACKER.md` and `ROADMAP.md` for the working rules.
+Push to `main`. CI runs build, lint and tests, and Vercel deploys `main` to production. Other branches only create preview deployments, so work directly on `main`. See `WORKING-RULES.md`, `TRACKER.md` and `ROADMAP.md` for the working rules.

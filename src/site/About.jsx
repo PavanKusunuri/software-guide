@@ -28,9 +28,6 @@ export default function About() {
       </ul>
       <p>Content was last reviewed in <b>{SITE.reviewed}</b>. Technology moves, so if something reads as out of date, please say so{SITE.repoUrl ? <> using the <a href={SITE.repoUrl} rel="noopener noreferrer" target="_blank">issue tracker</a></> : null}{SITE.contactEmail ? <> or email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></> : null}.</p>
 
-      <h3>The AI interviewer</h3>
-      <p>The AI mock interview in the Practice Hub sends your answers to a language model to play the interviewer and grade you. It is optional, rate limited, and nothing is stored on our side. Do not paste confidential employer information into it. Its feedback is a study aid, not a prediction of any company's decision.</p>
-
       <h3>Your data</h3>
       <p>There are no accounts and no tracking cookies. Progress lives in your browser's local storage. Page views are counted with a privacy-friendly analytics service that does not use cookies or follow you across sites.</p>
 

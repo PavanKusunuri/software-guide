@@ -2,13 +2,13 @@
 
 **Goal:** the best place to prepare for software interviews other than DSA. DSA lives on a separate site; link the two later.
 
-**How to use this file (for Claude, every session):**
+**How to use this file (for every working session):**
 1. Read this file first, then the **Session log** at the bottom.
 2. Pick the next unchecked item in the lowest-numbered phase unless the user names one.
 3. When work lands, tick the box, add a line to the Session log (date, what was done, what's next), and commit this file with the work.
 4. If scope changes, edit this file rather than keeping the plan in chat.
 
-Status legend: `[ ]` todo · `[~]` in progress · `[x]` done
+Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped
 
 ---
 
@@ -100,7 +100,7 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 - [x] **5.3 "Explain it" prompts** with a revealable rubric and model answer. 120 prompts (98 Playbook lessons plus 22 design problems) with model answer and self-score rubric.
 - [x] **5.4 "Spot the flaw" design drills.** 12 flawed designs with real flaws mixed with decoys and explanations (`practice/flaws.js`).
 - [x] **5.5 Timed mock mode** (random problem, countdown, self-score against rubric). Countdown, phase hints, rubric generated from each problem, saved history.
-- [~] **5.6 AI mock interviewer.** Claude API behind a Vercel serverless function; asks follow-ups, pushes back, grades against a rubric. Needs: API key in Vercel env vars, rate limiting, abuse protection, cost cap. Use the `claude-api` skill. Built: `api/mock.js` serverless function (Claude via the official SDK, per-IP rate limit, daily cap, input caps, graceful "not configured" state, scorecard on finish). NOT live until `ANTHROPIC_API_KEY` is set in Vercel project settings; it has not been exercised against the real API in this session (no key available).
+- [-] **5.6 AI mock interviewer.** Dropped from scope. The Practice Hub stays fully client-side, with no backend, API keys or third-party AI service.
 - [x] **5.7 Design-your-own-architecture canvas** that checks your answer against the reference. Palette of 26 blocks graded against each problem's `canvas` data.
 - [x] **5.8 Readiness score** per topic and overall, with weak-area detection and "study next". Per-section score (completion + drill accuracy), weak lessons and "study next".
 
@@ -124,7 +124,7 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 2. Phase 2 (URL shortener, rate limiter, news feed first)
 3. Phase 6.1–6.3 early, because SEO takes months to compound
 4. Phase 3.1 (LLD) and 3.3 (behavioral)
-5. Phase 5, with 5.1 and 5.2 before 5.6
+5. Phase 5, with 5.1 and 5.2 first
 6. Remaining Phase 3, Phase 4 and Phase 6
 
 ## Conventions to follow when adding content
@@ -132,7 +132,7 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 - Each section lives in its own folder under `src/` with its own CSS; register it in `SECTIONS`/`GROUPS` in `src/nav/routes.js`, the page map in `src/App.jsx`, and (for lesson-style content) `src/nav/searchIndex.js`. Navigate with `useNav().go(ep, item)` / `<Link>`.
 - Lesson content is plain JS data (`id`, `title`, `tagline`, `problem`, `idea`, `steps`, `code`, `real`, `quiz`, ...); inline formatting uses `**bold**`, `` `code` ``, `*italic*` via the `rich()` helper in `src/playbook/Playbook.jsx`.
 - Progress keys follow `scalelab.<section>.done` in localStorage; wrap storage access in try/catch.
-- Repo rules in `CLAUDE.md`/`TRACKER.md` apply (work on `main`, update TRACKER for playbook lessons).
+- Repo rules in `WORKING-RULES.md`/`TRACKER.md` apply (work on `main`, update TRACKER for playbook lessons).
 - Run `npm run build` before committing.
 - Keep the footer disclaimer accurate when adding new real-company content.
 
@@ -151,8 +151,8 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 | 2026-12-11 | Phases 3.3-3.9 and Phase 4 done: shared data-driven `src/lessons/` engine (`LessonSection`, widgets) and five new sections: **Behavioural Interviews** (8), **Core CS & APIs** (25), **Frontend Interviews** (9), **Career & Offers** (4), **Data & Infra Foundations** (7). Interactive widgets: story bank (saved in browser), Bloom-filter sizing calculator, count-min sketch demo. All 53 lessons verified at 1280 and 390 px (no console errors, no overflow); fixed a mobile grid overflow in the shared Shell. Registered in nav, search and home. | 1.5 follow-ups for the Playbook, then Phase 5 (practice hub) and Phase 6 (SEO, PWA, trust). |
 | 2026-12-11 | Study-plan curriculum extended to 243 stops: Design Problems, Machine Coding, Behavioural, Core CS, Frontend, Career and Foundations are now scheduled in generated plans (all ids validated; verified plan -> lesson navigation). | 1.5 follow-ups for the Playbook, then Phase 5 and 6. |
 | 2026-12-11 | Item 1.5 done: 294 follow-up questions with hints (3 per Playbook lesson), rendered as a reveal list above each quick check. Verified at 1280 and 390 px. | Phase 5 practice engine, then Phase 6. |
-| 2026-12-11 | Phase 5 shipped as the **Practice Hub** (`src/practice/`, in the Interview Prep menu): Readiness, Question drill, Flashcards (spaced repetition), Explain it, Spot the flaw, Timed mock, Architecture canvas, AI interviewer (`api/mock.js`, needs `ANTHROPIC_API_KEY`). All tabs exercised in Playwright at 1280 and 390 px (no overflow; only expected 404 for `/api/mock` on static preview). Honest gaps: 5.1 authored question volume, 5.6 untested against the live API. | Phase 6: SEO/prerender/sitemap, PWA, analytics, trust pages. |
-| 2026-12-11 | Phase 6 shipped: path URLs with legacy redirect, per-page meta, build-time prerender of 425 pages, sitemap, robots, JSON-LD, Progress & Sync, Cheat Sheets with print CSS, PWA/offline, analytics, About page, config for DSA link and author. Verified in Playwright at 1280 and 390 px (URL migration, deep links, back button, sync round trip, service worker, no overflow or console errors). | Fill `src/config.js`; set `ANTHROPIC_API_KEY`; enable Vercel Web Analytics; optional: author more quiz questions (5.1), SSR the lesson bodies (6.2). |
-| 2026-12-11 | Closed the two partial items: 6.2 now server-renders the lesson body of all 425 pages; 5.1 grew by 196 authored questions. Also fixed nine sections that still read/wrote the old `?ep=` query, so `/practice/drill`, `/playbook/redis-cache` etc. now select the right item on load and in-page navigation updates the path. Verified by loading two pages per section (deep links show the right lesson), plus the earlier checks. | Remaining `[~]`: 5.1 volume, 5.6 needs API key, 6.5 needs a backend, 6.6 needs analytics enabled, 6.8/6.9 need `src/config.js` filled in. |
+| 2026-12-11 | Phase 5 shipped as the **Practice Hub** (`src/practice/`, in the Interview Prep menu): Readiness, Question drill, Flashcards (spaced repetition), Explain it, Spot the flaw, Timed mock, Architecture canvas. All tabs exercised in Playwright at 1280 and 390 px (no overflow). Honest gap: 5.1 authored question volume. | Phase 6: SEO/prerender/sitemap, PWA, analytics, trust pages. |
+| 2026-12-11 | Phase 6 shipped: path URLs with legacy redirect, per-page meta, build-time prerender of 425 pages, sitemap, robots, JSON-LD, Progress & Sync, Cheat Sheets with print CSS, PWA/offline, analytics, About page, config for DSA link and author. Verified in Playwright at 1280 and 390 px (URL migration, deep links, back button, sync round trip, service worker, no overflow or console errors). | Fill `src/config.js`; enable Vercel Web Analytics; optional: author more quiz questions (5.1), SSR the lesson bodies (6.2). |
+| 2026-12-11 | Closed the two partial items: 6.2 now server-renders the lesson body of all 425 pages; 5.1 grew by 196 authored questions. Also fixed nine sections that still read/wrote the old `?ep=` query, so `/practice/drill`, `/playbook/redis-cache` etc. now select the right item on load and in-page navigation updates the path. Verified by loading two pages per section (deep links show the right lesson), plus the earlier checks. | Remaining `[~]`: 5.1 volume, 6.5 needs a backend, 6.6 needs analytics enabled, 6.8/6.9 need `src/config.js` filled in. |
 | 2026-12-11 | Added 310 authored questions (2 per lesson) to every remaining section: Security, JS interviews, Design Problems, Machine Coding, Behavioural, Core CS, Frontend, Career, Foundations. Validated shape and ids (0 bad, 0 missing); drill still runs in the browser. | Optional: more questions per lesson. |
 | 2026-12-16 | Case studies: 7 new Design Problems in a "Traffic surges & booking" group (Tatkal booking, flash-sale crash, Cricbuzz-style live scores, redBus/AbhiBus booking, Uber, Netflix, YouTube; now 29) and 4 new Incident Lab scenarios (10 AM booking rush, big sale meltdown, final-over stampede, bus seat ghost locks; now 19). Lint, tests, build (520 pages) and browser checks pass. | Redirects from old /fe-core, /be-core, /toolkit URLs. |

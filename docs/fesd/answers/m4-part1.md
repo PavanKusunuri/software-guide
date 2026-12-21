@@ -196,11 +196,11 @@ Sources that could not be reached: none. Every URL in this session returned HTTP
 
 ## 8. Server-Sent Events
 
-**Plain explanation.** Server-sent events (SSE) is a stream from the server to the browser over plain HTTP. MDN says: "This is a one-way connection, so you can't send events from a client to a server." The browser reads the stream with `EventSource`. If the connection closes, MDN says: "By default, if the connection between the client and server closes, the connection is restarted." The HTML standard defines the `Last-Event-ID` header: "The Last-Event-ID HTTP request header reports an EventSource object's last event ID string to the server when the user agent is to reestablish the connection." For a real API, Anthropic's streaming docs say: "When creating a Message, you can set "stream": true to incrementally stream the response using server-sent events (SSE)."
+**Plain explanation.** Server-sent events (SSE) is a stream from the server to the browser over plain HTTP. MDN says: "This is a one-way connection, so you can't send events from a client to a server." The browser reads the stream with `EventSource`. If the connection closes, MDN says: "By default, if the connection between the client and server closes, the connection is restarted." The HTML standard defines the `Last-Event-ID` header: "The Last-Event-ID HTTP request header reports an EventSource object's last event ID string to the server when the user agent is to reestablish the connection."
 
 **Say it to the interviewer.** "For one-way updates such as notifications or streamed text, I use SSE. It runs over plain HTTP, and the browser reconnects by itself. Each event can carry an ID, and the browser sends the last one back when it reconnects, so the stream can resume. Because it is one-way, I use WebSocket when the client must send often."
 
-**Real-world example.** Anthropic's streaming documentation for its Messages API says: "When creating a Message, you can set "stream": true to incrementally stream the response using server-sent events (SSE)." Source: [Claude Platform Docs, Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming). This is the company's own documentation of its production API.
+**Real-world example.** Wikimedia documents its public EventStreams service as built on SSE: "EventStreams is a web service that exposes continuous streams of structured event data. It does so over HTTP using chunked transfer encoding following the Server-Sent Events protocol (SSE)." Source: [Wikitech, EventStreams HTTP Service](https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams). This is the organisation's own documentation of a production service.
 
 **Trade-offs.**
 - Gain: plain HTTP, and the browser reconnects after a drop. MDN: "By default, if the connection between the client and server closes, the connection is restarted."
@@ -217,7 +217,7 @@ Sources that could not be reached: none. Every URL in this session returned HTTP
 - https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events (opened; title "Using server-sent events - Web APIs | MDN"; the Last-Event-ID request header is not on this page, so the header is sourced to the HTML standard)
 - https://developer.mozilla.org/en-US/docs/Web/API/EventSource (opened; title "EventSource - Web APIs | MDN"; the reconnect sentence is not on this page, so it is sourced to the Using SSE page)
 - https://html.spec.whatwg.org/multipage/server-sent-events.html (opened; title "HTML Standard"; section 9.2.4 "The Last-Event-ID header"; the defining sentence is quoted in full as the verbatim report gave it, with code formatting removed)
-- https://platform.claude.com/docs/en/build-with-claude/streaming (opened; title "Streaming messages"; the sentence is in the verbatim part, not the tail summary)
+- https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams (opened; title "Event Platform/EventStreams HTTP Service - Wikitech"; the two sentences are quoted in full and in order)
 
 ---
 
