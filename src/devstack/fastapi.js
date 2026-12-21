@@ -1,7 +1,7 @@
-/* FastAPI lessons 11–14 */
+/* FastAPI lessons n=46, 49, 50, 58 (the other FastAPI lessons are in fastapi2.js; order is by n) */
 export const FA = [
   {
-    id: 'fastapi-sync-async', n: 11, cat: 'fastapi', icon: '🚦', title: 'def vs async def in FastAPI',
+    id: 'fastapi-sync-async', n: 49, cat: 'fastapi', icon: '🚦', title: 'def vs async def in FastAPI',
     tagline: 'FastAPI runs the two very differently, and picking wrong can freeze your server.',
     problem: 'You write `async def` endpoints that call a normal sync database driver. Under load, every request slows down together, even though CPU usage is low.',
     why: [
@@ -51,7 +51,7 @@ async def report2(client: httpx.AsyncClient = Depends(get_client)):
     quiz: { q: 'A FastAPI endpoint is `async def` and calls a blocking `requests.get`. What is the effect?', options: ['Runs in a thread, no problem', 'It blocks the event loop and slows all requests', 'FastAPI raises an error', 'The call is cached'], answer: 1, why: 'Async endpoints run on the event loop. A blocking call there freezes the loop, so use `def`, an async client, or a threadpool wrapper.' },
   },
   {
-    id: 'fastapi-depends', n: 12, cat: 'fastapi', icon: '💉', title: 'Dependency injection with Depends',
+    id: 'fastapi-depends', n: 50, cat: 'fastapi', icon: '💉', title: 'Dependency injection with Depends',
     tagline: 'Declare what an endpoint needs; FastAPI builds it, shares it and cleans it up.',
     problem: 'Every endpoint opens a DB session, forgets to close it on errors, and re-implements the “current user” check. Tests cannot swap the real database for a fake one.',
     why: [
@@ -105,7 +105,7 @@ app.dependency_overrides[get_db] = lambda: fake_session` },
     quiz: { q: 'What guarantees the DB session is closed when an endpoint raises an exception?', options: ['Python garbage collector only', 'The code after `yield` in a yield dependency (in a finally block)', 'The client closes it', 'Nothing does'], answer: 1, why: 'FastAPI runs the teardown part of a yield dependency after the response, including when the endpoint fails. Use try/finally or a context manager there.' },
   },
   {
-    id: 'pydantic-validation', n: 13, cat: 'fastapi', icon: '🧪', title: 'Pydantic validation & response models',
+    id: 'pydantic-validation', n: 46, cat: 'fastapi', icon: '🧪', title: 'Pydantic validation & response models',
     tagline: 'Parse, validate and shape data at the boundary, and never leak a field by accident.',
     problem: 'A client posts `{"age": "abc"}` and your code crashes deep inside business logic. Another endpoint returns the whole user record, including `password_hash`.',
     why: [
@@ -163,7 +163,7 @@ def create(u: UserCreate, db: DB):
     quiz: { q: 'What does `response_model=UserRead` guarantee?', options: ['The user is authorised', 'Returned data is filtered and validated to the UserRead schema', 'The database is updated', 'The endpoint becomes async'], answer: 1, why: 'FastAPI serialises the return value through the response model, dropping fields not in the schema. It does not check permissions.' },
   },
   {
-    id: 'fastapi-production', n: 14, cat: 'fastapi', icon: '🏭', title: 'Running FastAPI in production',
+    id: 'fastapi-production', n: 58, cat: 'fastapi', icon: '🏭', title: 'Running FastAPI in production',
     tagline: 'Workers, connection pools, lifespan hooks, background tasks and health checks.',
     problem: 'The app is fast with `uvicorn --reload` on your laptop. In production it opens a new DB connection per request, exhausts Postgres, and an email “background task” is lost when the pod restarts.',
     why: [

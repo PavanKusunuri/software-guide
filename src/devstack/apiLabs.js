@@ -1,8 +1,8 @@
-/* Lessons 44–52: REST API, hands-on. Each lesson has an interactive lab keyed by `id` in ApiLabs.jsx (API_LABS).
+/* Lessons 59–67: REST API, hands-on. Each lesson has an interactive lab keyed by `id` in ApiLabs.jsx (API_LABS).
    No step-through `demo` here: the lab replaces it. */
 export const API_LAB_LESSONS = [
   {
-    id: 'api-methods-lab', n: 44, cat: 'api', icon: '🔧', title: 'HTTP methods: safe, idempotent, retry-able',
+    id: 'api-methods-lab', n: 59, cat: 'api', icon: '🔧', title: 'HTTP methods: safe, idempotent, retry-able',
     tagline: 'GET, POST, PUT, PATCH, DELETE: which ones can you call twice without regret?',
     problem: 'A mobile app times out on `POST /orders` and the user taps again. Two orders are created. Elsewhere a crawler follows a `GET /deleteOrder?id=9` link and deletes real data.',
     why: [
@@ -29,7 +29,7 @@ export const API_LAB_LESSONS = [
     quiz: { q: 'A client times out on `DELETE /orders/2` and retries. The retry returns 404. Is DELETE idempotent?', options: ['No, the responses differ', 'Yes, the server state after one or two calls is the same', 'Only if the server returns 204 both times', 'No, DELETE is never retry-safe'], answer: 1, why: 'Idempotency is about the resulting state. The order is gone after the first call and still gone after the second. The status code can differ.' },
   },
   {
-    id: 'api-pagination-lab', n: 45, cat: 'api', icon: '📄', title: 'Pagination: offset vs cursor under live traffic',
+    id: 'api-pagination-lab', n: 60, cat: 'api', icon: '📄', title: 'Pagination: offset vs cursor under live traffic',
     tagline: 'Why page 2 shows a post you already saw, and why deep pages get slow.',
     problem: 'Your feed API uses `?page=2&size=20`. Users report duplicates and missing posts while scrolling. Page 5000 takes seconds and the database CPU spikes.',
     why: [
@@ -56,7 +56,7 @@ export const API_LAB_LESSONS = [
     quiz: { q: 'A user is on page 2 of an offset-paginated feed when 3 new posts arrive. What happens on page 3?', options: ['Nothing changes', 'Some rows from page 2 appear again', 'Three posts are skipped forever', 'The server returns 409'], answer: 1, why: 'New rows at the top push everything down, so the next offset window overlaps rows you already saw. A cursor anchored on the last seen id is unaffected.' },
   },
   {
-    id: 'api-http-caching', n: 46, cat: 'api', icon: '🗄️', title: 'HTTP caching: Cache-Control, ETag and 304',
+    id: 'api-http-caching', n: 61, cat: 'api', icon: '🗄️', title: 'HTTP caching: Cache-Control, ETag and 304',
     tagline: 'Make the network do less work: fresh hits, cheap revalidation, and the stale-data trap.',
     problem: 'Your catalogue API returns the same 48 KB JSON thousands of times a minute. The origin is at 90% CPU. Another endpoint caches too hard and users keep seeing yesterday\'s prices.',
     why: [
@@ -83,7 +83,7 @@ export const API_LAB_LESSONS = [
     quiz: { q: 'The cached copy is older than `max-age` and the resource has not changed. What does a revalidation with a matching ETag return?', options: ['200 with the full body', '304 Not Modified with no body', '412 Precondition Failed', '204 No Content'], answer: 1, why: 'The server confirms the validator still matches and sends 304 with no body, so only headers cross the network.' },
   },
   {
-    id: 'api-rate-limiting', n: 47, cat: 'api', icon: '🚦', title: 'Rate limiting: fixed window, sliding window, token bucket',
+    id: 'api-rate-limiting', n: 62, cat: 'api', icon: '🚦', title: 'Rate limiting: fixed window, sliding window, token bucket',
     tagline: 'Protect the service, stay fair to every client, and tell callers when to come back.',
     problem: 'One buggy client loops and sends 500 requests a second, starving everyone else. Your “5 per window” limiter still lets a clever client send 10 requests in half a second.',
     why: [
@@ -110,7 +110,7 @@ export const API_LAB_LESSONS = [
     quiz: { q: 'Limit: 100 requests per minute, fixed window. A client sends 100 at 12:00:59 and 100 at 12:01:01. What happens?', options: ['The second batch is blocked', 'All 200 pass within two seconds', 'Only 100 pass in total', 'The client is banned'], answer: 1, why: 'The counter resets at 12:01:00, so both batches fit their own window. Sliding windows and token buckets prevent this boundary burst.' },
   },
   {
-    id: 'api-retries-backoff', n: 48, cat: 'api', icon: '🔁', title: 'Retries, exponential backoff and jitter',
+    id: 'api-retries-backoff', n: 63, cat: 'api', icon: '🔁', title: 'Retries, exponential backoff and jitter',
     tagline: 'How a thousand polite clients take down a recovering server, and the one-line fix.',
     problem: 'Your service blips for two seconds. When it comes back, every client retries at the same instant and it falls over again. The outage lasts twenty minutes instead of two seconds.',
     why: [
@@ -137,7 +137,7 @@ export const API_LAB_LESSONS = [
     quiz: { q: 'A thousand clients all failed at the same instant. Which retry policy best avoids a second spike?', options: ['Retry immediately', 'Fixed 5 second delay', 'Exponential backoff without jitter', 'Exponential backoff with random jitter'], answer: 3, why: 'Without jitter the clients stay synchronised. Randomised delays spread the retries over time, giving the server a gentle ramp instead of a wall of requests.' },
   },
   {
-    id: 'api-auth-idor-jwt', n: 49, cat: 'api', icon: '🛡️', title: 'Authentication, authorisation, JWTs and IDOR',
+    id: 'api-auth-idor-jwt', n: 64, cat: 'api', icon: '🛡️', title: 'Authentication, authorisation, JWTs and IDOR',
     tagline: '401 vs 403, why a valid token is not permission, and the bug behind most API breaches.',
     problem: 'Your API checks that a request has a valid token. A user changes `/orders/102` to `/orders/103` in the URL and reads a stranger\'s order. Nobody noticed for months.',
     why: [
@@ -164,7 +164,7 @@ export const API_LAB_LESSONS = [
     quiz: { q: 'Alice is logged in and requests Bob\'s order by id. What is the best behaviour?', options: ['200, she is authenticated', '401 Unauthorized', '404 (or 403) because the order is not hers', '500 with the SQL error'], answer: 2, why: 'She is authenticated, so not 401, but she does not own the object. Scoping by owner and answering 404 (or 403) closes the IDOR hole.' },
   },
   {
-    id: 'api-async-webhooks', n: 50, cat: 'api', icon: '⏳', title: 'Long-running jobs, polling and webhooks',
+    id: 'api-async-webhooks', n: 65, cat: 'api', icon: '⏳', title: 'Long-running jobs, polling and webhooks',
     tagline: '202 Accepted, status URLs, and why a webhook receiver must verify, dedupe and expect retries.',
     problem: 'A report export takes 40 seconds. The request times out at the gateway after 30, the client retries, and now two exports run. Meanwhile your webhook receiver credited a customer twice.',
     why: [
@@ -191,7 +191,7 @@ export const API_LAB_LESSONS = [
     quiz: { q: 'A payment webhook is delivered twice because the receiver\'s 200 was lost. How do you prevent a double credit?', options: ['Ask the sender to never retry', 'Dedupe by the event id and ignore repeats', 'Verify the signature', 'Respond 500 so the sender stops'], answer: 1, why: 'Retries are inevitable, so the handler must be idempotent. Remember processed event ids. A signature proves origin, but a genuine event can still arrive twice.' },
   },
   {
-    id: 'api-cors-preflight', n: 51, cat: 'api', icon: '🌐', title: 'CORS and preflight requests',
+    id: 'api-cors-preflight', n: 66, cat: 'api', icon: '🌐', title: 'CORS and preflight requests',
     tagline: 'Why the browser blocks your fetch, what the OPTIONS call is, and what CORS does not protect.',
     problem: 'Your React app on `app.example.com` calls `api.example.com` and the console fills with red “blocked by CORS policy” errors. Someone “fixes” it with `Access-Control-Allow-Origin: *` and now cookies stop working.',
     why: [
@@ -218,7 +218,7 @@ export const API_LAB_LESSONS = [
     quiz: { q: 'A page on another origin makes a simple cross-site POST and the browser blocks the response. Did the request reach your server?', options: ['No, the browser never sent it', 'Yes, the server ran it and the browser only hid the response', 'Only if the server sent cookies', 'Only after a preflight'], answer: 1, why: 'Simple requests are sent without a preflight. CORS only governs whether the page may read the reply, so server-side effects can still happen. Authenticate and authorise every request.' },
   },
   {
-    id: 'api-design-drill', n: 52, cat: 'api', icon: '🎯', title: 'Interview drill: design a booking API',
+    id: 'api-design-drill', n: 67, cat: 'api', icon: '🎯', title: 'Interview drill: design a booking API',
     tagline: 'Ten requirements, ten decisions: methods, status codes, concurrency, retries and security.',
     problem: '“Design the REST API for a cinema booking system.” You have 15 minutes. Candidates who say “I would use REST” fail. Candidates who commit to methods, codes and failure behaviour pass.',
     why: [
