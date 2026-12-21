@@ -182,7 +182,7 @@ Status: drafted. Sources were fetched on 2026-12-21. Pages were read with `curl`
 
 **Say it to the interviewer.** "I'd decide route by route. Marketing and docs pages can be static. Public pages that need SEO and fresh data can be server-rendered. The logged-in app can be client-rendered with a fast shell. I'd measure first contentful paint and time to interactive to check the choice."
 
-**Real-world example.** NEEDS SOURCE. The Netflix case used in the S1 answers ([Netflix web performance case study, Medium](https://medium.com/dev-channel/a-netflix-web-performance-case-study-c0bcde26a9d9)) could not be re-opened in this session, because the Medium host is blocked by the network proxy. It stays unverified here until it is fetched again.
+**Real-world example.** NEEDS SOURCE. No verified production example yet.
 
 **Trade-offs.**
 - Gain: each route gets the cheapest and fastest option that still meets its needs.
@@ -209,4 +209,3 @@ Status: drafted. Sources were fetched on 2026-12-21. Pages were read with `curl`
 - React, Suspense: https://react.dev/reference/react/Suspense (topic 19)
 - Google Search Central, Dynamic rendering as a workaround: https://developers.google.com/search/docs/crawling-indexing/javascript/dynamic-rendering (topic 17)
 - Google Search Central, JavaScript SEO basics: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics (topics 17, 18)
-- Netflix web performance case study (not re-verified this session, see topic 20): https://medium.com/dev-channel/a-netflix-web-performance-case-study-c0bcde26a9d9

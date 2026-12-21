@@ -10,7 +10,7 @@ Status: drafted. Sources were fetched and checked on 2026-12-20/21. Lines marked
 
 **Say it to the interviewer.** "For a logged-in dashboard I'd use CSR, because the content is private and personal, so search engines don't need it. For a public page where first paint and SEO matter, I'd use SSR or a static approach, and I'd check the trade-off in server cost and time to first byte."
 
-**Real-world example.** Netflix's 2018 case study reported that its logged-out homepage kept server-rendered React but dropped client-side React, and that this cut time to interactive by over 50%. Source: [Netflix web performance case study (Medium, dev-channel)](https://medium.com/dev-channel/a-netflix-web-performance-case-study-c0bcde26a9d9). Jake Archibald's 2017 commentary on the same change: [Netflix functions without client-side React](https://jakearchibald.com/2017/netflix-and-react/).
+**Real-world example.** NEEDS SOURCE. No verified production example yet.
 
 **Trade-offs.**
 - CSR: cheap to host on a CDN, but a slow first paint on slow devices and weak SEO without extra work.
@@ -206,5 +206,4 @@ Status: drafted. Sources were fetched and checked on 2026-12-20/21. Lines marked
 - https://nextjs.org/docs/app/guides/caching-without-cache-components
 - https://vercel.com/docs/functions/runtimes/edge
 - https://docs.astro.build/en/concepts/islands/
-- https://medium.com/dev-channel/a-netflix-web-performance-case-study-c0bcde26a9d9
 - https://jakearchibald.com/2017/netflix-and-react/

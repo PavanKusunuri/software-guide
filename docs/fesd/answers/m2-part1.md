@@ -173,7 +173,6 @@ For the definition of a shift, MDN says: "A layout shift happens when any elemen
 
 **Sources**
 - https://web.dev/articles/reduce-javascript-payloads-with-tree-shaking (opened)
-- https://webpack.js.org/guides/tree-shaking/ (not reachable, see Source gaps)
 
 ---
 

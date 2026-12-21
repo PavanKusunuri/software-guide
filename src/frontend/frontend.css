@@ -46,3 +46,14 @@
 .fe-sample { padding: 16px 18px; border-radius: 12px; font-size: 16px; border: 1px solid var(--line); }
 .fe-ratio { font: 800 28px ui-monospace, Menlo, monospace; margin: 0; }
 @media (max-width: 560px) { .fe-bar { grid-template-columns: 100px 1fr auto; } .fe-slider { grid-template-columns: 1fr; } .fe-detail { padding-left: 18px; } .fe-head h2 { font-size: 24px; } }
+
+/* FESD answers: five parts per topic (plain, say, example, trade-offs, follow-ups, sources) */
+.fe-ans h4 { margin: 16px 0 4px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--cc, #7aa2ff); }
+.fe-ans p, .fe-ans li { color: #cdd3e1; font-size: 14.5px; line-height: 1.6; margin: 0; }
+.fe-ans ul, .fe-ans ol { padding-left: 20px; margin: 4px 0 0; display: grid; gap: 6px; }
+.fe-ans a { color: #8ab4ff; word-break: break-word; }
+.fe-ans code { font-size: 13px; }
+.fe-ans .fe-say { font-style: italic; border-left: 3px solid var(--cc, #7aa2ff); padding-left: 12px; }
+.fe-ans .fe-src { font-size: 13px; color: var(--muted); }
+.fe-ans .fe-gap { background: #ffc85733; color: #ffc857; border-radius: 4px; padding: 0 5px; font-weight: 700; font-size: 12px; }
+.fe-topics .fe-ans li { background: none; border: 0; border-radius: 0; overflow: visible; padding: 0; }

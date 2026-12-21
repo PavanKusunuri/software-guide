@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MODULES, BY_ID } from './index.js';
 import { DEMOS } from './Demos.jsx';
+import { ANSWERS } from './answers.js';
+import FesdAnswer from './FesdAnswer.jsx';
 import { getParam, replaceItem } from '../nav/routes.js';
 import '../playbook/playbook.css';
 import './frontend.css';
@@ -71,8 +73,12 @@ export default function Frontend() {
                   </button>
                   {on && (
                     <div className="fe-detail">
-                      <p>{rich(t.what)}</p>
-                      <p className="fe-tip"><b>💡 In practice.</b> {rich(t.tip)}</p>
+                      {ANSWERS[m.id]?.[t.n] ? <FesdAnswer a={ANSWERS[m.id][t.n]} /> : (
+                        <>
+                          <p>{rich(t.what)}</p>
+                          <p className="fe-tip"><b>💡 In practice.</b> {rich(t.tip)}</p>
+                        </>
+                      )}
                     </div>
                   )}
                 </li>

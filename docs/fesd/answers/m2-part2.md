@@ -111,7 +111,6 @@ The tip's "15–20%" gain of Brotli over gzip is NEEDS SOURCE. The Brotli projec
 **Sources**
 - https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener (opened)
 - https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API (opened)
-- https://lodash.com/docs/4.17.15#debounce (NOT OPENED: DNS failure, so no debounce or throttle definition is verified)
 
 ---
 
@@ -244,7 +243,6 @@ The tip's statements that Lighthouse applies network and CPU throttling by defau
 - https://github.com/GoogleChrome/lighthouse (opened; the tail of the page was summarised, so the throttling sentence is not used)
 - https://web.dev/articles/lab-and-field-data-differences (opened)
 - https://web.dev/articles/vitals (opened)
-- https://developer.chrome.com/docs/lighthouse/overview (NOT OPENED: DNS failure)
 
 ---
 
