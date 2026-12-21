@@ -1,6 +1,5 @@
-/* FastAPI core lessons n=44-57 (lessons 46, 49, 50 and 58 live in fastapi.js; the order is set by n).
-   Learning path: first app, parameters, validation, forms/files, errors, async, Depends, routers,
-   middleware/CORS, auth, database, pagination, testing, realtime, production. */
+/* FastAPI core lessons (n=44, 45, 48, 49, 52, 54, 55, 56, 58, 60, 61). The rest are in fastapi.js and fastapi3.js; the order of the section is by n (44-65).
+   Path: first app, params, validation, forms/files, errors, async, Depends, routers, settings, middleware/CORS, auth, databases, pagination, OpenAPI, testing, realtime, jobs, cache, observability, production. */
 export const FA2 = [
   {
     id: 'fastapi-first-app', n: 44, cat: 'fastapi', icon: '🚀', title: 'Your first FastAPI app',
@@ -115,7 +114,7 @@ def item(item_id: Annotated[int, Path(gt=0)]): ...` },
     quiz: { q: 'For `@app.get("/items/{id}")` with `def get(id: int, verbose: bool = False)`, what is `verbose`?', options: ['A path parameter', 'A request body field', 'A header', 'An optional query parameter'], answer: 3, why: 'It is not in the path template and has a simple type with a default, so it is an optional query parameter such as `?verbose=true`.' },
   },
   {
-    id: 'fastapi-forms-files', n: 47, cat: 'fastapi', icon: '📎', title: 'Headers, cookies, forms and file uploads',
+    id: 'fastapi-forms-files', n: 48, cat: 'fastapi', icon: '📎', title: 'Headers, cookies, forms and file uploads',
     tagline: 'Not every input is JSON. Read headers, cookies, form fields and uploads safely.',
     problem: 'Your upload endpoint reads a 2 GB video fully into memory, trusts the client’s file name, and the `X-Request-ID` header is ignored because it was declared as a query parameter.',
     why: [
@@ -173,7 +172,7 @@ async def upload(file: UploadFile):
     quiz: { q: 'Which declaration reads the `X-Request-ID` request header?', options: ['`x_request_id: str`', '`x_request_id: Annotated[str, Header()]`', '`x_request_id: Annotated[str, Cookie()]`', '`x_request_id: Annotated[str, Query()]`'], answer: 1, why: 'Without `Header()` a plain `str` is a query parameter. `Header()` reads the header, and the underscores map to hyphens.' },
   },
   {
-    id: 'fastapi-errors', n: 48, cat: 'fastapi', icon: '🚨', title: 'Status codes and error handling',
+    id: 'fastapi-errors', n: 49, cat: 'fastapi', icon: '🚨', title: 'Status codes and error handling',
     tagline: 'Return the right code, one consistent error shape, and never leak internals.',
     problem: 'A missing record returns `200` with `null`, a bug returns an HTML 500 page, and each endpoint invents its own error JSON. Client developers cannot tell what went wrong.',
     why: [
@@ -230,7 +229,7 @@ def get_order(order_id: int):
     quiz: { q: 'A client POSTs a body whose field has the wrong type. What does FastAPI return by default?', options: ['200 with an error field', '500 Internal Server Error', '422 Unprocessable Entity', '404 Not Found'], answer: 2, why: 'Validation failures raise `RequestValidationError`, which FastAPI turns into a 422 response listing each invalid field.' },
   },
   {
-    id: 'fastapi-routers', n: 51, cat: 'fastapi', icon: '🗂️', title: 'APIRouter and project structure',
+    id: 'fastapi-routers', n: 52, cat: 'fastapi', icon: '🗂️', title: 'APIRouter and project structure',
     tagline: 'Split a growing app into routers, schemas, services and settings.',
     problem: 'Your `main.py` has 40 routes, 10 models and database code. Two people edit it and hit merge conflicts every day, and `/v1` and `/v2` are copy-pasted versions of each other.',
     why: [
@@ -266,9 +265,14 @@ def get_order(order_id: int):
 app = FastAPI()
 engine = create_engine("postgresql://admin:secret@db/prod")   # hard-coded
 
-@app.get("/orders")  ...
-@app.post("/orders") ...
-@app.get("/users")   ...
+@app.get("/orders")
+def list_orders(): ...
+
+@app.post("/orders")
+def create_order(): ...
+
+@app.get("/users")
+def list_users(): ...
 # ...40 more routes, models and helpers` },
     code: { title: 'Router per feature, thin handlers', lang: 'python', src: `# app/routers/orders.py
 router = APIRouter(prefix="/orders", tags=["orders"], dependencies=[Depends(require_user)])
@@ -287,7 +291,7 @@ app.include_router(users.router, prefix="/api")` },
     quiz: { q: 'What does `prefix="/orders"` on an `APIRouter` do?', options: ['Makes every route in it async', 'Enables CORS for it', 'Renames the router’s functions', 'Prepends `/orders` to every route path in that router'], answer: 3, why: 'The prefix is added in front of each path declared on the router, so `"/{order_id}"` becomes `/orders/{order_id}`.' },
   },
   {
-    id: 'fastapi-middleware-cors', n: 52, cat: 'fastapi', icon: '🧱', title: 'Middleware and CORS',
+    id: 'fastapi-middleware-cors', n: 54, cat: 'fastapi', icon: '🧱', title: 'Middleware and CORS',
     tagline: 'Code that wraps every request, and the browser rule that blocks your frontend.',
     problem: 'Your React app on `localhost:3000` calls the API on `localhost:8000` and the browser blocks every request with a CORS error, even though curl works. You also have no request logging or timing.',
     why: [
@@ -345,7 +349,7 @@ async def request_id(request: Request, call_next):
     quiz: { q: 'A `curl` call to your API works, but the browser frontend gets a CORS error. Why?', options: ['The API is down', 'The JSON is invalid', 'curl uses HTTP/2', 'Browsers enforce CORS and the API is not sending the right `Access-Control-Allow-*` headers'], answer: 3, why: 'CORS is checked by the browser against response headers. curl does not enforce it, so only the browser fails until the middleware allows the origin.' },
   },
   {
-    id: 'fastapi-auth', n: 53, cat: 'fastapi', icon: '🔐', title: 'Authentication with OAuth2 and JWT',
+    id: 'fastapi-auth', n: 55, cat: 'fastapi', icon: '🔐', title: 'Authentication with OAuth2 and JWT',
     tagline: 'Hash passwords, issue tokens, protect routes with one dependency.',
     problem: 'Passwords are stored in plain text, and every endpoint trusts a `user_id` sent in the URL, so any caller can read anyone else’s orders.',
     why: [
@@ -400,7 +404,7 @@ def my_orders(user: Annotated[User, Depends(current_user)], db: DB):
     quiz: { q: 'Why is it a bad idea to store sensitive data in a JWT payload?', options: ['JWTs cannot hold strings', 'Browsers delete them', 'The payload is only encoded and signed, so anyone holding the token can read it', 'JWTs are too large'], answer: 2, why: 'A JWT is signed so it cannot be altered, but it is not encrypted. Anyone with the token can decode and read the payload.' },
   },
   {
-    id: 'fastapi-database', n: 54, cat: 'fastapi', icon: '🗄️', title: 'Databases with SQLAlchemy and Alembic',
+    id: 'fastapi-database', n: 56, cat: 'fastapi', icon: '🗄️', title: 'Databases with SQLAlchemy and Alembic',
     tagline: 'One engine, one session per request, and migrations instead of hand-edited schemas.',
     problem: 'You create the tables by hand, the app shares one global session across requests, and a column rename in production means editing the schema manually and hoping nothing breaks.',
     why: [
@@ -457,7 +461,7 @@ def orders(db: DB, limit: int = 50):
     quiz: { q: 'Why should each request get its own SQLAlchemy session?', options: ['It makes every query faster', 'A session holds a transaction and state, so sharing one across concurrent requests mixes them up', 'Python requires it', 'Alembic cannot run otherwise'], answer: 1, why: 'A session tracks a transaction and loaded objects. Sharing it between concurrent requests causes interleaved transactions and unsafe state.' },
   },
   {
-    id: 'fastapi-pagination', n: 55, cat: 'fastapi', icon: '📚', title: 'Pagination, filtering and API versioning',
+    id: 'fastapi-pagination', n: 58, cat: 'fastapi', icon: '📚', title: 'Pagination, filtering and API versioning',
     tagline: 'Never return a whole table, and change an API without breaking its clients.',
     problem: '`GET /orders` returns all 2 million rows in one response. Months later a mobile app breaks because you renamed a field, and you cannot force users to update.',
     why: [
@@ -508,7 +512,7 @@ def list_orders_v0(db: DB):
     quiz: { q: 'Why can `OFFSET 1000000` be slow?', options: ['The database must read and skip a million rows before returning any', 'OFFSET is not valid SQL', 'It locks the whole table', 'It returns random rows'], answer: 0, why: 'The database still has to walk past the skipped rows. Keyset pagination uses an index to start at the right place instead.' },
   },
   {
-    id: 'fastapi-testing', n: 56, cat: 'fastapi', icon: '✅', title: 'Testing FastAPI apps',
+    id: 'fastapi-testing', n: 60, cat: 'fastapi', icon: '✅', title: 'Testing FastAPI apps',
     tagline: 'Fast in-process tests, with the database and auth swapped out cleanly.',
     problem: 'You test by clicking around in `/docs` and hoping. The few automated tests hit the real database and send real emails.',
     why: [
@@ -562,7 +566,7 @@ def test_validation(client):
     quiz: { q: 'How do you replace the real database dependency in a test?', options: ['Edit the endpoint', 'Set `TESTING=True` and hope', 'Assign `app.dependency_overrides[get_db] = ...`', 'Monkeypatch Uvicorn'], answer: 2, why: '`dependency_overrides` maps the original dependency callable to a replacement, so the endpoint receives the test version.' },
   },
   {
-    id: 'fastapi-realtime', n: 57, cat: 'fastapi', icon: '📡', title: 'WebSockets, streaming and SSE',
+    id: 'fastapi-realtime', n: 61, cat: 'fastapi', icon: '📡', title: 'WebSockets, streaming and SSE',
     tagline: 'Push data to clients, and send big responses without holding them in memory.',
     problem: 'A dashboard polls `/status` every second from 5,000 browsers, and a big CSV export builds the whole file in memory before sending the first byte.',
     why: [

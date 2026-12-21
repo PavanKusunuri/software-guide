@@ -1,7 +1,7 @@
-/* FastAPI lessons n=46, 49, 50, 58 (the other FastAPI lessons are in fastapi2.js; order is by n) */
+/* FastAPI lessons n=46, 50, 51, 65. The rest are in fastapi2.js and fastapi3.js; the order of the section is by n (44-65) */
 export const FA = [
   {
-    id: 'fastapi-sync-async', n: 49, cat: 'fastapi', icon: '🚦', title: 'def vs async def in FastAPI',
+    id: 'fastapi-sync-async', n: 50, cat: 'fastapi', icon: '🚦', title: 'def vs async def in FastAPI',
     tagline: 'FastAPI runs the two very differently, and picking wrong can freeze your server.',
     problem: 'You write `async def` endpoints that call a normal sync database driver. Under load, every request slows down together, even though CPU usage is low.',
     why: [
@@ -51,7 +51,7 @@ async def report2(client: httpx.AsyncClient = Depends(get_client)):
     quiz: { q: 'A FastAPI endpoint is `async def` and calls a blocking `requests.get`. What is the effect?', options: ['Runs in a thread, no problem', 'It blocks the event loop and slows all requests', 'FastAPI raises an error', 'The call is cached'], answer: 1, why: 'Async endpoints run on the event loop. A blocking call there freezes the loop, so use `def`, an async client, or a threadpool wrapper.' },
   },
   {
-    id: 'fastapi-depends', n: 50, cat: 'fastapi', icon: '💉', title: 'Dependency injection with Depends',
+    id: 'fastapi-depends', n: 51, cat: 'fastapi', icon: '💉', title: 'Dependency injection with Depends',
     tagline: 'Declare what an endpoint needs; FastAPI builds it, shares it and cleans it up.',
     problem: 'Every endpoint opens a DB session, forgets to close it on errors, and re-implements the “current user” check. Tests cannot swap the real database for a fake one.',
     why: [
@@ -163,7 +163,7 @@ def create(u: UserCreate, db: DB):
     quiz: { q: 'What does `response_model=UserRead` guarantee?', options: ['The user is authorised', 'Returned data is filtered and validated to the UserRead schema', 'The database is updated', 'The endpoint becomes async'], answer: 1, why: 'FastAPI serialises the return value through the response model, dropping fields not in the schema. It does not check permissions.' },
   },
   {
-    id: 'fastapi-production', n: 58, cat: 'fastapi', icon: '🏭', title: 'Running FastAPI in production',
+    id: 'fastapi-production', n: 65, cat: 'fastapi', icon: '🏭', title: 'Running FastAPI in production',
     tagline: 'Workers, connection pools, lifespan hooks, background tasks and health checks.',
     problem: 'The app is fast with `uvicorn --reload` on your laptop. In production it opens a new DB connection per request, exhausts Postgres, and an email “background task” is lost when the pod restarts.',
     why: [
