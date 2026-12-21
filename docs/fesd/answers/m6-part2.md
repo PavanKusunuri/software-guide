@@ -2,7 +2,7 @@
 
 Status: drafted. WebFetch is not available in this session, so every source was opened with curl through the session proxy. A script checked each quoted sentence against the text of the page it is cited from (curly quotes, dashes and whitespace were normalised before the check). Claims that could not be tied to an opened page are flagged NEEDS SOURCE in the topic text.
 
-Session 11 (topics 1–10) is not marked done in the tracker. This file was written on the user's instruction to continue with session 12 anyway.
+When this file was written, session 11 (topics 1–10) was not marked done in the tracker, and the user asked for session 12 to go ahead anyway. Session 11 has since been marked done on this branch.
 
 Real-world examples: verified for topics 11, 18 and 19. Topics 12 to 17 and 20 say "No public example verified yet." No example was invented.
 
