@@ -11,6 +11,7 @@ import { MORE7 } from './more7.js';
 import { MORE8 } from './more8.js';
 import { MORE9 } from './more9.js';
 import { EXTRA } from './extra.js';
+import { API_STYLES } from './apiStyles.js';
 import { FU1 } from '../followups1.js';
 import { FU2 } from '../followups2.js';
 import { FU3 } from '../followups3.js';
@@ -39,6 +40,7 @@ export const LESSONS = [
   ...MORE8,
   ...MORE9,
   ...EXTRA,
+  ...API_STYLES,
 ].map((l) => ({ ...l, followups: (FOLLOWUPS[l.id] || []).map(([q, hint]) => ({ q, hint })) })).sort((a, b) => a.n - b.n);
 
 export const NEXT_UP = ['Bulk import/export', 'Mobile app architecture', 'WebRTC & peer-to-peer', 'Message ordering & partitioning', 'Database internals: B-trees & LSM', 'Caching at the CPU & OS level', 'API rate plans & monetisation', 'Disaster-proof deploys', 'Blockchain basics', 'Capacity planning'];

@@ -1,10 +1,10 @@
 # Playbook Tracker (single source of truth)
 
 > Read THIS file first. Do not scan `src/` to find out what exists.
-> Update it in the same commit as any lesson change. Last updated: 2026-12-16 (lessons 104-110).
+> Update it in the same commit as any lesson change. Last updated: 2026-12-22 (lesson 111).
 
 ## State
-- Branch: `main` only. Lessons done: **110** (n=1..110). Next lesson number: **111**.
+- Branch: `main` only. Lessons done: **111** (n=1..111). Next lesson number: **112**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
 
 ## File map (where each batch lives)
@@ -23,6 +23,7 @@
 | 91-98 | more8.js | more9.jsx |
 | 99-103 | more9.js | more10.jsx |
 | 104-110 | extra.js | extra.jsx (+ xkit.jsx, extra.css) |
+| 111 | apiStyles.js | apiStyles.jsx |
 
 Animated sequence-diagram player used by the newest demos: `src/playbook/seq.jsx` (`<SeqPlayer actors frames />`, play/pause/step, per-actor state cards; CSS `.pq-*` in `playbook.css`). `demos/anim.jsx` holds animated replacements (registered in `demos/index.js`, they override the older static demos) for two-phase-commit, locking, race-conditions, cache-stampede, delivery-semantics and consistent-hashing; the old numeric simulations are kept below the animation as an `extra`. `demos/anim2.jsx` does the same for 12 more (wal, mvcc, isolation-levels, acid, deadlocks, event-sourcing, outbox-cdc, n-plus-one, pub-sub, eventual-consistency, cap-theorem, tracing). Follow-up questions for 99-103: `src/playbook/followups4.js`.
 
@@ -120,6 +121,7 @@ Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), 
 | 108 | workers-scheduling | scale | Background workers & job scheduling | done |
 | 109 | webhook-verification | architecture | Webhook verification (HMAC, replay) | done |
 | 110 | webhook-retries | architecture | Webhook delivery & retries | done |
+| 111 | api-styles | architecture | API communication styles | done |
 
 ## Backlog (pick next batch from here, 10 at a time; mirror in `NEXT_UP`)
 Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & partitioning · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Service discovery · Distributed file systems · Workflow engines
@@ -129,6 +131,7 @@ Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Str
 Shipped interactive case labs: Incident Lab (`src/incidents`, 19 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
 
 ## Batch log
+- 111 · branch claude/laughing-carson-8pt71n · one comparison lesson: REST, GraphQL, gRPC, webhooks, SSE, WebSockets, WebRTC and when to use each · lint, tests, build ok, demo smoke-tested
 - 104-110 · main · gap-fill from a 59-topic audit: EXPLAIN ANALYZE, FK/unique constraints, partitioning, reverse proxy, workers & scheduling, webhook verification, webhook retries (other topics already existed as 87-103) · build ok, demos smoke-tested
 - 41-50 · main · transactions, consistent hashing, Raft, SLOs, OWASP, stampede, migrations, feed fan-out, outbox, backpressure · build ok, demos smoke-tested
 - 51-60 · main · 2PC/locks, Kafka, gossip, rate-limit algos, data lakes, multi-tenancy, edge/serverless, HTTP/QUIC, event sourcing, LLM/RAG · build ok, demos smoke-tested
