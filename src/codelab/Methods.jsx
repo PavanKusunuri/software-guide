@@ -22,7 +22,7 @@ export default function Methods({ ep, lang, types, title, eyebrow, lead, runtime
     return readParam('m', (v) => t.items.some((i) => i.n === v), t.items[0].n);
   });
   const [q, setQ] = useState('');
-  useUrlState(ep, { t: typeId, m: name });
+  useUrlState(ep, typeId, { m: name });
 
   const item = type.items.find((i) => i.n === name) || type.items[0];
   const idx = type.items.indexOf(item);

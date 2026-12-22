@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 /* inline formatter: **bold**, `code`, *italic* */
 export function rich(text) {
@@ -30,21 +31,12 @@ export function Index({ groups, current, onPick, label }) {
 
 /* read / write a query-string key without reloading */
 export function readParam(key, valid, fallback) {
-  try {
-    const v = new URLSearchParams(location.search).get(key);
-    return valid(v) ? v : fallback;
-  } catch { return fallback; }
+  const v = getParam(key);
+  return valid(v) ? v : fallback;
 }
-export function useUrlState(ep, params) {
-  useEffect(() => {
-    try {
-      const u = new URL(location.href);
-      u.pathname = '/';
-      u.searchParams.set('ep', ep);
-      Object.entries(params).forEach(([k, v]) => (v == null ? u.searchParams.delete(k) : u.searchParams.set(k, v)));
-      history.replaceState(null, '', u);
-    } catch { /* ignore */ }
-  }, [ep, JSON.stringify(params)]); // eslint-disable-line react-hooks/exhaustive-deps
+/* Mirror the current item (and any extra query params) into the address bar, in the site's path form. */
+export function useUrlState(ep, item, extra) {
+  useEffect(() => { replaceItem(ep, item, extra); }, [ep, item, JSON.stringify(extra || {})]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export function useReducedMotion() {

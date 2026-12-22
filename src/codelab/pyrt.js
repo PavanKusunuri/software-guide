@@ -1,3 +1,4 @@
+/* global importScripts, loadPyodide */
 /* Code Lab Python runtime: a classic Web Worker script (loaded with ?raw and run from a Blob).
  * Python runs in the browser through Pyodide (CPython compiled to WebAssembly), downloaded
  * from the jsDelivr CDN the first time someone presses Run on a Python snippet. */

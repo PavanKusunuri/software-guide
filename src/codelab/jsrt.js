@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars -- shared script: loaded as raw text into workers and via new Function by the generator */
 /* Code Lab JS runtime.
  * A plain script (no imports/exports) shared by the browser Web Worker (loaded with ?raw)
  * and by scripts/gen-codelab.mjs (evaluated in Node), so the sample output shown on the

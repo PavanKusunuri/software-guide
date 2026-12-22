@@ -1,6 +1,6 @@
-import { lazy, Suspense, useState } from 'react';
-import { motion } from 'framer-motion';
-import Hero from './components/Hero.jsx';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Home from './components/Home.jsx';
+import Footer from './components/Footer.jsx';
 import NetflixLab from './NetflixLab.jsx';
 import WhatsAppLab from './whatsapp/Lab.jsx';
 import PhonePeLab from './phonepe/Lab.jsx';
@@ -8,93 +8,127 @@ import BookingLab from './booking/Lab.jsx';
 import UberLab from './uber/Lab.jsx';
 import YouTubeLab from './youtube/Lab.jsx';
 import InstagramLab from './instagram/Lab.jsx';
+import UrlShortenerLab from './urlshort/Lab.jsx';
+import IncidentLab from './incidents/Lab.jsx';
+import DefenseLab from './defense/Lab.jsx';
 import Playbook from './playbook/Playbook.jsx';
 import AwsGuide from './aws/AwsGuide.jsx';
 import Architectures from './arch/Architectures.jsx';
+import Systems from './systems/Systems.jsx';
 import DesignPatterns from './patterns/DesignPatterns.jsx';
 import Security from './security/Security.jsx';
+import Frontend from './frontend/Frontend.jsx';
+import Learn from './learn/Learn.jsx';
+import { TRACKS } from './learn/tracks.js';
+import DevStack, { Python, Django, DjangoRest, FastApi, Pytest, RestApi, GraphQl, DockerSection, CiCd } from './devstack/DevStack.jsx';
+import GitCICD from './gitcicd/GitCICD.jsx';
+import JsPrep from './jsprep/JsPrep.jsx';
+import SqlLab from './sql/Sql.jsx';
+import SqlCourse from './sqlcourse/SqlGuide.jsx';
+import Interview from './interview/Interview.jsx';
+import InterviewQa from './interviewqa/Interview.jsx';
+import ReactDive from './reactdive/ReactDive.jsx';
+import JsLab from './jslab/JsLab.jsx';
+import NodeLab from './nodelab/NodeLab.jsx';
+import Problems from './problems/Problems.jsx';
+import Lld from './lld/Lld.jsx';
+import Practice from './practice/Practice.jsx';
+import Progress from './site/Progress.jsx';
+import CheatSheet from './site/CheatSheet.jsx';
+import About from './site/About.jsx';
+import { LESSON_PAGES } from './lessons/pages.jsx';
+import JsMethods from './jsmethods/JsMethods.jsx';
+import NodeGuide from './node/NodeGuide.jsx';
+import Navbar from './nav/Navbar.jsx';
+import SectionBar from './nav/SectionBar.jsx';
+import SearchPalette from './nav/SearchPalette.jsx';
+import { NavContext } from './nav/NavContext.jsx';
+import { hrefFor, readRoute, canonicalise } from './nav/routes.js';
+import { applyMeta } from './nav/meta.js';
+import './nav/nav.css';
 
-/* Code Lab (JS/Python methods, Python types, OOP) is loaded on demand: it carries its own data and runtimes. */
+const JsCore = lazy(() => import('./js/JsGuide.jsx'));
+/* Code Lab (JS & Python methods, Python types, OOP) is one lazy chunk shared by four sections. */
 const CodeLab = lazy(() => import('./codelab/CodeLab.jsx'));
+const withCodeLab = (ep) => function CodeLabPage() { return <Suspense fallback={<p className="section">Loading…</p>}><CodeLab ep={ep} /></Suspense>; };
+const withJs = (part) => function JsPage() { return <Suspense fallback={<p className="section">Loading…</p>}><JsCore part={part} /></Suspense>; };
 
-const MENU = [
-  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability' },
-  { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated' },
-  { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services, animated' },
-  { id: 'patterns', icon: '🧩', name: 'Design Patterns', tag: '32 patterns · GoF + modern' },
-  { id: 'code', icon: '💻', name: 'Code Lab', tag: 'JS & Python methods, types, OOP' },
-  { id: 'security', icon: '🔐', name: 'Cyber Security', tag: '20 lessons · attacks to defence' },
-  { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, Uber, YouTube & more' },
-];
-const CASES = [
-  { id: 'netflix', icon: '🎬', name: 'Netflix', tag: 'Streaming at scale' },
-  { id: 'whatsapp', icon: '💬', name: 'WhatsApp', tag: 'Messaging at scale' },
-  { id: 'phonepe', icon: '💸', name: 'PhonePe', tag: 'UPI payments at scale' },
-  { id: 'booking', icon: '🎟️', name: 'Ticket Booking', tag: 'BookMyShow / redBus style' },
-  { id: 'uber', icon: '🚕', name: 'Uber', tag: 'Ride hailing, break it yourself' },
-  { id: 'youtube', icon: '▶️', name: 'YouTube', tag: 'Video platform, break it yourself' },
-  { id: 'instagram', icon: '📸', name: 'Instagram', tag: 'Photo feeds, break it yourself' },
-];
-const CODE = [
-  { id: 'jsmethods', icon: '🟨', name: 'JS Methods', tag: 'Array, String, Object · animated' },
-  { id: 'pymethods', icon: '🐍', name: 'Python Methods', tag: 'list, str, dict, tuple, set · animated' },
-  { id: 'pytypes', icon: '🧬', name: 'Python Types', tag: 'every data type explained' },
-  { id: 'oop', icon: '🏛️', name: 'OOP', tag: 'JavaScript + Python side by side' },
-];
-/* menu entries that open a second row of sub-pages */
-const GROUPS = { cases: { label: 'Case studies', items: CASES, first: 'netflix' }, code: { label: 'Code Lab', items: CODE, first: 'jsmethods' } };
-const groupOf = (ep) => Object.keys(GROUPS).find((g) => GROUPS[g].items.some((c) => c.id === ep)) || ep;
-const ALL = ['playbook', 'arch', 'aws', 'patterns', 'security', ...CASES.map((c) => c.id), ...CODE.map((c) => c.id)];
+export const PAGES = {
+  interview: Interview,
+  qa: InterviewQa,
+  react: ReactDive,
+  jslab: JsLab,
+  nodelab: NodeLab,
+  problems: Problems,
+  lld: Lld,
+  practice: Practice,
+  progress: Progress, cheatsheet: CheatSheet, about: About,
+  ...LESSON_PAGES,
+  ...Object.fromEntries(TRACKS.map((t) => [t.ep, () => <Learn track={t} />])),
+  js: withJs('core'), jsmethods: JsMethods, jsall: withCodeLab('jsall'), pymethods: withCodeLab('pymethods'), pytypes: withCodeLab('pytypes'), oop: withCodeLab('oop'), jses: withJs('es'),
+  playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, fesd: Frontend, devstack: DevStack, python: Python, django: Django, drf: DjangoRest, fastapi: FastApi, pytest: Pytest, restapi: RestApi, graphql: GraphQl, docker: DockerSection, cicd: CiCd, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab, sqlcourse: SqlCourse,
+  netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab, urlshort: UrlShortenerLab, incidents: IncidentLab, defense: DefenseLab,
+};
 
-function readEp() {
-  try {
-    const p = new URLSearchParams(location.search).get('ep');
-    if (p === 'code') return 'jsmethods';
-    if (ALL.includes(p)) return p;
-    const seg = location.pathname.replace(/^\/+|\/+$/g, ''); /* direct links like /jsmethods */
-    if (CODE.some((c) => c.id === seg)) return seg;
-  } catch { /* ignore */ }
-  return 'playbook';
-}
+const toTop = () => { try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); } };
 
 export default function App() {
-  const [ep, setEp] = useState(readEp);
-  const pick = (id) => {
-    setEp(id);
-    try { history.replaceState(null, '', `/?ep=${id}`); } catch { /* ignore */ }
-  };
+  const [route, setRoute] = useState(readRoute);
+  const [nonce, setNonce] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const cur = useRef(route);
+  cur.current = route;
 
-  const group = groupOf(ep);
-  const pickGroup = (g) => pick(GROUPS[g] ? (group === g ? ep : GROUPS[g].first) : g);
+  /* Navigate to a section (and optionally a specific item inside it), keeping browser history usable. */
+  const go = useCallback((ep, item = null) => {
+    const here = cur.current;
+    if (!item && ep === here.ep) { toTop(); return; }
+    try { history.pushState(null, '', hrefFor(ep, item)); } catch { /* ignore */ }
+    setRoute({ ep, item });
+    setNonce((n) => n + 1);
+    if (!item) toTop();
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => { setRoute(readRoute()); setNonce((n) => n + 1); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  /* Ctrl/⌘+K or "/" opens search. */
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setSearchOpen((o) => !o); }
+      else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); setSearchOpen(true); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => { canonicalise(); }, []);
+  useEffect(() => { applyMeta(route.ep, route.item); }, [route.ep, route.item]);
+  useEffect(() => {
+    const sync = () => { const r = readRoute(); applyMeta(r.ep, r.item); };
+    window.addEventListener('sl:url', sync);
+    return () => window.removeEventListener('sl:url', sync);
+  }, []);
+
+  const ctx = useMemo(() => ({ go, openSearch: () => setSearchOpen(true) }), [go]);
+  const Page = PAGES[route.ep];
 
   return (
-    <div className="app">
-      <Hero onStart={() => document.getElementById('episodes')?.scrollIntoView({ behavior: 'smooth' })} />
-
-      <div id="episodes" className="menu">
-        <nav className="episodes" aria-label="Sections">
-          {MENU.map((e) => (
-            <button key={e.id} className={`episode ${group === e.id ? 'on' : ''}`} onClick={() => pickGroup(e.id)} aria-current={group === e.id}>
-              {group === e.id && <motion.span layoutId="ep-pill" className="ep-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-              <span className="ep-icon">{e.icon}</span>
-              <span className="ep-text"><b>{e.name}</b><small>{e.tag}</small></span>
-            </button>
-          ))}
-        </nav>
-        {GROUPS[group] && (
-          <nav className="subnav" aria-label={GROUPS[group].label}>
-            {GROUPS[group].items.map((c) => (
-              <button key={c.id} className={ep === c.id ? 'on' : ''} onClick={() => pick(c.id)}>{c.icon} {c.name}<small>{c.tag}</small></button>
-            ))}
-          </nav>
-        )}
+    <NavContext.Provider value={ctx}>
+      <div className="app">
+        <a className="skip" href="#main">Skip to content</a>
+        <Navbar ep={route.ep} openSearch={ctx.openSearch} />
+        <SectionBar ep={route.ep} />
+        <main id="main">
+          {Page ? <Page key={`${route.ep}:${route.item || ''}:${nonce}`} /> : <Home key="home" />}
+        </main>
+        <Footer />
+        <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
       </div>
-
-      {group === 'code' ? <Suspense fallback={<div className="section" style={{ textAlign: 'center', color: 'var(--muted)', minHeight: 320 }}>Loading Code Lab…</div>}><CodeLab ep={ep} /></Suspense> : ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : ep === 'uber' ? <UberLab key="ub" /> : ep === 'youtube' ? <YouTubeLab key="yt" /> : ep === 'instagram' ? <InstagramLab key="ig" /> :<NetflixLab key="nf" />}
-
-      <footer className="footer">
-        ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Instagram, Meta, PhonePe, NPCI, BookMyShow, redBus, Uber, YouTube, Google or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
-      </footer>
-    </div>
+    </NavContext.Provider>
   );
 }

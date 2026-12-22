@@ -1,6 +1,5 @@
 /* JavaScript String: every method (plus length and the static helpers). Strings are immutable,
  * so no method changes the original: each one returns a new value. See js-array.js for the field legend. */
-const HELLO = "const word = 'Hello, World';";
 const BAN = "const text = 'banana';";
 const JS = "const word = 'JavaScript';";
 

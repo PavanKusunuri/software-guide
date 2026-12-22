@@ -15,7 +15,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 export default function PyTypes() {
   const [id, setId] = useState(() => readParam('t', (v) => ALL.some((x) => x.id === v), ALL[0].id));
-  useUrlState('pytypes', { t: id });
+  useUrlState('pytypes', id);
   const go = useCallback((to) => { setId(to); scrollTop('type-top'); }, []);
 
   const cur = ALL.find((x) => x.id === id);

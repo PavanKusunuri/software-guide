@@ -39,7 +39,7 @@ const SYNTAX = [
 
 export default function Oop() {
   const [id, setId] = useState(() => readParam('t', (v) => OOP_TOPICS.some((x) => x.id === v), OOP_TOPICS[0].id));
-  useUrlState('oop', { t: id });
+  useUrlState('oop', id);
   const go = useCallback((to) => { setId(to); scrollTop('oop-top'); }, []);
 
   const idx = OOP_TOPICS.findIndex((x) => x.id === id);

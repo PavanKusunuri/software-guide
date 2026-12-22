@@ -5,6 +5,7 @@ import Player from './Scene.jsx';
 import { Quiz, rich } from '../playbook/Playbook.jsx';
 import '../playbook/playbook.css';
 import './aws.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const KEY = 'scalelab.aws.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -13,7 +14,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const GROUPS = AWS_CATS.map((c) => ({ ...c, items: TOPICS.filter((t) => t.cat === c.id) }));
 const OVERVIEW = [{ id: 'map', label: 'Big picture', scene: BIG_PICTURE }];
 
-const fromUrl = () => { try { return new URLSearchParams(location.search).get('t'); } catch { return null; } };
+const fromUrl = () => { try { return getParam('t'); } catch { return null; } };
 
 function Topic({ topic, done, onPass, go }) {
   const idx = topic.n - 1;
@@ -82,8 +83,7 @@ export default function AwsGuide() {
     if (!TOPICS.some((t) => t.id === to)) return;
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'aws'); u.searchParams.set('t', to);
-      history.replaceState(null, '', u);
+      replaceItem('aws', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('aws-topic')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);

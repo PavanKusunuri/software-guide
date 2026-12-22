@@ -61,7 +61,7 @@ function Result({ res, show }) {
 
 const KIND_WORD = { arr: 'list', tuple: 'tuple', str: 'string', map: 'mapping', set: 'set' };
 
-export default function Viz({ viz, call, recv, mut, lang, resetKey }) {
+export default function Viz({ viz, call, recv, mut, resetKey }) {
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(!reduced);

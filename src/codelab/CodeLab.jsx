@@ -20,7 +20,7 @@ export default function CodeLab({ ep }) {
   if (ep === 'pytypes') return <PyTypes key="pt" />;
   if (ep === 'oop') return <Oop key="oop" />;
   return (
-    <Methods key="js" ep="jsmethods" lang="js" types={JS_TYPES}
+    <Methods key="js" ep="jsall" lang="js" types={JS_TYPES}
       eyebrow="🟨 JavaScript methods, animated"
       title="Every Array, String and Object method: press play and watch it work"
       lead="Pick a type, pick a method, press play and watch what it does to the data. No magic: just boxes moving. Then edit the example and run it yourself."
