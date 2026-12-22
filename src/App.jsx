@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Hero from './components/Hero.jsx';
 import NetflixLab from './NetflixLab.jsx';
@@ -13,6 +13,8 @@ import AwsGuide from './aws/AwsGuide.jsx';
 import Architectures from './arch/Architectures.jsx';
 import DesignPatterns from './patterns/DesignPatterns.jsx';
 import Security from './security/Security.jsx';
+import Study from './studies/Study.jsx';
+import { STUDIES } from './studies/index.js';
 
 const MENU = [
   { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
@@ -20,9 +22,10 @@ const MENU = [
   { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
   { id: 'patterns', icon: '🧩', name: 'Design Patterns', tag: '32 patterns · classic GoF + modern, with code' },
   { id: 'security', icon: '🔐', name: 'Cyber Security', tag: '20 lessons · attacks, crypto, identity, defence' },
-  { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe, Uber, YouTube & more' },
+  { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, Uber, flash sales, payments & more' },
 ];
 const CASES = [
+  ...STUDIES.map(({ id, icon, name, tag }) => ({ id, icon, name, tag })),
   { id: 'netflix', icon: '🎬', name: 'Netflix', tag: 'Streaming at scale' },
   { id: 'whatsapp', icon: '💬', name: 'WhatsApp', tag: 'Messaging at scale' },
   { id: 'phonepe', icon: '💸', name: 'PhonePe', tag: 'UPI payments at scale' },
@@ -45,6 +48,14 @@ export default function App() {
     try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
   };
 
+  // the case list is one scrolling row: keep the open study in view without moving the page
+  const subnav = useRef(null);
+  useEffect(() => {
+    const row = subnav.current;
+    const on = row?.querySelector('.on');
+    if (on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  }, [ep]);
+
   const isCase = CASES.some((c) => c.id === ep);
   const group = isCase ? 'cases' : ep;
   const pickGroup = (g) => pick(g === 'cases' ? (isCase ? ep : 'netflix') : g);
@@ -64,7 +75,7 @@ export default function App() {
           ))}
         </nav>
         {group === 'cases' && (
-          <nav className="subnav" aria-label="Case studies">
+          <nav className="subnav" ref={subnav} aria-label="Case studies">
             {CASES.map((c) => (
               <button key={c.id} className={ep === c.id ? 'on' : ''} onClick={() => pick(c.id)}>{c.icon} {c.name}<small>{c.tag}</small></button>
             ))}
@@ -72,7 +83,7 @@ export default function App() {
         )}
       </div>
 
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : ep === 'uber' ? <UberLab key="ub" /> : ep === 'youtube' ? <YouTubeLab key="yt" /> : ep === 'instagram' ? <InstagramLab key="ig" /> :<NetflixLab key="nf" />}
+      {STUDIES.some((s) => s.id === ep) ? <Study key={ep} study={STUDIES.find((s) => s.id === ep)} /> : ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : ep === 'uber' ? <UberLab key="ub" /> : ep === 'youtube' ? <YouTubeLab key="yt" /> : ep === 'instagram' ? <InstagramLab key="ig" /> :<NetflixLab key="nf" />}
 
       <footer className="footer">
         ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Instagram, Meta, PhonePe, NPCI, BookMyShow, redBus, Uber, YouTube, Google or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
