@@ -6,7 +6,7 @@
 .ax-card { --cc: var(--cyan); display: grid; gap: 4px; align-content: start; text-align: left; font: inherit; color: var(--text); padding: 14px; border-radius: 16px; border: 1px solid var(--line); border-top: 3px solid var(--cc); background: var(--panel); cursor: pointer; transition: border-color .2s, background .2s, box-shadow .2s; }
 .ax-card span { font-size: 26px; line-height: 1.2; }
 .ax-card b { font-size: 15px; }
-.ax-card small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.ax-card small { font-size: 13px; color: var(--muted); line-height: 1.4; }
 .ax-card:hover { border-color: var(--cc); }
 .ax-card.on { border-color: var(--cc); background: color-mix(in srgb, var(--cc) 14%, var(--panel)); box-shadow: 0 0 30px -10px var(--cc); }
 
@@ -33,15 +33,15 @@
 .ax-spin { animation: ax-spin 40s linear infinite; }
 @keyframes ax-spin { to { transform: rotate(360deg); } }
 
-.ax-swipe { display: none; text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.ax-swipe { display: none; text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px; }
 .ax-caption { display: flex; gap: 16px; align-items: flex-start; padding: 14px 8px 10px; min-height: 92px; }
 .ax-stepno { font: 800 30px/1 ui-monospace, Menlo, monospace; color: var(--cc); min-width: 56px; }
-.ax-stepno small { font-size: 13px; color: var(--muted); }
+.ax-stepno small { font-size: 14px; color: var(--muted); }
 .ax-caption b { font-size: 17px; }
 .ax-caption p { font-size: 15px; color: #cdd3e1; margin-top: 2px; }
 
 .ax-bar { display: flex; gap: 8px; align-items: center; padding: 0 4px 2px; }
-.ax-bar > button { font: inherit; font-size: 13px; font-weight: 700; color: var(--text); background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+.ax-bar > button { font: inherit; font-size: 14px; font-weight: 700; color: var(--text); background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; cursor: pointer; }
 .ax-bar > button:hover { background: rgba(255,255,255,.14); }
 .ax-bar > .ax-play { min-width: 96px; background: color-mix(in srgb, var(--cc) 22%, transparent); border-color: color-mix(in srgb, var(--cc) 60%, transparent); }
 .ax-bar > .ax-speed { min-width: 52px; }
@@ -56,29 +56,29 @@
 .ax-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .ax-example { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--cc); }
 .ax-example b { font-size: 15px; }
-.ax-example p { font-size: 13.8px; color: #b9c1d3; }
-.ax-example footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; }
+.ax-example p { font-size: 14.8px; color: #b9c1d3; }
+.ax-example footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; }
 .ax-example footer a { text-decoration: none; }
 
 .ax-fit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; align-items: start; }
 .ax-fit h3 { font-size: 18px; margin-bottom: 12px; display: flex; gap: 8px; }
 .ax-fit h3.ax-gap { margin-top: 22px; }
 .ax-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.ax-chips span { padding: 6px 12px; border-radius: 99px; font-size: 13px; border: 1px solid color-mix(in srgb, var(--cc) 50%, transparent); background: color-mix(in srgb, var(--cc) 10%, transparent); }
+.ax-chips span { padding: 6px 12px; border-radius: 99px; font-size: 14px; border: 1px solid color-mix(in srgb, var(--cc) 50%, transparent); background: color-mix(in srgb, var(--cc) 10%, transparent); }
 .ax-scores { display: grid; gap: 8px; }
-.ax-scores > div { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; font-size: 13.5px; }
+.ax-scores > div { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; font-size: 14.5px; }
 .ax-scores i { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .ax-scores em { height: 10px; border-radius: 4px; background: rgba(255,255,255,.1); transform-origin: left; }
 .ax-scores em.on { background: var(--cc); }
-.ax-scores small { color: var(--muted); font-size: 12px; }
+.ax-scores small { color: var(--muted); font-size: 13px; }
 
 /* ---------- picker ---------- */
 .ax-pickwrap { max-width: 940px; }
 .ax-pick { display: grid; gap: 8px; }
 .ax-pick > div { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
-.ax-pick p { font-size: 14.5px; }
+.ax-pick p { font-size: 15.5px; }
 .ax-pick span { display: flex; gap: 6px; flex-wrap: wrap; }
-.ax-pick button { font: inherit; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--cc); background: color-mix(in srgb, var(--cc) 12%, transparent); transition: transform .15s; }
+.ax-pick button { font: inherit; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--cc); background: color-mix(in srgb, var(--cc) 12%, transparent); transition: transform .15s; }
 .ax-pick button:hover { transform: translateY(-2px); }
 
 @media (max-width: 1100px) { .ax-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import ThemeToggle from './components/ThemeToggle.jsx';
 import Hero from './components/Hero.jsx';
 import NetflixLab from './NetflixLab.jsx';
 import WhatsAppLab from './whatsapp/Lab.jsx';
@@ -51,6 +52,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <ThemeToggle />
       <Hero onStart={() => document.getElementById('episodes')?.scrollIntoView({ behavior: 'smooth' })} />
 
       <div id="episodes" className="menu">
