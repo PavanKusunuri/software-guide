@@ -4,12 +4,24 @@ import { IndexDemo, PoolDemo, ReplicationDemo } from './db1.jsx';
 import { ShardingDemo, PaginationDemo, BackupDemo } from './db2.jsx';
 import { HealthDemo, RetryDemo, BreakerDemo } from './rel1.jsx';
 import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
-import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
-import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
+import { DnsDemo, GatewayDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
+import { BulkheadDemo, DeployDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
-import { ApiStylesDemo } from './more4.jsx';
+import { TxDemo, RaftDemo, SloDemo, OwaspDemo, MigrationDemo, FeedDemo, BackpressureDemo } from './more4.jsx';
+import { KafkaDemo, GossipDemo, RateAlgoDemo, LakeDemo, TenantDemo, EdgeDemo, HttpDemo, RagDemo } from './more5.jsx';
+import { SecretsDemo, DrDemo, StoreDemo, ClocksDemo, ObservabilityDemo, CrdtDemo, K8sDemo, ApiDemo, ZeroTrustDemo, MlServeDemo } from './more6.jsx';
+import { SchemaDemo, RankingDemo, TimeSeriesDemo, GraphDemo, PaymentDemo, NotifyDemo, GeoDemo, VideoDemo, IacDemo, PrivacyDemo } from './more7.jsx';
+import { MicroDemo, AuthzDemo, ThreadPoolDemo, PatternsDemo, SolidDemo, DiDemo } from './more8.jsx';
+import { DlqDemo } from './more9.jsx';
+import { TwoPcAnimated, LockingAnimated, RaceAnimated, StampedeAnimated, SemanticsAnimated, RingAnimated } from './anim.jsx';
+import { RestDemo, LockDemo, CdcDemo, CacheInvalidationDemo, BackoffDemo } from './more10.jsx';
+import { WalAnimated, MvccAnimated, IsolationAnimated, AcidAnimated, DeadlockAnimated, EventSourcingAnimated, OutboxAnimated, NPlusOneAnimated, PubSubAnimated, EventualAnimated, CapAnimated, TraceAnimated } from './anim2.jsx';
+
+import { ExplainDemo, ConstraintDemo, PartitionDemo, ProxyDemo, SchedulerDemo, WebhookVerifyDemo, WebhookRetryDemo } from './extra.jsx';
+import { ApiStylesDemo } from './apiStyles.jsx';
 
 export const DEMOS = {
+  'query-optimization': ExplainDemo, constraints: ConstraintDemo, partitioning: PartitionDemo, 'reverse-proxy': ProxyDemo, 'workers-scheduling': SchedulerDemo, 'webhook-verification': WebhookVerifyDemo, 'webhook-retries': WebhookRetryDemo,
   'vertical-horizontal': VerticalHorizontal,
   'load-balancer': LoadBalancerDemo,
   'multiple-servers': StatelessDemo,
@@ -32,12 +44,12 @@ export const DEMOS = {
   'graceful-degradation': DegradeDemo,
   dns: DnsDemo,
   'api-gateway': GatewayDemo,
-  'cap-theorem': CapDemo,
+  'cap-theorem': CapAnimated,
   cqrs: CqrsDemo,
   idempotency: IdempotencyDemo,
   bulkheads: BulkheadDemo,
   deployments: DeployDemo,
-  tracing: TraceDemo,
+  tracing: TraceAnimated,
   'event-driven': EventDemo,
   'multi-region': RegionDemo,
   'service-mesh': MeshDemo,
@@ -50,5 +62,68 @@ export const DEMOS = {
   'oauth-jwt': AuthDemo,
   chaos: ChaosDemo,
   finops: CostDemo,
+  transactions: TxDemo,
+  'consistent-hashing': RingAnimated,
+  raft: RaftDemo,
+  slo: SloDemo,
+  owasp: OwaspDemo,
+  'cache-stampede': StampedeAnimated,
+  'zero-downtime-migrations': MigrationDemo,
+  'feed-fanout': FeedDemo,
+  'outbox-cdc': OutboxAnimated,
+  backpressure: BackpressureDemo,
+  'two-phase-commit': TwoPcAnimated,
+  'kafka-internals': KafkaDemo,
+  gossip: GossipDemo,
+  'rate-limit-algos': RateAlgoDemo,
+  'data-lakes': LakeDemo,
+  'multi-tenancy': TenantDemo,
+  'edge-serverless': EdgeDemo,
+  'http-quic': HttpDemo,
+  'event-sourcing': EventSourcingAnimated,
+  'llm-rag': RagDemo,
+  secrets: SecretsDemo,
+  'disaster-recovery': DrDemo,
+  'sql-vs-nosql': StoreDemo,
+  clocks: ClocksDemo,
+  observability: ObservabilityDemo,
+  'crdt-offline': CrdtDemo,
+  'kubernetes-internals': K8sDemo,
+  'api-design': ApiDemo,
+  'zero-trust': ZeroTrustDemo,
+  'ml-serving': MlServeDemo,
+  'schema-evolution': SchemaDemo,
+  'search-ranking': RankingDemo,
+  'time-series': TimeSeriesDemo,
+  'graph-databases': GraphDemo,
+  'payment-ledger': PaymentDemo,
+  notifications: NotifyDemo,
+  geospatial: GeoDemo,
+  'video-streaming': VideoDemo,
+  'platform-iac': IacDemo,
+  'data-privacy': PrivacyDemo,
+  'microservices': MicroDemo,
+  'authn-authz': AuthzDemo,
+  'thread-pooling': ThreadPoolDemo,
+  'design-patterns': PatternsDemo,
+  'solid': SolidDemo,
+  'dependency-injection': DiDemo,
+  'acid': AcidAnimated,
+  'isolation-levels': IsolationAnimated,
+  'deadlocks': DeadlockAnimated,
+  'race-conditions': RaceAnimated,
+  'locking': LockingAnimated,
+  'eventual-consistency': EventualAnimated,
+  'dead-letter-queue': DlqDemo,
+  'wal': WalAnimated,
+  'mvcc': MvccAnimated,
+  'n-plus-one': NPlusOneAnimated,
+  'pub-sub': PubSubAnimated,
+  'delivery-semantics': SemanticsAnimated,
+  'rest-apis': RestDemo,
+  'distributed-locks': LockDemo,
+  cdc: CdcDemo,
+  'cache-invalidation': CacheInvalidationDemo,
+  'backoff-jitter': BackoffDemo,
   'api-styles': ApiStylesDemo,
 };
