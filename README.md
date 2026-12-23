@@ -13,7 +13,7 @@ Open the home page: **Pick a technology** groups everything by what you want to 
 | AWS | `/aws-atlas/` (11 labs, 43 flip cards), plus the AWS Visual Guide at `/aws` |
 | DynamoDB | `/dynamodb-atlas/` (8 labs, 35 flip cards) |
 | JavaScript | JavaScript Interview Labs `/jslab` (real code running: this, closures, equality, copying, Promise combinators, debounce), JavaScript Deep Dive `/js`, JavaScript Interviews `/jsprep`, Array & String Methods `/jsmethods` |
-| Senior situational questions | Real-Time Questions `/realtime` (24 questions: production down, tech choices, live scores, secure APIs, your project; timed mock mode) |
+| Senior situational questions | Real-Time Questions `/realtime` (41 questions: production down, tech choices, live scores, secure APIs, your project; timed mock mode) |
 | Real interview questions | Interview Q&A `/qa` (project walkthrough, Lambda vs cron, Context, Redux, event loop, closures, promises, useEffect, unique characters) |
 | A study plan | Interview Prep `/interview` |
 | System design | Scaling Playbook `/playbook`, Design Problems `/problems`, System Designs `/systems` |

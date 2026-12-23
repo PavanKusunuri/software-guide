@@ -29,7 +29,7 @@ Animated sequence-diagram player used by the newest demos: `src/playbook/seq.jsx
 
 JavaScript sections (separate from playbook numbering): `src/js/` — `content/core1-3.js` (20 core lessons, section `js`), `content/es1-2.js` (14 ES lessons, section `jses`), `scenes.js` + `Trace.jsx` (step-through player), `Labs.jsx` (interactive labs), `demos.jsx` (demo id map), `JsGuide.jsx`. Registered in `nav/routes.js`, `nav/searchIndex.js`, `components/Home.jsx`, lazy page in `App.jsx`.
 
-Real-Time Questions (section `realtime`, 24 situational questions for a 7-year full-stack candidate): `src/realtime/` (`content/{production,design,frontend,backend,story}.js`, numbered in `content/index.js`; `RealTime.jsx` = study and timed mock mode, `realtime.css`). Deep link `/realtime/<id>`.
+Real-Time Questions (section `realtime`, 41 situational questions for a 7-year full-stack candidate): `src/realtime/` (`content/{production,design,frontend,backend,story}.js` = first 24, `more1.js` + `more2.js` = second batch, `plain.js` = the "In simple words" text for every id (required), numbered in `content/index.js`; `RealTime.jsx` = study and timed mock mode, `realtime.css`). Deep link `/realtime/<id>`.
 
 Interview Prep (study plan, answer framework, estimation toolkit): `src/interview/` (`plan.js` = curriculum of lesson ids, so keep ids valid when renaming lessons). Roadmap: `ROADMAP.md`.
 

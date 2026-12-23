@@ -16,6 +16,9 @@
 .rt-say { margin: 0; padding: 20px 24px; border-radius: 6px 20px 20px 20px; font-size: 17.5px; line-height: 1.75; color: #f1f3f9; background: color-mix(in srgb, var(--cc) 8%, transparent); border: 1px solid color-mix(in srgb, var(--cc) 35%, transparent); max-width: 80ch; }
 .rt-own { margin-bottom: 12px; font-size: 14.5px; color: #ffe3a3; background: rgba(245,197,66,.08); border: 1px solid rgba(245,197,66,.4); border-radius: 12px; padding: 10px 14px; max-width: 86ch; }
 
+.rt-plain, .rt-real { font-size: 16.5px; line-height: 1.75; color: #d5dae7; max-width: 80ch; padding: 14px 18px; border-left: 3px solid var(--amber); background: rgba(255,255,255,.03); border-radius: 0 12px 12px 0; }
+.rt-real { border-left-color: #ff7a59; }
+
 .rt-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 0; }
 .rt-flow li { display: flex; align-items: center; font-size: 14px; font-weight: 600; }
 .rt-flow li:not(:last-child)::after { content: '→'; color: var(--cc); margin: 0 9px; }

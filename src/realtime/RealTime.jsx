@@ -67,6 +67,11 @@ function Answer({ x, rating, onRate }) {
         <blockquote className="rt-say">{rich(x.say)}</blockquote>
       </section>
 
+      <section className="pbl-sec">
+        <h3><span>🧸</span> In simple words</h3>
+        <p className="rt-plain">{rich(x.plain)}</p>
+      </section>
+
       {x.flow && (
         <section className="pbl-sec">
           <h3><span>🧭</span> {x.own ? 'The order to tell it in' : 'The whole thing in one line'}</h3>
@@ -80,6 +85,13 @@ function Answer({ x, rating, onRate }) {
           {x.deep.map((d) => <div key={d.t}><h4>{d.t}</h4><p>{rich(d.d)}</p></div>)}
         </div>
       </section>
+
+      {x.real && (
+        <section className="pbl-sec">
+          <h3><span>📰</span> It really happened</h3>
+          <p className="rt-real">{rich(x.real)}</p>
+        </section>
+      )}
 
       {x.table && (
         <section className="pbl-sec">
@@ -194,7 +206,7 @@ export default function RealTime() {
     const t = term.trim().toLowerCase();
     return Object.values(ICATS).map((c) => ({
       ...c,
-      items: QUESTIONS.filter((x) => x.cat === c.id && (!t || `${x.short} ${x.q} ${x.say}`.toLowerCase().includes(t))),
+      items: QUESTIONS.filter((x) => x.cat === c.id && (!t || `${x.short} ${x.q} ${x.say} ${x.deep.map((d) => d.t).join(' ')}`.toLowerCase().includes(t))),
     }));
   }, [term]);
 

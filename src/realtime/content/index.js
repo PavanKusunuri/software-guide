@@ -3,6 +3,9 @@ import { DESIGN } from './design.js';
 import { FRONTEND } from './frontend.js';
 import { BACKEND } from './backend.js';
 import { STORY } from './story.js';
+import { PRODUCTION2, DESIGN2 } from './more1.js';
+import { FRONTEND2, BACKEND2, STORY2 } from './more2.js';
+import { PLAIN } from './plain.js';
 
 export const ICATS = {
   production: { id: 'production', label: 'Production situations', icon: '🚨', color: '#ff7a59', blurb: 'Something is broken and people are waiting. How do you think under pressure?' },
@@ -15,12 +18,12 @@ export const ICATS = {
 const tag = (cat, list) => list.map((x) => ({ ...x, cat }));
 
 export const QUESTIONS = [
-  ...tag('production', PRODUCTION),
-  ...tag('design', DESIGN),
-  ...tag('frontend', FRONTEND),
-  ...tag('backend', BACKEND),
-  ...tag('story', STORY),
-].map((x, i) => ({ ...x, n: i + 1 }));
+  ...tag('production', [...PRODUCTION, ...PRODUCTION2]),
+  ...tag('design', [...DESIGN, ...DESIGN2]),
+  ...tag('frontend', [...FRONTEND, ...FRONTEND2]),
+  ...tag('backend', [...BACKEND, ...BACKEND2]),
+  ...tag('story', [...STORY, ...STORY2]),
+].map((x, i) => ({ ...x, n: i + 1, plain: PLAIN[x.id] }));
 
 export const Q_BY_ID = Object.fromEntries(QUESTIONS.map((x) => [x.id, x]));
 
