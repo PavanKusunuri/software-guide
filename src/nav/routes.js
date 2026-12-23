@@ -1,0 +1,154 @@
+/* Single source of truth for sections, menu groups and URL handling. */
+import { TRACKS } from '../learn/tracks.js';
+
+export const SECTIONS = {
+  cheatsheet: { id: 'cheatsheet', icon: '🖨️', name: 'Cheat Sheets', short: 'Cheat sheets', blurb: 'Printable revision sheets: every key term and likely interview question, by section.' },
+  progress: { id: 'progress', icon: '🔄', name: 'Progress & Sync', short: 'Progress', blurb: 'Export, importimport and clear your saved progress. No account needed.' },
+  about: { id: 'about', icon: 'ℹ️', name: 'About & Accuracy', short: 'About', blurb: 'What ScaleLab is, how accurate it is, how your data is handled and how to report a mistake.' },
+  practice: { id: 'practice', icon: '🏋️', name: 'Practice Hub', short: 'Practice', param: 't', blurb: 'Question drills, spaced-repetition flashcards, explain-it prompts, spot-the-flaw, timed mocks, an architecture canvas, an AI interviewer and your readiness score.' },
+  behavioral: { id: 'behavioral', icon: '🗣️', name: 'Behavioural Interviews', short: 'Behavioural', param: 't', blurb: 'STAR, a story bank you can write in, conflict, failure, leadership, company values and questions to ask.' },
+  cs: { id: 'cs', icon: '🧠', name: 'Core CS & APIs', short: 'Core CS', param: 'c', blurb: 'Operating systems, networking, database internals, concurrency and API design: the fundamentals interviewers still ask.' },
+  frontend: { id: 'frontend', icon: '🖥️', name: 'Frontend Interviews', short: 'Frontend', param: 'f', blurb: 'Frontend system design, rendering, React, state, performance, accessibility, security and offline.' },
+  fesd: { id: 'fesd', icon: '🖥️', name: 'Frontend System Design', short: 'FE System Design', param: 'm', blurb: 'Nine modules, 180 topics: rendering, performance, state, networking, architecture, caching, security, accessibility and observability, with five live demos.' },
+  career: { id: 'career', icon: '🎯', name: 'Career & Offers', short: 'Career', param: 't', blurb: 'Resume deep dives, the interview loop, negotiation and a study strategy that works.' },
+  foundations: { id: 'foundations', icon: '🧱', name: 'Data & Infra Foundations', short: 'Foundations', param: 't', blurb: 'Bloom filters, sketches, batch vs stream, object storage, containers, ACID vs BASE and consensus.' },
+  lld: { id: 'lld', icon: '⌨️', name: 'Machine Coding', short: 'Machine Coding', param: 'k', blurb: 'Twenty-one low-level design problems with runnable code and tests in the browser: OOD, patterns, data structures, async concurrency and SOLID refactors.' },
+  problems: { id: 'problems', icon: '🧩', name: 'Design Problems', short: 'Design Problems', param: 'q', blurb: 'Twenty-nine classic system-design interview problems, each solved step by step with estimates, diagrams, deep dives and follow-ups.' },
+  jslab: { id: 'jslab', icon: '🟨', name: 'JavaScript Interview Labs', short: 'JS Labs', param: 't', blurb: 'this, the closure loop bug, == vs ===, shallow vs deep copy, Promise.all/any/race and debounce vs throttle, with real code running in each demo.' },
+  nodelab: { id: 'nodelab', icon: '🟢', name: 'Node.js Interview Labs', short: 'Node Labs', param: 't', blurb: 'Execution order, blocking the event loop with a Worker, streams and backpressure, rate limiting and caching, each with a simulator.' },
+  react: { id: 'react', icon: '⚛️', name: 'React Deep Dive', short: 'React', param: 't', blurb: 'useState, rendering and keys, useEffect, useRef, Context, useReducer, Redux vs Zustand, useMemo, useCallback and performance, each with a live demo that counts re-renders.' },
+  qa: { id: 'qa', icon: '🎤', name: 'Interview Q&A', short: 'Interview Q&A', param: 't', blurb: 'Real interview questions answered: your project, Lambda vs cron, Context, Redux, the event loop, closures, promises, useEffect and a string coding question, each with a 30-second answer.' },
+  realtime: { id: 'realtime', icon: '🚨', name: 'Real-Time Questions', short: 'Real-time', param: 'q', blurb: 'Situational questions for a full-stack developer with 7 years of experience: production down, tech choices, live scores at scale, secure APIs. Each has a spoken answer, follow-ups and a timed mock mode.' },
+  interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
+  playbook: { id: 'playbook', icon: '📘', name: 'Scaling Playbook', short: 'Playbook', param: 't', blurb: 'Scale, data, reliability and architecture lessons with a live simulator each.' },
+  arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
+  systems: { id: 'systems', icon: '🌍', name: 'System Designs', short: 'System Designs', param: 's', blurb: 'Twitter, Discord, Dropbox, Amazon, Razorpay, Google Drive and Spotify, animated, with every fact labelled by evidence.' },
+  patterns: { id: 'patterns', icon: '🧩', name: 'Design Patterns', short: 'Patterns', param: 'p', blurb: 'Classic GoF and modern patterns, explained with JavaScript and Python code and when to avoid them.' },
+  node: { id: 'node', icon: '🟢', name: 'Node.js Visual Guide', short: 'Node.js', param: 'n', blurb: 'Event loop, events, middleware, JWT and CORS — watched step by step.' },
+  js: { id: 'js', icon: '🟨', name: 'JavaScript Deep Dive', short: 'JavaScript', param: 't', blurb: 'Hoisting, closures, the event loop, promises, async/await, arrays, strings and classes, animated step by step.' },
+  jsprep: { id: 'jsprep', icon: '🎯', name: 'JavaScript Interviews', short: 'JS interviews', param: 'j', blurb: 'Closures, the event loop, async, CORS, Node and live-coding utilities, with output puzzles and a question bank.' },
+  jsmethods: { id: 'jsmethods', icon: '🧪', name: 'JS Array & String Methods', short: 'JS Methods', param: 't', blurb: '31 array and string methods, each animated step by step: push, map, filter, reduce, slice, split and more.' },
+  jsall: { id: 'jsall', icon: '🟨', name: 'JS Methods: Array, String & Object (complete)', short: 'JS Methods (all)', param: 't', blurb: 'Every Array, String and Object method, 118 in all: press play to watch what it does, then edit the example and run it in your browser.' },
+  pymethods: { id: 'pymethods', icon: '🐍', name: 'Python Methods: list, str, dict, tuple & set', short: 'Python Methods', param: 't', blurb: 'Every list, str, dict, tuple and set method, 149 in all, animated, with runnable examples (Python runs in your browser).' },
+  pytypes: { id: 'pytypes', icon: '🧬', name: 'Python Data Types Explained', short: 'Python Types', param: 't', blurb: 'int, float, str, list, tuple, dict, set, bool, None and more: mutability, truthiness, copying and when to use which, with runnable examples.' },
+  oop: { id: 'oop', icon: '🏛️', name: 'OOP in JavaScript & Python', short: 'OOP', param: 't', blurb: 'Eighteen OOP topics from classes to immutability, each explained with an analogy and the same idea in JavaScript and Python, runnable in your browser.' },
+  jses: { id: 'jses', icon: '🕰️', name: 'ES6 → ES2026', short: 'ES versions', param: 't', blurb: 'Every ECMAScript edition since 2015, with before-and-after code and live labs.' },
+  aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'Why each AWS service exists, shown as animated before/after stories.' },
+  sql: { id: 'sql', icon: '🗄️', name: 'SQL Lab', short: 'SQL', param: 'l', blurb: 'Run real SQL in your browser: animated WHERE, joins and GROUP BY, a click-to-build query maker and challenges.' },
+  sqlcourse: { id: 'sqlcourse', icon: '🗃️', name: 'SQL Course', short: 'SQL Course', param: 't', blurb: 'Sixteen lessons from SELECT to window functions, indexes and transactions, on real in-browser SQLite with auto-checked practice.' },
+  security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },
+  ...Object.fromEntries(TRACKS.map((t) => [t.ep, { id: t.ep, icon: t.icon, name: `${t.name} Fundamentals`, short: t.name, param: 't', blurb: `${t.lessons.length} animated lessons with definitions, real-world examples, step-through simulations and interview Q&A.` }])),
+  devstack: { id: 'devstack', icon: '🗺️', name: 'Python & Backend (all topics)', short: 'Backend topics', param: 't', blurb: 'One page that lists every Python and backend technology, each with its own lessons: Python, Django, DRF, FastAPI, pytest, REST, GraphQL, Docker and CI/CD.' },
+  python: { id: 'python', icon: '🐍', name: 'Python', short: 'Python', param: 't', blurb: 'Generators, decorators, the GIL, asyncio, references and copying, data structures, context managers, classes, exceptions and memory, with step-through tracers.' },
+  django: { id: 'django', icon: '🎸', name: 'Django', short: 'Django', param: 't', blurb: 'Models and relationships, ORM and query tools, transactions, middleware, auth and CSRF, signals, caching, views, migrations, Celery and deployment settings.' },
+  drf: { id: 'drf', icon: '🧰', name: 'Django REST Framework', short: 'DRF', param: 't', blurb: 'Serializers and viewsets, authentication and permissions, pagination, filtering and throttling.' },
+  fastapi: { id: 'fastapi', icon: '⚡', name: 'FastAPI', short: 'FastAPI', param: 't', blurb: 'Learn FastAPI from your first endpoint to production: parameters, Pydantic, errors, dependency injection, settings, auth, databases, OpenAPI, testing, background jobs, caching, observability and deployment.' },
+  pytest: { id: 'pytest', icon: '🧪', name: 'Testing with pytest', short: 'pytest', param: 't', blurb: 'Fixtures, mocking and test doubles, and a test strategy that stays fast and trustworthy.' },
+  restapi: { id: 'restapi', icon: '🧭', name: 'REST API Design', short: 'REST API', param: 't', blurb: 'Resources, status codes, errors, idempotency, versioning and caching headers.' },
+  graphql: { id: 'graphql', icon: '🕸️', name: 'GraphQL', short: 'GraphQL', param: 't', blurb: 'Schema and resolvers, GraphQL vs REST, DataLoader batching and query security.' },
+  docker: { id: 'docker', icon: '🐳', name: 'Docker', short: 'Docker', param: 't', blurb: 'Layers and caching, multi-stage small and secure images, Compose networking and volumes.' },
+  cicd: { id: 'cicd', icon: '🔁', name: 'CI/CD & Deployment', short: 'CI/CD', param: 't', blurb: 'Pipelines, deployment strategies, safe database migrations and secrets in the release flow.' },
+  gitcicd: { id: 'gitcicd', icon: '🌿', name: 'Git & CI/CD', short: 'Git & CI/CD', param: 'l', blurb: 'Every Git command animated on a live commit graph, plus pipelines, gates and deployments you can break on purpose.' },
+  netflix: { id: 'netflix', icon: '🎬', name: 'Netflix', short: 'Netflix', blurb: 'Streaming at scale: CDN, encoding and a million concurrent viewers.' },
+  whatsapp: { id: 'whatsapp', icon: '💬', name: 'WhatsApp', short: 'WhatsApp', blurb: 'Messaging at scale: connections, relays and delivery receipts.' },
+  phonepe: { id: 'phonepe', icon: '💸', name: 'PhonePe', short: 'PhonePe', blurb: 'UPI payments at scale: ledgers, retries and exactly-once money.' },
+  uber: { id: 'uber', icon: '🚕', name: 'Uber', short: 'Uber', blurb: 'Ride hailing: change the rider count, take servers, zones or regions down, and see the impact.' },
+  youtube: { id: 'youtube', icon: '▶️', name: 'YouTube', short: 'YouTube', blurb: 'Video platform: upload, transcode, serve and break it server by server.' },
+  instagram: { id: 'instagram', icon: '📸', name: 'Instagram', short: 'Instagram', blurb: 'Photo feeds: fan-out, caches and what breaks when a region goes down.' },
+  urlshort: { id: 'urlshort', icon: '🔗', name: 'URL Shortener', short: 'URL Shortener', blurb: 'Keys, caching, rate limits and sharding: build a link shortener and break it on purpose.' },
+  incidents: { id: 'incidents', icon: '🚨', name: 'Incident Lab', short: 'Incidents', blurb: 'You are on call: 19 famous and realistic outages, each with graded decisions and a postmortem.' },
+  defense: { id: 'defense', icon: '🛡️', name: 'Defense Lab', short: 'Defense', blurb: 'A live attack is under way: pick the right tools against DDoS, clickjacking, bots, SQL injection and more.' },
+  booking: { id: 'booking', icon: '🎟️', name: 'Ticket Booking', short: 'Ticketing', blurb: 'BookMyShow / redBus style: sell every seat exactly once.' },
+};
+
+export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'youtube', 'instagram', 'urlshort', 'incidents', 'defense'];
+
+/* Mega-menu structure. Every section appears exactly once. */
+export const GROUPS = [
+  { id: 'interview', label: 'Interview Prep', icon: '🧭', blurb: 'Plan your prep and structure every answer.', columns: [
+    { heading: 'Prepare', items: ['interview', 'realtime', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
+  ] },
+  { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
+    { heading: 'Learn', items: ['problems', 'playbook', 'foundations', 'arch', 'systems'] },
+    { heading: 'Case studies', items: CASE_IDS },
+  ] },
+  { id: 'code', label: 'Code', icon: '💻', blurb: 'Pick a technology and go deep.', columns: [
+    { heading: 'Frontend & JavaScript', items: ['frontend', 'fesd', 'react', 'js', 'jslab', 'jsprep', 'jsmethods', 'jsall', 'jses'],
+      links: [{ href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, React 19, with 10 live labs and 41 flip cards.' }] },
+    { heading: 'Node.js', items: ['node', 'nodelab'],
+      links: [{ href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' }] },
+    { heading: 'Dev Fundamentals', items: TRACKS.map((t) => t.ep) },
+    { heading: 'Python & backend', items: ['devstack', 'python', 'pymethods', 'pytypes', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
+    { heading: 'Foundations', items: ['lld', 'cs', 'oop', 'patterns', 'sql', 'sqlcourse'],
+      links: [{ href: '/dynamodb-atlas/index.html', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: 'Partition keys, Query vs Scan, capacity units, single-table design, GSIs and consistency in 8 live labs, plus 35 flip cards.' }] },
+  ] },
+  { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [
+    { heading: 'Learn', items: ['aws', 'docker', 'cicd', 'gitcicd', 'security'],
+      links: [{ href: '/aws-atlas/index.html', icon: '☁️', name: 'AWS Interview Atlas', blurb: 'IAM, VPC, auto scaling, S3, Lambda, SQS/SNS, Route 53, CloudFront, RDS and CloudWatch in 11 live labs, plus 43 flip cards.' }] },
+  ] },
+  { id: 'more', label: 'More', icon: '✨', blurb: 'Your progress and how the site works.', columns: [
+    { heading: 'Site', items: ['progress', 'about'] },
+  ] },
+];
+
+export const groupOf = (ep) => GROUPS.find((g) => g.columns.some((c) => c.items.includes(ep)));
+
+export const isSection = (ep) => ep === 'home' || Boolean(SECTIONS[ep]);
+
+/* ---------- URLs ----------
+   Canonical form is a path: /playbook/load-balancer, /practice/drill, /  (home).
+   Legacy ?ep=playbook&t=load-balancer links still resolve and are rewritten to the path form on load. */
+export const hrefFor = (ep, item) => {
+  if (!ep || ep === 'home') return '/';
+  return `/${ep}${item && SECTIONS[ep]?.param ? `/${encodeURIComponent(item)}` : ''}`;
+};
+
+const pathParts = () => location.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+
+export const readRoute = () => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const legacy = q.get('ep');
+    if (legacy) {
+      if (!isSection(legacy)) return { ep: 'home', item: null };
+      const p = SECTIONS[legacy]?.param;
+      return { ep: legacy, item: p ? q.get(p) : null };
+    }
+    const [ep, item] = pathParts();
+    if (!ep || !SECTIONS[ep]) return { ep: 'home', item: null };
+    return { ep, item: SECTIONS[ep].param ? item || null : null };
+  } catch { return { ep: 'home', item: null }; }
+};
+
+/* Read a section's own URL parameter (its item id) from either URL form. */
+export const getParam = (name) => {
+  try {
+    const q = new URLSearchParams(location.search).get(name);
+    if (q) return q;
+    const [ep, item] = pathParts();
+    return ep && SECTIONS[ep]?.param === name ? item || null : null;
+  } catch { return null; }
+};
+
+/* Update the address bar for the current section without adding a history entry. `extra` = other query params. */
+export const replaceItem = (ep, item, extra) => {
+  try {
+    const qs = extra && Object.keys(extra).length ? `?${new URLSearchParams(extra)}` : '';
+    history.replaceState(null, '', hrefFor(ep, item) + qs);
+    window.dispatchEvent(new Event('sl:url'));
+  } catch { /* ignore */ }
+};
+
+/* Rewrite an old ?ep= URL to the canonical path once, keeping any extra params. */
+export const canonicalise = () => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const ep = q.get('ep');
+    if (!ep) return;
+    const { item } = readRoute();
+    const p = SECTIONS[ep]?.param;
+    q.delete('ep'); if (p) q.delete(p);
+    const rest = q.toString();
+    history.replaceState(null, '', hrefFor(isSection(ep) ? ep : 'home', item) + (rest ? `?${rest}` : ''));
+  } catch { /* ignore */ }
+};

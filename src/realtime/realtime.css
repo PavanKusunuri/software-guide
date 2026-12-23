@@ -1,0 +1,67 @@
+/* Real-Time Questions section (extends playbook.css and patterns.css) */
+.rt-rules { margin-bottom: 26px; }
+.rt-rules > div > span { background: var(--amber); }
+
+.rt-tools { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.rt-tools .pb-seg button { padding: 9px 16px; font-size: 13.5px; }
+.rt-tools input { flex: 0 1 280px; font: inherit; font-size: 14px; color: var(--text); background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; }
+.rt-tools input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.rt-mode { text-align: center; color: var(--muted); font-size: 13.5px; margin: 10px 0 16px; }
+.pb-btn.rt-main { background: rgba(245,197,66,.16); border-color: rgba(245,197,66,.6); color: #ffe08a; }
+.pb-btn.rt-main:hover { background: rgba(245,197,66,.26); }
+
+.rt-head { align-items: flex-start; }
+.rt-head h2 { font-size: clamp(21px, 2.7vw, 30px); line-height: 1.25; margin-top: 6px; }
+
+.rt-say { margin: 0; padding: 20px 24px; border-radius: 6px 20px 20px 20px; font-size: 17.5px; line-height: 1.75; color: #f1f3f9; background: color-mix(in srgb, var(--cc) 8%, transparent); border: 1px solid color-mix(in srgb, var(--cc) 35%, transparent); max-width: 80ch; }
+.rt-own { margin-bottom: 12px; font-size: 14.5px; color: #ffe3a3; background: rgba(245,197,66,.08); border: 1px solid rgba(245,197,66,.4); border-radius: 12px; padding: 10px 14px; max-width: 86ch; }
+
+.rt-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 0; }
+.rt-flow li { display: flex; align-items: center; font-size: 14px; font-weight: 600; }
+.rt-flow li:not(:last-child)::after { content: '→'; color: var(--cc); margin: 0 9px; }
+.rt-flow li { color: #e3e7f1; }
+
+.rt-deep { display: grid; gap: 18px; max-width: 80ch; }
+.rt-deep > div { border-left: 3px solid color-mix(in srgb, var(--cc) 60%, transparent); padding-left: 16px; }
+.rt-deep h4 { margin: 0 0 4px; font-size: 16.5px; color: #fff; }
+.rt-deep p { font-size: 16px; line-height: 1.7; color: #d5dae7; }
+
+.rt-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.rt-table table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.rt-table th, .rt-table td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+.rt-table thead th { border-top: 0; background: rgba(255,255,255,.05); color: var(--cc); font-size: 13px; }
+.rt-table tbody th { font-weight: 600; color: #fff; }
+.rt-table td { color: #cdd3e1; }
+
+.pbl-box.rt-weak { border-color: rgba(255,59,78,.4); }
+.pbl-two > .pbl-box p { font-size: 15px; line-height: 1.6; color: #cdd3e1; }
+
+.rt-prep { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15.5px; color: #d5dae7; max-width: 80ch; }
+.rt-prep li::marker { color: var(--cc); }
+
+.rt-sub { margin-top: -8px; }
+.rt-follow { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin-bottom: 10px; }
+.rt-follow summary { cursor: pointer; padding: 13px 18px; font-size: 15.5px; font-weight: 600; border-radius: 14px; }
+.rt-follow summary:hover { background: rgba(255,255,255,.04); }
+.rt-follow summary::marker { color: var(--cc); }
+.rt-follow p { padding: 0 18px 16px; font-size: 15.5px; line-height: 1.7; color: #d5dae7; max-width: 80ch; }
+
+.rt-rate > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.rt-rate .pb-btn.on { border-color: #fff; background: rgba(255,255,255,.16); }
+
+.rt-gate { text-align: center; padding: 34px 24px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--cc) 40%, transparent); background: var(--panel); display: grid; gap: 14px; justify-items: center; }
+.rt-gate p { color: #d5dae7; max-width: 52ch; }
+.rt-clock { font: 800 54px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--cc); font-variant-numeric: tabular-nums; }
+.rt-clock.over { color: #ff8a93; }
+.rt-bar { width: min(380px, 100%); height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.rt-bar i { display: block; height: 100%; background: var(--cc); transition: width .25s linear; }
+.rt-bar i.over { background: #ff3b4e; }
+.rt-gate .rt-over { color: #ff9aa4; font-size: 14px; }
+.rt-gate-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+@media (max-width: 720px) {
+  .rt-tools input { flex: 1 1 100%; }
+  .rt-say { padding: 16px; font-size: 16.5px; }
+  .rt-table table { min-width: 520px; }
+  .rt-head { gap: 10px; }
+}

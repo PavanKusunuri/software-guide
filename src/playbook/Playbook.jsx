@@ -3,6 +3,23 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LESSONS, CATS, NEXT_UP } from './content/index.js';
 import { DEMOS } from './demos/index.js';
 import './playbook.css';
+import '../learn/learn.css';
+import { getParam, replaceItem } from '../nav/routes.js';
+
+/* Interviewer follow-up questions with a revealable hint (own copy to avoid an import cycle with learn/parts). */
+function FollowUps({ items }) {
+  const [open, setOpen] = useState(null);
+  return (
+    <div className="ln-follow">
+      {items.map((f, i) => (
+        <div key={i} className={`ln-reveal ${open === i ? 'open' : ''}`}>
+          <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}><span className="q">{f.q}</span><i aria-hidden="true">{open === i ? '−' : '+'}</i></button>
+          {open === i ? <div className="a">{rich(f.hint)}</div> : <small>Show the hint</small>}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /* tiny inline formatter: **bold**, `code`, *italic* */
 export function rich(text) {
@@ -21,7 +38,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function readTopic() {
   try {
-    const t = new URLSearchParams(location.search).get('t');
+    const t = getParam('t');
     if (!t) return LESSONS[0].id;
     return (LESSONS.find((l) => l.id === t || String(l.n) === t) || LESSONS[0]).id;
   } catch { return LESSONS[0].id; }
@@ -127,6 +144,14 @@ function Lesson({ lesson, done, onPass, go }) {
         <p className="pbl-real"><b>🌎 In the real world.</b> {rich(lesson.real)}</p>
       </section>
 
+      {lesson.followups?.length > 0 && (
+        <section className="pbl-sec">
+          <h3><span>🔁</span> Likely follow-up questions</h3>
+          <p className="pbl-real">Interviewers rarely stop at the first answer. Try answering each aloud before opening the hint.</p>
+          <FollowUps key={lesson.id} items={lesson.followups} />
+        </section>
+      )}
+
       <section className="pbl-sec">
         <h3><span>🧠</span> Quick check</h3>
         <Quiz key={lesson.id} lesson={lesson} passed={done.includes(lesson.id)} onPass={onPass} />
@@ -147,17 +172,18 @@ export default function Playbook() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'playbook'); u.searchParams.set('t', String(LESSONS.find((l) => l.id === to).n));
-      history.replaceState(null, '', u);
+      replaceItem('playbook', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('lesson-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 
   const pass = useCallback((lid) => setDone((d) => { if (d.includes(lid)) return d; const n = [...d, lid]; save(n); return n; }), []);
   const lesson = LESSONS.find((l) => l.id === id);
-  const groups = useMemo(() => Object.values(CATS).map((c) => ({ ...c, items: LESSONS.filter((l) => l.cat === c.id) })), []);
+  const groups = useMemo(() => Object.values(CATS).map((c) => ({ ...c, items: LESSONS.filter((l) => l.cat === c.id),
+    also: (c.related || []).map((r) => LESSONS.find((l) => l.id === r)),
+  })), []);
 
-  useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('lesson-top')?.scrollIntoView(); }, []);
+  useEffect(() => { const t = getParam('t'); if (!t) return; document.getElementById('lesson-top')?.scrollIntoView(); }, []);
 
   return (
     <>
@@ -181,6 +207,12 @@ export default function Playbook() {
                   <li key={l.id}><button className={l.id === id ? 'on' : ''} onClick={() => go(l.id)}><span>{pad(l.n)}</span>{l.title}{done.includes(l.id) && <em>✓</em>}</button></li>
                 ))}
               </ul>
+              {g.also.length > 0 && (
+                <div className="pb-also">
+                  <small>Also speeds things up</small>
+                  {g.also.map((l) => <button key={l.id} onClick={() => go(l.id)}>{l.icon} {l.title}</button>)}
+                </div>
+              )}
             </div>
           ))}
         </div>
