@@ -155,7 +155,9 @@ export default function Playbook() {
 
   const pass = useCallback((lid) => setDone((d) => { if (d.includes(lid)) return d; const n = [...d, lid]; save(n); return n; }), []);
   const lesson = LESSONS.find((l) => l.id === id);
-  const groups = useMemo(() => Object.values(CATS).map((c) => ({ ...c, items: LESSONS.filter((l) => l.cat === c.id) })), []);
+  const groups = useMemo(() => Object.values(CATS).map((c) => ({ ...c, items: LESSONS.filter((l) => l.cat === c.id),
+    also: (c.related || []).map((r) => LESSONS.find((l) => l.id === r)),
+  })), []);
 
   useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('lesson-top')?.scrollIntoView(); }, []);
 
@@ -181,6 +183,12 @@ export default function Playbook() {
                   <li key={l.id}><button className={l.id === id ? 'on' : ''} onClick={() => go(l.id)}><span>{pad(l.n)}</span>{l.title}{done.includes(l.id) && <em>✓</em>}</button></li>
                 ))}
               </ul>
+              {g.also.length > 0 && (
+                <div className="pb-also">
+                  <small>Also speeds things up</small>
+                  {g.also.map((l) => <button key={l.id} onClick={() => go(l.id)}>{l.icon} {l.title}</button>)}
+                </div>
+              )}
             </div>
           ))}
         </div>

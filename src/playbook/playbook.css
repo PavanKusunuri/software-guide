@@ -16,6 +16,15 @@
 .pb-cat li button.on { border-color: var(--cc); background: color-mix(in srgb, var(--cc) 12%, transparent); }
 .pb-cat li span { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: #0a0c16; background: var(--cc); border-radius: 6px; padding: 2px 6px; opacity: .9; }
 .pb-cat li em { margin-left: auto; color: var(--green); font-style: normal; }
+.pb-also { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.pb-also small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.pb-also button { font: inherit; font-size: 12.5px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+.pb-also button:hover { border-color: var(--cc); }
+.pb-gantt { display: grid; grid-template-columns: 150px minmax(0, 1fr) 60px; gap: 10px; align-items: center; font-size: 13px; }
+.pb-gantt div { position: relative; height: 12px; background: rgba(255,255,255,.06); border-radius: 6px; }
+.pb-gantt i { position: absolute; top: 0; bottom: 0; min-width: 3px; background: var(--cyan); border-radius: 6px; transition: left .3s, width .3s; }
+.pb-gantt em { font-style: normal; color: var(--muted); text-align: right; }
+@media (max-width: 720px) { .pb-gantt { grid-template-columns: 100px minmax(0, 1fr) 54px; font-size: 12px; } }
 .pb-cat.wide { max-width: 900px; margin: 0 auto; border-top-color: var(--violet); --cc: var(--violet); text-align: center; }
 .pb-cat.wide h3 small { color: var(--muted); font-weight: 500; font-size: 13px; margin-left: 8px; }
 .pb-chipcloud { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
