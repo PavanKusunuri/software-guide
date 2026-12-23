@@ -5,23 +5,30 @@ import { BACKEND } from './backend.js';
 import { STORY } from './story.js';
 import { PRODUCTION2, DESIGN2 } from './more1.js';
 import { FRONTEND2, BACKEND2, STORY2 } from './more2.js';
+import { REACT3 } from './react3.js';
+import { NODE3 } from './node3.js';
 import { PLAIN } from './plain.js';
 
 export const ICATS = {
   production: { id: 'production', label: 'Production situations', icon: '🚨', color: '#ff7a59', blurb: 'Something is broken and people are waiting. How do you think under pressure?' },
   design: { id: 'design', label: 'Design & tech choices', icon: '🏗️', color: '#b57bff', blurb: 'Why this and not that? Every choice needs a reason and a price.' },
   frontend: { id: 'frontend', label: 'React & frontend', icon: '⚛️', color: '#4cc9f0', blurb: 'Beyond the syntax: what really happens, and why the screen is slow.' },
-  backend: { id: 'backend', label: 'Backend & security', icon: '🛡️', color: '#3ddc84', blurb: 'Attackers, race conditions and one very busy thread.' },
+  backend: { id: 'backend', label: 'Backend & security', icon: '🛡️', color: '#3ddc84', blurb: 'Attackers, race conditions and data that must never leak.' },
+  node: { id: 'node', label: 'Node.js in production', icon: '🟢', color: '#4f9d3a', blurb: 'It worked on your laptop. What happens with real traffic, restarts and errors?' },
   story: { id: 'story', label: 'Your experience', icon: '🎙️', color: '#f5c542', blurb: 'The questions where nobody else can give the answer for you.' },
 };
+
+/* Older backend questions that belong in the Node.js group */
+const NODE_IDS = ['node-event-loop'];
 
 const tag = (cat, list) => list.map((x) => ({ ...x, cat }));
 
 export const QUESTIONS = [
   ...tag('production', [...PRODUCTION, ...PRODUCTION2]),
   ...tag('design', [...DESIGN, ...DESIGN2]),
-  ...tag('frontend', [...FRONTEND, ...FRONTEND2]),
-  ...tag('backend', [...BACKEND, ...BACKEND2]),
+  ...tag('frontend', [...FRONTEND, ...FRONTEND2, ...REACT3]),
+  ...tag('backend', [...BACKEND.filter((x) => !NODE_IDS.includes(x.id)), ...BACKEND2]),
+  ...tag('node', [...BACKEND.filter((x) => NODE_IDS.includes(x.id)), ...NODE3]),
   ...tag('story', [...STORY, ...STORY2]),
 ].map((x, i) => ({ ...x, n: i + 1, plain: PLAIN[x.id] }));
 
