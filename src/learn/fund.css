@@ -17,7 +17,7 @@
 .lsim { display: grid; gap: 12px; }
 .lsim-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 .lsim-tabs button { font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 5px 14px; cursor: pointer; }
-.lsim-tabs button.on { color: #fff; border-color: var(--cc); background: color-mix(in srgb, var(--cc) 20%, transparent); }
+.lsim-tabs button.on { color: var(--text); border-color: var(--cc); background: color-mix(in srgb, var(--cc) 20%, transparent); }
 .lsim-main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .lsim-code { background: #0a0c16; border: 1px solid var(--line); border-radius: 14px; padding: 8px 0; overflow-x: auto; font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .lsim-line { display: flex; gap: 10px; padding: 0 12px 0 0; border-left: 3px solid transparent; white-space: pre; transition: background .25s, border-color .25s; }
@@ -50,9 +50,9 @@
 .lab-row label { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: #cdd3e1; }
 .lab-row input[type=range] { accent-color: var(--cc, #4cc9f0); }
 .lab-row select, .lab-row input[type=text], .lab-in { font: 13px ui-monospace, Menlo, monospace; color: var(--text); background: #0a0c16; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; min-width: 0; }
-.lab-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.lab-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .lab-seg button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); background: transparent; border: 0; padding: 6px 11px; cursor: pointer; }
-.lab-seg button.on { background: color-mix(in srgb, var(--cc, #4cc9f0) 30%, transparent); color: #fff; }
+.lab-seg button.on { background: color-mix(in srgb, var(--cc, #4cc9f0) 30%, transparent); color: var(--text); }
 .lab-note { font-size: 14.5px; color: #cdd3e1; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); overflow-wrap: anywhere; }
 .lab-note.ok { border-color: rgba(46,204,113,.5); background: rgba(46,204,113,.08); color: #a6f0c6; }
 .lab-note.bad { border-color: rgba(255,59,78,.5); background: rgba(255,59,78,.08); color: #ffc2c7; }

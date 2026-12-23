@@ -1,10 +1,10 @@
-/* SQL / MySQL track: 13 lessons covering the 35 concepts in the "Master SQL/MySQL" list.
+/* SQL / MySQL track: 13 lessons here, deep dives in more/sql.js, covering the 35 concepts in the "Master SQL/MySQL" list.
    Running example everywhere: an online shop (customers, products, orders, order_items). */
 const P = (id, label, kind) => ({ id, label, kind });
 
 export const SQL_TRACK = {
   id: 'sql', icon: '🐬', name: 'SQL / MySQL',
-  headline: 'SQL & MySQL, from SELECT to transactions: 35 concepts, 13 lessons',
+  headline: 'SQL & MySQL, from SELECT to transactions: 35 concepts, 23 lessons',
   intro: 'Every backend interview has SQL in it: joins, GROUP BY, window functions, indexes, normalisation and transactions. All lessons use one realistic online-shop schema. Run all join types on real rows, then trigger dirty reads and phantoms at each isolation level.',
   cats: {
     basics: { id: 'basics', icon: '🧱', label: 'Foundations', color: '#4cc9f0', blurb: 'Relational model, keys, SELECT, filtering and changing data.' },

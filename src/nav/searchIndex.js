@@ -113,7 +113,7 @@ export const COUNT_LABEL = {
   pymethods: '149 methods',
   pytypes: '22 topics',
   oop: '18 topics',
-  aws: `${COUNTS.aws} services`,
+  aws: `${COUNTS.aws} topics`,
   sqlcourse: `${COUNTS.sqlcourse} lessons`,
   security: `${COUNTS.security} lessons`,
   qa: `${COUNTS.qa} questions`,

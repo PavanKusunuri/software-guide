@@ -1,9 +1,9 @@
-/* React track: 16 lessons covering the 38 concepts in the "Master React.js" list. */
+/* React track: 16 lessons here, deep dives in more/react.js, covering the 38 concepts in the "Master React.js" list. */
 const P = (id, label, kind) => ({ id, label, kind });
 
 export const REACT_TRACK = {
   id: 'react', icon: '⚛️', name: 'React.js',
-  headline: 'React, from render to production: 38 concepts, 16 lessons',
+  headline: 'React, from render to production: 38 concepts, 20 lessons',
   intro: 'React interviews are about one question in many disguises: "what causes a render, and what does React do with it?" Watch renders, effects, keys and the diff happen step by step, then poke at live components that count their own renders.',
   cats: {
     core: { id: 'core', label: 'Core model', icon: '🧠', color: '#61dafb', blurb: 'Components, props, state, effects and what a re-render really is.' },

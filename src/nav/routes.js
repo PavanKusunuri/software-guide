@@ -33,7 +33,7 @@ export const SECTIONS = {
   pytypes: { id: 'pytypes', icon: '🧬', name: 'Python Data Types Explained', short: 'Python Types', param: 't', blurb: 'int, float, str, list, tuple, dict, set, bool, None and more: mutability, truthiness, copying and when to use which, with runnable examples.' },
   oop: { id: 'oop', icon: '🏛️', name: 'OOP in JavaScript & Python', short: 'OOP', param: 't', blurb: 'Eighteen OOP topics from classes to immutability, each explained with an analogy and the same idea in JavaScript and Python, runnable in your browser.' },
   jses: { id: 'jses', icon: '🕰️', name: 'ES6 → ES2026', short: 'ES versions', param: 't', blurb: 'Every ECMAScript edition since 2015, with before-and-after code and live labs.' },
-  aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'Why each AWS service exists, shown as animated before/after stories.' },
+  aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'AWS services and design topics as animated before/after stories, with labs, code and interview Q&A.' },
   sql: { id: 'sql', icon: '🗄️', name: 'SQL Lab', short: 'SQL', param: 'l', blurb: 'Run real SQL in your browser: animated WHERE, joins and GROUP BY, a click-to-build query maker and challenges.' },
   sqlcourse: { id: 'sqlcourse', icon: '🗃️', name: 'SQL Course', short: 'SQL Course', param: 't', blurb: 'Sixteen lessons from SELECT to window functions, indexes and transactions, on real in-browser SQLite with auto-checked practice.' },
   security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },

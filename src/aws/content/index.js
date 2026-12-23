@@ -5,6 +5,9 @@ import { CONTAINERS } from './containers.js';
 import { SERVERLESS } from './serverless.js';
 import { SECURITY } from './security.js';
 import { OPERATE } from './operate.js';
+import { EXTRA_NETWORK } from './extraNetwork.js';
+import { EXTRA_DESIGN } from './extraDesign.js';
+import { DEEP } from './deep.js';
 import { N } from './helpers.js';
 
 export const AWS_CATS = [
@@ -15,11 +18,21 @@ export const AWS_CATS = [
   { id: 'serverless', label: 'Serverless & events', icon: '⚡', color: '#b57bff', blurb: 'Run code on demand and connect services loosely.' },
   { id: 'security', label: 'Security', icon: '🔐', color: '#ff6b81', blurb: 'Users, secrets, encryption and attack filtering.' },
   { id: 'operate', label: 'Ship & operate', icon: '🚀', color: '#f5c542', blurb: 'Automate releases, then watch and audit them.' },
+  { id: 'design', label: 'Design well', icon: '🏛️', color: '#2dd4bf', blurb: 'Combine the services into systems that scale, survive failure and stay affordable.' },
 ];
 
-/* Listed in learning order: each topic builds on the ones before it. */
-export const TOPICS = [...FOUNDATIONS, ...TRAFFIC, ...DATA, ...CONTAINERS, ...SERVERLESS, ...SECURITY, ...OPERATE]
-  .map((t, i) => ({ ...t, n: i + 1 }));
+/* Listed in learning order: each topic builds on the ones before it.
+   Extra topics name the topic they follow (`after`; null = first). */
+const ordered = () => {
+  const out = [...FOUNDATIONS, ...TRAFFIC, ...DATA, ...CONTAINERS, ...SERVERLESS, ...SECURITY, ...OPERATE];
+  for (const t of [...EXTRA_NETWORK, ...EXTRA_DESIGN]) {
+    const at = t.after === null ? -1 : out.findIndex((x) => x.id === t.after);
+    if (at < 0 && t.after !== null) throw new Error(`AWS topic ${t.id}: unknown "after" ${t.after}`);
+    out.splice(at + 1, 0, t);
+  }
+  return out;
+};
+export const TOPICS = ordered().map((t, i) => ({ ...t, ...DEEP[t.id], n: i + 1 }));
 
 /* One shop request travelling through the services. Node ids are topic ids so they can be clicked. */
 export const BIG_PICTURE = {

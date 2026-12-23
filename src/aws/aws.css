@@ -63,3 +63,47 @@
   .aws-modes button { font-size: 13.5px; padding: 8px 6px; }
   .aws-full { display: block; margin: 2px 0 0; font-size: 14px; }
 }
+
+/* ---------- labs, depth and interview ---------- */
+.aws-deep { display: grid; gap: 10px; padding-left: 20px; }
+.aws-deep li { font-size: 16.5px; color: #cdd3e1; }
+.alab-range { display: grid; gap: 4px; font-size: 14px; color: #cdd3e1; min-width: 0; }
+.alab-range input { width: 100%; accent-color: var(--cc, #4cc9f0); }
+.alab-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.alab-path li { display: grid; justify-items: center; text-align: center; gap: 3px; padding: 9px 6px; border-radius: 12px; border: 1px solid var(--line); font-size: 12.5px; animation: alab-in .3s calc(var(--i) * .18s) both; }
+.alab-path li span { font-size: 21px; }
+.alab-path em { font-style: normal; font-size: 12px; font-weight: 700; }
+.alab-path .ok { border-color: rgba(46,204,113,.5); } .alab-path .ok em { color: #a6f0c6; }
+.alab-path .bad { border-color: #ff3b4e; background: rgba(255,59,78,.13); } .alab-path .bad em { color: #ffc2c7; }
+.alab-path .missed { opacity: .5; }
+@keyframes alab-in { from { opacity: 0; transform: translateX(-10px); } }
+.alab-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.alab-list li { display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; border-left: 3px solid; background: rgba(255,255,255,.03); font-size: 14.5px; transition: border-color .3s; }
+.alab-list li.ok { border-color: #2ecc71; } .alab-list li.bad { border-color: #ff3b4e; }
+.alab-list span { color: #b9c1d3; }
+.alab-bar { display: flex; height: 26px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.07); }
+.alab-bar i { transition: width .3s; }
+.alab-legend { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 13px; color: #cdd3e1; }
+.alab-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.alab-fleet { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 76px; font-size: 20px; }
+.alab-fleet .bad { filter: saturate(1.6); }
+.alab-chain { display: flex; flex-wrap: wrap; gap: 26px; }
+.alab-chain > div { position: relative; display: grid; align-content: center; gap: 5px; }
+.alab-chain > div + div::before { content: '→'; position: absolute; left: -20px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.alab-chain span { font-size: 21px; padding: 4px 9px; border-radius: 10px; border: 1px solid rgba(46,204,113,.45); background: rgba(46,204,113,.07); }
+.alab-dr { display: grid; gap: 7px; }
+.alab-dr > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 14.5px; transition: .25s; }
+.alab-dr em { font-style: normal; font-size: 13px; color: #b9c1d3; grid-column: 1 / -1; }
+.alab-dr p { grid-column: 1 / -1; color: #cdd3e1; font-size: 14.5px; }
+.alab-dr .on { border-color: #2ecc71; background: rgba(46,204,113,.1); } .alab-dr .no { opacity: .55; }
+.alab-day { position: relative; display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 130px; border-bottom: 1px solid var(--line); }
+.alab-day > div { position: relative; }
+.alab-day i { position: absolute; inset: auto 0 0; border-radius: 3px 3px 0 0; transition: height .35s; }
+.alab-day .idle { background: rgba(255,59,78,.55); } .alab-day .need { background: #2ecc71; }
+.alab-day hr { position: absolute; left: 0; right: 0; margin: 0; border: 0; border-top: 2px dashed #f5c542; transition: bottom .2s; }
+@media (prefers-reduced-motion: reduce) { .alab-path li { animation: none; } }
+
+/* Light theme: the generated colours make these very faint zone fills nearly opaque, so set them here. */
+:root[data-theme='light'] .aws-svg .aws-zone rect { fill: rgba(28,34,51,.045); }
+:root[data-theme='light'] .aws-svg .aws-zone.public rect { fill: rgba(20,130,170,.1); }
+:root[data-theme='light'] .aws-svg .aws-zone.private rect { fill: rgba(30,140,80,.1); }
