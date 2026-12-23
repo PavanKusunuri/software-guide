@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PATTERNS, BY_ID, PCATS, PRINCIPLES, FINDER, ANTI } from './index.js';
+import CodeTabs from '../components/CodeTabs.jsx';
 import '../playbook/playbook.css';
 import './patterns.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 /* inline formatter: **bold**, `code`, *italic* */
 function rich(text) {
@@ -18,22 +20,9 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function readPattern() {
   try {
-    const p = new URLSearchParams(location.search).get('p');
+    const p = getParam('p');
     return BY_ID[p] ? p : PATTERNS[0].id;
   } catch { return PATTERNS[0].id; }
-}
-
-function Code({ code }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(code.src); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* ignore */ }
-  };
-  return (
-    <div className="pbl-code">
-      <div className="pbl-code-head"><span>{code.title}</span><em>{code.lang}</em><button onClick={copy}>{copied ? '✓ copied' : 'Copy'}</button></div>
-      <pre><code>{code.src}</code></pre>
-    </div>
-  );
 }
 
 function Pattern({ p, go }) {
@@ -76,14 +65,32 @@ function Pattern({ p, go }) {
 
       <section className="pbl-sec">
         <h3><span>⌨️</span> Example</h3>
-        <Code code={p.code} />
+        <CodeTabs code={p.code} />
         <p className="pbl-real"><b>🌎 In the real world.</b> {rich(p.real)}</p>
       </section>
+
+      {p.vs && (
+        <section className="pbl-sec">
+          <h3><span>⚖️</span> Don't confuse it with…</h3>
+          <div className="pbl-terms">
+            {p.vs.map((v) => BY_ID[v.with] && (
+              <div key={v.with}><b><button className="dp-inline" onClick={() => go(v.with)}>{BY_ID[v.with].icon} {BY_ID[v.with].title}</button></b><p>{rich(v.d)}</p></div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="pbl-sec pbl-two">
         <div className="pbl-box use"><h4>✅ Use it when</h4><ul>{p.use.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>
         <div className="pbl-box watch"><h4>⛔ Skip it / watch out when</h4><ul>{p.avoid.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>
       </section>
+
+      {(p.mistake || p.py) && (
+        <section className="pbl-sec dp-notes">
+          {p.mistake && <p className="dp-mistake"><b>🪤 The classic mistake.</b> {rich(p.mistake)}</p>}
+          {p.py && <p className="dp-pynote"><b>🐍 In Python.</b> {rich(p.py)}</p>}
+        </section>
+      )}
 
       <section className="pbl-sec">
         <h3><span>🔗</span> Related patterns</h3>
@@ -107,8 +114,7 @@ export default function DesignPatterns() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'patterns'); u.searchParams.set('p', to);
-      history.replaceState(null, '', u);
+      replaceItem('patterns', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('pattern-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
@@ -128,7 +134,7 @@ export default function DesignPatterns() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🧩 Design Patterns</span>
           <h2>{PATTERNS.length} proven solutions to problems you will meet again</h2>
-          <p>Every pattern has the same shape: <b>when you need it</b>, the <b>problem</b>, an <b>everyday analogy</b>, the <b>idea</b>, runnable <b>code</b>, and honest advice on <b>when not to use it</b>. Covers all 23 classic Gang-of-Four patterns plus the modern ones used daily in real code.</p>
+          <p>Every pattern has the same shape: <b>when you need it</b>, the <b>problem</b>, an <b>everyday analogy</b>, the <b>idea</b>, runnable <b>code in JavaScript and Python</b>, how to tell it apart from look-alikes, and honest advice on <b>when not to use it</b>. Covers all 23 classic Gang-of-Four patterns plus the modern ones used daily in real code.</p>
         </motion.div>
 
         <div className="dp-intro">

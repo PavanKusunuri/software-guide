@@ -1,10 +1,10 @@
 export const OPTIMIZATION = [
   {
-    id: 'api-latency', n: 41, icon: '🚀', title: 'API response time',
+    id: 'api-latency', n: 112, icon: '🚀', title: 'API response time',
     tagline: 'Find where the milliseconds go before you optimise anything.',
     problem: "“The API is slow.” The team adds Redis, doubles the servers and rewrites a loop. It is still slow, because 80% of the time was one unindexed query that nobody measured.",
     idea: [
-      "A response time is a **sum of parts**: network, waiting for a free worker or database connection, your code, database queries, calls to other services and sending the payload. Optimising helps only as much as that part weighs, so **measure first** with tracing (lesson 29) or even a `Server-Timing` header.",
+      "A response time is a **sum of parts**: network, waiting for a free worker or database connection, your code, database queries, calls to other services and sending the payload. Optimising helps only as much as that part weighs, so **measure first** with tracing (lesson 28) or even a `Server-Timing` header.",
       "Look at **percentiles**, not averages. **p50** is the typical request; **p99** is the slowest 1 in 100. An average of 80 ms can hide a p99 of 3 s, and a page that makes 20 API calls hits at least one p99 call about 18% of the time.",
       "Set a **latency budget** (for example p95 under 300 ms), find the biggest slice, fix it, measure again. The usual order of wins: fix queries (indexes, N+1), stop doing slow work on the request path, run independent calls in parallel, cache, shrink the payload, and only then add hardware.",
     ],
@@ -37,43 +37,7 @@ export const OPTIMIZATION = [
     quiz: { q: 'A request takes 900 ms: 700 ms in one database query, 100 ms in code, 100 ms sending JSON. What should you do first?', options: ['Compress the response', 'Add more API servers', 'Fix the query', 'Rewrite the code in a faster language'], answer: 2, why: 'The query is most of the total. Everything else together can save at most 200 ms.' },
   },
   {
-    id: 'n-plus-one', n: 42, icon: '🔁', title: 'N+1 queries + batching',
-    tagline: 'One query for the list, then one more for every row.',
-    problem: "A page lists 50 orders with each customer’s name. Each query takes 2 ms, so it looks fine, yet the endpoint sends 51 of them one after another. With 500 orders it sends 501.",
-    idea: [
-      "The **N+1 problem**: one query loads N rows, then the code runs one more query **per row** to fetch related data. The cost is mostly the **round trips**, so each query looks fast in the database log while the request is slow.",
-      "Fix it by asking once: a **JOIN**, or a second **batch** query with `WHERE id IN (...)`. ORMs call this *eager loading*. GraphQL servers commonly use a **DataLoader** that collects the ids requested in one tick and fetches them together.",
-      "Batching applies beyond the database: offer bulk endpoints, use Redis `MGET` or pipelining, and insert many rows in one statement. While there, select only the columns you need instead of `SELECT *`.",
-    ],
-    steps: [
-      { t: 'Spot it', d: 'Log the number of queries per request; it grows with the page size.' },
-      { t: 'Collect ids', d: 'Gather the foreign keys from the first result.' },
-      { t: 'Fetch once', d: 'One IN query or a JOIN.' },
-      { t: 'Stitch', d: 'Match the rows in memory using a map.' },
-    ],
-    tryIt: ['Raise the row count to 500 in “One per row”.', 'Switch to “Batch” and watch the query count.', 'Increase the round-trip time: which strategy suffers?'],
-    terms: [
-      { t: 'Round trip', d: 'Send a query, wait for the answer. Paid once per query.' },
-      { t: 'Eager loading', d: 'Telling the ORM to fetch related rows up front.' },
-      { t: 'DataLoader', d: 'A helper that batches and de-duplicates lookups within one request.' },
-    ],
-    use: ['Any list that shows related data.', 'GraphQL resolvers and ORM-heavy code.'],
-    watch: ['ORM lazy loading hides the loop.', 'A huge JOIN can duplicate data; two queries may be better.', 'Cap the size of IN lists and pages (lesson 13).'],
-    code: { title: 'From N+1 to two queries', lang: 'js', src: `// N+1: one query per order
-for (const o of orders) {
-  o.customer = await db.query('SELECT id, name FROM customers WHERE id = $1', [o.customerId]);
-}
-
-// Batched: one query for all of them
-const ids = [...new Set(orders.map((o) => o.customerId))];
-const { rows } = await db.query('SELECT id, name FROM customers WHERE id = ANY($1)', [ids]);
-const byId = new Map(rows.map((c) => [c.id, c]));
-orders.forEach((o) => { o.customer = byId.get(o.customerId); });` },
-    real: 'Rails `includes`, Django `select_related` / `prefetch_related` and Prisma `include` all exist to avoid this.',
-    quiz: { q: 'An endpoint runs 1 query for 100 posts, then 1 query per post for its author. How many queries, and what is the fix?', options: ['100; add more servers', '101; batch the authors into one query', '2; nothing to fix', '101; add a bigger connection pool'], answer: 1, why: '1 + 100 = 101. Loading all authors with one IN query brings it to 2.' },
-  },
-  {
-    id: 'parallel-async', n: 43, icon: '🔀', title: 'Parallel calls + background work',
+    id: 'parallel-async', n: 113, icon: '🔀', title: 'Parallel calls + background work',
     tagline: 'Don’t wait in a line, and don’t make the user wait for chores.',
     problem: "Checkout calls user, stock and price services one after another, then sends a receipt email and updates analytics before answering. The user waits for all five.",
     idea: [
@@ -94,7 +58,7 @@ orders.forEach((o) => { o.customer = byId.get(o.customerId); });` },
       { t: 'Fire and forget', d: 'Starting work without tracking it. It is lost if the process dies; prefer a durable queue.' },
     ],
     use: ['Pages that combine several data sources.', 'Side effects after a write.'],
-    watch: ['Unbounded parallelism can exhaust a connection pool (lesson 11).', 'Background jobs may run twice, so make them idempotent (lesson 25).', 'Calls in one database transaction cannot simply be parallelised.'],
+    watch: ['Unbounded parallelism can exhaust a connection pool (lesson 10).', 'Background jobs may run twice, so make them idempotent (lesson 25).', 'Calls in one database transaction cannot simply be parallelised.'],
     code: { title: 'Parallel reads, queued side effects', lang: 'js', src: `const [user, stock, price] = await Promise.all([
   users.get(userId),
   inventory.check(sku),
@@ -108,7 +72,7 @@ res.status(201).json(order);` },
     quiz: { q: 'Three independent calls take 100, 200 and 300 ms. Roughly how long if run in parallel?', options: ['600 ms', '300 ms', '200 ms', '100 ms'], answer: 1, why: 'You wait only for the slowest one.' },
   },
   {
-    id: 'compression', n: 44, icon: '🗜️', title: 'Smaller responses',
+    id: 'compression', n: 114, icon: '🗜️', title: 'Smaller responses',
     tagline: 'Send fewer bytes over fewer new connections.',
     problem: "The list endpoint returns 2 MB of JSON with 40 fields per item, of which the mobile app shows 4. On a slow network users stare at a spinner while your server logs say 30 ms.",
     idea: [
@@ -143,7 +107,7 @@ app.get('/products', async (req, res) => {
     quiz: { q: 'Which response benefits most from gzip or Brotli?', options: ['A JPEG photo', 'A 500 KB JSON list', 'An MP4 video', 'A 100-byte status reply'], answer: 1, why: 'Large repetitive text compresses very well. Media is already compressed and tiny replies gain nothing.' },
   },
   {
-    id: 'http-caching', n: 45, icon: '🏷️', title: 'HTTP caching + ETags',
+    id: 'http-caching', n: 115, icon: '🏷️', title: 'HTTP caching + ETags',
     tagline: 'The fastest request is the one that never reaches you.',
     problem: "Every app launch downloads the same category list, which changes twice a week. Your server builds and sends it millions of times.",
     idea: [
@@ -177,50 +141,7 @@ app.get('/products', async (req, res) => {
     quiz: { q: 'The client sends If-None-Match with the current ETag. What should the server return?', options: ['200 with the full body', '304 with no body', '404', '500'], answer: 1, why: 'The client’s copy is current, so there is nothing to send.' },
   },
   {
-    id: 'cache-stampede', n: 46, icon: '🐘', title: 'Cache stampede',
-    tagline: 'One popular key expires and everyone hits the database at once.',
-    problem: "The home-page cache entry expires. In the 500 ms it takes to rebuild it, a thousand requests all see a miss and all run the same heavy query. The database falls over.",
-    idea: [
-      "A **stampede** (or thundering herd) happens when many requests miss the same key together. The more popular the key and the slower the rebuild, the worse it is.",
-      "**Single-flight** (request coalescing): the first miss rebuilds, the others wait for that result. Across many servers you need a short **lock** in the shared cache.",
-      "**Serve stale while revalidating**: keep the old value a while longer and let one worker refresh it, so nobody waits. Also add **random jitter** to expiry times so keys do not all expire together, and pre-warm the hottest ones.",
-    ],
-    steps: [
-      { t: 'Miss', d: 'The popular key is expired.' },
-      { t: 'Elect one', d: 'A lock or in-process promise picks the rebuilder.' },
-      { t: 'Others wait or take stale', d: 'No duplicate queries.' },
-      { t: 'Store', d: 'Write the new value with a jittered TTL.' },
-    ],
-    tryIt: ['With no protection, raise traffic to 5,000 requests per second.', 'Switch to single-flight: how many queries now?', 'Switch to stale-while-revalidate and look at the waiting requests.'],
-    terms: [
-      { t: 'TTL jitter', d: 'A random extra on the expiry time.' },
-      { t: 'Single-flight', d: 'Only one identical piece of work runs at a time.' },
-      { t: 'Soft TTL', d: 'After it, refresh; keep serving the old value until the hard TTL.' },
-    ],
-    use: ['Hot keys that are expensive to rebuild.', 'After deploys or cache restarts.'],
-    watch: ['A lock needs an expiry, or a crashed rebuilder blocks everyone.', 'Stale data must be acceptable for that endpoint.', 'Single-flight in memory only protects one server.'],
-    code: { title: 'Single-flight inside one process', lang: 'js', src: `const inFlight = new Map();
-
-async function getCached(key, load, ttl = 60) {
-  const hit = await cache.get(key);
-  if (hit !== null) return JSON.parse(hit);
-
-  if (!inFlight.has(key)) {
-    inFlight.set(key, load()
-      .then(async (v) => {
-        const jitter = Math.floor(Math.random() * ttl * 0.1);
-        await cache.set(key, JSON.stringify(v), { EX: ttl + jitter });
-        return v;
-      })
-      .finally(() => inFlight.delete(key)));
-  }
-  return inFlight.get(key);
-}` },
-    real: 'Go ships a `singleflight` package, and Nginx has `proxy_cache_lock` and `proxy_cache_use_stale` for the same problem.',
-    quiz: { q: 'What does request coalescing do on a cache miss?', options: ['Sends every request to the database', 'Lets one request rebuild while the rest share its result', 'Deletes the key', 'Adds more cache servers'], answer: 1, why: 'Identical concurrent work is done once.' },
-  },
-  {
-    id: 'node-performance', n: 47, icon: '🟢', title: 'Node.js optimization',
+    id: 'node-performance', n: 116, icon: '🟢', title: 'Node.js optimization',
     tagline: 'Never block the event loop.',
     problem: "One endpoint builds a large report in plain JavaScript for 300 ms. While it runs, every other request on that process, even a tiny health check, has to wait.",
     idea: [
@@ -260,7 +181,7 @@ app.get('/report/:id', async (req, res) => {
     quiz: { q: 'A handler runs a 400 ms synchronous loop inside an async function. What happens?', options: ['Other requests continue because it is async', 'Other requests on that process wait', 'Node starts a new thread automatically', 'Only the database waits'], answer: 1, why: 'Synchronous code holds the event loop whether or not the function is marked async.' },
   },
   {
-    id: 'django-performance', n: 48, icon: '🎸', title: 'Django optimization',
+    id: 'django-performance', n: 117, icon: '🎸', title: 'Django optimization',
     tagline: 'Most slow Django pages are too many queries.',
     problem: "A list of 50 posts shows each author, tags and comment count. The view looks like five lines of Python and quietly runs 151 queries.",
     idea: [
@@ -300,7 +221,7 @@ CACHES = {'default': {
     quiz: { q: 'You show each book’s author (a ForeignKey) in a list. What removes the N+1?', options: ['prefetch_related only', 'select_related("author")', 'DEBUG = False', 'More Gunicorn workers'], answer: 1, why: 'A foreign key can be joined into the first query.' },
   },
   {
-    id: 'fastapi-performance', n: 49, icon: '⚡', title: 'FastAPI optimization',
+    id: 'fastapi-performance', n: 118, icon: '⚡', title: 'FastAPI optimization',
     tagline: '`async def` is only fast if nothing inside it blocks.',
     problem: "An `async def` endpoint calls a normal, blocking database library. Under load the requests run one after another, and the service is slower than if it had never used async.",
     idea: [

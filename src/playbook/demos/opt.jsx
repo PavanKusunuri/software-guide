@@ -6,7 +6,7 @@ const Bars = ({ rows, max }) => rows.map((r) => (
 ));
 const total = (rows) => rows.reduce((a, r) => a + r.v, 0);
 
-/* 41 · API response time */
+/* 112 · API response time */
 export function LatencyDemo() {
   const [f, setF] = useState({ index: false, pool: false, queue: false, gzip: false });
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
@@ -37,33 +37,7 @@ export function LatencyDemo() {
   );
 }
 
-/* 42 · N+1 */
-export function NPlusOneDemo() {
-  const [rows, setRows] = useState(50);
-  const [rtt, setRtt] = useState(2);
-  const [mode, setMode] = useState('n1');
-  const q = { n1: rows + 1, batch: 2, join: 1 }[mode];
-  const work = 3 + rows * 0.02;
-  const t = q * rtt + work;
-  const sql = {
-    n1: `SELECT * FROM orders LIMIT ${rows};\nSELECT name FROM customers WHERE id = 1;\nSELECT name FROM customers WHERE id = 2;\n… ${rows} of these`,
-    batch: `SELECT * FROM orders LIMIT ${rows};\nSELECT id, name FROM customers WHERE id IN (1, 2, …);`,
-    join: `SELECT o.*, c.name\nFROM orders o JOIN customers c ON c.id = o.customer_id\nLIMIT ${rows};`,
-  }[mode];
-  return (
-    <Demo
-      stage={<><pre className="pb-code sql">{sql}</pre><Meter label="Time spent" right={fmtMs(t)} value={t} max={500} /></>}
-      controls={<>
-        <Seg label="Strategy" value={mode} onChange={setMode} options={[{ v: 'n1', l: 'One per row' }, { v: 'batch', l: 'Batch' }, { v: 'join', l: 'JOIN' }]} />
-        <Slider label="Rows on the page" value={rows} min={1} max={500} onChange={setRows} />
-        <Slider label="Round trip to the database" value={rtt} min={1} max={20} onChange={setRtt} fmt={(v) => `${v} ms`} />
-      </>}
-      stats={<><Stat label="Queries" value={q} tone={q > 2 ? 'bad' : 'ok'} /><Stat label="Request time" value={fmtMs(t)} tone={t > 200 ? 'bad' : 'ok'} /></>}
-    />
-  );
-}
-
-/* 43 · Parallel + background */
+/* 113 · Parallel + background */
 export function ParallelDemo() {
   const [par, setPar] = useState(false);
   const [bg, setBg] = useState(false);
@@ -97,7 +71,7 @@ export function ParallelDemo() {
   );
 }
 
-/* 44 · Smaller responses */
+/* 114 · Smaller responses */
 export function CompressionDemo() {
   const [items, setItems] = useState(500);
   const [mbps, setMbps] = useState(5);
@@ -126,7 +100,7 @@ export function CompressionDemo() {
   );
 }
 
-/* 45 · HTTP caching */
+/* 115 · HTTP caching */
 export function HttpCacheDemo() {
   const [maxAge, setMaxAge] = useState(0);
   const [s, setS] = useState({ now: 0, server: 1, copy: null, at: 0, log: [], n: 0 });
@@ -156,34 +130,7 @@ export function HttpCacheDemo() {
   );
 }
 
-/* 46 · Cache stampede */
-export function StampedeDemo() {
-  const [rps, setRps] = useState(1000);
-  const [build, setBuild] = useState(500);
-  const [mode, setMode] = useState('none');
-  const during = Math.max(1, Math.round((rps * build) / 1000));
-  const queries = mode === 'none' ? during : 1;
-  const waiting = mode === 'swr' ? 0 : during;
-  const cap = 100;
-  return (
-    <Demo
-      stage={<>
-        <Meter label="Identical queries hitting the database" right={fmtN(queries)} value={queries} max={cap} />
-        <Meter label="Requests made to wait for the rebuild" right={fmtN(waiting)} value={waiting} max={during} tone={waiting ? 'warn' : 'ok'} />
-        <p className="pb-flag">{queries > cap ? '💥 The database is overwhelmed, so the rebuild gets even slower and more requests miss.' : mode === 'swr' ? '✅ Everyone gets the old value instantly while one worker refreshes it.' : '✅ The database does the work once.'}</p>
-      </>}
-      controls={<>
-        <Seg label="Protection" value={mode} onChange={setMode} options={[{ v: 'none', l: 'None' }, { v: 'single', l: 'Single-flight' }, { v: 'swr', l: 'Serve stale' }]} />
-        <Slider label="Requests per second for this key" value={rps} min={10} max={5000} step={10} onChange={setRps} fmt={fmtN} />
-        <Slider label="Time to rebuild the value" value={build} min={50} max={3000} step={50} onChange={setBuild} fmt={fmtMs} />
-      </>}
-      stats={<><Stat label="Misses during rebuild" value={fmtN(during)} /><Stat label="DB queries" value={fmtN(queries)} tone={queries > cap ? 'bad' : 'ok'} /></>}
-      note={`This example database copes with about ${cap} of these heavy queries at once.`}
-    />
-  );
-}
-
-/* 47 · Node.js event loop */
+/* 116 · Node.js event loop */
 export function NodeLoopDemo() {
   const [cpu, setCpu] = useState(300);
   const [rps, setRps] = useState(2);
@@ -208,7 +155,7 @@ export function NodeLoopDemo() {
   );
 }
 
-/* 48 · Django queries */
+/* 117 · Django queries */
 export function DjangoDemo() {
   const [n, setN] = useState(50);
   const [f, setF] = useState({ author: false, tags: false, count: false });
@@ -231,7 +178,7 @@ export function DjangoDemo() {
   );
 }
 
-/* 49 · FastAPI concurrency */
+/* 118 · FastAPI concurrency */
 export function FastApiDemo() {
   const [n, setN] = useState(100);
   const [io, setIo] = useState(100);

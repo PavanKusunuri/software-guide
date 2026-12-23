@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Playground from './Playground.jsx';
 import Story, { Problem } from './Story.jsx';
 import Choices from './Choices.jsx';
+import RankLab from './RankLab.jsx';
 import DataLab from './DataLab.jsx';
 import Infra from './Infra.jsx';
 import Failure from './Failure.jsx';
@@ -16,6 +17,7 @@ const JUMPS = [
   ['ig-pains', '3 · Pains'],
   ['ig-playground', '🎮 Simulator'],
   ['ig-choices', '4 · Tech choices'],
+  ['ig-rank', '🧠 Ranking lab'],
   ['ig-data', '5 · Databases'],
   ['ig-infra', '6 · Infra'],
   ['ig-failure', '7 · Failures'],
@@ -52,6 +54,7 @@ export default function InstagramLab() {
       <Story run={run} />
       <Playground request={request} />
       <Choices run={run} />
+      <RankLab />
       <DataLab run={run} />
       <Infra run={run} />
       <Failure run={run} />
