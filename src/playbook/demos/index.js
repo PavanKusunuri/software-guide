@@ -8,7 +8,7 @@ import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more
 import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
 
-import { LatencyDemo, NPlusOneDemo, ParallelDemo, CompressionDemo, HttpCacheDemo, StampedeDemo } from './opt.jsx';
+import { LatencyDemo, NPlusOneDemo, ParallelDemo, CompressionDemo, HttpCacheDemo, StampedeDemo, NodeLoopDemo, DjangoDemo, FastApiDemo } from './opt.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -57,4 +57,7 @@ export const DEMOS = {
   compression: CompressionDemo,
   'http-caching': HttpCacheDemo,
   'cache-stampede': StampedeDemo,
+  'node-performance': NodeLoopDemo,
+  'django-performance': DjangoDemo,
+  'fastapi-performance': FastApiDemo,
 };

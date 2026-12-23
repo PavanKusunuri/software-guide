@@ -219,4 +219,132 @@ async function getCached(key, load, ttl = 60) {
     real: 'Go ships a `singleflight` package, and Nginx has `proxy_cache_lock` and `proxy_cache_use_stale` for the same problem.',
     quiz: { q: 'What does request coalescing do on a cache miss?', options: ['Sends every request to the database', 'Lets one request rebuild while the rest share its result', 'Deletes the key', 'Adds more cache servers'], answer: 1, why: 'Identical concurrent work is done once.' },
   },
+  {
+    id: 'node-performance', n: 47, icon: '🟢', title: 'Node.js optimization',
+    tagline: 'Never block the event loop.',
+    problem: "One endpoint builds a large report in plain JavaScript for 300 ms. While it runs, every other request on that process, even a tiny health check, has to wait.",
+    idea: [
+      "Node runs your JavaScript on **one thread**, the event loop. It is excellent at waiting for I/O, but any long synchronous work stalls everyone. Avoid `readFileSync`, the `*Sync` crypto calls and huge `JSON.parse` in request handlers.",
+      "Move CPU-heavy work to **worker threads** or a job queue. Use **all the cores** by running one process per core (cluster, PM2 or several containers). File system, DNS lookup, some crypto and zlib share a small **libuv thread pool** (4 by default, set with `UV_THREADPOOL_SIZE`).",
+      "Then the everyday wins: `await` independent calls with `Promise.all`, **stream** large files and result sets instead of loading them into memory, reuse database and HTTP connections, log with an asynchronous logger such as **pino**, and set `NODE_ENV=production`.",
+    ],
+    steps: [
+      { t: 'Watch the loop', d: 'Measure event loop delay; a high value means something blocks.' },
+      { t: 'Profile', d: 'Use `node --cpu-prof` or a flame graph to find the hot function.' },
+      { t: 'Offload', d: 'Worker threads or a queue for CPU work.' },
+      { t: 'Scale across cores', d: 'One process per core, all of them stateless.' },
+    ],
+    tryIt: ['Keep the work on the main thread and raise it to 500 ms: what does a tiny request wait?', 'Raise heavy requests per second until the loop cannot keep up.', 'Switch to worker threads.'],
+    terms: [
+      { t: 'Event loop', d: 'The single thread that runs your callbacks one at a time.' },
+      { t: 'Worker thread', d: 'A separate JavaScript thread for CPU-heavy tasks.' },
+      { t: 'Backpressure', d: 'A stream slowing the producer when the consumer cannot keep up.' },
+    ],
+    use: ['Express, Fastify and NestJS APIs.', 'I/O-heavy services with many concurrent requests.'],
+    watch: ['`async` does not make CPU work non-blocking.', 'Start workers once and reuse them in a pool; starting one per request is costly.', 'In-memory caches and sessions are not shared between processes.'],
+    code: { title: 'Measure loop delay, offload CPU work', lang: 'js', src: `import { monitorEventLoopDelay } from 'node:perf_hooks';
+import Piscina from 'piscina';            // worker thread pool
+
+const loop = monitorEventLoopDelay();
+loop.enable();
+setInterval(() => {
+  console.log('loop delay p99 ms', loop.percentile(99) / 1e6);
+  loop.reset();
+}, 10_000);
+
+const pool = new Piscina({ filename: new URL('./report.worker.js', import.meta.url).href });
+app.get('/report/:id', async (req, res) => {
+  res.json(await pool.run({ id: req.params.id }));   // loop stays free
+});` },
+    real: 'Piscina is a widely used worker pool, and Fastify speeds up JSON output when you declare a response schema.',
+    quiz: { q: 'A handler runs a 400 ms synchronous loop inside an async function. What happens?', options: ['Other requests continue because it is async', 'Other requests on that process wait', 'Node starts a new thread automatically', 'Only the database waits'], answer: 1, why: 'Synchronous code holds the event loop whether or not the function is marked async.' },
+  },
+  {
+    id: 'django-performance', n: 48, icon: '🎸', title: 'Django optimization',
+    tagline: 'Most slow Django pages are too many queries.',
+    problem: "A list of 50 posts shows each author, tags and comment count. The view looks like five lines of Python and quietly runs 151 queries.",
+    idea: [
+      "The ORM loads related objects **lazily**. Use `select_related` for foreign keys (a JOIN), `prefetch_related` for many-to-many and reverse relations (one extra query), and `annotate(Count(...))` instead of counting in a loop. In Django REST Framework, set these on the view’s queryset, or nested serializers will cause N+1.",
+      "Ask for less: `values()` or `only()` for a few columns, `exists()` to test for rows, `bulk_create` and `bulk_update` for many writes, `iterator()` for large exports, and add indexes in `Meta.indexes`.",
+      "Around the ORM: reuse connections with `CONN_MAX_AGE` or a pool, cache with the built-in Redis backend (`cache_page` or the low-level API), send slow jobs to **Celery**, and in production run `DEBUG = False` behind Gunicorn or an ASGI server with several workers.",
+    ],
+    steps: [
+      { t: 'Count queries', d: 'django-debug-toolbar or `assertNumQueries` in tests.' },
+      { t: 'Preload relations', d: 'select_related and prefetch_related.' },
+      { t: 'Trim and index', d: 'Fetch needed columns; check slow queries with `explain()`.' },
+      { t: 'Cache and defer', d: 'Cache hot reads; queue slow side effects.' },
+    ],
+    tryIt: ['With everything off and 50 posts, count the queries.', 'Turn the three fixes on one at a time.', 'Raise the posts to 200: which setup stays flat?'],
+    terms: [
+      { t: 'Lazy QuerySet', d: 'The query runs only when the data is used.' },
+      { t: 'select_related', d: 'Fetch a foreign-key object in the same query with a JOIN.' },
+      { t: 'prefetch_related', d: 'Fetch many related rows in a second query and join in Python.' },
+    ],
+    use: ['Django views, templates, admin and DRF serializers.', 'Any page that lists related data.'],
+    watch: ['`filter()` on a prefetched relation queries again; use `Prefetch(...)`.', '`cache_page` on per-user pages can serve the wrong person’s data if set up carelessly.', 'Long `CONN_MAX_AGE` with many workers can exhaust database connections.'],
+    code: { title: 'One view, two queries instead of 151', lang: 'python', src: `def post_list(request):
+    posts = (Post.objects
+             .select_related('author')              # JOIN
+             .prefetch_related('tags')              # 1 extra query
+             .annotate(comment_count=Count('comments'))
+             .order_by('-created_at')[:50])
+    return render(request, 'posts.html', {'posts': posts})
+
+# settings.py
+DATABASES['default']['CONN_MAX_AGE'] = 60
+CACHES = {'default': {
+    'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+    'LOCATION': 'redis://127.0.0.1:6379',
+}}` },
+    real: '`select_related`, `prefetch_related` and the Redis cache backend ship with Django itself.',
+    quiz: { q: 'You show each book’s author (a ForeignKey) in a list. What removes the N+1?', options: ['prefetch_related only', 'select_related("author")', 'DEBUG = False', 'More Gunicorn workers'], answer: 1, why: 'A foreign key can be joined into the first query.' },
+  },
+  {
+    id: 'fastapi-performance', n: 49, icon: '⚡', title: 'FastAPI optimization',
+    tagline: '`async def` is only fast if nothing inside it blocks.',
+    problem: "An `async def` endpoint calls a normal, blocking database library. Under load the requests run one after another, and the service is slower than if it had never used async.",
+    idea: [
+      "With `async def`, the code runs on the **event loop**: use async libraries (`httpx.AsyncClient`, `asyncpg`, async SQLAlchemy) and `await` them. With plain `def`, FastAPI runs the function in a **thread pool** (40 threads by default), which is the right choice for blocking libraries.",
+      "Create clients and connection pools **once** at startup with `lifespan`, not on every request. Run independent calls with `asyncio.gather`. Select and paginate in the query; a response model then keeps extra fields out of the reply.",
+      "Use `BackgroundTasks` for small follow-ups and a real queue (Celery, ARQ) for heavy or must-not-lose work. Run several worker processes to use all cores, install `uvicorn[standard]` for the faster loop and parser, and add `GZipMiddleware` for large JSON.",
+    ],
+    steps: [
+      { t: 'Choose def or async def', d: 'Based on whether the libraries can be awaited.' },
+      { t: 'Share pools', d: 'Open them at startup, close them at shutdown.' },
+      { t: 'Fan out', d: 'gather independent calls, with timeouts.' },
+      { t: 'Add workers', d: 'Size them by cores, then load-test.' },
+    ],
+    tryIt: ['Choose “async + blocking” with 100 concurrent requests.', 'Switch to plain def and see the thread pool limit.', 'Switch to async + await.'],
+    terms: [
+      { t: 'ASGI', d: 'The async interface between Python web apps and servers such as Uvicorn.' },
+      { t: 'Thread pool', d: 'Threads that run blocking functions so the loop stays free.' },
+      { t: 'Lifespan', d: 'Code that runs once at startup and shutdown.' },
+    ],
+    use: ['I/O-heavy APIs and services that call several others.', 'Model-serving front ends, with the heavy inference in separate workers.'],
+    watch: ['`time.sleep` or `requests.get` inside `async def` stalls every request.', 'More threads or workers also need more database connections.', 'CPU-heavy work needs processes or a queue, not async.'],
+    code: { title: 'Shared pools and parallel calls', lang: 'python', src: `@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.http = httpx.AsyncClient(timeout=2.0)
+    app.state.db = await asyncpg.create_pool(DSN, max_size=10)
+    yield
+    await app.state.http.aclose()
+    await app.state.db.close()
+
+app = FastAPI(lifespan=lifespan)
+
+@app.get('/users/{uid}')
+async def profile(uid: int, request: Request):
+    s = request.app.state
+    user, orders = await asyncio.gather(
+        s.db.fetchrow('SELECT id, name FROM users WHERE id = $1', uid),
+        s.http.get(f'{ORDERS_URL}/users/{uid}/orders'),
+    )
+    if user is None:
+        raise HTTPException(404)
+    return {'name': user['name'], 'orders': orders.json()}
+
+# run: uvicorn main:app --workers 4` },
+    real: 'The FastAPI documentation explains the difference between `def` and `async def` path operations in its concurrency guide.',
+    quiz: { q: 'You must use a blocking database library. How should you declare the endpoint?', options: ['async def and call it directly', 'def, so it runs in the thread pool', 'async def with time.sleep', 'It cannot be used'], answer: 1, why: 'A plain def keeps the blocking call off the event loop.' },
+  },
 ];

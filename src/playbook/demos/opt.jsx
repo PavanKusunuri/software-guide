@@ -182,3 +182,79 @@ export function StampedeDemo() {
     />
   );
 }
+
+/* 47 · Node.js event loop */
+export function NodeLoopDemo() {
+  const [cpu, setCpu] = useState(300);
+  const [rps, setRps] = useState(2);
+  const [mode, setMode] = useState('main');
+  const main = mode === 'main';
+  const busy = main ? (rps * cpu) / 1000 : 0.02;
+  const wait = main ? cpu + 5 : 5;
+  return (
+    <Demo
+      stage={<>
+        <Meter label="How busy the event loop is" right={`${Math.round(busy * 100)}%`} value={busy} max={1} />
+        <Meter label="Worst wait for a tiny request" right={busy >= 1 ? 'keeps growing' : fmtMs(wait)} value={busy >= 1 ? 1000 : wait} max={1000} tone={wait > 100 ? 'bad' : 'ok'} />
+        <p className="pb-flag">{busy >= 1 ? '💥 More work arrives than one thread can do, so the queue never empties.' : main ? '⚠️ A tiny request that arrives during a report waits for it to finish.' : '✅ The reports run on other threads and the loop stays free.'}</p>
+      </>}
+      controls={<>
+        <Seg label="Where the report is built" value={mode} onChange={setMode} options={[{ v: 'main', l: 'Main thread' }, { v: 'worker', l: 'Worker threads' }]} />
+        <Slider label="CPU time per report" value={cpu} min={10} max={1000} step={10} onChange={setCpu} fmt={fmtMs} />
+        <Slider label="Reports per second" value={rps} min={1} max={20} onChange={setRps} />
+      </>}
+      note="Simplified: one Node process, and enough spare cores for the workers."
+    />
+  );
+}
+
+/* 48 · Django queries */
+export function DjangoDemo() {
+  const [n, setN] = useState(50);
+  const [f, setF] = useState({ author: false, tags: false, count: false });
+  const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
+  const q = 1 + (f.author ? 0 : n) + (f.tags ? 1 : n) + (f.count ? 0 : n);
+  return (
+    <Demo
+      stage={<>
+        <pre className="pb-code sql">{`Post.objects${f.author ? "\n  .select_related('author')" : ''}${f.tags ? "\n  .prefetch_related('tags')" : ''}${f.count ? "\n  .annotate(n=Count('comments'))" : ''}\n  [:${n}]`}</pre>
+        <Meter label="Queries for one page" right={q} value={q} max={601} tone={q > 10 ? 'bad' : 'ok'} />
+      </>}
+      controls={<>
+        <Check label="select_related the author" checked={f.author} onChange={set('author')} />
+        <Check label="prefetch_related the tags" checked={f.tags} onChange={set('tags')} />
+        <Check label="annotate the comment count" checked={f.count} onChange={set('count')} />
+        <Slider label="Posts on the page" value={n} min={10} max={200} step={10} onChange={setN} />
+      </>}
+      stats={<><Stat label="Queries" value={q} tone={q > 10 ? 'bad' : 'ok'} /><Stat label="At 2 ms per round trip" value={fmtMs(q * 2)} tone={q * 2 > 200 ? 'bad' : 'ok'} /></>}
+    />
+  );
+}
+
+/* 49 · FastAPI concurrency */
+export function FastApiDemo() {
+  const [n, setN] = useState(100);
+  const [io, setIo] = useState(100);
+  const [mode, setMode] = useState('blocking');
+  const last = { blocking: n * io, def: Math.ceil(n / 40) * io, await: io }[mode];
+  const code = {
+    blocking: "async def items():\n    return blocking_query()   # freezes the loop",
+    def: "def items():\n    return blocking_query()   # runs in a thread",
+    await: "async def items():\n    return await async_query()",
+  }[mode];
+  return (
+    <Demo
+      stage={<>
+        <pre className="pb-code">{code}</pre>
+        <Meter label="Time until the last request is answered" right={fmtMs(last)} value={last} max={n * io} tone={last > 1000 ? 'bad' : last > io ? 'warn' : 'ok'} />
+      </>}
+      controls={<>
+        <Seg label="Endpoint style" value={mode} onChange={setMode} options={[{ v: 'blocking', l: 'async + blocking' }, { v: 'def', l: 'plain def' }, { v: 'await', l: 'async + await' }]} />
+        <Slider label="Requests arriving together" value={n} min={1} max={500} onChange={setN} />
+        <Slider label="Database wait per request" value={io} min={10} max={500} step={10} onChange={setIo} fmt={fmtMs} />
+      </>}
+      stats={<><Stat label="Last request waits" value={fmtMs(last)} tone={last > 1000 ? 'bad' : 'ok'} /><Stat label="Running at once" value={Math.min(n, { blocking: 1, def: 40, await: n }[mode])} /></>}
+      note="One worker process, and a database assumed able to serve all these queries at once. A real connection pool sets a lower limit."
+    />
+  );
+}

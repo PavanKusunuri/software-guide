@@ -15,7 +15,7 @@ import DesignPatterns from './patterns/DesignPatterns.jsx';
 import Security from './security/Security.jsx';
 
 const MENU = [
-  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '46 lessons · scale, data, optimization, reliability' },
+  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '49 lessons · scale, data, optimization, reliability' },
   { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated · with real examples' },
   { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
   { id: 'patterns', icon: '🧩', name: 'Design Patterns', tag: '32 patterns · classic GoF + modern, with code' },

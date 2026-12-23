@@ -7,7 +7,7 @@ import { OPTIMIZATION } from './optimization.js';
 
 export const CATS = {
   optimization: {
-    id: 'optimization', label: 'Optimization', icon: '🚀', color: '#ffd166', blurb: 'Make backend APIs respond faster: measure, then remove the waiting.',
+    id: 'optimization', label: 'Optimization', icon: '🚀', color: '#ffd166', blurb: 'Make backend APIs respond faster: measure, then remove the waiting. Includes Node.js, Django and FastAPI.',
     // lessons from other categories that are also optimisation tools
     related: ['indexes', 'connection-pooling', 'pagination', 'redis-cache', 'cdn', 'replication', 'load-balancer', 'health-checks', 'queues', 'timeouts-retries', 'monitoring', 'load-testing'],
   },
