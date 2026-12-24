@@ -1,30 +1,30 @@
 /* URL shortener case study. Uses shared classes from styles.css; everything new is prefixed .us- */
 .us section { scroll-margin-top: 150px; }
 .us-jump { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 28px 16px 0; }
-.us-jump button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
+.us-jump button { font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
 .us-jump button:hover { color: var(--text); border-color: rgba(255,255,255,.35); }
 .us code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .92em; color: #bfe6ff; }
 .us .green { color: #3ddc84; } .us .red { color: #ff6b73; } .us .amber { color: var(--amber); }
 .us-lab { margin-bottom: 18px; }
 .us-title h3 { font-size: 17px; margin-bottom: 10px; }
 .us-h4 { font-size: 15px; margin: 18px 0 8px; }
-.us-blurb { color: #cdd3e1; font-size: 14.5px; margin-bottom: 12px; }
-.us-note { color: var(--muted); font-size: 13px; margin: 8px 0; }
-.us-warn { color: #ff8a93; font-size: 13.5px; margin-top: 8px; }
+.us-blurb { color: #cdd3e1; font-size: 15.5px; margin-bottom: 12px; }
+.us-note { color: var(--muted); font-size: 14px; margin: 8px 0; }
+.us-warn { color: #ff8a93; font-size: 14.5px; margin-top: 8px; }
 .us-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .us .chip { flex: 0 1 auto; padding: 7px 14px; }
 .us .chip.on.danger { color: #ff8a93; border-color: rgba(255,59,78,.6); background: rgba(255,59,78,.14); }
 .us-controls { display: flex; gap: 22px; flex-wrap: wrap; align-items: end; margin: 12px 0; }
-.us-controls label, .us-label { display: grid; gap: 2px; font-size: 12.5px; color: var(--muted); min-width: 220px; flex: 1 1 220px; }
+.us-controls label, .us-label { display: grid; gap: 2px; font-size: 13.5px; color: var(--muted); min-width: 220px; flex: 1 1 220px; }
 .us-label { margin: 12px 0; }
-.us-inline { display: grid; font-size: 12.5px; color: var(--muted); min-width: 200px; }
+.us-inline { display: grid; font-size: 13.5px; color: var(--muted); min-width: 200px; }
 .us-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .us-promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
-.us-lesson { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: rgba(76,201,240,.09); border: 1px solid rgba(76,201,240,.35); font-size: 14px; }
+.us-lesson { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: rgba(76,201,240,.09); border: 1px solid rgba(76,201,240,.35); font-size: 15px; }
 .us-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
 .us-stats.one { grid-template-columns: 1fr; margin-top: 0; }
 .us-stats > div { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
-.us-stats small { display: block; color: var(--muted); font-size: 11.5px; }
+.us-stats small { display: block; color: var(--muted); font-size: 12px; }
 .us-stats b { font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .us-grid { display: grid; gap: 2px; margin: 12px 0; max-width: 520px; }
 .us-grid i { aspect-ratio: 1; border-radius: 2px; background: rgba(255,255,255,.07); transition: background .25s; }
@@ -35,18 +35,18 @@
 .us-spark { width: 100%; height: auto; background: rgba(0,0,0,.25); border-radius: 10px; border: 1px solid var(--line); }
 .us-bars { width: 100%; height: auto; margin-top: 10px; background: rgba(0,0,0,.25); border-radius: 10px; border: 1px solid var(--line); }
 .us-ring { width: 100%; max-width: 340px; height: auto; margin: 0 auto; display: block; }
-.us-load { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; }
+.us-load { display: grid; gap: 6px; margin-top: 12px; font-size: 14px; }
 .us-load > div { display: grid; grid-template-columns: 70px 1fr 34px; gap: 8px; align-items: center; }
 .us-load i { height: 10px; border-radius: 6px; background: rgba(255,255,255,.07); overflow: hidden; display: block; }
 .us-load u { display: block; height: 100%; transition: width .4s; }
 .us-load em { color: var(--muted); font-style: normal; text-align: right; }
 .us-stepbox { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
-.us-stepbox p { margin: 6px 0 10px; color: #cdd3e1; font-size: 14.5px; }
+.us-stepbox p { margin: 6px 0 10px; color: #cdd3e1; font-size: 15.5px; }
 .us-gauge { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 14px 0; }
-.us-gauge small { color: var(--muted); font-size: 12px; }
+.us-gauge small { color: var(--muted); font-size: 13px; }
 .us-meter { height: 14px; border-radius: 8px; background: rgba(255,255,255,.08); overflow: hidden; margin: 6px 0; }
 .us-meter u { display: block; height: 100%; transition: width .5s, background .3s; }
-.us-issues { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: #cdd3e1; display: grid; gap: 6px; }
+.us-issues { margin: 6px 0 0; padding-left: 18px; font-size: 15px; color: #cdd3e1; display: grid; gap: 6px; }
 .us-issues.bad { color: #ffb3b9; }
 .us-code { margin: 0 0 10px; padding: 14px; border-radius: 12px; background: #0a0c16; border: 1px solid var(--line); color: #bfe6ff; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-x: auto; white-space: pre; }
 @media (max-width: 860px) {

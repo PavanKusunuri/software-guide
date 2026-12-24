@@ -27,18 +27,18 @@ export function Table({ head, rows, className = '' }) {
 }
 
 /* Question with a reveal: used for interview follow-ups and flashcards. */
-export function Reveal({ q, a, label = 'Show a strong answer' }) {
+export function Reveal({ q, a, more, label = 'Show a strong answer' }) {
   const [open, setOpen] = useState(false);
   return (
     <div className={`ln-reveal ${open ? 'open' : ''}`}>
       <button onClick={() => setOpen((v) => !v)} aria-expanded={open}><span className="q">{rich(q)}</span><i aria-hidden="true">{open ? '−' : '+'}</i></button>
-      {open ? <div className="a">{rich(a)}</div> : <small>{label}</small>}
+      {open ? <div className="a">{more ? <><p>{rich(a)}</p><p>{rich(more)}</p></> : rich(a)}</div> : <small>{label}</small>}
     </div>
   );
 }
 
 export function Followups({ items }) {
-  return <div className="ln-follow">{items.map((f, i) => <Reveal key={i} q={f.q} a={f.hint || f.a} label="Show the hint" />)}</div>;
+  return <div className="ln-follow">{items.map((f, i) => <Reveal key={i} q={f.q} a={f.hint || f.a} more={f.more} label={f.more ? 'Show the answer' : 'Show the hint'} />)}</div>;
 }
 
 export function Callout({ tone = 'info', title, children }) {

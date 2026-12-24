@@ -1,3 +1,4 @@
+import ThemeToggle from './components/ThemeToggle.jsx';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Home from './components/Home.jsx';
 import Footer from './components/Footer.jsx';
@@ -27,6 +28,7 @@ import SqlLab from './sql/Sql.jsx';
 import SqlCourse from './sqlcourse/SqlGuide.jsx';
 import Interview from './interview/Interview.jsx';
 import InterviewQa from './interviewqa/Interview.jsx';
+import RealTime from './realtime/RealTime.jsx';
 import ReactDive from './reactdive/ReactDive.jsx';
 import JsLab from './jslab/JsLab.jsx';
 import NodeLab from './nodelab/NodeLab.jsx';
@@ -48,11 +50,15 @@ import { applyMeta } from './nav/meta.js';
 import './nav/nav.css';
 
 const JsCore = lazy(() => import('./js/JsGuide.jsx'));
+/* Code Lab (JS & Python methods, Python types, OOP) is one lazy chunk shared by four sections. */
+const CodeLab = lazy(() => import('./codelab/CodeLab.jsx'));
+const withCodeLab = (ep) => function CodeLabPage() { return <Suspense fallback={<p className="section">Loading…</p>}><CodeLab ep={ep} /></Suspense>; };
 const withJs = (part) => function JsPage() { return <Suspense fallback={<p className="section">Loading…</p>}><JsCore part={part} /></Suspense>; };
 
 export const PAGES = {
   interview: Interview,
   qa: InterviewQa,
+  realtime: RealTime,
   react: ReactDive,
   jslab: JsLab,
   nodelab: NodeLab,
@@ -62,7 +68,7 @@ export const PAGES = {
   progress: Progress, cheatsheet: CheatSheet, about: About,
   ...LESSON_PAGES,
   ...Object.fromEntries(TRACKS.map((t) => [t.ep, () => <Learn track={t} />])),
-  js: withJs('core'), jsmethods: JsMethods, jses: withJs('es'),
+  js: withJs('core'), jsmethods: JsMethods, jsall: withCodeLab('jsall'), pymethods: withCodeLab('pymethods'), pytypes: withCodeLab('pytypes'), oop: withCodeLab('oop'), jses: withJs('es'),
   playbook: Playbook, arch: Architectures, systems: Systems, node: NodeGuide, aws: AwsGuide, patterns: DesignPatterns, security: Security, fesd: Frontend, devstack: DevStack, python: Python, django: Django, drf: DjangoRest, fastapi: FastApi, pytest: Pytest, restapi: RestApi, graphql: GraphQl, docker: DockerSection, cicd: CiCd, gitcicd: GitCICD, jsprep: JsPrep, sql: SqlLab, sqlcourse: SqlCourse,
   netflix: NetflixLab, whatsapp: WhatsAppLab, phonepe: PhonePeLab, booking: BookingLab, uber: UberLab, youtube: YouTubeLab, instagram: InstagramLab, urlshort: UrlShortenerLab, incidents: IncidentLab, defense: DefenseLab,
 };
@@ -117,6 +123,7 @@ export default function App() {
   return (
     <NavContext.Provider value={ctx}>
       <div className="app">
+        <ThemeToggle />
         <a className="skip" href="#main">Skip to content</a>
         <Navbar ep={route.ep} openSearch={ctx.openSearch} />
         <SectionBar ep={route.ep} />

@@ -1,11 +1,12 @@
 # Playbook Tracker (single source of truth)
 
 > Read THIS file first. Do not scan `src/` to find out what exists.
-> Update it in the same commit as any lesson change. Last updated: 2026-12-16 (lessons 104-110).
+> Update it in the same commit as any lesson change. Last updated: 2026-12-22 (lesson 111).
 
 ## State
-- Branch: `main` only. Lessons done: **110** (n=1..110). Next lesson number: **111**.
+- Branch: `main` only. Lessons done: **111** (n=1..111). Next lesson number: **112**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
+- Quizzes: the shared `Quiz` (`playbook/Playbook.jsx`) shuffles options. All Playbook, AWS, Security and Git & CI/CD quizzes have believable wrong options plus `notes` explaining each; new ones must too. `src/__tests__/quiz.test.js` checks the format.
 
 ## File map (where each batch lives)
 | n | Content file (`src/playbook/content/`) | Demo file (`src/playbook/demos/`) |
@@ -23,16 +24,29 @@
 | 91-98 | more8.js | more9.jsx |
 | 99-103 | more9.js | more10.jsx |
 | 104-110 | extra.js | extra.jsx (+ xkit.jsx, extra.css) |
+| 111 | apiStyles.js | apiStyles.jsx |
 
 Animated sequence-diagram player used by the newest demos: `src/playbook/seq.jsx` (`<SeqPlayer actors frames />`, play/pause/step, per-actor state cards; CSS `.pq-*` in `playbook.css`). `demos/anim.jsx` holds animated replacements (registered in `demos/index.js`, they override the older static demos) for two-phase-commit, locking, race-conditions, cache-stampede, delivery-semantics and consistent-hashing; the old numeric simulations are kept below the animation as an `extra`. `demos/anim2.jsx` does the same for 12 more (wal, mvcc, isolation-levels, acid, deadlocks, event-sourcing, outbox-cdc, n-plus-one, pub-sub, eventual-consistency, cap-theorem, tracing). Follow-up questions for 99-103: `src/playbook/followups4.js`.
 
 JavaScript sections (separate from playbook numbering): `src/js/` — `content/core1-3.js` (20 core lessons, section `js`), `content/es1-2.js` (14 ES lessons, section `jses`), `scenes.js` + `Trace.jsx` (step-through player), `Labs.jsx` (interactive labs), `demos.jsx` (demo id map), `JsGuide.jsx`. Registered in `nav/routes.js`, `nav/searchIndex.js`, `components/Home.jsx`, lazy page in `App.jsx`.
+
+Real-Time Questions (section `realtime`, 58 situational questions for a 7-year full-stack candidate): `src/realtime/` (`content/{production,design,frontend,backend,story}.js` = first 24, `more1.js` + `more2.js` = second batch, `react3.js` + `node3.js` = third batch, `plain.js` = the "In simple words" text for every id (required), numbered in `content/index.js`; `RealTime.jsx` = study and timed mock mode, `realtime.css`). Deep link `/realtime/<id>`.
 
 Interview Prep (study plan, answer framework, estimation toolkit): `src/interview/` (`plan.js` = curriculum of lesson ids, so keep ids valid when renaming lessons). Roadmap: `ROADMAP.md`.
 
 Python & backend (70 lessons, step-through tracer demos) is SPLIT into one section per technology: `python`, `django`, `drf`, `fastapi`, `pytest`, `restapi`, `graphql`, `docker`, `cicd`. Lessons live in `src/devstack/` (`py.js` + `py2.js` = Python, n=1-5 and 31-36; `django2.js` = Django n=37-43; `fastapi.js` + `fastapi2.js` + `fastapi3.js` = FastAPI n=44-65 (22 lessons in learning order: first app, params, Pydantic, Pydantic advanced, forms/files, errors, async, Depends, routers, settings, middleware/CORS, auth, database, async DB, pagination, OpenAPI, testing, realtime, background jobs, rate limit/cache, observability, production; order is by `n`); `apiLabs.js` = REST API hands-on lessons n=66-74, each with an interactive lab: pure logic in `apiSim.js` (unit-tested in `apiSim.test.js`), React labs in `ApiLabs.jsx` (`API_LABS` maps lesson id -> lab; `DevStack.jsx` renders it in place of the step-through when present), styles in `apiLabs.css`; next free `n` for any devstack lesson is 75; `django.js`, `fastapi.js`, `infra.js`, `api.js` -> `content.js`); each lesson's `cat` decides its section (`DEV_EP` maps cat -> section id). `DevStack.jsx` exports one page per section plus the `/devstack` hub. To add a lesson, append it to the right file with the right `cat`; to add a new technology, add a `DEV_CATS` entry, a `DEV_EP`/`DEV_ORDER` entry, a SECTIONS entry in `nav/routes.js` and a page export in `DevStack.jsx`.
 Home page = `TRACKS` array in `components/Home.jsx` (technology groups; add every new section there). Menu = `GROUPS` in `nav/routes.js`; Atlas bar menu = `public/atlas/sitebar.js`.
 JS Array & String Methods (section `jsmethods`): `src/jsmethods/` — `methods.js` (31 methods, frame data), `JsMethods.jsx` (player), `jsmethods.css`. Deep link `?ep=jsmethods&t=array-map` / `string-split`. Registered in `nav/routes.js` and `nav/searchIndex.js`.
+
+Code Lab (sections `jsall`, `pymethods`, `pytypes`, `oop`; one lazy chunk, `src/codelab/`): complete JS Array/String/Object methods (118), Python list/str/dict/tuple/set methods (149), Python data types (22 topics) and OOP (18 topics, JS + Python side by side). Data in `src/codelab/data/*.js`, registry `catalog.js`. Every snippet runs in the browser (JS in a Web Worker, Python via Pyodide from jsDelivr). Sample outputs and animation snapshots in `generated.json` are produced by running every snippet in real Node and CPython: after editing any example run `node scripts/gen-codelab.mjs` and commit the result (it fails if a snippet throws). Deep link: `/pymethods/list?m=append`. The older `jsmethods` section (31 methods) is kept as is; `jsall` supersedes it.
+
+Dev Fundamentals (`src/learn/`, 144 lessons, sections `dev-js` ... `dev-mongo`): one file per track plus deep dives in `more/{sql,next,react,node}.js`; each deep dive names the lesson it follows with `after`, and `tracks.js` inserts and numbers it. Labs: `labs.jsx`, `labs2.jsx` (`lesson.lab` = key). Interview answers = short `a` in the lesson + a second paragraph in `more/answers/<track>.js` (lesson id -> one text per question, same order).
+
+AWS Visual Guide (`src/aws/`, 46 topics): base topics in `content/*.js`, added ones in `content/extraNetwork.js` + `extraDesign.js` (placed by `after`), in-depth text/code/interview Q&A for the original 30 in `content/deep.js`, labs in `labs.jsx` (`topic.lab` = key). `content/deepParts.js` and `deepAnswers.js` hold the longer explanation for each "Words to know" entry and interview answer (topic id -> one text per item, same order). `neutral: true` = compares two good options (no red side); `modeLabels` renames the two tabs.
+
+Longer explanations for the Playbook live in `src/playbook/deeper/{a,b,c,d}.js` and for Core CS in `src/lessons/deeperCs.js` (lesson id -> `{ q: [per follow-up], t: [per term] }`, same order as the lesson). A new Playbook or Core CS lesson needs an entry there, and its questions in `followups5.js` (Playbook, at least 2 per lesson).
+
+Checks: `node scripts/validate-topics.mjs` (schema and minimum answer length: no one-line answers; run after any content change) and `node scripts/audit-topics.mjs` (coverage of the 254 "Concepts to master" topics; results in `COVERAGE.md`).
 
 React Deep Dive (section `react`, 10 lessons, real components with render counters): `src/reactdive/` (`content.js`, `demos.jsx`, `ReactDive.jsx`, `rd.css`; reuses `interviewqa/qa.css`). Registered in `nav/routes.js` (Learn group), `nav/searchIndex.js`, `App.jsx`, Home Start-here.
 
@@ -118,6 +132,7 @@ Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), 
 | 108 | workers-scheduling | scale | Background workers & job scheduling | done |
 | 109 | webhook-verification | architecture | Webhook verification (HMAC, replay) | done |
 | 110 | webhook-retries | architecture | Webhook delivery & retries | done |
+| 111 | api-styles | architecture | API communication styles | done |
 
 ## Backlog (pick next batch from here, 10 at a time; mirror in `NEXT_UP`)
 Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & partitioning · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Service discovery · Distributed file systems · Workflow engines
@@ -127,6 +142,7 @@ Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Str
 Shipped interactive case labs: Incident Lab (`src/incidents`, 19 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
 
 ## Batch log
+- 111 · branch claude/laughing-carson-8pt71n · one comparison lesson: REST, GraphQL, gRPC, webhooks, SSE, WebSockets, WebRTC and when to use each · lint, tests, build ok, demo smoke-tested
 - 104-110 · main · gap-fill from a 59-topic audit: EXPLAIN ANALYZE, FK/unique constraints, partitioning, reverse proxy, workers & scheduling, webhook verification, webhook retries (other topics already existed as 87-103) · build ok, demos smoke-tested
 - 41-50 · main · transactions, consistent hashing, Raft, SLOs, OWASP, stampede, migrations, feed fan-out, outbox, backpressure · build ok, demos smoke-tested
 - 51-60 · main · 2PC/locks, Kafka, gossip, rate-limit algos, data lakes, multi-tenancy, edge/serverless, HTTP/QUIC, event sourcing, LLM/RAG · build ok, demos smoke-tested

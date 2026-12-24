@@ -52,7 +52,7 @@ export function getBank() {
     byEp[ep] = list.map((l) => l.id);
     for (const l of list) {
       titles[`${ep}:${l.id}`] = l.title;
-      if (l.quiz?.options?.length === 4) mcq.push({ key: `${ep}:${l.id}:quiz`, ep, id: l.id, title: l.title, ...l.quiz });
+      if (l.quiz?.options?.length >= 3) mcq.push({ key: `${ep}:${l.id}:quiz`, ep, id: l.id, title: l.title, ...l.quiz });
       mcq.push(...extraMcq(ep, l));
       for (const t of l.terms || []) {
         const [term, def] = Array.isArray(t) ? t : [t.t, t.d];

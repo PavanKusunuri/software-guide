@@ -15,6 +15,7 @@ import { DEFS as LDEFS } from '../lessons/defs.js';
 import { SQL_LESSONS, SQL_CATS } from '../sqlcourse/content.js';
 import { ARRAY_METHODS, STRING_METHODS } from '../jsmethods/methods.js';
 import { IV_LESSONS, IV_CATS } from '../interviewqa/content.js';
+import { QUESTIONS as RT_QUESTIONS, ICATS as RT_CATS } from '../realtime/content/index.js';
 import { RD_LESSONS, RD_CATS } from '../reactdive/content.js';
 import { JL_LESSONS, JL_CATS } from '../jslab/content.js';
 import { NL_LESSONS, NL_CATS } from '../nodelab/content.js';
@@ -33,6 +34,7 @@ PATTERNS.forEach((p) => add('patterns', p.id, p.title, p.tagline, p.icon, [nice(
 SEC_LESSONS.forEach((l) => add('security', l.id, l.title, l.tagline, l.icon, [nice(l.id), secCat(l.cat)?.label], `Security · ${String(l.n).padStart(2, '0')}`));
 SQL_LESSONS.forEach((l) => add('sqlcourse', l.id, l.title, l.tagline, l.icon, [nice(l.id), SQL_CATS[l.cat]?.label], `SQL course · ${String(l.n).padStart(2, '0')}`));
 IV_LESSONS.forEach((l) => add('qa', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), IV_CATS[l.cat]?.label, l.question], `Interview Q&A · ${String(l.n).padStart(2, '0')}`));
+RT_QUESTIONS.forEach((x) => add('realtime', x.id, x.short, x.q, x.icon, [nice(x.id), RT_CATS[x.cat].label, 'real time situational senior interview'], `Real-time · ${String(x.n).padStart(2, '0')}`));
 RD_LESSONS.forEach((l) => add('react', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), RD_CATS[l.cat]?.label, l.question, 'react hooks'], `React Deep Dive · ${String(l.n).padStart(2, '0')}`));
 JL_LESSONS.forEach((l) => add('jslab', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), JL_CATS[l.cat]?.label, l.question], `JavaScript Labs · ${String(l.n).padStart(2, '0')}`));
 NL_LESSONS.forEach((l) => add('nodelab', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), NL_CATS[l.cat]?.label, l.question], `Node.js Labs · ${String(l.n).padStart(2, '0')}`));
@@ -45,6 +47,10 @@ JS_ES.forEach((t) => add('jses', t.id, t.title, t.tagline, t.icon, [nice(t.id), 
 JSP_LESSONS.forEach((t) => add('jsprep', t.id, t.title, t.tagline, t.icon, [nice(t.id), JSP_CATS[t.cat]?.label, t.ask], `JS interviews · ${String(t.n).padStart(2, '0')}`));
 ARRAY_METHODS.forEach((m) => add('jsmethods', `array-${m.id}`, `Array ${m.name}`, m.what, '🧺', [m.sig, m.tag], 'JS array method'));
 STRING_METHODS.forEach((m) => add('jsmethods', `string-${m.id}`, `String ${m.name}`, m.what, '🔤', [m.sig, m.tag], 'JS string method'));
+[['jsall', 'array', 'Array methods (complete)', '🧺', 'push pop map filter reduce splice slice flat sort at findLast toSorted'], ['jsall', 'string', 'String methods (complete)', '🔤', 'split slice replaceAll padStart trim includes match at'], ['jsall', 'object', 'Object methods (complete)', '🧱', 'keys values entries assign freeze fromEntries groupBy structuredClone'],
+  ['pymethods', 'list', 'Python list methods', '📋', 'append extend insert pop remove sort reverse copy'], ['pymethods', 'str', 'Python str methods', '🔤', 'split join strip replace format find upper lower f-string'], ['pymethods', 'dict', 'Python dict methods', '📖', 'get items keys values update pop setdefault'], ['pymethods', 'tuple', 'Python tuple methods', '📦', 'count index unpack namedtuple'], ['pymethods', 'set', 'Python set methods', '🎯', 'add union intersection difference discard']]
+  .forEach(([ep, item, title, icon, words]) => add(ep, item, title, SECTIONS[ep].blurb, icon, [words, 'python javascript methods'], SECTIONS[ep].short));
+['pytypes', 'oop'].forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, [id === 'oop' ? 'classes inheritance polymorphism encapsulation abstraction mixins prototypes dunder magic methods' : 'int float str list tuple dict set bool None mutable immutable truthiness'], id === 'oop' ? 'OOP' : 'Python types'));
 ARCHS.forEach((a) => add('arch', a.id, a.name, a.tagline, a.icon, [a.short, nice(a.id)], 'Architecture'));
 SYSTEMS.forEach((s) => add('systems', s.id, `${s.name}: ${s.topic}`, s.tagline, s.icon, [s.short, s.name, s.topic, nice(s.id)], 'System design'));
 Object.values(LDEFS).forEach((d) => d.lessons.forEach((l, i) => add(d.id, l.id, l.title, l.tagline, l.icon, [l.intro, l.terms?.map((t) => t[0])], `${SECTIONS[d.id].short} · ${String(i + 1).padStart(2, '0')}`)));
@@ -73,6 +79,7 @@ export const COUNTS = {
   sqlcourse: SQL_LESSONS.length,
   security: SEC_LESSONS.length,
   qa: IV_LESSONS.length,
+  realtime: RT_QUESTIONS.length,
   react: RD_LESSONS.length,
   jslab: JL_LESSONS.length,
   nodelab: NL_LESSONS.length,
@@ -102,10 +109,15 @@ export const COUNT_LABEL = {
   jses: `${COUNTS.jses} editions`,
   jsprep: `${COUNTS.jsprep} lessons`,
   jsmethods: `${ARRAY_METHODS.length + STRING_METHODS.length} methods`,
-  aws: `${COUNTS.aws} services`,
+  jsall: '118 methods',
+  pymethods: '149 methods',
+  pytypes: '22 topics',
+  oop: '18 topics',
+  aws: `${COUNTS.aws} topics`,
   sqlcourse: `${COUNTS.sqlcourse} lessons`,
   security: `${COUNTS.security} lessons`,
   qa: `${COUNTS.qa} questions`,
+  realtime: `${COUNTS.realtime} questions`,
   react: `${COUNTS.react} lessons`,
   jslab: `${COUNTS.jslab} labs`,
   nodelab: `${COUNTS.nodelab} labs`,

@@ -1,9 +1,9 @@
-/* Next.js track (App Router era): 12 lessons covering the 31 concepts in the "Master Next.js" list. */
+/* Next.js track (App Router era): 11 lessons here, deep dives in more/next.js, covering the 31 concepts in the "Master Next.js" list. */
 const P = (id, label, kind) => ({ id, label, kind });
 
 export const NEXT_TRACK = {
   id: 'next', icon: '▲', name: 'Next.js',
-  headline: 'Next.js App Router, from routes to rendering to caching: 31 concepts, 12 lessons',
+  headline: 'Next.js App Router, from routes to rendering to caching: 31 concepts, 20 lessons',
   intro: 'Next.js interviews are about rendering strategy: what runs on the server, what runs in the browser, what is cached and for how long. Follow one request through the router, Server Components, streaming and the four caches, then race SSG, SSR and ISR in the lab.',
   cats: {
     routing: { id: 'routing', icon: '🧭', label: 'Routing & layouts', color: '#4cc9f0', blurb: 'File-based routing, dynamic segments, layouts, parallel and intercepting routes.' },
@@ -312,7 +312,7 @@ export const NEXT_TRACK = {
       id: 'middleware-auth', cat: 'app', icon: '🛂', title: 'Middleware & Authentication',
       tagline: 'Run code before the request reaches your page, and keep users logged in safely.',
       covers: ['Middleware', 'Authentication'],
-      definition: '**Middleware** (`middleware.ts`, now also `proxy.ts` in newer versions) runs **before** a request is completed, on the Edge: it can redirect, rewrite, set headers/cookies or return a response. **Authentication** proves who the user is (sessions/JWT cookies, OAuth via Auth.js/Clerk); **authorisation** decides what they may do, and must be enforced close to the data.',
+      definition: '**Middleware** (`middleware.ts`, now also `proxy.ts` in newer versions) runs **before** a request is completed (`middleware.ts` on the Edge runtime by default; `proxy.ts`, since Next.js 16, on Node.js): it can redirect, rewrite, set headers/cookies or return a response. **Authentication** proves who the user is (sessions/JWT cookies, OAuth via Auth.js/Clerk); **authorisation** decides what they may do, and must be enforced close to the data.',
       problem: 'Anyone can type `/admin` into the URL bar. You add `if (!user) redirect("/login")` in some pages, forget it in two, and a data leak follows.',
       realWorld: { title: 'protecting /dashboard and localising', text: 'Middleware checks the session cookie for `/dashboard/*` and redirects to `/login?next=/dashboard/billing` when missing; it also rewrites `/` to `/en` or `/hi` based on `Accept-Language`, and sets an A/B test cookie. Pages and Server Actions still re-verify the session before reading data.' },
       sim: { sims: [{ label: 'Request through middleware',
@@ -323,14 +323,14 @@ export const NEXT_TRACK = {
           { l: 2, say: 'Request 1: `GET /dashboard/billing` with **no** session cookie.', set: { req: ['!GET /dashboard/billing  (no cookie)'] } },
           { l: 3, say: 'Path is protected and there is no token → **redirect** to `/login?next=/dashboard/billing` (307). The page code never runs.', set: { dec: ['matcher', '!no token → redirect /login?next=…'], req: ['GET /dashboard/billing (no cookie) → 307 /login'] } },
           { l: 6, say: 'Request 2: cookie present → `NextResponse.next()` continues to the page, adding a header. Middleware can also **rewrite** (serve another URL invisibly) or set cookies.', set: { req: ['GET /dashboard (no cookie) → 307', '!GET /dashboard (cookie) → continue'], dec: ['matcher', 'redirect', '!token present → next() + x-request-id'] } },
-          { l: 2, say: '**Do not rely on middleware alone**: it only sees the cookie, runs on the Edge (limited APIs: no heavy DB/Node libs) and is a *UX gate*. Verify the session again in Server Components, Server Actions and route handlers (a **data access layer**).', set: { dec: ['..', '..', '..', '!Real authorisation = at the data access layer'] } },
+          { l: 2, say: '**Do not rely on middleware alone**: it only sees the cookie, must stay fast (no heavy database work; on the Edge runtime many Node libraries are missing) and is a *UX gate*. Verify the session again in Server Components, Server Actions and route handlers (a **data access layer**).', set: { dec: ['..', '..', '..', '!Real authorisation = at the data access layer'] } },
         ] }] },
       idea: [
         '**Auth options**: Auth.js (NextAuth) for OAuth/credentials, Clerk/Auth0/Supabase for hosted, or roll your own with **signed, httpOnly, Secure, SameSite cookies** and server-side session storage. Prefer cookies over `localStorage` tokens (XSS-safe).',
         '**Flow**: login form → Server Action verifies credentials (hashed passwords: Argon2/bcrypt) → creates a session → `cookies().set(...)` → `redirect()`. Logout destroys the server session and clears the cookie. Protect CSRF (Server Actions check Origin; use SameSite).',
         '**Where to check**: middleware (coarse redirect), layouts/pages (render decisions), **and every data function/action** (the real security check). Use role checks for authorisation (RBAC), and never trust client-supplied user ids.',
       ],
-      remember: ['Middleware runs before routing, on the Edge.', 'httpOnly cookie sessions > localStorage tokens.', 'Check auth at the data layer too.', 'matcher keeps middleware cheap.'],
+      remember: ['Middleware (`proxy.ts` since Next.js 16) runs before the route is rendered.', 'httpOnly cookie sessions > localStorage tokens.', 'Check auth at the data layer too.', 'matcher keeps middleware cheap.'],
       pitfalls: ['Treating middleware redirects as the only security.', 'Doing heavy DB work in middleware.', 'Storing JWTs in localStorage.'],
       code: { title: 'Data access layer check', lang: 'ts', src: "// lib/dal.ts\nimport 'server-only';\nimport { cache } from 'react';\nimport { cookies } from 'next/headers';\nimport { redirect } from 'next/navigation';\n\nexport const verifySession = cache(async () => {\n  const token = (await cookies()).get('session')?.value;\n  const session = token ? await decrypt(token) : null;\n  if (!session?.userId) redirect('/login');\n  return session;                           // deduped per request by cache()\n});\n\nexport async function getInvoices() {\n  const { userId } = await verifySession();\n  return db.invoice.findMany({ where: { userId } });   // scoped to the user\n}" },
       interview: [

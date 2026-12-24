@@ -1,9 +1,9 @@
-/* Node.js track: 17 lessons covering the 43 concepts in the "Master Node.js" list. */
+/* Node.js track: 17 lessons here, deep dives in more/node.js, covering the 43 concepts in the "Master Node.js" list. */
 const P = (id, label, kind) => ({ id, label, kind });
 
 export const NODE_TRACK = {
   id: 'node', icon: '🟩', name: 'Node.js',
-  headline: 'Node.js, from libuv to load balancers: 43 concepts, 17 lessons',
+  headline: 'Node.js, from libuv to load balancers: 43 concepts, 20 lessons',
   intro: 'A Node interview is really three questions: how does one thread serve thousands of users, how do you keep the server correct under failure, and how do you scale it? Watch the event loop, streams, middleware and queues move, then break them yourself.',
   cats: {
     core: { id: 'core', label: 'How Node works', icon: '⚙️', color: '#3ddc84', blurb: 'V8, libuv, the event loop, threads, streams, events and modules.' },

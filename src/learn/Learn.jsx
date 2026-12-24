@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
 import Sim from './Sim.jsx';
-import { LABS } from './labs.jsx';
+import { LABS as BASE_LABS } from './labs.jsx';
+import { LABS_MORE } from './labs2.jsx';
 import '../playbook/playbook.css';
 import { getParam, replaceItem } from '../nav/routes.js';
 import './fund.css';
 
+const LABS = { ...BASE_LABS, ...LABS_MORE };
 const pad = (n) => String(n).padStart(2, '0');
 
 function Lesson({ track, lesson, done, onPass, go }) {
@@ -70,7 +72,7 @@ function Lesson({ track, lesson, done, onPass, go }) {
         <h3><span>🎤</span> Interview questions</h3>
         <div className="lnl-qa">
           {lesson.interview.map((x) => (
-            <details key={x.q}><summary>{rich(x.q)}</summary><p>{rich(x.a)}</p></details>
+            <details key={x.q}><summary>{rich(x.q)}</summary><p>{rich(x.a)}</p>{x.more && <p>{rich(x.more)}</p>}</details>
           ))}
         </div>
       </section>

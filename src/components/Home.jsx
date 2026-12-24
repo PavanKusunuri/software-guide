@@ -49,14 +49,14 @@ function Progress() {
 /* The whole site, grouped by technology. Every section appears once; Atlases are standalone pages. */
 const A = (href, icon, name, blurb) => ({ href, icon, name, blurb, atlas: true });
 const TRACKS = [
-  { id: 'interview', icon: '🧭', title: 'Interview prep', blurb: 'Plan, practise and answer well.', items: ['interview', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
+  { id: 'interview', icon: '🧭', title: 'Interview prep', blurb: 'Plan, practise and answer well.', items: ['interview', 'realtime', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
   { id: 'react', icon: '⚛️', title: 'React & frontend', blurb: 'Hooks, rendering, state and frontend design.', items: ['react', A('/react-atlas/', '⚛️', 'React Interview Atlas', '10 labs, 41 flip cards'), 'frontend'] },
-  { id: 'js', icon: '🟨', title: 'JavaScript', blurb: 'The language, step by step, then the interview questions.', items: ['js', 'jsprep', 'jslab', 'jsmethods', 'jses'] },
+  { id: 'js', icon: '🟨', title: 'JavaScript', blurb: 'The language, step by step, then the interview questions.', items: ['js', 'jsprep', 'jslab', 'jsmethods', 'jsall', 'jses'] },
   { id: 'node', icon: '🟢', title: 'Node.js', blurb: 'Event loop, streams, middleware, scaling.', items: ['node', 'nodelab', A('/node-atlas/', '🟢', 'Node.js Interview Atlas', '7 labs, 36 flip cards')] },
-  { id: 'python', icon: '🐍', title: 'Python & backend', blurb: 'One page per technology.', items: ['devstack', 'python', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
+  { id: 'python', icon: '🐍', title: 'Python & backend', blurb: 'One page per technology.', items: ['devstack', 'python', 'pymethods', 'pytypes', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
   { id: 'cloud', icon: '☁️', title: 'Cloud & DevOps', blurb: 'Run it, ship it, secure it.', items: ['aws', A('/aws-atlas/', '☁️', 'AWS Interview Atlas', '11 labs, 43 flip cards'), 'docker', 'cicd', 'gitcicd', 'security'] },
   { id: 'data', icon: '🗄️', title: 'Databases', blurb: 'SQL by running it, and DynamoDB design.', items: ['sql', 'sqlcourse', A('/dynamodb-atlas/', '⚡', 'DynamoDB Interview Atlas', '8 labs, 35 flip cards')] },
-  { id: 'design', icon: '🏛️', title: 'System design & core CS', blurb: 'Scale systems and write clean code.', items: ['problems', 'playbook', 'foundations', 'arch', 'systems', 'patterns', 'lld', 'cs'] },
+  { id: 'design', icon: '🏛️', title: 'System design & core CS', blurb: 'Scale systems and write clean code.', items: ['problems', 'playbook', 'foundations', 'arch', 'systems', 'patterns', 'oop', 'lld', 'cs'] },
 ];
 
 function TrackRow({ it }) {
@@ -93,7 +93,7 @@ function Tracks() {
 
 export default function Home() {
   const stats = [
-    ['playbook', COUNTS.playbook, 'Playbook lessons'], ['patterns', COUNTS.patterns, 'Design patterns'], ['aws', COUNTS.aws, 'AWS services'],
+    ['playbook', COUNTS.playbook, 'Playbook lessons'], ['patterns', COUNTS.patterns, 'Design patterns'], ['aws', COUNTS.aws, 'AWS topics'],
     ['security', COUNTS.security, 'Security lessons'], ['arch', COUNTS.arch, 'Architecture styles'], ['node', COUNTS.node, 'Node.js lessons'], ['js', COUNTS.js + COUNTS.jses, 'JavaScript lessons'], ['netflix', COUNTS.cases, 'Case studies'],
   ];
   return (

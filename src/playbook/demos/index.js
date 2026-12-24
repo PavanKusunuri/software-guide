@@ -18,6 +18,9 @@ import { RestDemo, LockDemo, CdcDemo, CacheInvalidationDemo, BackoffDemo } from 
 import { WalAnimated, MvccAnimated, IsolationAnimated, AcidAnimated, DeadlockAnimated, EventSourcingAnimated, OutboxAnimated, NPlusOneAnimated, PubSubAnimated, EventualAnimated, CapAnimated, TraceAnimated } from './anim2.jsx';
 
 import { ExplainDemo, ConstraintDemo, PartitionDemo, ProxyDemo, SchedulerDemo, WebhookVerifyDemo, WebhookRetryDemo } from './extra.jsx';
+import { ApiStylesDemo } from './apiStyles.jsx';
+
+import { LatencyDemo, ParallelDemo, CompressionDemo, HttpCacheDemo, NodeLoopDemo, DjangoDemo, FastApiDemo } from './opt.jsx';
 
 export const DEMOS = {
   'query-optimization': ExplainDemo, constraints: ConstraintDemo, partitioning: PartitionDemo, 'reverse-proxy': ProxyDemo, 'workers-scheduling': SchedulerDemo, 'webhook-verification': WebhookVerifyDemo, 'webhook-retries': WebhookRetryDemo,
@@ -124,4 +127,12 @@ export const DEMOS = {
   cdc: CdcDemo,
   'cache-invalidation': CacheInvalidationDemo,
   'backoff-jitter': BackoffDemo,
+  'api-styles': ApiStylesDemo,
+  'api-latency': LatencyDemo,
+  'parallel-async': ParallelDemo,
+  compression: CompressionDemo,
+  'http-caching': HttpCacheDemo,
+  'node-performance': NodeLoopDemo,
+  'django-performance': DjangoDemo,
+  'fastapi-performance': FastApiDemo,
 };

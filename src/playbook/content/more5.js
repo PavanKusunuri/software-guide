@@ -30,7 +30,7 @@ export async function dbPassword() {
   return cache.value;                             // never log this
 }` },
     real: 'Vault popularised dynamic secrets; GitHub scans pushes for known token formats; the 2022 CircleCI incident showed why every exposed secret must be rotated at once.',
-    quiz: { q: 'Why are dynamic, short-lived secrets safer than static ones?', options: ['They are longer', 'A leaked credential expires on its own', 'They need no storage', 'They skip auditing'], answer: 1, why: 'The exposure window is bounded by the lifetime, so a leak stops being useful quickly.' },
+    quiz: { q: 'Why are dynamic, short-lived secrets safer than static ones?', options: ['A leaked credential soon stops working', 'They are encrypted, so a leaked one cannot be read', 'They are shared by all services, so there are fewer to leak'], answer: 0, why: 'The exposure window is bounded by the lifetime, so a leak stops being useful quickly.', notes: ['', 'The app needs the plain value, so a leak still exposes something usable.', 'Dynamic secrets are usually issued per client, not shared.'] },
   },
   {
     id: 'disaster-recovery', n: 62, cat: 'reliability', icon: '🌪️', title: 'Disaster recovery: RPO & RTO',
@@ -69,7 +69,7 @@ resource "aws_backup_plan" "orders" {
   }
 }` },
     real: 'AWS documents the four DR strategies; GitLab’s 2017 database deletion found that five backup methods had silently failed, which is why restore tests matter.',
-    quiz: { q: 'What does an RPO of 15 minutes mean?', options: ['Systems return within 15 minutes', 'You may lose up to 15 minutes of data', 'Backups take 15 minutes', 'Alerts fire after 15 minutes'], answer: 1, why: 'RPO measures acceptable data loss as a time window before the failure.' },
+    quiz: { q: 'What does an RPO of 15 minutes mean?', options: ['You may lose up to 15 minutes of data', 'The service must be back within 15 minutes', 'A backup must finish within 15 minutes'], answer: 0, why: 'RPO measures acceptable data loss as a time window before the failure.', notes: ['', 'That is the RTO, the recovery time objective.', 'What matters is how old the newest copy is, not how long it takes to make.'] },
   },
   {
     id: 'sql-vs-nosql', n: 63, cat: 'database', icon: '⚖️', title: 'SQL vs NoSQL: choosing a store',
@@ -101,7 +101,7 @@ await ddb.put({ TableName: 'shop', Item: { pk: 'ORDER#1001', sk: 'ITEM#1', sku: 
 const order = await ddb.query({ TableName: 'shop', KeyConditionExpression: 'pk = :p',
   ExpressionAttributeValues: { ':p': 'ORDER#1001' } });                // one partition, one round trip` },
     real: 'Amazon runs DynamoDB for shopping-cart scale while Postgres still backs countless business systems; Discord moved messages from MongoDB to Cassandra and later ScyllaDB as access patterns grew.',
-    quiz: { q: 'What should drive the choice between SQL and NoSQL?', options: ['Which is newer', 'Access patterns, consistency needs and scale', 'Vendor logos', 'Team size only'], answer: 1, why: 'Each model optimises for specific query shapes and consistency trade-offs.' },
+    quiz: { q: 'What should drive the choice between SQL and NoSQL?', options: ['Access patterns, consistency needs and scale', 'Data size: SQL for small data, NoSQL for big data', 'Whether the data has relationships, since NoSQL cannot store them'], answer: 0, why: 'Each model optimises for specific query shapes and consistency trade-offs.', notes: ['', 'Relational databases handle terabytes well. Size alone does not decide it.', 'NoSQL can store them by embedding or by reference. How you query them matters more.'] },
   },
   {
     id: 'clocks', n: 64, cat: 'architecture', icon: '⏱️', title: 'Clocks & ordering',
@@ -138,7 +138,7 @@ export function compare(a, b) {                          // 'before' | 'after' |
   return le && ge ? 'equal' : le ? 'before' : ge ? 'after' : 'concurrent';
 }` },
     real: 'Amazon Dynamo used vector clocks; Cassandra’s last-write-wins relies on timestamps, a known data-loss risk; Spanner uses atomic clocks and GPS; CockroachDB uses hybrid logical clocks.',
-    quiz: { q: 'What can a vector clock detect that a Lamport clock cannot?', options: ['Network latency', 'That two events were concurrent', 'The current time', 'Clock drift'], answer: 1, why: 'Per-node counters reveal when neither event causally precedes the other.' },
+    quiz: { q: 'What can a vector clock detect that a Lamport clock cannot?', options: ['That two events were concurrent', 'Which of two events happened first in real time', 'That one event happened before another it caused'], answer: 0, why: 'Per-node counters reveal when neither event causally precedes the other.', notes: ['', 'No logical clock measures real time.', 'Lamport clocks also give the cause a smaller number.'] },
   },
   {
     id: 'observability', n: 65, cat: 'reliability', icon: '🔭', title: 'Observability: logs, metrics & traces',
@@ -176,7 +176,7 @@ export function requestLogger(req, res, next) {
   next();
 }` },
     real: 'Honeycomb popularised the term for event-based debugging; OpenTelemetry is the CNCF standard; Grafana, Datadog and Prometheus cover the metrics side.',
-    quiz: { q: 'Why keep metric labels low-cardinality?', options: ['They look cleaner', 'Each unique label combination creates a new time series, driving cost and slowness', 'Logs require it', 'Traces break otherwise'], answer: 1, why: 'Series count multiplies with label values, so unbounded labels like user id explode storage and queries.' },
+    quiz: { q: 'Why keep metric labels low-cardinality?', options: ['Each unique label combination becomes its own time series', 'Long label values make every scrape slower to parse', 'Metrics with many labels cannot be aggregated later'], answer: 0, why: 'Series count multiplies with label values, so unbounded labels like user id explode storage and queries.', notes: ['', 'Length is a small cost. The number of different values is the problem.', 'They can be summed over any label. The cost is storing all the series.'] },
   },
   {
     id: 'crdt-offline', n: 66, cat: 'architecture', icon: '📴', title: 'CRDTs & offline-first',
@@ -209,7 +209,7 @@ export const remove = (s, x) => ({ ...s, removed: [...s.removed, ...s.adds.filte
 export const items = (s) => [...new Set(s.adds.filter(([, t]) => !s.removed.includes(t)).map(([v]) => v))];
 export const mergeSet = (a, b) => ({ adds: [...new Set([...a.adds, ...b.adds].map(String))].map((x) => x.split(',')), removed: [...new Set([...a.removed, ...b.removed])] });` },
     real: 'Figma and Linear use CRDT-style sync; Yjs and Automerge power collaborative editors; Riak and Redis Enterprise offer CRDT data types; Apple Notes syncs offline edits similarly.',
-    quiz: { q: 'What property lets CRDT replicas merge in any order and still agree?', options: ['A central server', 'Merge is commutative, associative and idempotent', 'Synchronised clocks', 'Locking'], answer: 1, why: 'Those algebraic properties make the result independent of message order and duplicates.' },
+    quiz: { q: 'What property lets CRDT replicas merge in any order and still agree?', options: ['Merging is commutative, associative and idempotent', 'Every update carries a synchronised timestamp', 'One replica is chosen to decide the final order'], answer: 0, why: 'Those algebraic properties make the result independent of message order and duplicates.', notes: ['', 'CRDTs do not need clocks that agree, and offline devices cannot guarantee that.', 'Then replicas could not merge on their own while offline.'] },
   },
   {
     id: 'kubernetes-internals', n: 67, cat: 'scale', icon: '☸️', title: 'Kubernetes internals',
@@ -248,7 +248,7 @@ spec:
           resources: { requests: { cpu: 250m, memory: 256Mi }, limits: { memory: 512Mi } }
           readinessProbe: { httpGet: { path: /ready, port: 8080 } }` },
     real: 'Born from Google’s Borg; the CNCF project runs on every major cloud; operators manage databases like Postgres and Kafka on top of it.',
-    quiz: { q: 'What brings 5 replicas back after a node fails?', options: ['A person re-running a command', 'A controller reconciling desired and actual state', 'DNS', 'The load balancer'], answer: 1, why: 'The ReplicaSet controller sees fewer pods than desired and creates new ones, which the scheduler places.' },
+    quiz: { q: 'What brings 5 replicas back after a node fails?', options: ['A controller comparing desired and actual state', 'The kubelet on the failed node restarting the pods', 'The Service sending traffic to new endpoints'], answer: 0, why: 'The ReplicaSet controller sees fewer pods than desired and creates new ones, which the scheduler places.', notes: ['', 'The kubelet restarts containers on its own node, but that node is down.', 'A Service only routes to pods that exist. It never creates any.'] },
   },
   {
     id: 'api-design', n: 68, cat: 'architecture', icon: '🔌', title: 'API design: REST, GraphQL & gRPC',
@@ -282,7 +282,7 @@ const { data } = await gql(\`{
 // gRPC (proto): strict, compact, generated clients
 // service Orders { rpc GetUserOrders (UserRef) returns (stream Order); }` },
     real: 'Stripe and GitHub expose REST; GitHub also offers GraphQL; Google, Netflix and Square use gRPC internally; Facebook created GraphQL for its mobile apps.',
-    quiz: { q: 'Which style best suits fast internal service-to-service calls?', options: ['GraphQL', 'gRPC with Protobuf', 'SOAP over email', 'HTML forms'], answer: 1, why: 'Binary schemas, HTTP/2 multiplexing and code generation make gRPC compact and quick between services.' },
+    quiz: { q: 'Which style best suits fast internal service-to-service calls?', options: ['gRPC with Protobuf', 'REST with JSON over HTTP/1.1', 'GraphQL with one shared schema'], answer: 0, why: 'Binary schemas, HTTP/2 multiplexing and code generation make gRPC compact and quick between services.', notes: ['', 'It works everywhere, but text payloads and HTTP/1.1 make it slower.', 'It suits clients that need flexible queries. Parsing and resolving them adds overhead.'] },
   },
   {
     id: 'zero-trust', n: 69, cat: 'architecture', icon: '🛂', title: 'Zero trust & mTLS',
@@ -318,7 +318,7 @@ spec:
     - from: [{ source: { principals: ["cluster.local/ns/checkout/sa/checkout"] } }]
       to:   [{ operation: { methods: ["POST"], paths: ["/charge"] } }]` },
     real: 'Google’s BeyondCorp pioneered zero trust for employees; SPIFFE/SPIRE and service meshes bring it to workloads; US federal guidance mandates the approach.',
-    quiz: { q: 'What does mTLS add beyond ordinary TLS?', options: ['Compression', 'Both client and server authenticate with certificates', 'Faster DNS', 'Caching'], answer: 1, why: 'Normal TLS authenticates only the server; mTLS proves the caller’s identity too.' },
+    quiz: { q: 'What does mTLS add beyond ordinary TLS?', options: ['The client proves its identity with a certificate too', 'The traffic is encrypted in both directions', 'The server certificate is checked on every request'], answer: 0, why: 'Normal TLS authenticates only the server; mTLS proves the caller’s identity too.', notes: ['', 'Ordinary TLS already encrypts both directions.', 'Ordinary TLS already checks the server, once per connection.'] },
   },
   {
     id: 'ml-serving', n: 70, cat: 'scale', icon: '🤖', title: 'ML model serving',
@@ -360,6 +360,6 @@ async function flush() {
   }
 }` },
     real: 'NVIDIA Triton, TorchServe and TensorFlow Serving implement dynamic batching; Netflix and Uber run feature stores; Spotify and Meta retrain recommendation models continuously to fight drift.',
-    quiz: { q: 'What does dynamic batching trade for higher throughput?', options: ['Accuracy', 'A few milliseconds of added waiting per request', 'Security', 'Model size'], answer: 1, why: 'Requests wait briefly to be grouped, keeping the accelerator busy at slightly higher per-request latency.' },
+    quiz: { q: 'What does dynamic batching trade for higher throughput?', options: ['A few milliseconds of waiting per request', 'A little accuracy, because inputs are averaged together', 'Extra GPUs, because each batch needs its own device'], answer: 0, why: 'Requests wait briefly to be grouped, keeping the accelerator busy at slightly higher per-request latency.', notes: ['', 'Inputs in a batch are computed side by side, not mixed.', 'Batching uses one device better. It does not need more.'] },
   },
 ];

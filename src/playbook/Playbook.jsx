@@ -6,7 +6,7 @@ import './playbook.css';
 import '../learn/learn.css';
 import { getParam, replaceItem } from '../nav/routes.js';
 
-/* Interviewer follow-up questions with a revealable hint (own copy to avoid an import cycle with learn/parts). */
+/* Interviewer follow-up questions with a revealable answer (own copy to avoid an import cycle with learn/parts). */
 function FollowUps({ items }) {
   const [open, setOpen] = useState(null);
   return (
@@ -14,7 +14,7 @@ function FollowUps({ items }) {
       {items.map((f, i) => (
         <div key={i} className={`ln-reveal ${open === i ? 'open' : ''}`}>
           <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}><span className="q">{f.q}</span><i aria-hidden="true">{open === i ? '−' : '+'}</i></button>
-          {open === i ? <div className="a">{rich(f.hint)}</div> : <small>Show the hint</small>}
+          {open === i ? <div className="a"><p>{rich(f.hint)}</p>{f.more && <p>{rich(f.more)}</p>}</div> : <small>Show the answer</small>}
         </div>
       ))}
     </div>
@@ -44,9 +44,18 @@ function readTopic() {
   } catch { return LESSONS[0].id; }
 }
 
+const shuffled = (n) => {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+
+/* Options are shown in random order, so the position of `answer` in the data gives nothing away.
+   Optional `notes[i]` says why wrong option i is wrong. Give the component a `key` per question. */
 export function Quiz({ lesson, onPass, passed }) {
   const [tried, setTried] = useState([]);
   const q = lesson.quiz;
+  const [order] = useState(() => shuffled(q.options.length));
   const solved = tried.includes(q.answer);
   const last = tried[tried.length - 1];
   const choose = (i) => {
@@ -58,9 +67,9 @@ export function Quiz({ lesson, onPass, passed }) {
     <div className="pbl-quiz">
       <p className="pbl-q">{rich(q.q)}</p>
       <div className="pbl-opts">
-        {q.options.map((o, i) => {
+        {order.map((i, pos) => {
           const state = tried.includes(i) ? (i === q.answer ? 'right' : 'wrong') : '';
-          return <button key={i} className={`pbl-opt ${state}`} onClick={() => choose(i)} disabled={solved && i !== q.answer}><span>{'ABCD'[i]}</span><i className="pbl-opt-t">{rich(o)}</i></button>;
+          return <button key={i} className={`pbl-opt ${state}`} onClick={() => choose(i)} disabled={solved && i !== q.answer}><span>{'ABCD'[pos]}</span><i className="pbl-opt-t">{rich(q.options[i])}{q.notes?.[i] && (solved || tried.includes(i)) && <small>{rich(q.notes[i])}</small>}</i></button>;
         })}
       </div>
       <AnimatePresence mode="wait">
@@ -122,7 +131,7 @@ function Lesson({ lesson, done, onPass, go }) {
         <h3><span>💡</span> The idea</h3>
         <div className="pbl-prose">{lesson.idea.map((p, i) => <p key={i}>{rich(p)}</p>)}</div>
         <div className="pbl-terms">
-          {lesson.terms.map((t) => <div key={t.t}><b>{t.t}</b><p>{rich(t.d)}</p></div>)}
+          {lesson.terms.map((t) => <div key={t.t}><b>{t.t}</b><p>{rich(t.d)}</p>{t.more && <p>{rich(t.more)}</p>}</div>)}
         </div>
       </section>
 
@@ -147,7 +156,7 @@ function Lesson({ lesson, done, onPass, go }) {
       {lesson.followups?.length > 0 && (
         <section className="pbl-sec">
           <h3><span>🔁</span> Likely follow-up questions</h3>
-          <p className="pbl-real">Interviewers rarely stop at the first answer. Try answering each aloud before opening the hint.</p>
+          <p className="pbl-real">Interviewers rarely stop at the first answer. Try answering each aloud before opening the answer.</p>
           <FollowUps key={lesson.id} items={lesson.followups} />
         </section>
       )}
@@ -179,7 +188,9 @@ export default function Playbook() {
 
   const pass = useCallback((lid) => setDone((d) => { if (d.includes(lid)) return d; const n = [...d, lid]; save(n); return n; }), []);
   const lesson = LESSONS.find((l) => l.id === id);
-  const groups = useMemo(() => Object.values(CATS).map((c) => ({ ...c, items: LESSONS.filter((l) => l.cat === c.id) })), []);
+  const groups = useMemo(() => Object.values(CATS).map((c) => ({ ...c, items: LESSONS.filter((l) => l.cat === c.id),
+    also: (c.related || []).map((r) => LESSONS.find((l) => l.id === r)),
+  })), []);
 
   useEffect(() => { const t = getParam('t'); if (!t) return; document.getElementById('lesson-top')?.scrollIntoView(); }, []);
 
@@ -205,6 +216,12 @@ export default function Playbook() {
                   <li key={l.id}><button className={l.id === id ? 'on' : ''} onClick={() => go(l.id)}><span>{pad(l.n)}</span>{l.title}{done.includes(l.id) && <em>✓</em>}</button></li>
                 ))}
               </ul>
+              {g.also.length > 0 && (
+                <div className="pb-also">
+                  <small>Also speeds things up</small>
+                  {g.also.map((l) => <button key={l.id} onClick={() => go(l.id)}>{l.icon} {l.title}</button>)}
+                </div>
+              )}
             </div>
           ))}
         </div>

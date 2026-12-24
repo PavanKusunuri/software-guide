@@ -18,6 +18,7 @@ export const SECTIONS = {
   nodelab: { id: 'nodelab', icon: '🟢', name: 'Node.js Interview Labs', short: 'Node Labs', param: 't', blurb: 'Execution order, blocking the event loop with a Worker, streams and backpressure, rate limiting and caching, each with a simulator.' },
   react: { id: 'react', icon: '⚛️', name: 'React Deep Dive', short: 'React', param: 't', blurb: 'useState, rendering and keys, useEffect, useRef, Context, useReducer, Redux vs Zustand, useMemo, useCallback and performance, each with a live demo that counts re-renders.' },
   qa: { id: 'qa', icon: '🎤', name: 'Interview Q&A', short: 'Interview Q&A', param: 't', blurb: 'Real interview questions answered: your project, Lambda vs cron, Context, Redux, the event loop, closures, promises, useEffect and a string coding question, each with a 30-second answer.' },
+  realtime: { id: 'realtime', icon: '🚨', name: 'Real-Time Questions', short: 'Real-time', param: 'q', blurb: 'Situational questions for a full-stack developer with 7 years of experience: production down, tech choices, live scores at scale, secure APIs. Each has a spoken answer, follow-ups and a timed mock mode.' },
   interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
   playbook: { id: 'playbook', icon: '📘', name: 'Scaling Playbook', short: 'Playbook', param: 't', blurb: 'Scale, data, reliability and architecture lessons with a live simulator each.' },
   arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
@@ -27,8 +28,12 @@ export const SECTIONS = {
   js: { id: 'js', icon: '🟨', name: 'JavaScript Deep Dive', short: 'JavaScript', param: 't', blurb: 'Hoisting, closures, the event loop, promises, async/await, arrays, strings and classes, animated step by step.' },
   jsprep: { id: 'jsprep', icon: '🎯', name: 'JavaScript Interviews', short: 'JS interviews', param: 'j', blurb: 'Closures, the event loop, async, CORS, Node and live-coding utilities, with output puzzles and a question bank.' },
   jsmethods: { id: 'jsmethods', icon: '🧪', name: 'JS Array & String Methods', short: 'JS Methods', param: 't', blurb: '31 array and string methods, each animated step by step: push, map, filter, reduce, slice, split and more.' },
+  jsall: { id: 'jsall', icon: '🟨', name: 'JS Methods: Array, String & Object (complete)', short: 'JS Methods (all)', param: 't', blurb: 'Every Array, String and Object method, 118 in all: press play to watch what it does, then edit the example and run it in your browser.' },
+  pymethods: { id: 'pymethods', icon: '🐍', name: 'Python Methods: list, str, dict, tuple & set', short: 'Python Methods', param: 't', blurb: 'Every list, str, dict, tuple and set method, 149 in all, animated, with runnable examples (Python runs in your browser).' },
+  pytypes: { id: 'pytypes', icon: '🧬', name: 'Python Data Types Explained', short: 'Python Types', param: 't', blurb: 'int, float, str, list, tuple, dict, set, bool, None and more: mutability, truthiness, copying and when to use which, with runnable examples.' },
+  oop: { id: 'oop', icon: '🏛️', name: 'OOP in JavaScript & Python', short: 'OOP', param: 't', blurb: 'Eighteen OOP topics from classes to immutability, each explained with an analogy and the same idea in JavaScript and Python, runnable in your browser.' },
   jses: { id: 'jses', icon: '🕰️', name: 'ES6 → ES2026', short: 'ES versions', param: 't', blurb: 'Every ECMAScript edition since 2015, with before-and-after code and live labs.' },
-  aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'Why each AWS service exists, shown as animated before/after stories.' },
+  aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'AWS services and design topics as animated before/after stories, with labs, code and interview Q&A.' },
   sql: { id: 'sql', icon: '🗄️', name: 'SQL Lab', short: 'SQL', param: 'l', blurb: 'Run real SQL in your browser: animated WHERE, joins and GROUP BY, a click-to-build query maker and challenges.' },
   sqlcourse: { id: 'sqlcourse', icon: '🗃️', name: 'SQL Course', short: 'SQL Course', param: 't', blurb: 'Sixteen lessons from SELECT to window functions, indexes and transactions, on real in-browser SQLite with auto-checked practice.' },
   security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },
@@ -61,20 +66,20 @@ export const CASE_IDS = ['netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'y
 /* Mega-menu structure. Every section appears exactly once. */
 export const GROUPS = [
   { id: 'interview', label: 'Interview Prep', icon: '🧭', blurb: 'Plan your prep and structure every answer.', columns: [
-    { heading: 'Prepare', items: ['interview', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
+    { heading: 'Prepare', items: ['interview', 'realtime', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
   ] },
   { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
     { heading: 'Learn', items: ['problems', 'playbook', 'foundations', 'arch', 'systems'] },
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Pick a technology and go deep.', columns: [
-    { heading: 'Frontend & JavaScript', items: ['frontend', 'fesd', 'react', 'js', 'jslab', 'jsprep', 'jsmethods', 'jses'],
+    { heading: 'Frontend & JavaScript', items: ['frontend', 'fesd', 'react', 'js', 'jslab', 'jsprep', 'jsmethods', 'jsall', 'jses'],
       links: [{ href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, React 19, with 10 live labs and 41 flip cards.' }] },
     { heading: 'Node.js', items: ['node', 'nodelab'],
       links: [{ href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' }] },
     { heading: 'Dev Fundamentals', items: TRACKS.map((t) => t.ep) },
-    { heading: 'Python & backend', items: ['devstack', 'python', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
-    { heading: 'Foundations', items: ['lld', 'cs', 'patterns', 'sql', 'sqlcourse'],
+    { heading: 'Python & backend', items: ['devstack', 'python', 'pymethods', 'pytypes', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
+    { heading: 'Foundations', items: ['lld', 'cs', 'oop', 'patterns', 'sql', 'sqlcourse'],
       links: [{ href: '/dynamodb-atlas/index.html', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: 'Partition keys, Query vs Scan, capacity units, single-table design, GSIs and consistency in 8 live labs, plus 35 flip cards.' }] },
   ] },
   { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [

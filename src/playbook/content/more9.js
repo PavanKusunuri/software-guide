@@ -36,7 +36,7 @@ app.delete('/orders/:id', auth, async (req, res) => {
   res.status(204).end();
 });` },
     real: 'Stripe, GitHub, Twilio and most cloud provider APIs are RESTful over HTTP and JSON. Stripe documents idempotency keys for POST; GitHub uses ETags and conditional requests to save rate limit.',
-    quiz: { q: 'A client times out after POST /orders and sends the same request again. What may happen?', options: ['Nothing, POST is idempotent', 'A duplicate order may be created unless an idempotency key is used', 'The server returns 304', 'The database rejects it automatically'], answer: 1, why: 'POST is not idempotent. Without an Idempotency-Key (or a natural unique constraint) the retry creates a second resource.' },
+    quiz: { q: 'A client times out after POST /orders and sends the same request again. What may happen?', options: ['A second order may be created, unless there is an idempotency key', 'Nothing, because the first request was cancelled by the timeout', 'Nothing, because identical POST requests are treated as one'], answer: 0, why: 'POST is not idempotent. Without an Idempotency-Key (or a natural unique constraint) the retry creates a second resource.', notes: ['', 'The client stopped waiting, but the server may have finished the work.', 'HTTP does not do that. POST is not idempotent.'] },
   },
   {
     id: 'distributed-locks', n: 100, cat: 'reliability', icon: '🔒', title: 'Distributed locking',
@@ -69,7 +69,7 @@ try {
   await lockService.releaseIfOwner('job:nightly', me);   // never delete blindly
 }` },
     real: 'ZooKeeper and etcd expose sequential versions that work as fencing tokens; Redis-based locks (SET NX PX, Redlock) are popular but need fencing for strict safety, as Martin Kleppmann’s analysis popularised. Google’s Chubby lock service uses leases and sequencers.',
-    quiz: { q: 'Worker A pauses past its lease, B acquires the lock, then A wakes and writes. What protects the data?', options: ['A longer lease', 'A fencing token checked by the storage', 'Retrying the write', 'A faster network'], answer: 1, why: 'Timing assumptions cannot be trusted. The storage must reject the stale token, which only a fencing token allows.' },
+    quiz: { q: 'Worker A pauses past its lease, B acquires the lock, then A wakes and writes. What protects the data?', options: ['A fencing token checked by the storage', 'A longer lease, so A has more time', 'A checking the lock again just before it writes'], answer: 0, why: 'Timing assumptions cannot be trusted. The storage must reject the stale token, which only a fencing token allows.', notes: ['', 'A pause can always last longer than the lease.', 'A can pause again between that check and the write.'] },
   },
   {
     id: 'cdc', n: 101, cat: 'architecture', icon: '📡', title: 'Change Data Capture (CDC)',
@@ -99,7 +99,7 @@ try {
 }
 // A consumer applies it idempotently:  UPSERT search_index SET status='PAID' WHERE id=7` },
     real: 'Debezium streams MySQL binlog, Postgres logical replication and MongoDB oplog into Kafka. AWS DMS and DynamoDB Streams, Google Datastream and Postgres logical decoding provide the same idea as managed services.',
-    quiz: { q: 'Why is reading the database log better than the app writing to both the database and a search index?', options: ['It is always faster', 'It removes the crash window between the two writes and keeps commit order', 'It needs no connector', 'It avoids all duplicates'], answer: 1, why: 'The log is written atomically with the commit, so every committed change is captured in order; two separate writes can be interrupted between them.' },
+    quiz: { q: 'Why is reading the database log better than the app writing to both the database and a search index?', options: ['A crash cannot leave one of the two writes missing', 'Changes appear in the index before they are committed', 'Each change is delivered to the index exactly once'], answer: 0, why: 'The log is written atomically with the commit, so every committed change is captured in order; two separate writes can be interrupted between them.', notes: ['', 'Only committed changes are published, so the index is slightly behind.', 'Usually it is at least once, so the consumer must handle repeats.'] },
   },
   {
     id: 'cache-invalidation', n: 102, cat: 'scale', icon: '🧹', title: 'Cache invalidation',
@@ -133,7 +133,7 @@ async function setPrice(id, price) {
   await cache.del('price:' + id);        // after the commit; next read repopulates
 }` },
     real: 'Facebook’s memcache paper (Scaling Memcache at Facebook) uses delete-on-write with leases to avoid the stale-set race. Redis, Memcached and CDNs all rely on TTLs plus explicit purge APIs.',
-    quiz: { q: 'A slow reader stores an old value in the cache just after a writer deleted the key. What is the best safety net?', options: ['Never cache', 'A TTL so the stale entry eventually expires', 'Update instead of delete', 'Read from the replica'], answer: 1, why: 'Races cannot be eliminated entirely; a TTL bounds how long any stale entry can survive.' },
+    quiz: { q: 'A slow reader stores an old value in the cache just after a writer deleted the key. What is the best safety net?', options: ['A TTL, so the stale entry expires', 'Deleting the key before the database write instead', 'Writing the new value to the cache instead of deleting it'], answer: 0, why: 'Races cannot be eliminated entirely; a TTL bounds how long any stale entry can survive.', notes: ['', 'That makes it worse: a reader can load the old value again before the write.', 'The slow reader can still overwrite it with the old value.'] },
   },
   {
     id: 'backoff-jitter', n: 103, cat: 'reliability', icon: '🎲', title: 'Exponential backoff with jitter',
@@ -166,6 +166,6 @@ async function setPrice(id, price) {
   }
 }` },
     real: 'AWS SDKs, gRPC, Google Cloud client libraries and Kafka clients implement exponential backoff with jitter by default. The AWS Architecture Blog post “Exponential Backoff and Jitter” popularised the full-jitter variant.',
-    quiz: { q: 'Why add jitter to exponential backoff?', options: ['To make retries slower', 'To stop clients that failed together from retrying in synchronised waves', 'To avoid needing a timeout', 'To guarantee success'], answer: 1, why: 'Without randomness, clients that failed together keep retrying at the same instants. Jitter spreads their retries out.' },
+    quiz: { q: 'Why add jitter to exponential backoff?', options: ['To stop clients that failed together from retrying together', 'To make sure each client waits longer than the last time', 'To let the most important requests retry first'], answer: 0, why: 'Without randomness, clients that failed together keep retrying at the same instants. Jitter spreads their retries out.', notes: ['', 'The exponential part does that. Jitter makes the wait random.', 'Jitter is random. It knows nothing about priority.'] },
   },
 ];
