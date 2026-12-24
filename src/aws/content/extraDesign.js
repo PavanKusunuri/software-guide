@@ -69,7 +69,7 @@ CMD ["node", "dist/server.js"]   # exec form, so SIGTERM reaches Node
       { q: 'How would you make a 1.2 GB image smaller?', a: 'Multi-stage build, a slim or distroless base, production dependencies only, a `.dockerignore`, joining package install and clean-up in one layer, and checking layers with `docker history`.' },
       { q: 'What happens to a container when ECS stops the task?', a: 'It gets `SIGTERM`, has 30 seconds by default to finish, and then receives `SIGKILL`. The app should stop accepting requests, finish the running ones and close connections.' },
     ],
-    quiz: { q: 'ECS reports that it cannot pull the image from ECR. Which role do you check first?', options: ['The task role', 'The task execution role', 'Your own user', 'The load balancer role'], answer: 1, why: 'The execution role is used by ECS itself to pull images, read secrets and write logs.' },
+    quiz: { q: 'ECS reports that it cannot pull the image from ECR. Which role do you check first?', options: ['The task execution role', 'The task role', 'The CI role that pushed the image'], answer: 0, why: 'The execution role is used by ECS itself to pull images, read secrets and write logs.', notes: ['', 'Your application code uses it after the container has started.', 'It can push images, but it plays no part when ECS pulls one.'] },
     docs: docs('AmazonECS/latest/developerguide/create-container-image.html'),
   },
 
@@ -155,7 +155,7 @@ Resources:
       { q: 'How do you handle a poison message?', a: 'Set `maxReceiveCount` with a dead-letter queue, and return partial batch failures so that good messages are not retried with it. Alarm on the depth of the dead-letter queue, fix the bug, then redrive.' },
       { q: 'How do you reduce cold starts?', a: 'Smaller packages, fewer dependencies loaded at start, clients created outside the handler, more memory (which also gives more CPU), SnapStart for supported runtimes, or provisioned concurrency for critical paths.' },
     ],
-    quiz: { q: 'An SQS message is delivered twice. What protects you from charging the customer twice?', options: ['A longer timeout', 'An idempotent handler that records processed ids', 'More memory', 'A bigger batch size'], answer: 1, why: 'At-least-once delivery means duplicates are normal. The handler must recognise and skip them.' },
+    quiz: { q: 'An SQS message is delivered twice. What protects you from charging the customer twice?', options: ['A handler that records processed ids and skips repeats', 'A visibility timeout longer than the function timeout', 'A dead letter queue after three failures'], answer: 0, why: 'At-least-once delivery means duplicates are normal. The handler must recognise and skip them.', notes: ['', 'It makes repeats rarer, but a standard queue can still deliver twice.', 'It catches messages that fail. A repeated message succeeds twice.'] },
     docs: docs('lambda/latest/dg/concepts-event-driven-architectures.html'),
   },
 
@@ -228,7 +228,7 @@ export async function config() {
       { q: 'How should a container get its database password?', a: 'Reference the parameter or secret in the task definition, so ECS injects it at start with the execution role, or read it in code using the task role. Never put it in the image or in plain text in the task definition.' },
       { q: 'How do you change configuration without redeploying?', a: 'Read it at runtime with a short cache, or use AWS AppConfig, which adds validation, gradual rollout and automatic rollback.' },
     ],
-    quiz: { q: 'A database password must be rotated automatically every 30 days. Which service has this built in?', options: ['Parameter Store standard tier', 'Secrets Manager', 'S3', 'CloudTrail'], answer: 1, why: 'Secrets Manager has managed rotation. With Parameter Store you would have to build it.' },
+    quiz: { q: 'A database password must be rotated automatically every 30 days. Which service has this built in?', options: ['Secrets Manager', 'Parameter Store with a SecureString', 'KMS with automatic key rotation'], answer: 0, why: 'Secrets Manager has managed rotation. With Parameter Store you would have to build it.', notes: ['', 'It encrypts the value, but you must build the rotation yourself.', 'That rotates encryption keys, not your database password.'] },
     docs: docs('systems-manager/latest/userguide/systems-manager-parameter-store.html'),
   },
 
@@ -309,7 +309,7 @@ export async function config() {
       { q: 'How is an IAM request evaluated?', a: 'An explicit deny in any policy wins. Otherwise the request must be allowed by the policies that apply, inside the limits of SCPs, permission boundaries and session policies. If nothing allows it, it is denied by default.' },
       { q: 'How would you secure a public web application on AWS?', a: 'CloudFront with WAF and TLS, a load balancer in public subnets, the app and database in private subnets, security groups that reference each other, task roles with least privilege, secrets in Secrets Manager, encryption with KMS, and CloudTrail plus GuardDuty with alerts.' },
     ],
-    quiz: { q: 'GitHub Actions must deploy to AWS. What is the safest way?', options: ['Store an admin access key as a GitHub secret', 'An IAM role assumed through OIDC, limited to your repository and branch', 'Commit an encrypted key', 'Use the root user'], answer: 1, why: 'OIDC gives short-lived credentials for one workflow. There is no permanent key to leak.' },
+    quiz: { q: 'GitHub Actions must deploy to AWS. What is the safest way?', options: ['An IAM role assumed through OIDC, limited to your repo and branch', 'An access key for a limited IAM user, stored as a GitHub secret', 'An OIDC role that trusts every repository on GitHub'], answer: 0, why: 'OIDC gives short-lived credentials for one workflow. There is no permanent key to leak.', notes: ['', 'Better than an admin key, but it is still a permanent key that can leak.', 'Anyone could use it from their own workflow. Limit it to your repository.'] },
     docs: docs('wellarchitected/latest/security-pillar/welcome.html'),
   },
 
@@ -394,7 +394,7 @@ Resources:
       { q: 'CDK or Terraform?', a: 'CDK when you are only on AWS and want loops, types and unit tests in your application’s language, with CloudFormation’s rollback. Terraform when you manage several providers or want a tool independent of AWS. Existing team knowledge often decides.' },
       { q: 'How do you handle drift?', a: 'Detect it on a schedule with `terraform plan` or CloudFormation drift detection, then either bring the change into code or let the tool revert it. Prevent it by giving people read-only console access in production.' },
     ],
-    quiz: { q: 'A Terraform apply fails halfway. What happens to the resources already created?', options: ['They are rolled back automatically', 'They stay and are recorded in state; you fix the problem and apply again', 'The state file is deleted', 'AWS removes them after an hour'], answer: 1, why: 'Terraform has no automatic rollback. CloudFormation does.' },
+    quiz: { q: 'A Terraform apply fails halfway. What happens to the resources already created?', options: ['They stay and are recorded in state. You fix the problem and apply again', 'They are rolled back to the state before the apply', 'They stay, but you must import each one before the next apply'], answer: 0, why: 'Terraform has no automatic rollback. CloudFormation does.', notes: ['', 'CloudFormation does that by default. Terraform does not.', 'Import is for resources missing from state. These are normally already in it.'] },
     docs: docs('cdk/v2/guide/home.html'),
   },
 
@@ -461,7 +461,7 @@ aws application-autoscaling put-scaling-policy \\
       { q: 'You doubled the app servers and latency got worse. Why?', a: 'The bottleneck is shared: often the database. More servers open more connections and create more contention. Look at the database CPU, locks and pool waiting time; fix it with indexes, caching or a pooler.' },
       { q: 'How do you scale a relational database?', a: 'Tune queries and indexes, scale up, add caching, add read replicas for reads, partition or archive large tables, split by domain, and shard only when writes exceed one machine.' },
     ],
-    quiz: { q: 'What must be true before a web app can scale horizontally without surprises?', options: ['It uses the largest instance type', 'It keeps no session or file on the server itself', 'It has one database per server', 'It is written in Go'], answer: 1, why: 'Requests from one user reach different servers, so state must live in a shared place.' },
+    quiz: { q: 'What must be true before a web app can scale horizontally without surprises?', options: ['It keeps no session or file on the server itself', 'It uses sticky sessions, so each user stays on one server', 'It has already been moved to the largest instance type'], answer: 0, why: 'Requests from one user reach different servers, so state must live in a shared place.', notes: ['', 'When that server is removed, its users lose their sessions.', 'That is vertical scaling. You do not have to finish it first.'] },
     docs: docs('wellarchitected/latest/reliability-pillar/design-principles.html'),
   },
 
@@ -534,7 +534,7 @@ resource "aws_autoscaling_group" "app" {
       { q: 'What is the availability of a load balancer (99.99%), app (99.9%) and database (99.95%) in series?', a: 'Multiply: 0.9999 × 0.999 × 0.9995 ≈ 99.84%, about 14 hours a year. The weakest part dominates, so improve the app layer first by running redundant copies.' },
       { q: 'How would you make a simple web app highly available on AWS?', a: 'An ALB over at least two AZs, an Auto Scaling group or ECS service with instances in each, sessions in Redis with replicas, RDS Multi-AZ, a NAT gateway in each AZ, static files in S3 with CloudFront, alarms, and a tested failover.' },
     ],
-    quiz: { q: 'You need two services, each 99.9% available, to answer one request. What is the best you can expect?', options: ['99.9%', 'About 99.8%', '99.99%', '100%'], answer: 1, why: '0.999 × 0.999 ≈ 0.998. Dependencies in series multiply, so the total is lower than each part.' },
+    quiz: { q: 'You need two services, each 99.9% available, to answer one request. What is the best you can expect?', options: ['About 99.8%', '99.9%, the same as the weakest service', 'About 99.9999%, because there are two'], answer: 0, why: '0.999 × 0.999 ≈ 0.998. Dependencies in series multiply, so the total is lower than each part.', notes: ['', 'Both must work at the same time, so failures of either one add up.', 'That is for two redundant copies, where one is enough.'] },
     docs: docs('wellarchitected/latest/reliability-pillar/availability.html'),
   },
 
@@ -620,7 +620,7 @@ export async function getSuggestions(userId) {
       { q: 'Explain the states of a circuit breaker.', a: 'Closed: requests pass and failures are counted. Open: after a threshold, requests fail immediately for a period. Half-open: a few trial requests are allowed; success closes the circuit, and failure opens it again.' },
       { q: 'Why add jitter to backoff?', a: 'Clients that failed at the same moment would otherwise retry at the same moments and create new spikes. Random delays spread the load.' },
     ],
-    quiz: { q: 'An optional service becomes very slow. What protects your essential feature best?', options: ['Retry it more often', 'A short timeout with a fallback', 'A larger thread pool', 'Waiting until it recovers'], answer: 1, why: 'You stop waiting quickly and still give the user something useful. More threads only delay the collapse.' },
+    quiz: { q: 'An optional service becomes very slow. What protects your essential feature best?', options: ['A short timeout with a fallback', 'More retries with a short wait between them', 'A larger thread pool for all calls'], answer: 0, why: 'You stop waiting quickly and still give the user something useful. More threads only delay the collapse.', notes: ['', 'Retries send more work to a service that is already slow.', 'The extra threads also end up waiting. The collapse only comes later.'] },
     docs: docs('wellarchitected/latest/reliability-pillar/design-interactions-in-a-distributed-system-to-mitigate-or-withstand-failures.html'),
   },
 
@@ -704,7 +704,7 @@ resource "aws_db_instance" "replica" {       # cross-Region read replica
       { q: 'How is disaster recovery different from high availability?', a: 'High availability handles frequent, small failures automatically within a Region. Disaster recovery handles rare, large events, such as losing a Region or all data, usually with a documented procedure and some data loss.' },
       { q: 'The business wants an RPO of 1 minute and an RTO of 15 minutes. What do you propose?', a: 'A warm standby in a second Region: continuous asynchronous replication (Aurora Global Database typically lags about a second), a small running app tier, DNS failover, infrastructure as code, plus immutable backups in another account. Then a drill to prove the 15 minutes.' },
     ],
-    quiz: { q: 'An RPO of one hour means…', options: ['Recovery takes one hour', 'You may lose at most one hour of data', 'Backups are kept for one hour', 'Tests run every hour'], answer: 1, why: 'RPO measures data loss. The time to recover is the RTO.' },
+    quiz: { q: 'An RPO of one hour means…', options: ['You may lose at most one hour of data', 'The system must be back within one hour', 'Backups must be kept for at least one hour'], answer: 0, why: 'RPO measures data loss. The time to recover is the RTO.', notes: ['', 'That is the RTO, the recovery time objective.', 'That is retention. RPO is about how recent the newest copy is.'] },
     docs: docs('whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html'),
   },
 
@@ -774,7 +774,7 @@ aws ec2 create-vpc-endpoint --vpc-id vpc-1 --vpc-endpoint-type Gateway \\
       { q: 'On-Demand, Savings Plans or Spot?', a: 'Cover the steady minimum with Savings Plans, use On-Demand for normal variation, and Spot for work that can be interrupted and retried. Spread Spot over several instance types and zones.' },
       { q: 'How can data transfer costs be reduced?', a: 'Serve static content through CloudFront, use gateway endpoints for S3 and DynamoDB, keep chatty services in the same AZ where availability allows, compress responses, and avoid moving data between Regions.' },
     ],
-    quiz: { q: 'What should you do BEFORE you buy a three-year Savings Plan?', options: ['Nothing, buy it immediately', 'Remove unused resources and right-size the rest', 'Move everything to Spot', 'Turn off backups'], answer: 1, why: 'Otherwise you commit for years to capacity you do not need.' },
+    quiz: { q: 'What should you do BEFORE you buy a three-year Savings Plan?', options: ['Remove unused resources and right-size the rest', 'Buy it first, because the discount also covers unused resources', 'Move all steady workloads to Spot Instances'], answer: 0, why: 'Otherwise you commit for years to capacity you do not need.', notes: ['', 'You would commit to paying for waste for three years.', 'Spot can be interrupted at short notice, so it does not suit everything.'] },
     docs: docs('wellarchitected/latest/cost-optimization-pillar/welcome.html'),
   },
 ];

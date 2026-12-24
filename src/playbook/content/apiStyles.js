@@ -50,6 +50,6 @@ mic.getTracks().forEach((t) => pc.addTrack(t, mic));
 await pc.setLocalDescription(await pc.createOffer());
 signal.send({ sdp: pc.localDescription });` },
     real: 'GitHub offers both a REST and a GraphQL API plus webhooks; payment gateways such as Stripe report results by webhook; Google Meet uses WebRTC in the browser.',
-    quiz: { q: 'You are adding one-to-one video calls to your app. Which fits best?', options: ['REST, uploading video in chunks', 'WebRTC, with your own signalling channel and a TURN fallback', 'Webhooks between the two phones', 'GraphQL queries every second'], answer: 1, why: 'WebRTC is built for live media between peers. You supply signalling, and TURN covers networks that block a direct path.' },
+    quiz: { q: 'You are adding one-to-one video calls to your app. Which fits best?', options: ['WebRTC, with your own signalling and a TURN fallback', 'WebSockets, sending video frames through your server', 'Server-Sent Events for the video and POST for the replies'], answer: 0, why: 'WebRTC is built for live media between peers. You supply signalling, and TURN covers networks that block a direct path.', notes: ['', 'TCP stalls when packets are lost, and your server carries all the video.', 'SSE sends text in one direction. It is not made for live media.'] },
   },
 ];

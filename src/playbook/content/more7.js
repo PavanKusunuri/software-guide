@@ -27,7 +27,7 @@ export const MORE7 = [
   pay-db:     { image: postgres:16 }
   cart-cache: { image: redis:7 }` },
     real: 'Amazon and Netflix famously moved from monoliths to hundreds of services; Shopify, Basecamp and Segment later publicised retreating to a modular monolith (or consolidating) when the overhead outweighed the benefit.',
-    quiz: { q: 'Which is the clearest sign you have a “distributed monolith”?', options: ['Many small repos', 'Services share a database and must be deployed together', 'You use Kubernetes', 'Services communicate via events'], answer: 1, why: 'Shared data and lock-step deploys mean services are not independent, so you pay microservice costs without the benefits.' },
+    quiz: { q: 'Which is the clearest sign you have a “distributed monolith”?', options: ['Services share a database and must be deployed together', 'Services are written in different languages', 'Services send each other events through a broker'], answer: 0, why: 'Shared data and lock-step deploys mean services are not independent, so you pay microservice costs without the benefits.', notes: ['', 'That is allowed, and often a sign that they are independent.', 'Events usually reduce coupling between services.'] },
   },
   {
     id: 'authn-authz', n: 82, cat: 'architecture', icon: '🔐', title: 'Authentication & authorization',
@@ -63,7 +63,7 @@ app.get('/invoices/:id', authenticate, async (req, res) => {
   res.json(invoice);
 });` },
     real: 'OWASP ranks Broken Access Control #1 in its Top 10; Google’s Zanzibar powers authorization across Drive and YouTube, and open-source descendants (SpiceDB, OpenFGA) bring relationship-based access control to everyone.',
-    quiz: { q: 'A logged-in user changes `/invoices/123` to `/invoices/124` and sees another customer’s invoice. What is missing?', options: ['Stronger password hashing', 'An authorization (ownership) check on the resource', 'A bigger server', 'HTTPS'], answer: 1, why: 'Authentication succeeded; the server never verified this user may access this particular invoice (an IDOR).' },
+    quiz: { q: 'A logged-in user changes `/invoices/123` to `/invoices/124` and sees another customer’s invoice. What is missing?', options: ['An ownership check on the invoice', 'A stronger login, such as two-factor authentication', 'Random ids instead of numbers in the URL'], answer: 0, why: 'Authentication succeeded; the server never verified this user may access this particular invoice (an IDOR).', notes: ['', 'The user is really who they say they are. The login worked.', 'Harder to guess, but anyone who gets a link can still open the invoice.'] },
   },
   {
     id: 'thread-pooling', n: 83, cat: 'scale', icon: '🧵', title: 'Thread pooling',
@@ -92,7 +92,7 @@ app.get('/invoices/:id', authenticate, async (req, res) => {
 );
 pool.submit(() -> handle(request));` },
     real: 'Tomcat defaults to ~200 request threads, Netty/Node keep few event-loop threads and offload blocking work to pools, and Java 21’s virtual threads make “thread per task” cheap again.',
-    quiz: { q: 'Why bound the work queue of a thread pool?', options: ['To make tasks run faster', 'So overload is rejected early instead of silently exhausting memory', 'Queues are illegal when unbounded', 'To use more threads'], answer: 1, why: 'An unbounded queue just converts overload into growing latency and eventually out-of-memory.' },
+    quiz: { q: 'Why bound the work queue of a thread pool?', options: ['So overload is rejected early instead of filling memory', 'So each task gets a thread sooner', 'So tasks finish in the order they arrived'], answer: 0, why: 'An unbounded queue just converts overload into growing latency and eventually out-of-memory.', notes: ['', 'A bound does not add threads. Tasks that are accepted still wait.', 'A queue may start tasks in order, bounded or not, but they can finish in any order.'] },
   },
   {
     id: 'design-patterns', n: 84, cat: 'architecture', icon: '🧰', title: 'Design patterns',
@@ -126,7 +126,7 @@ const withLogging = (fn) => async (...a) => { console.time(fn.name); try { retur
 const withRetry   = (fn, n = 3) => async (...a) => { for (let i = 0; ; i++) { try { return await fn(...a); } catch (e) { if (i >= n) throw e; } } };
 const getUser = withLogging(withRetry(fetchUser));` },
     real: 'The 1994 book *Design Patterns* named 23 of them; Express/Koa middleware is a Decorator chain, Spring’s AOP and Python decorators are the same idea, and every pub/sub client is an Observer.',
-    quiz: { q: 'You have a long `if (provider === "stripe") … else if (provider === "paypal") …` block. Which pattern fits?', options: ['Singleton', 'Strategy', 'Observer', 'Facade'], answer: 1, why: 'Strategy replaces branching on type with interchangeable implementations behind one interface.' },
+    quiz: { q: 'You have a long `if (provider === "stripe") … else if (provider === "paypal") …` block. Which pattern fits?', options: ['Strategy', 'Factory Method, so each provider is created in one place', 'Observer, so each provider reacts to the payment'], answer: 0, why: 'Strategy replaces branching on type with interchangeable implementations behind one interface.', notes: ['', 'A factory helps you create the object, but the varying behaviour still needs a common interface.', 'Observer notifies many listeners. Here exactly one provider must do the work.'] },
   },
   {
     id: 'solid', n: 85, cat: 'architecture', icon: '🧱', title: 'SOLID principles',
@@ -157,7 +157,7 @@ class Coupon implements Discount { applies = (c: Cart) => !!c.coupon;  apply = (
 const checkout = (cart: Cart, rules: Discount[]) =>
   rules.filter((r) => r.applies(cart)).reduce((t, r) => r.apply(t), cart.total);` },
     real: 'Robert C. Martin collected the principles in the early 2000s; frameworks like Spring and ASP.NET Core are built around Dependency Inversion, and plugin architectures (VS Code extensions, ESLint rules) are Open/Closed in action.',
-    quiz: { q: 'Which principle says to add a new payment type by adding a class instead of editing a giant `switch`?', options: ['Single Responsibility', 'Open/Closed', 'Interface Segregation', 'Liskov Substitution'], answer: 1, why: 'Open/Closed: software entities should be open for extension but closed for modification.' },
+    quiz: { q: 'Which principle says to add a new payment type by adding a class instead of editing a giant `switch`?', options: ['Open/Closed', 'Single Responsibility', 'Liskov Substitution'], answer: 0, why: 'Open/Closed: software entities should be open for extension but closed for modification.', notes: ['', 'It says a class should have one reason to change. It is not about adding new types.', 'It says a subtype must work wherever its parent does. That is about correct subtypes.'] },
   },
   {
     id: 'dependency-injection', n: 86, cat: 'architecture', icon: '💉', title: 'Dependency injection',
@@ -196,7 +196,7 @@ const fake: PaymentGateway = { charge: async () => 'rcpt_test' };
 const svc = new OrderService(fake, () => new Date('2025-01-01'));
 expect(await svc.place(500, 'tok')).toEqual({ receipt: 'rcpt_test', at: new Date('2025-01-01') });` },
     real: 'Spring (Java), ASP.NET Core, NestJS, Angular and Dagger/Hilt (Android) are built around DI; in Go and Node, passing dependencies as function/struct parameters is the idiomatic equivalent.',
-    quiz: { q: 'The main reason `OrderService` should receive its `PaymentGateway` instead of calling `new StripeGateway()`:', options: ['Constructors are slow', 'It can be swapped or faked without changing the service, making it testable', 'Stripe forbids `new`', 'It reduces memory'], answer: 1, why: 'Injecting an abstraction decouples the service from a concrete provider, enabling fakes in tests and easy swaps.' },
+    quiz: { q: 'The main reason `OrderService` should receive its `PaymentGateway` instead of calling `new StripeGateway()`:', options: ['A fake or another provider can be used without changing the service', 'The gateway is created only once, so it uses less memory', 'The service no longer depends on any payment code'], answer: 0, why: 'Injecting an abstraction decouples the service from a concrete provider, enabling fakes in tests and easy swaps.', notes: ['', 'That is about object lifetime. You can inject a new object every time.', 'It still depends on the gateway interface, but not on one provider.'] },
   },
   {
     id: 'acid', n: 87, cat: 'database', icon: '🧪', title: 'ACID properties',
@@ -226,7 +226,7 @@ COMMIT;      -- both updates become durable together
 -- crash before COMMIT?  -> both are undone on recovery
 -- Alice has only $20?   -> the CHECK fails and the whole transaction aborts` },
     real: 'The acronym was coined by Haerder and Reuter in 1983; PostgreSQL, MySQL InnoDB and Oracle implement it with write-ahead logging, while Google Spanner and CockroachDB extend ACID across distributed nodes.',
-    quiz: { q: 'The server crashes after the debit but before the credit. Which property guarantees the debit is undone?', options: ['Consistency', 'Isolation', 'Atomicity', 'Availability'], answer: 2, why: 'Atomicity: a transaction is all-or-nothing, so partial work is rolled back on failure.' },
+    quiz: { q: 'The server crashes after the debit but before the credit. Which property guarantees the debit is undone?', options: ['Atomicity', 'Isolation', 'Durability'], answer: 0, why: 'Atomicity: a transaction is all-or-nothing, so partial work is rolled back on failure.', notes: ['', 'Isolation is about transactions running at the same time.', 'Durability protects work that has committed. This transaction never did.'] },
   },
   {
     id: 'isolation-levels', n: 88, cat: 'database', icon: '🪟', title: 'Transaction isolation levels',
@@ -256,7 +256,7 @@ BEGIN ISOLATION LEVEL SERIALIZABLE;
   -- ... on-call doctor logic ...
 COMMIT;   -- may fail with SQLSTATE 40001: catch it and RETRY the whole transaction` },
     real: 'PostgreSQL implements Serializable Snapshot Isolation (SSI); Oracle’s “serializable” is actually snapshot isolation and still allows write skew; MySQL InnoDB defaults to Repeatable Read, while most others default to Read Committed.',
-    quiz: { q: 'Within one transaction you run the same `SELECT` twice and see a different value because another transaction committed in between. Which anomaly is that?', options: ['Dirty read', 'Non-repeatable read', 'Lost update', 'Deadlock'], answer: 1, why: 'A committed change to an already-read row between two reads is a non-repeatable read; Repeatable Read or higher prevents it.' },
+    quiz: { q: 'Within one transaction you run the same `SELECT` twice and see a different value because another transaction committed in between. Which anomaly is that?', options: ['Non-repeatable read', 'Dirty read', 'Phantom read'], answer: 0, why: 'A committed change to an already-read row between two reads is a non-repeatable read; Repeatable Read or higher prevents it.', notes: ['', 'That is reading data another transaction has not committed yet.', 'That is when new rows appear in a repeated query. Here an existing value changed.'] },
   },
   {
     id: 'deadlocks', n: 89, cat: 'database', icon: '🔒', title: 'Database deadlocks',
@@ -294,7 +294,7 @@ COMMIT;   -- may fail with SQLSTATE 40001: catch it and RETRY the whole transact
   }
 }` },
     real: 'PostgreSQL checks for deadlocks after `deadlock_timeout` (1 s by default); MySQL InnoDB detects them immediately and rolls back the cheapest transaction. `SHOW ENGINE INNODB STATUS` prints the latest deadlock.',
-    quiz: { q: 'The most effective way to prevent most deadlocks between multi-row updates is to:', options: ['Use a bigger server', 'Always acquire locks in the same order', 'Disable transactions', 'Increase the isolation level'], answer: 1, why: 'A consistent lock order makes a circular wait impossible, removing the cycle at the heart of every deadlock.' },
+    quiz: { q: 'The most effective way to prevent most deadlocks between multi-row updates is to:', options: ['Always lock rows in the same order', 'Raise the isolation level to Serializable', 'Set a longer lock timeout'], answer: 0, why: 'A consistent lock order makes a circular wait impossible, removing the cycle at the heart of every deadlock.', notes: ['', 'Stricter levels usually cause more blocking or aborted transactions, not fewer.', 'Each transaction waits for the other, so waiting longer does not help.'] },
   },
   {
     id: 'race-conditions', n: 90, cat: 'reliability', icon: '🏁', title: 'Race conditions',
@@ -326,6 +326,6 @@ UPDATE posts SET likes = likes + 1 WHERE id = 7;
 CREATE UNIQUE INDEX one_booking_per_seat ON bookings (show_id, seat_no);
 INSERT INTO bookings (show_id, seat_no, user_id) VALUES (3, 'A12', 42);  -- second insert fails` },
     real: 'The Therac-25 radiation overdoses involved a race condition; ticketing sites, flash sales and banking ledgers regularly hit lost-update bugs, which is why Redis `INCR` and SQL `UPDATE … SET x = x + 1` exist.',
-    quiz: { q: 'Two servers each run `if (stock > 0) { stock--; }` against the DB. What fixes the oversell?', options: ['A mutex inside each server process', 'An atomic conditional update such as `UPDATE … SET stock = stock - 1 WHERE stock > 0`', 'Adding more servers', 'A longer timeout'], answer: 1, why: 'The check and the decrement must be a single atomic step in the shared data store; per-process locks can’t coordinate across servers.' },
+    quiz: { q: 'Two servers each run `if (stock > 0) { stock--; }` against the DB. What fixes the oversell?', options: ['A single `UPDATE … SET stock = stock - 1 WHERE stock > 0`', 'A mutex around the check inside each server process', 'Reading the stock again just before the write'], answer: 0, why: 'The check and the decrement must be a single atomic step in the shared data store; per-process locks can’t coordinate across servers.', notes: ['', 'Each process has its own mutex, so two servers do not block each other.', 'The gap is smaller but still there. Another server can write in between.'] },
   },
 ];

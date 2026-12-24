@@ -28,7 +28,7 @@ SELECT email FROM users WHERE lower(email) = 'ann@x.io';
 CREATE INDEX CONCURRENTLY users_lower_email_idx ON users (lower(email));
 --  Index Only Scan using users_lower_email_idx … Execution Time: 0.05 ms` },
     real: 'Postgres, MySQL 8 (`EXPLAIN ANALYZE`), SQL Server (execution plans) and Oracle all expose plans. Tools like pgMustard and explain.depesz.com visualise them.',
-    quiz: { q: 'WHERE LOWER(email) = ? is a Seq Scan even though email is indexed. What’s the best fix?', options: ['Add more RAM', 'Create an index on LOWER(email), or store emails lower-cased', 'Use SELECT *', 'Remove the WHERE clause'], answer: 1, why: 'The function hides the plain index. An expression index (or normalised data) makes the predicate sargable.' },
+    quiz: { q: 'WHERE LOWER(email) = ? is a Seq Scan even though email is indexed. What’s the best fix?', options: ['Index LOWER(email), or store emails in lower case', 'Rebuild the existing index on email', 'Add a second index on (email, id)'], answer: 0, why: 'The function hides the plain index. An expression index (or normalised data) makes the predicate sargable.', notes: ['', 'A fresh index still holds the original values, not the lower-case ones.', 'It also starts with the plain email, so LOWER(email) cannot use it for a lookup.'] },
   },
   {
     id: 'constraints', n: 105, cat: 'database', icon: '🧷', title: 'Foreign key & unique constraints',
@@ -60,7 +60,7 @@ CREATE INDEX ON orders (user_id);            -- FK columns need their own index
 -- in app code, handle the violation:
 -- catch (e) { if (e.code === '23505') return res.status(409).send('Email already registered'); }` },
     real: 'Stripe’s idempotency keys, GitHub’s unique usernames and virtually every bank ledger rely on database constraints rather than application checks alone.',
-    quiz: { q: 'Why is a UNIQUE constraint better than “SELECT to check, then INSERT”?', options: ['It’s shorter code', 'The check is atomic, so concurrent requests can’t both slip through', 'It makes queries faster', 'It avoids indexes'], answer: 1, why: 'Two requests can both pass the SELECT before either inserts. The constraint is enforced atomically by the database.' },
+    quiz: { q: 'Why is a UNIQUE constraint better than “SELECT to check, then INSERT”?', options: ['The check is atomic, so two requests cannot both pass', 'It checks sooner, so it finishes before the other request', 'It locks the whole table, so inserts run one at a time'], answer: 0, why: 'Two requests can both pass the SELECT before either inserts. The constraint is enforced atomically by the database.', notes: ['', 'Speed only makes the gap smaller. The constraint removes it.', 'Only inserts with the same key wait for each other.'] },
   },
   {
     id: 'partitioning', n: 106, cat: 'database', icon: '🗂️', title: 'Table partitioning',
@@ -92,7 +92,7 @@ CREATE TABLE orders_2024_01 PARTITION OF orders
 -- retention in milliseconds, not hours:
 ALTER TABLE orders DETACH PARTITION orders_2024_01;  DROP TABLE orders_2024_01;` },
     real: 'Postgres declarative partitioning, MySQL partitions, BigQuery date-partitioned tables, and Kafka/Cassandra partitions all follow the same idea. pg_partman automates partition creation.',
-    quiz: { q: 'What’s the biggest operational win of range-partitioning a log table by month?', options: ['Writes become atomic', 'Old data is removed by dropping a partition instead of deleting rows', 'It removes the need for indexes', 'It spreads data across servers'], answer: 1, why: 'Dropping a partition is a near-instant metadata operation; deleting millions of rows is slow and bloats the table.' },
+    quiz: { q: 'What’s the biggest operational win of range-partitioning a log table by month?', options: ['Old data goes by dropping a partition, not by deleting rows', 'Every query becomes faster, whatever it filters on', 'Writes are spread over several servers'], answer: 0, why: 'Dropping a partition is a near-instant metadata operation; deleting millions of rows is slow and bloats the table.', notes: ['', 'Only queries that filter on the month can skip partitions.', 'That is sharding. Partitions normally stay in one database.'] },
   },
   {
     id: 'reverse-proxy', n: 107, cat: 'scale', icon: '🛡️', title: 'Reverse proxies',
@@ -123,7 +123,7 @@ server {
 }
 upstream app { server 10.0.0.11:3000; server 10.0.0.12:3000; keepalive 64; }` },
     real: 'nginx and HAProxy front a large share of the web; Cloudflare and CloudFront are global reverse proxies; Envoy powers service meshes.',
-    quiz: { q: 'How does a reverse proxy protect app workers from slow clients?', options: ['It makes clients faster', 'It buffers the response so the worker is freed immediately', 'It deletes slow requests', 'It encrypts the data'], answer: 1, why: 'The backend hands the response to the proxy at LAN speed; the proxy then drip-feeds the slow client without occupying a worker.' },
+    quiz: { q: 'How does a reverse proxy protect app workers from slow clients?', options: ['It buffers the response, so the worker is free at once', 'It closes connections that are slower than a set speed', 'It sends each slow client to its own worker'], answer: 0, why: 'The backend hands the response to the proxy at LAN speed; the proxy then drip-feeds the slow client without occupying a worker.', notes: ['', 'Slow clients still get their response. The proxy waits for them.', 'Then slow clients would still occupy workers.'] },
   },
   {
     id: 'workers-scheduling', n: 108, cat: 'scale', icon: '⏰', title: 'Background workers & job scheduling',
@@ -151,7 +151,7 @@ upstream app { server 10.0.0.11:3000; server 10.0.0.12:3000; keepalive 64; }` },
   await queue.add('send-invoices', { slot });           // enqueue; workers do the real work
 });` },
     real: 'Kubernetes CronJobs, AWS EventBridge Scheduler, Quartz clustered mode, Sidekiq-Cron and Celery beat (single instance!) address exactly this.',
-    quiz: { q: 'You deploy 3 instances, each with an in-process cron for “send invoices”. What happens by default?', options: ['It runs once', 'It runs three times', 'It never runs', 'The cron fails to start'], answer: 1, why: 'Each instance has its own scheduler, so the job fires on all three unless you elect a leader or use a distributed lock.' },
+    quiz: { q: 'You deploy 3 instances, each with an in-process cron for “send invoices”. What happens by default?', options: ['It runs three times', 'It runs once, on the instance that started first', 'It runs once, because the scheduler removes duplicates'], answer: 0, why: 'Each instance has its own scheduler, so the job fires on all three unless you elect a leader or use a distributed lock.', notes: ['', 'The instances do not know about each other. You must add a leader or a lock.', 'An in-process scheduler sees only its own process.'] },
   },
   {
     id: 'webhook-verification', n: 109, cat: 'architecture', icon: '✍️', title: 'Webhook verification',
@@ -186,7 +186,7 @@ upstream app { server 10.0.0.11:3000; server 10.0.0.12:3000; keepalive 64; }` },
   res.status(200).end();
 });` },
     real: 'Stripe (Stripe-Signature), GitHub (X-Hub-Signature-256), Slack (X-Slack-Signature + timestamp) and Shopify all sign webhooks with HMAC-SHA256.',
-    quiz: { q: 'Which combination best protects a webhook endpoint?', options: ['A secret URL path only', 'HMAC signature + timestamp check + event-id de-duplication', 'Checking the User-Agent header', 'Allowing only POST'], answer: 1, why: 'The signature proves origin and integrity, the timestamp stops replay of old events, and event-id de-duplication makes processing safe.' },
+    quiz: { q: 'Which combination best protects a webhook endpoint?', options: ['HMAC signature, timestamp check and event-id de-duplication', 'HTTPS, a secret URL path and an allow-list of sender IPs', 'An HMAC signature on every request, checked in constant time'], answer: 0, why: 'The signature proves origin and integrity, the timestamp stops replay of old events, and event-id de-duplication makes processing safe.', notes: ['', 'Nothing proves the content is genuine, and repeats are not detected.', 'Good, but an old signed request could be sent again.'] },
   },
   {
     id: 'webhook-retries', n: 110, cat: 'architecture', icon: '📮', title: 'Webhook delivery & retries',
@@ -219,6 +219,6 @@ upstream app { server 10.0.0.11:3000; server 10.0.0.12:3000; keepalive 64; }` },
   res.status(200).end();                                     // ack within a second
 });` },
     real: 'Stripe retries for up to 3 days with exponential backoff; GitHub, Shopify, Twilio and Slack each publish their own retry schedules and disable chronically failing endpoints.',
-    quiz: { q: 'Why can a webhook be delivered twice even if your server processed it successfully?', options: ['The provider is buggy', 'The 200 response may be lost, so the sender retries', 'Webhooks always send twice', 'HTTP sends each request twice'], answer: 1, why: 'The sender can’t tell “processed but ack lost” from “never received”, so it retries — your handler must be idempotent.' },
+    quiz: { q: 'Why can a webhook be delivered twice even if your server processed it successfully?', options: ['Your 200 response may be lost, so the sender retries', 'Your server returned 200 before it finished the work', 'TCP can deliver the same request to your app twice'], answer: 0, why: 'The sender can’t tell “processed but ack lost” from “never received”, so it retries — your handler must be idempotent.', notes: ['', 'The sender saw a 200, so it has no reason to retry.', 'TCP removes duplicate packets. The repeat comes from the sender.'] },
   },
 ];

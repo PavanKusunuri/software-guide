@@ -32,7 +32,7 @@ message OrderPlaced {
 }
 // CI: buf breaking --against 'main'   (fails the build on incompatible changes)` },
     real: 'Confluent Schema Registry enforces compatibility for Kafka; Google evolves Protobuf messages across thousands of services; Stripe versions its API by date to avoid breaking clients.',
-    quiz: { q: 'Which change is safe for old consumers?', options: ['Renaming a field', 'Adding an optional field with a default', 'Changing a field type', 'Making a field required'], answer: 1, why: 'Old readers simply ignore a field they do not know, and new readers can default it when absent.' },
+    quiz: { q: 'Which change is safe for old consumers?', options: ['Adding an optional field with a default', 'Renaming a field but keeping its type', 'Removing a required field that looks unused'], answer: 0, why: 'Old readers simply ignore a field they do not know, and new readers can default it when absent.', notes: ['', 'Old consumers look for the old name and find nothing.', 'Old readers that require it will fail to read the record.'] },
   },
   {
     id: 'search-ranking', n: 72, cat: 'database', icon: '🎯', title: 'Search relevance & ranking',
@@ -67,7 +67,7 @@ message OrderPlaced {
   } }
 }` },
     real: 'Elasticsearch, Solr and OpenSearch use BM25 by default; Amazon and Google rerank with learned models; Algolia and Typesense package typo tolerance and ranking rules.',
-    quiz: { q: 'What does BM25 mainly reward?', options: ['Longest documents', 'Terms frequent in the document but rare overall, with length normalisation', 'Newest documents only', 'Alphabetical order'], answer: 1, why: 'Rare terms carry more information, and saturation plus length normalisation stop keyword stuffing.' },
+    quiz: { q: 'What does BM25 mainly reward?', options: ['Terms frequent in this document but rare overall', 'Documents that repeat a common word most often', 'Documents whose meaning is closest to the query'], answer: 0, why: 'Rare terms carry more information, and saturation plus length normalisation stop keyword stuffing.', notes: ['', 'Common words carry little weight, and extra repeats count less and less.', 'That is semantic (vector) search. BM25 matches words.'] },
   },
   {
     id: 'time-series', n: 73, cat: 'database', icon: '📈', title: 'Time-series databases',
@@ -100,7 +100,7 @@ SELECT add_continuous_aggregate_policy('readings_1m',
 SELECT add_retention_policy('readings', INTERVAL '7 days');       -- raw data expires; rollup stays
 SELECT add_compression_policy('readings', INTERVAL '1 day');      -- columnar compression of old chunks` },
     real: 'Prometheus stores metrics for most Kubernetes clusters; InfluxDB and TimescaleDB serve IoT; Uber open-sourced M3, and ClickHouse powers many analytics dashboards.',
-    quiz: { q: 'Why do dashboards read continuous aggregates instead of raw points?', options: ['Raw data is secret', 'Pre-computed rollups scan far fewer rows', 'Aggregates are more accurate', 'They avoid timestamps'], answer: 1, why: 'A per-minute rollup is a tiny fraction of the raw rows, so wide time-range queries stay fast.' },
+    quiz: { q: 'Why do dashboards read continuous aggregates instead of raw points?', options: ['Pre-computed rollups mean far fewer rows to scan', 'Raw points are deleted as soon as they are aggregated', 'Rollups are more accurate than raw points'], answer: 0, why: 'A per-minute rollup is a tiny fraction of the raw rows, so wide time-range queries stay fast.', notes: ['', 'Deleting raw data is a separate retention rule.', 'Rollups lose detail, for example short spikes.'] },
   },
   {
     id: 'graph-databases', n: 74, cat: 'database', icon: '🕸️', title: 'Graph databases',
@@ -132,7 +132,7 @@ LIMIT 10;
 MATCH (bad:Account {flagged: true})-[:USES]->(d:Device)<-[:USES]-(other:Account)
 RETURN other.id, collect(DISTINCT d.id) AS sharedDevices;` },
     real: 'Neo4j popularised the model; LinkedIn, Meta and Pinterest rely on graph stores for social features; banks use graph analysis to uncover fraud rings; Amazon Neptune offers it managed.',
-    quiz: { q: 'Why do graph databases handle multi-hop queries well?', options: ['They avoid indexes entirely', 'Nodes point directly to neighbours, so each hop is a cheap pointer follow', 'They store only numbers', 'They compress rows'], answer: 1, why: 'Traversal cost depends on the neighbours visited, not on the total size of tables being joined.' },
+    quiz: { q: 'Why do graph databases handle multi-hop queries well?', options: ['Each node links directly to its neighbours, so a hop is cheap', 'Every possible path is pre-computed when data is written', 'Joins run in memory, so table size does not matter'], answer: 0, why: 'Traversal cost depends on the neighbours visited, not on the total size of tables being joined.', notes: ['', 'There are far too many paths to store. They are walked at query time.', 'A graph database follows links instead of joining tables.'] },
   },
   {
     id: 'payment-ledger', n: 75, cat: 'architecture', icon: '💳', title: 'Payment systems & ledgers',
@@ -167,7 +167,7 @@ SELECT transfer_id FROM ledger_entries
 GROUP BY transfer_id HAVING SUM(CASE direction WHEN 'credit' THEN amount_cents ELSE -amount_cents END) <> 0;
 COMMIT;` },
     real: 'Stripe, Square and Adyen expose idempotency keys; Modern Treasury and Formance sell ledger infrastructure; Uber and Airbnb have published ledger redesigns to make money movement auditable.',
-    quiz: { q: 'Why store money as integers in minor units?', options: ['Smaller storage', 'Floating-point rounding can make totals drift', 'Banks require integers in URLs', 'Faster network'], answer: 1, why: 'Binary floats cannot represent many decimal amounts exactly, so cents as integers keep sums exact.' },
+    quiz: { q: 'Why store money as integers in minor units?', options: ['Floating-point rounding makes totals drift', 'Integers use less space than decimals', 'Decimal types cannot be indexed'], answer: 0, why: 'Binary floats cannot represent many decimal amounts exactly, so cents as integers keep sums exact.', notes: ['', 'The space saved is tiny. Correct sums are the reason.', 'They can be indexed, and exact decimals are also safe for money.'] },
   },
   {
     id: 'notifications', n: 76, cat: 'architecture', icon: '🔔', title: 'Notification systems',
@@ -203,7 +203,7 @@ export async function notify(userId, type, payload) {
   });
 }` },
     real: 'Airbnb, Uber and LinkedIn run dedicated notification platforms; Firebase Cloud Messaging and APNs deliver push; Courier, Knock and OneSignal productise routing and preferences.',
-    quiz: { q: 'Why separate critical and bulk notification queues?', options: ['To save disk', 'So an OTP does not wait behind a marketing blast', 'Providers require it', 'To avoid templates'], answer: 1, why: 'Head-of-line blocking would delay urgent messages while millions of low-priority items drain.' },
+    quiz: { q: 'Why separate critical and bulk notification queues?', options: ['So an OTP does not wait behind a marketing blast', 'So each message is delivered exactly once', 'So bulk messages can be sent in strict order'], answer: 0, why: 'Head-of-line blocking would delay urgent messages while millions of low-priority items drain.', notes: ['', 'Separate queues do not remove duplicates. You need idempotency for that.', 'Order is not the goal. Bulk messages rarely need one.'] },
   },
   {
     id: 'geospatial', n: 77, cat: 'database', icon: '📍', title: 'Geospatial indexing',
@@ -240,7 +240,7 @@ export function candidates(lat, lng, grid, s = 0.01) {
   return out;                                                      // then filter by haversine
 }` },
     real: 'Uber built H3 for dispatch and pricing; Google S2 underlies Maps and Foursquare; MongoDB and PostGIS ship geospatial indexes; Redis GEO powers many lightweight matchers.',
-    quiz: { q: 'Why search neighbouring cells as well as the point’s own cell?', options: ['To waste time', 'Nearby points can lie just across a cell boundary', 'Cells overlap', 'Distances are always zero'], answer: 1, why: 'A point near an edge may be closer to entities in the adjacent cell than to those in its own.' },
+    quiz: { q: 'Why search neighbouring cells as well as the point’s own cell?', options: ['Nearby points can lie just across a cell border', 'Each point is stored in several cells, so all must be read', 'One cell is too small to hold enough results'], answer: 0, why: 'A point near an edge may be closer to entities in the adjacent cell than to those in its own.', notes: ['', 'A point is stored in exactly one cell at a given precision.', 'You can pick a bigger cell, but its borders cause the same problem.'] },
   },
   {
     id: 'video-streaming', n: 78, cat: 'scale', icon: '🎬', title: 'Video streaming pipelines',
@@ -271,7 +271,7 @@ ffmpeg -i input.mp4 \\
 # master.m3u8 lists each rung; the player switches between them per segment
 # #EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1920x1080` },
     real: 'Netflix encodes per title and serves from Open Connect appliances; YouTube transcodes into many formats at upload; Twitch uses low-latency HLS for live.',
-    quiz: { q: 'What lets a player keep playing smoothly as bandwidth changes?', options: ['A bigger buffer only', 'Adaptive bitrate: choosing a different rendition for each segment', 'Re-uploading the video', 'Disabling the CDN'], answer: 1, why: 'The player measures throughput and requests lower or higher quality segments as conditions change.' },
+    quiz: { q: 'What lets a player keep playing smoothly as bandwidth changes?', options: ['Adaptive bitrate: choosing the quality again for each segment', 'Buffering much more video before playback starts', 'Choosing the best quality once, when playback starts'], answer: 0, why: 'The player measures throughput and requests lower or higher quality segments as conditions change.', notes: ['', 'That delays the start, and a long slowdown still empties the buffer.', 'Bandwidth changes later, so a single choice soon becomes wrong.'] },
   },
   {
     id: 'platform-iac', n: 79, cat: 'reliability', icon: '🧱', title: 'Platform engineering & Infrastructure as Code',
@@ -306,7 +306,7 @@ ffmpeg -i input.mp4 \\
 # deny[msg] { r := input.resource_changes[_]; r.type == "aws_s3_bucket_public_access_block"
 #            r.change.after.block_public_acls == false; msg := sprintf("%s allows public ACLs", [r.address]) }` },
     real: 'HashiCorp Terraform and Pulumi dominate IaC; Argo CD and Flux power GitOps; Spotify’s Backstage and similar portals deliver golden paths; the DORA research links these practices to delivery performance.',
-    quiz: { q: 'What problem does GitOps controller reconciliation solve?', options: ['Slow networks', 'Drift between declared and actual infrastructure', 'Missing logs', 'Large images'], answer: 1, why: 'The controller continuously compares Git with the cluster and corrects any manual divergence.' },
+    quiz: { q: 'What problem does GitOps controller reconciliation solve?', options: ['Drift between declared and actual state', 'Merge conflicts between two infrastructure changes', 'Bugs in the declared configuration'], answer: 0, why: 'The controller continuously compares Git with the cluster and corrects any manual divergence.', notes: ['', 'Git and code review deal with those before the controller sees them.', 'The controller applies what Git says, including the mistakes.'] },
   },
   {
     id: 'data-privacy', n: 80, cat: 'architecture', icon: '🛡️', title: 'Data privacy & GDPR engineering',
@@ -340,6 +340,6 @@ export async function eraseUser(userId) {
   audit.log({ action: 'erasure', userId: hash(userId), at: new Date() });   // no personal data in the log
 }` },
     real: 'GDPR fines reach 4% of global revenue; Meta and Amazon have received nine-figure penalties; privacy platforms like OneTrust and open-source tools such as Ketch help manage consent and requests.',
-    quiz: { q: 'How does crypto-shredding delete data held in backups?', options: ['It rewrites every backup', 'It deletes the encryption key so all copies become unreadable', 'It compresses the data', 'It hides the backups'], answer: 1, why: 'Without the per-user key the ciphertext in every copy is unrecoverable.' },
+    quiz: { q: 'How does crypto-shredding delete data held in backups?', options: ['It deletes the encryption key, so no copy can be read', 'It overwrites the user\'s rows in each backup file', 'It encrypts the backups again with a new key'], answer: 0, why: 'Without the per-user key the ciphertext in every copy is unrecoverable.', notes: ['', 'Rewriting old backups is slow and risky. This technique avoids it.', 'Whoever has the new key could still read the data.'] },
   },
 ];

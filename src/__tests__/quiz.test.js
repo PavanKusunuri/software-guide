@@ -14,10 +14,8 @@ describe('lesson quizzes', () => {
     expect(new Set(q.options).size).toBe(q.options.length);
     expect(q.options[q.answer]).toBeTruthy();
     expect(q.why).toBeTruthy();
-    if (q.notes) {
-      expect(q.notes.length).toBe(q.options.length);
-      q.notes.forEach((n, i) => expect(Boolean(n)).toBe(i !== q.answer));
-    }
+    expect(q.notes).toHaveLength(q.options.length);
+    q.notes.forEach((n, i) => expect(Boolean(n)).toBe(i !== q.answer));
   });
 
   it('every Playbook and Security quiz reaches the practice drills', () => {
