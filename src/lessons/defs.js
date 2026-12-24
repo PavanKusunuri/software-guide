@@ -4,6 +4,7 @@ import { CS_DB, CS_CONC, CS_API } from './cs2.js';
 import { FRONTEND } from './frontend.js';
 import { CAREER, FOUNDATIONS } from './misc.js';
 import DEEPER_CS from './deeperCs.js';
+import DEEPER_FRONTEND from './deeperFrontend.js';
 import { FRONTEND_EXTRA, CS_EXTRA } from './extra.js';
 
 /* Insert new lessons right after an existing one so related topics stay together. */
@@ -41,7 +42,7 @@ export const DEFS = {
     id: 'frontend', param: 'f', eyebrow: '🖥️ Frontend interviews', heading: '{n} frontend design and fundamentals lessons',
     intro: 'A framework for frontend system design, the rendering pipeline, React, state, performance, a news-feed design, accessibility, security and offline.',
     groups: [{ id: 'fsd', label: 'Frontend design & fundamentals', icon: '🖥️', color: '#4cc9f0', blurb: 'What frontend and full-stack loops actually test.' }],
-    lessons: FRONTEND_ALL,
+    lessons: deepen(FRONTEND_ALL, DEEPER_FRONTEND),
   },
   career: {
     id: 'career', param: 't', eyebrow: '🎯 Career', heading: '{n} lessons on resumes, loops, offers and study strategy',
