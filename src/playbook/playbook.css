@@ -375,6 +375,8 @@ em.ok, em.bad { font-style: normal; }
 .pbl-code { max-width: 100%; min-width: 0; } .pb-wf { min-width: 0; } .pb-wfrow > span { min-width: 0; }
 .pb-wfrow > span:last-child { overflow-wrap: anywhere; } .pb-wfrow { overflow: hidden; }
 .pbl-opt-t { font-style: normal; }
+.pbl-opt-t small { display: block; margin-top: 3px; font-size: 14px; color: var(--muted); }
+.pbl-opt:disabled:has(small) { opacity: 1; }
 
 /* JavaScript / Python switch inside the code header */
 .dp-lang { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid var(--line); }

@@ -259,8 +259,8 @@ export const GIT = [
       { c: 'git help <command>', d: 'Open the manual for any command, e.g. git help rebase.' },
     ],
     quiz: [
-      { q: 'What does Git store for every commit?', o: ['Only the lines that changed', 'A snapshot of the whole project (sharing unchanged files)', 'A zip backup of your disk', 'Only file names'], a: 1, why: 'Git saves snapshots, which makes switching and branching nearly instant.' },
-      { q: 'Where do you assemble what the next commit will contain?', o: ['Working directory', 'Staging area (index)', 'Remote', 'Stash'], a: 1, why: 'git add copies changes to the staging area, a draft of the next commit.' },
+      { q: 'What does Git store for every commit?', options: ['A snapshot of the project, reusing unchanged files', 'Only the lines that changed since the last commit', 'A full new copy of every file, changed or not'], answer: 0, why: 'Git saves snapshots, which makes switching and branching nearly instant.', notes: ['', 'Git shows you diffs, but it works them out by comparing snapshots.', 'Unchanged files are not stored again. The commit points to the copy it already has.'] },
+      { q: 'Where do you assemble what the next commit will contain?', options: ['The staging area (index)', 'The working directory', 'The local repository'], answer: 0, why: 'git add copies changes to the staging area, a draft of the next commit.', notes: ['', 'That holds all your edits, including ones you do not want in the next commit.', 'That holds finished commits. The next one is prepared before it gets there.'] },
     ],
   },
   {
@@ -294,8 +294,8 @@ export const GIT = [
     ],
     tips: [{ t: 'Never commit secrets', d: '.env files, API keys and passwords stay in history forever, even if you delete them in a later commit. Add them to .gitignore BEFORE the first commit.' }, { t: 'Message format', d: 'A short imperative summary (≤ 50 chars), blank line, then the WHY. “Fix crash when cart is empty”.' }],
     quiz: [
-      { q: 'You edited a file AFTER running git add on it. What gets committed?', o: ['The new edit', 'The version you staged earlier', 'Both versions', 'Nothing'], a: 1, why: 'Staging holds a snapshot taken when you ran git add. Add the file again to include later edits.' },
-      { q: 'Which command fixes the message of your latest, unpushed commit?', o: ['git revert', 'git commit --amend', 'git reset --hard', 'git stash'], a: 1, why: '--amend replaces the last commit with a corrected one.' },
+      { q: 'You edited a file AFTER running git add on it. What gets committed?', options: ['The version you staged earlier', 'The newest version of the file on disk', 'Nothing, because the file changed after it was staged'], answer: 0, why: 'Staging holds a snapshot taken when you ran git add. Add the file again to include later edits.', notes: ['', 'Git commits what is staged. Later edits stay in the working directory.', 'The staged copy is still valid, so it is committed.'] },
+      { q: 'Which command fixes the message of your latest, unpushed commit?', options: ['git commit --amend', 'git revert HEAD', 'git commit -m "new message"'], answer: 0, why: '--amend replaces the last commit with a corrected one.', notes: ['', 'It adds a new commit that undoes the changes. The old message stays.', 'It tries to make another commit. The last one keeps its message.'] },
     ],
   },
   {
@@ -327,8 +327,8 @@ export const GIT = [
       { c: 'git describe', d: 'Name a commit by the nearest tag: v1.2-4-g1a2b3c4.', try: 'git describe' },
     ],
     quiz: [
-      { q: 'What does HEAD~2 mean?', o: ['The 2nd branch', 'Two commits before HEAD', 'Two files changed', 'The remote'], a: 1, why: '~N walks N commits back along first parents.' },
-      { q: 'You deleted a branch and lost track of its commit hash. Where can you still find it?', o: ['git status', 'git reflog', 'git diff', 'You cannot'], a: 1, why: 'The reflog remembers where HEAD has been, for about 90 days by default.' },
+      { q: 'What does HEAD~2 mean?', options: ['Two commits before HEAD', 'The second parent of HEAD', 'The second commit in the repository'], answer: 0, why: '~N walks N commits back along first parents.', notes: ['', 'That is HEAD^2, which only exists on a merge commit.', '~N counts backwards from HEAD, not forwards from the start.'] },
+      { q: 'You deleted a branch and lost track of its commit hash. Where can you still find it?', options: ['git reflog', 'git log --all', 'git stash list'], answer: 0, why: 'The reflog remembers where HEAD has been, for about 90 days by default.', notes: ['', 'It only walks commits that a branch or tag can reach. This one is not reachable.', 'It lists stashed changes, not commits from deleted branches.'] },
     ],
   },
   {
@@ -358,8 +358,8 @@ export const GIT = [
     ],
     tips: [{ t: 'Branch names', d: 'Short, lowercase, descriptive: feature/dark-mode, fix/login-crash. Many teams add a ticket id: feature/ENG-42-dark-mode.' }],
     quiz: [
-      { q: 'What IS a branch, technically?', o: ['A full copy of the project', 'A movable pointer to a commit', 'A remote server', 'A tag'], a: 1, why: 'That is why creating branches is instant and takes no extra space.' },
-      { q: 'You are on feature and run git commit. What moves?', o: ['main', 'feature (and HEAD with it)', 'Nothing', 'All branches'], a: 1, why: 'The branch HEAD points to advances to the new commit.' },
+      { q: 'What IS a branch, technically?', options: ['A movable pointer to a commit', 'A copy of the project files in a separate folder', 'A list of the commits made on it'], answer: 0, why: 'That is why creating branches is instant and takes no extra space.', notes: ['', 'Branches share one folder and one history. Separate folders are what git worktree gives you.', 'The branch stores one commit hash. The history comes from following parents.'] },
+      { q: 'You are on feature and run git commit. What moves?', options: ['feature, and HEAD with it', 'HEAD only, and feature stays where it was', 'feature and main, because main is its parent'], answer: 0, why: 'The branch HEAD points to advances to the new commit.', notes: ['', 'That happens in detached HEAD state, when you are not on a branch.', 'Branches have no parent. main moves only when you commit or merge on it.'] },
     ],
   },
   {
@@ -382,8 +382,8 @@ export const GIT = [
       { c: 'git branch --merged', d: 'List branches already merged into the current one (safe to delete).' },
     ],
     quiz: [
-      { q: 'When can Git fast-forward instead of creating a merge commit?', o: ['Always', 'When the target branch has no commits the other lacks', 'Only with --no-ff', 'When there are conflicts'], a: 1, why: 'If your branch is directly ahead, Git just moves the pointer.' },
-      { q: 'A merge commit has…', o: ['No parents', 'One parent', 'Two parents', 'A tag'], a: 2, why: 'Two parents: one from each line of work.' },
+      { q: 'When can Git fast-forward instead of creating a merge commit?', options: ['When the target has no commits that the other branch lacks', 'When both branches changed different files', 'When the other branch has only one commit'], answer: 0, why: 'If your branch is directly ahead, Git just moves the pointer.', notes: ['', 'The histories have still split, so Git makes a merge commit, without conflicts.', 'The number does not matter. It matters whether the target has moved on.'] },
+      { q: 'A merge commit has…', options: ['Two parents', 'One parent: the latest commit on the target branch', 'One parent for every commit that was merged'], answer: 0, why: 'Two parents: one from each line of work.', notes: ['', 'That describes a normal commit, or a squash merge.', 'It points only to the tip of each branch, not to every commit.'] },
     ],
   },
   {
@@ -411,8 +411,8 @@ export const GIT = [
       { c: 'git rerere', d: '“Reuse recorded resolution”: Git remembers how you resolved a conflict and replays it next time.' },
     ],
     quiz: [
-      { q: 'What do you do after fixing the text in a conflicted file?', o: ['git push', 'git add <file> then git commit', 'git reset --hard', 'Nothing, it is automatic'], a: 1, why: 'add marks it resolved; commit concludes the merge.' },
-      { q: 'You are scared you broke everything mid-merge. Safe way out?', o: ['Delete the repo', 'git merge --abort', 'git push --force', 'git gc'], a: 1, why: '--abort restores the state from before the merge.' },
+      { q: 'What do you do after fixing the text in a conflicted file?', options: ['git add the file, then git commit', 'git merge again, so Git sees the fix', 'git commit straight away, without adding the file'], answer: 0, why: 'add marks it resolved; commit concludes the merge.', notes: ['', 'Git refuses, because the first merge is not finished yet.', 'Git refuses while a file is still marked as unmerged.'] },
+      { q: 'You are scared you broke everything mid-merge. Safe way out?', options: ['git merge --abort', 'git revert HEAD', 'git checkout main'], answer: 0, why: '--abort restores the state from before the merge.', notes: ['', 'The merge is not committed yet, so this would target the commit before it.', 'Git refuses to switch branches while files are unmerged.'] },
     ],
   },
   {
@@ -438,8 +438,8 @@ export const GIT = [
       { c: 'git commit --fixup <hash>', d: 'Create a commit that rebase -i --autosquash will fold into <hash> automatically.' },
     ],
     quiz: [
-      { q: 'When must you NOT rebase?', o: ['On a private local branch', 'On commits already pushed and used by others', 'Before opening a PR', 'When tidying WIP commits'], a: 1, why: 'Rebase creates new commits, so others’ copies of the old ones would conflict with yours.' },
-      { q: 'After rebasing, your commits have…', o: ['The same hashes', 'New hashes', 'No hashes', 'Merge commits'], a: 1, why: 'Different parent = different commit = different hash.' },
+      { q: 'When must you NOT rebase?', options: ['When others already use those commits', 'When your branch has more than one commit', 'When main has moved on since you branched'], answer: 0, why: 'Rebase creates new commits, so others’ copies of the old ones would conflict with yours.', notes: ['', 'Rebase replays as many commits as you have. That is normal.', 'That is the usual reason to rebase a private branch.'] },
+      { q: 'After rebasing, your commits have…', options: ['New hashes', 'The same hashes, because the changes are the same', 'One new hash, because they become a single commit'], answer: 0, why: 'Different parent = different commit = different hash.', notes: ['', 'The hash also covers the parent, and the parent is different now.', 'That is a squash. A plain rebase keeps the commits separate.'] },
     ],
   },
   {
@@ -469,8 +469,8 @@ export const GIT = [
       { c: 'git checkout <rev> -- <file>', d: 'Old-style: copy a file from another commit.' },
     ],
     quiz: [
-      { q: 'You pushed a bad commit to main and teammates pulled it. Best undo?', o: ['git reset --hard + force push', 'git revert <hash>', 'Delete the repo', 'git clean -f'], a: 1, why: 'revert adds a cancelling commit and rewrites nothing.' },
-      { q: 'Which reset flavour keeps your changes staged?', o: ['--soft', '--mixed', '--hard', '--keep-nothing'], a: 0, why: '--soft moves only the branch pointer.' },
+      { q: 'You pushed a bad commit to main and teammates pulled it. Best undo?', options: ['git revert <hash>', 'git reset --hard to the commit before, then force push', 'git commit --amend with the fix, then push'], answer: 0, why: 'revert adds a cancelling commit and rewrites nothing.', notes: ['', 'It rewrites shared history, and teammates still have the bad commit.', 'It replaces a commit others already have, so the push is rejected.'] },
+      { q: 'Which reset flavour keeps your changes staged?', options: ['--soft', '--mixed', '--hard'], answer: 0, why: '--soft moves only the branch pointer.', notes: ['', 'It keeps your changes but unstages them. It is the default.', 'It throws away the changes in tracked files.'] },
     ],
   },
   {
@@ -500,8 +500,8 @@ export const GIT = [
       { c: 'git tag -d v1.0', d: 'Delete a tag locally.' },
     ],
     quiz: [
-      { q: 'git stash pop does what?', o: ['Deletes all changes', 'Re-applies the newest stash and removes it from the shelf', 'Pushes the stash', 'Lists stashes'], a: 1, why: 'apply keeps the entry, pop drops it.' },
-      { q: 'How does a cherry-picked commit differ from the original?', o: ['It is identical', 'Same change, different parent and hash', 'It is a tag', 'It is deleted'], a: 1, why: 'It is a copy, recorded as a new commit.' },
+      { q: 'git stash pop does what?', options: ['It re-applies the newest stash and removes it from the list', 'It re-applies the newest stash and keeps it in the list', 'It removes the newest stash without applying it'], answer: 0, why: 'apply keeps the entry, pop drops it.', notes: ['', 'That is git stash apply.', 'That is git stash drop.'] },
+      { q: 'How does a cherry-picked commit differ from the original?', options: ['It has the same change but a new hash', 'It is the same commit, now on two branches', 'It also brings the commits that came before it'], answer: 0, why: 'It is a copy, recorded as a new commit.', notes: ['', 'The copy has a different parent, so it is a different commit.', 'Only the chosen commit is copied. A merge would bring the others.'] },
     ],
   },
   {
@@ -534,8 +534,8 @@ export const GIT = [
       { c: 'git branch -r', d: 'List remote-tracking branches.', try: 'git branch -r' },
     ],
     quiz: [
-      { q: 'git push is rejected with “fetch first”. What now?', o: ['git push --force', 'git pull (or pull --rebase), then push again', 'Delete the branch', 'Clone again'], a: 1, why: 'The remote has commits you lack. Integrate them, then push.' },
-      { q: 'What does git fetch change?', o: ['Your current branch and files', 'Only origin/* bookmarks and the object store', 'The remote', 'Nothing at all'], a: 1, why: 'It is the safe, look-before-you-merge command.' },
+      { q: 'git push is rejected with “fetch first”. What now?', options: ['git pull (or pull --rebase), then push again', 'git push --force, since your copy is newer', 'git fetch, then push again'], answer: 0, why: 'The remote has commits you lack. Integrate them, then push.', notes: ['', 'It would remove your teammates\' commits from the remote branch.', 'Fetch only downloads the commits. You still have to merge or rebase them.'] },
+      { q: 'What does git fetch change?', options: ['Only your origin/* bookmarks and downloaded objects', 'Your current branch, but not your uncommitted files', 'Your current branch and your files'], answer: 0, why: 'It is the safe, look-before-you-merge command.', notes: ['', 'Fetch never moves your branch. git pull does that.', 'That is git pull, which is fetch plus merge or rebase.'] },
     ],
   },
   {
@@ -560,8 +560,8 @@ export const GIT = [
       { c: 'CODEOWNERS', d: 'A file that auto-requests review from the right people for each folder.' },
     ],
     quiz: [
-      { q: 'Which merge strategy turns a PR’s 7 messy commits into one commit on main?', o: ['Merge commit', 'Squash and merge', 'Rebase and merge', 'Fast-forward'], a: 1, why: 'Squash collapses the whole PR into a single commit.' },
-      { q: 'Trunk-based development relies on…', o: ['Long-lived feature branches', 'Short-lived branches and feature flags', 'No tests', 'Manual releases'], a: 1, why: 'Small frequent merges + flags keep main always releasable.' },
+      { q: 'Which merge strategy turns a PR’s 7 messy commits into one commit on main?', options: ['Squash and merge', 'Create a merge commit', 'Rebase and merge'], answer: 0, why: 'Squash collapses the whole PR into a single commit.', notes: ['', 'All 7 commits stay in the history, plus one merge commit.', 'The 7 commits are replayed on main one by one, so 7 remain.'] },
+      { q: 'Trunk-based development relies on…', options: ['Short-lived branches and feature flags', 'Long-lived branches for develop, release and hotfix', 'One branch per environment, such as staging and production'], answer: 0, why: 'Small frequent merges + flags keep main always releasable.', notes: ['', 'That is Gitflow.', 'Those branches drift apart. Trunk-based teams release from one main line.'] },
     ],
   },
   {
@@ -593,8 +593,8 @@ export const GIT = [
       { c: 'git notes / git rerere / git maintenance', d: 'Annotate commits / remember conflict resolutions / schedule housekeeping.' },
     ],
     quiz: [
-      { q: 'With 1,024 commits, about how many steps does git bisect need?', o: ['1,024', '512', '10', '1'], a: 2, why: 'Binary search halves the range each time: log2(1024) = 10.' },
-      { q: 'What is a Git hook?', o: ['A remote server', 'A script Git runs on events such as pre-commit', 'A kind of branch', 'A merge strategy'], a: 1, why: 'Hooks automate checks locally before code even reaches CI.' },
+      { q: 'With 1,024 commits, about how many steps does git bisect need?', options: ['10', '32', '512'], answer: 0, why: 'Binary search halves the range each time: log2(1024) = 10.', notes: ['', 'That is the square root of 1,024. Halving gets there faster.', 'That is the average when you check commits one by one.'] },
+      { q: 'What is a Git hook?', options: ['A script Git runs on events such as pre-commit', 'A server job that starts after each push', 'A setting that makes a command shorter to type'], answer: 0, why: 'Hooks automate checks locally before code even reaches CI.', notes: ['', 'That is a CI pipeline. Client-side hooks run on your own machine.', 'That is a Git alias.'] },
     ],
   },
 ];

@@ -44,9 +44,18 @@ function readTopic() {
   } catch { return LESSONS[0].id; }
 }
 
+const shuffled = (n) => {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+
+/* Options are shown in random order, so the position of `answer` in the data gives nothing away.
+   Optional `notes[i]` says why wrong option i is wrong. Give the component a `key` per question. */
 export function Quiz({ lesson, onPass, passed }) {
   const [tried, setTried] = useState([]);
   const q = lesson.quiz;
+  const [order] = useState(() => shuffled(q.options.length));
   const solved = tried.includes(q.answer);
   const last = tried[tried.length - 1];
   const choose = (i) => {
@@ -58,9 +67,9 @@ export function Quiz({ lesson, onPass, passed }) {
     <div className="pbl-quiz">
       <p className="pbl-q">{rich(q.q)}</p>
       <div className="pbl-opts">
-        {q.options.map((o, i) => {
+        {order.map((i, pos) => {
           const state = tried.includes(i) ? (i === q.answer ? 'right' : 'wrong') : '';
-          return <button key={i} className={`pbl-opt ${state}`} onClick={() => choose(i)} disabled={solved && i !== q.answer}><span>{'ABCD'[i]}</span><i className="pbl-opt-t">{rich(o)}</i></button>;
+          return <button key={i} className={`pbl-opt ${state}`} onClick={() => choose(i)} disabled={solved && i !== q.answer}><span>{'ABCD'[pos]}</span><i className="pbl-opt-t">{rich(q.options[i])}{q.notes?.[i] && (solved || tried.includes(i)) && <small>{rich(q.notes[i])}</small>}</i></button>;
         })}
       </div>
       <AnimatePresence mode="wait">

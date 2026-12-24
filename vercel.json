@@ -4,6 +4,9 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/practice/ai", "destination": "/practice", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

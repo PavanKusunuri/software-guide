@@ -5,7 +5,7 @@ export const SECTIONS = {
   cheatsheet: { id: 'cheatsheet', icon: '🖨️', name: 'Cheat Sheets', short: 'Cheat sheets', blurb: 'Printable revision sheets: every key term and likely interview question, by section.' },
   progress: { id: 'progress', icon: '🔄', name: 'Progress & Sync', short: 'Progress', blurb: 'Export, importimport and clear your saved progress. No account needed.' },
   about: { id: 'about', icon: 'ℹ️', name: 'About & Accuracy', short: 'About', blurb: 'What ScaleLab is, how accurate it is, how your data is handled and how to report a mistake.' },
-  practice: { id: 'practice', icon: '🏋️', name: 'Practice Hub', short: 'Practice', param: 't', blurb: 'Question drills, spaced-repetition flashcards, explain-it prompts, spot-the-flaw, timed mocks, an architecture canvas, an AI interviewer and your readiness score.' },
+  practice: { id: 'practice', icon: '🏋️', name: 'Practice Hub', short: 'Practice', param: 't', blurb: 'Question drills, spaced-repetition flashcards, explain-it prompts, spot-the-flaw, timed mocks, an architecture canvas and your readiness score.' },
   behavioral: { id: 'behavioral', icon: '🗣️', name: 'Behavioural Interviews', short: 'Behavioural', param: 't', blurb: 'STAR, a story bank you can write in, conflict, failure, leadership, company values and questions to ask.' },
   cs: { id: 'cs', icon: '🧠', name: 'Core CS & APIs', short: 'Core CS', param: 'c', blurb: 'Operating systems, networking, database internals, concurrency and API design: the fundamentals interviewers still ask.' },
   frontend: { id: 'frontend', icon: '🖥️', name: 'Frontend Interviews', short: 'Frontend', param: 'f', blurb: 'Frontend system design, rendering, React, state, performance, accessibility, security and offline.' },

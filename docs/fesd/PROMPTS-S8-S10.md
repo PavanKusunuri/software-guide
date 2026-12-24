@@ -31,7 +31,7 @@ Checks before you commit (run them and report the output):
 - `grep -n 'lodash.com\|developer.chrome.com\|webpack.js.org\|medium.com' <file>` must match only in "Source gaps" text, never in a link or a Sources entry.
 - Every quotation in the file must appear in a web-fetch report from this session. Compare them one by one and fix any that do not match.
 
-Branch and commit: work on a new branch `claude/fesd-sN` from origin/main (N = session number). Commit only the answer file and TRACKER.md, plus the prompt file if it changed. Do not push to main. Report the commit hash and wait for approval before any push.
+Branch and commit: work on a new branch `fesd-sN` from origin/main (N = session number). Commit only the answer file and TRACKER.md, plus the prompt file if it changed. Do not push to main. Report the commit hash and wait for approval before any push.
 
 ---
 

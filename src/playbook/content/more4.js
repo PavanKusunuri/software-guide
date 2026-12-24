@@ -32,7 +32,7 @@ export async function withLock(name, work) {
 }
 // storage side: UPDATE files SET data=$1, token=$2 WHERE id=$3 AND token < $2` },
     real: 'XA transactions in Java EE and Postgres PREPARE TRANSACTION implement 2PC; Spanner and CockroachDB use it across shards; Martin Kleppmann famously showed why Redis locks need fencing.',
-    quiz: { q: 'What is the main weakness of two-phase commit?', options: ['It is too fast', 'Participants block holding locks if the coordinator fails', 'It cannot abort', 'It needs no network'], answer: 1, why: 'After voting yes a participant cannot decide alone, so it waits with locks held until the coordinator recovers.' },
+    quiz: { q: 'What is the main weakness of two-phase commit?', options: ['Participants hold their locks while the coordinator is down', 'Participants can commit while others abort in normal operation', 'It needs a majority vote, so one slow node is ignored'], answer: 0, why: 'After voting yes a participant cannot decide alone, so it waits with locks held until the coordinator recovers.', notes: ['', 'Preventing exactly that is what the protocol is for.', 'It needs every participant to vote yes. Majority voting is Raft or Paxos.'] },
   },
   {
     id: 'kafka-internals', n: 52, cat: 'architecture', icon: '📜', title: 'Kafka internals & log compaction',
@@ -68,7 +68,7 @@ await producer.send({
 });
 await producer.send({ topic: 'user-profile', messages: [{ key: 'user-42', value: null }] }); // tombstone` },
     real: 'LinkedIn created Kafka; it now powers event pipelines at Netflix, Uber and most large banks. Compacted topics back Kafka Streams state stores and ksqlDB tables.',
-    quiz: { q: 'What does log compaction keep?', options: ['Everything forever', 'Only the latest record for each key', 'Only the first record', 'Nothing'], answer: 1, why: 'Compaction removes older records with the same key, leaving the newest value per key.' },
+    quiz: { q: 'What does log compaction keep?', options: ['Only the latest record for each key', 'All records from the retention period, compressed', 'One record per consumer group, up to its offset'], answer: 0, why: 'Compaction removes older records with the same key, leaving the newest value per key.', notes: ['', 'That is time-based retention plus compression, a different setting.', 'Compaction works on keys. It does not look at consumer offsets.'] },
   },
   {
     id: 'gossip', n: 53, cat: 'architecture', icon: '🗣️', title: 'Gossip protocols',
@@ -105,7 +105,7 @@ function gossipRound(self, peers, fanout = 3) {
 }
 setInterval(() => gossipRound(me, cluster.peers), 1000); // every second` },
     real: 'Cassandra and Dynamo use gossip for membership; Consul and Nomad use SWIM via memberlist; Amazon S3 and Bitcoin propagate state in a gossip-like way.',
-    quiz: { q: 'About how many rounds does gossip need to reach N nodes?', options: ['N rounds', 'About log N rounds', 'Exactly 1', 'N squared'], answer: 1, why: 'Informed nodes roughly double each round, giving exponential spread.' },
+    quiz: { q: 'About how many rounds does gossip need to reach N nodes?', options: ['About log N rounds', 'About N rounds, one new node each time', 'About N / fanout rounds'], answer: 0, why: 'Informed nodes roughly double each round, giving exponential spread.', notes: ['', 'Every informed node spreads the news, so the number grows much faster than by one.', 'That would be true if only the first node sent messages.'] },
   },
   {
     id: 'rate-limit-algos', n: 54, cat: 'scale', icon: '🚦', title: 'Rate-limit algorithms in depth',
@@ -139,7 +139,7 @@ return ok and 1 or 0\`;
 export const allow = async (id) =>
   (await redis.eval(lua, 1, 'rl:' + id, 5 / 1000, 20, Date.now())) === 1;  // 5 req/s, burst 20` },
     real: 'Stripe uses token buckets; NGINX limit_req is a leaky bucket; Cloudflare and GitHub publish sliding-window style limits with X-RateLimit headers.',
-    quiz: { q: 'Which algorithm allows short bursts while enforcing an average rate?', options: ['Fixed window', 'Token bucket', 'Sliding log', 'Round robin'], answer: 1, why: 'Accumulated tokens can be spent at once, up to the bucket capacity, while refill caps the average.' },
+    quiz: { q: 'Which algorithm allows short bursts while enforcing an average rate?', options: ['Token bucket', 'Leaky bucket', 'Sliding window log'], answer: 0, why: 'Accumulated tokens can be spent at once, up to the bucket capacity, while refill caps the average.', notes: ['', 'It drains at a constant rate, so bursts are smoothed out.', 'It enforces a strict limit in every window. There are no saved-up tokens to spend.'] },
   },
   {
     id: 'data-lakes', n: 55, cat: 'database', icon: '🏞️', title: 'Data lakes, warehouses & stream processing',
@@ -169,7 +169,7 @@ SELECT window_start, COUNT(*) AS orders, SUM(amount) AS revenue
 FROM TABLE(TUMBLE(TABLE orders, DESCRIPTOR(ts), INTERVAL '1' MINUTE))
 GROUP BY window_start, window_end;                          -- one result row per minute` },
     real: 'Netflix, Uber and Airbnb run lakehouses on S3 with Iceberg or Hudi; Snowflake and BigQuery popularised cloud warehouses; Flink powers real-time pipelines at Alibaba and Uber.',
-    quiz: { q: 'Why do warehouses use columnar storage?', options: ['It looks nicer', 'Queries read only the needed columns, cutting I/O', 'It speeds up single-row updates', 'It avoids compression'], answer: 1, why: 'Analytic queries touch few columns across many rows, so storing columns together minimises data read.' },
+    quiz: { q: 'Why do warehouses use columnar storage?', options: ['Queries read only the columns they need', 'Whole rows can be read with a single disk seek', 'Single-row updates touch fewer files'], answer: 0, why: 'Analytic queries touch few columns across many rows, so storing columns together minimises data read.', notes: ['', 'That describes row storage, which suits transactional systems.', 'Updating one row is slower, because its values are spread over many column chunks.'] },
   },
   {
     id: 'multi-tenancy', n: 56, cat: 'architecture', icon: '🏢', title: 'Multi-tenancy',
@@ -201,7 +201,7 @@ CREATE POLICY tenant_isolation ON invoices
 -- SELECT * FROM invoices;   -- can only ever return this tenant's rows
 -- cache keys: tenant:8f1c:invoice:42   (never a bare invoice:42)` },
     real: 'Salesforce pioneered pooled multi-tenancy; Slack shards by workspace; Shopify uses pods with tenant-aware routing; AWS offers SaaS tenant isolation guidance.',
-    quiz: { q: 'What protects against a developer forgetting a tenant filter in a query?', options: ['More servers', 'Row-level security enforced by the database', 'Longer passwords', 'Caching'], answer: 1, why: 'The database applies the policy to every query, making isolation independent of application code.' },
+    quiz: { q: 'What protects against a developer forgetting a tenant filter in a query?', options: ['Row-level security in the database', 'A code review checklist for every query', 'An index that starts with tenant_id'], answer: 0, why: 'The database applies the policy to every query, making isolation independent of application code.', notes: ['', 'It helps, but people still miss things. Nothing enforces it at run time.', 'It makes tenant queries faster. A query without the filter still returns every tenant.'] },
   },
   {
     id: 'edge-serverless', n: 57, cat: 'scale', icon: '🌐', title: 'Edge computing & serverless',
@@ -240,7 +240,7 @@ CREATE POLICY tenant_isolation ON invoices
   },
 };` },
     real: 'AWS Lambda popularised serverless; Cloudflare Workers and Deno Deploy run on V8 isolates at the edge; Vercel and Netlify route frameworks through both models.',
-    quiz: { q: 'What is a cold start?', options: ['A frozen database', 'The delay while a new function instance initialises before serving', 'A cache miss', 'A slow disk'], answer: 1, why: 'Scale-from-zero requires starting a runtime, loading code and connecting dependencies before the first request is served.' },
+    quiz: { q: 'What is a cold start?', options: ['The delay while a new function instance starts up', 'The first request after a deploy that misses the CDN cache', 'The time a warm instance waits for the database to answer'], answer: 0, why: 'Scale-from-zero requires starting a runtime, loading code and connecting dependencies before the first request is served.', notes: ['', 'That is a cache miss. A cold start can happen without any deploy or cache.', 'That is normal query latency, and it affects warm instances too.'] },
   },
   {
     id: 'http-quic', n: 58, cat: 'scale', icon: '⚡', title: 'HTTP/2, HTTP/3 & QUIC',
@@ -273,7 +273,7 @@ CREATE POLICY tenant_isolation ON invoices
   gzip on; brotli on;                                # still compress responses
 }` },
     real: 'Google developed QUIC; Cloudflare, Google, Facebook and Fastly serve large shares of traffic over HTTP/3, and all major browsers support it.',
-    quiz: { q: 'What problem does HTTP/3 over QUIC solve compared with HTTP/2 over TCP?', options: ['Larger headers', 'One lost packet stalling every stream', 'No encryption', 'Slower DNS'], answer: 1, why: 'QUIC streams are independent, so loss on one stream does not block the others.' },
+    quiz: { q: 'What problem does HTTP/3 over QUIC solve compared with HTTP/2 over TCP?', options: ['One lost packet stalling every stream', 'Having to open one connection for each request', 'Headers being sent as uncompressed text'], answer: 0, why: 'QUIC streams are independent, so loss on one stream does not block the others.', notes: ['', 'HTTP/2 already sends many requests over one connection.', 'HTTP/2 already compresses headers with HPACK.'] },
   },
   {
     id: 'event-sourcing', n: 59, cat: 'architecture', icon: '🧾', title: 'Event sourcing',
@@ -313,7 +313,7 @@ export async function withdraw(id, amount) {
   await store.append(id, [{ type: 'MoneyWithdrawn', amount }], { expectedVersion: version }); // optimistic lock
 }` },
     real: 'EventStoreDB and Axon are built for it; banks and trading systems keep ledgers as events; Git itself and database write-ahead logs are event logs at heart.',
-    quiz: { q: 'How do you correct a wrong entry in an event-sourced system?', options: ['Edit the old event', 'Delete the event', 'Append a compensating event', 'Restart the database'], answer: 2, why: 'Events are immutable facts; corrections are new events that offset earlier ones.' },
+    quiz: { q: 'How do you correct a wrong entry in an event-sourced system?', options: ['Append a compensating event', 'Update the old event and rebuild the read models', 'Fix the current state in the read model directly'], answer: 0, why: 'Events are immutable facts; corrections are new events that offset earlier ones.', notes: ['', 'Events are immutable. Editing one destroys the audit trail.', 'The next rebuild from events brings the wrong value back.'] },
   },
   {
     id: 'llm-rag', n: 60, cat: 'architecture', icon: '🧠', title: 'LLM & RAG system design',
@@ -350,6 +350,6 @@ export async function withdraw(id, amount) {
   });
 }` },
     real: 'Most enterprise assistants, support bots and documentation search tools use RAG; Postgres with pgvector, OpenSearch, Pinecone and Qdrant are common stores.',
-    quiz: { q: 'Where should document permissions be enforced in a RAG system?', options: ['In the prompt only', 'At retrieval time, in the query', 'After the answer is shown', 'Nowhere'], answer: 1, why: 'The model cannot be trusted to hide data it was given, so restricted chunks must never be retrieved for the user.' },
+    quiz: { q: 'Where should document permissions be enforced in a RAG system?', options: ['At retrieval time, in the query', 'In the system prompt, by telling the model what the user may see', 'After generation, by filtering the answer'], answer: 0, why: 'The model cannot be trusted to hide data it was given, so restricted chunks must never be retrieved for the user.', notes: ['', 'Prompt injection can get around it, because the text is already in the context.', 'The model may paraphrase secret text, so a filter cannot find it reliably.'] },
   },
 ];

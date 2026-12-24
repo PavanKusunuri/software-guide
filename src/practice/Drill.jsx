@@ -31,7 +31,7 @@ function Run({ qs, onDone }) {
       </div>
       {pick !== null && (
         <div className={`px-why ${pick === q.answer ? 'ok' : 'no'}`} aria-live="polite">
-          <b>{pick === q.answer ? '✅ Correct' : '❌ Not quite'}</b> {rich(q.why)}
+          <b>{pick === q.answer ? '✅ Correct' : '❌ Not quite'}</b> {pick !== q.answer && q.notes?.[pick] && <>{rich(q.notes[pick])} <b>The answer:</b> </>}{rich(q.why)}
           <div className="px-actions">
             <button className="btn" onClick={() => nav.go(q.ep, q.id)}>Review the lesson</button>
             <button className="btn primary" onClick={next}>{i + 1 >= qs.length ? 'Finish' : 'Next →'}</button>

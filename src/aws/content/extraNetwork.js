@@ -61,7 +61,7 @@ aws ec2 describe-availability-zones --region ap-south-1 \\
       { q: 'Explain the shared responsibility model with EC2 and Lambda.', a: 'With EC2 you patch the operating system and runtime, configure the firewall and secure your code. With Lambda AWS takes over the operating system and runtime patching, and you keep the code, its dependencies, permissions and data. In both cases AWS owns the hardware and buildings.' },
       { q: 'Which services are global?', a: 'IAM, Route 53, CloudFront and AWS Organizations are the usual examples. S3 bucket names have traditionally been globally unique, but the buckets and their data are regional.' },
     ],
-    quiz: { q: 'On EC2, who installs security updates for the operating system?', options: ['AWS, always', 'You', 'The hardware vendor', 'Nobody needs to'], answer: 1, why: 'AWS is responsible for the hardware and hypervisor. The guest operating system is on your side of the line.' },
+    quiz: { q: 'On EC2, who installs security updates for the operating system?', options: ['You', 'AWS, because EC2 is a managed service', 'AWS, but only for Amazon Linux'], answer: 0, why: 'AWS is responsible for the hardware and hypervisor. The guest operating system is on your side of the line.', notes: ['', 'AWS manages the hardware. In services such as Lambda it also patches the system.', 'AWS publishes the updates, but you have to install them.'] },
     docs: docs('whitepapers/latest/aws-overview/introduction.html'),
   },
 
@@ -154,7 +154,7 @@ resource "aws_route_table_association" "private" {
       { q: 'A private instance cannot download updates. What do you check?', a: 'The private route table has `0.0.0.0/0 → NAT gateway`; the NAT gateway is in a public subnet with an Elastic IP and that subnet routes to an internet gateway; the security group and NACL allow outbound traffic and the replies; DNS resolution works.' },
       { q: 'How can you reduce NAT gateway cost?', a: 'Use gateway endpoints for S3 and DynamoDB, interface endpoints for busy AWS APIs, keep traffic in the same AZ, and pull images through ECR endpoints or a cache.' },
     ],
-    quiz: { q: 'What is the single difference that makes a subnet “public”?', options: ['A checkbox named Public', 'A route for 0.0.0.0/0 to an internet gateway', 'A security group that allows port 80', 'A larger CIDR block'], answer: 1, why: 'Public and private are only descriptions of where the default route points.' },
+    quiz: { q: 'What is the single difference that makes a subnet “public”?', options: ['A 0.0.0.0/0 route to an internet gateway', 'A 0.0.0.0/0 route to a NAT gateway', 'Instances in it that have public IP addresses'], answer: 0, why: 'Public and private are only descriptions of where the default route points.', notes: ['', 'That is a private subnet with outbound access only.', 'Without the route to an internet gateway, those addresses are not reachable.'] },
     docs: docs('vpc/latest/userguide/configure-subnets.html'),
   },
 
@@ -236,7 +236,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
       { q: 'You need to block one IP address. Which do you use?', a: 'A network ACL deny rule with a low number, or AWS WAF if the traffic is HTTP through an ALB, API Gateway or CloudFront. A security group cannot deny.' },
       { q: 'Your app cannot reach the database and times out. How do you debug it?', a: 'Check in order: does the database security group allow the port from the app’s group, do both subnets’ NACLs allow the traffic and the replies, is there a route (same VPC: yes), and is the hostname right? Flow Logs or Reachability Analyzer will confirm where it stops.' },
     ],
-    quiz: { q: 'Inbound 443 is allowed in a custom NACL, but clients time out. What is the most likely cause?', options: ['The security group needs an outbound 443 rule', 'The NACL has no outbound rule for ephemeral ports', 'The subnet is too small', 'HTTPS needs port 80 as well'], answer: 1, why: 'NACLs are stateless. The reply goes to a high port on the client and needs its own outbound rule.' },
+    quiz: { q: 'Inbound 443 is allowed in a custom NACL, but clients time out. What is the most likely cause?', options: ['The NACL has no outbound rule for ephemeral ports', 'The security group has no outbound rule for the reply', 'The NACL needs an outbound rule for port 443'], answer: 0, why: 'NACLs are stateless. The reply goes to a high port on the client and needs its own outbound rule.', notes: ['', 'Security groups are stateful, so replies are always allowed.', 'The reply goes to the client\'s high port, not to 443.'] },
     docs: docs('vpc/latest/userguide/infrastructure-security.html'),
   },
 
@@ -302,7 +302,7 @@ aws ec2 create-volume --snapshot-id snap-0123 --availability-zone ap-south-1b` }
       { q: 'How do you move an EBS volume to another Availability Zone?', a: 'You cannot move it directly. Take a snapshot, create a new volume from it in the target zone, and attach that one. For another Region, copy the snapshot there first.' },
       { q: 'Can one EBS volume be attached to several instances?', a: 'Normally no. `io1` and `io2` volumes support Multi-Attach for Nitro instances in the same AZ, but the software must coordinate writes with a cluster-aware file system. If you want shared files, use EFS.' },
     ],
-    quiz: { q: 'Your instance runs in zone a. In which zone can an EBS volume be attached to it?', options: ['Any zone in the Region', 'Only zone a', 'Any Region', 'Zone b, for safety'], answer: 1, why: 'A volume exists in one zone. Use a snapshot to create a copy elsewhere.' },
+    quiz: { q: 'Your instance runs in zone a. In which zone can an EBS volume be attached to it?', options: ['Only zone a', 'Any zone in the same Region', 'Any zone, if the volume is encrypted'], answer: 0, why: 'A volume exists in one zone. Use a snapshot to create a copy elsewhere.', notes: ['', 'A volume belongs to one zone. S3 and EFS are the ones that cover a Region.', 'Encryption does not change where a volume can be attached.'] },
     docs: docs('ebs/latest/userguide/what-is-ebs.html'),
   },
 
@@ -376,7 +376,7 @@ aws s3api put-bucket-lifecycle-configuration \\
       { q: 'When is Standard-IA more expensive than Standard?', a: 'When objects are read often (retrieval fees), are smaller than 128 KB, or are deleted before 30 days, because of the minimum charges.' },
       { q: 'You expire objects in a versioned bucket, but the size does not shrink. Why?', a: 'Expiration only adds delete markers and the old versions remain. Add a noncurrent version expiration rule.' },
     ],
-    quiz: { q: 'You cannot predict which objects will be read again. Which class fits best?', options: ['Glacier Deep Archive', 'S3 Intelligent-Tiering', 'One Zone-IA', 'Always Standard'], answer: 1, why: 'It moves each object based on observed access and has no retrieval fees.' },
+    quiz: { q: 'You cannot predict which objects will be read again. Which class fits best?', options: ['S3 Intelligent-Tiering', 'S3 Standard-IA', 'S3 Glacier Flexible Retrieval'], answer: 0, why: 'It moves each object based on observed access and has no retrieval fees.', notes: ['', 'It charges for every GB you read back, so frequent reads can cost more.', 'Restoring an object takes minutes to hours. That is bad if it is needed again.'] },
     docs: docs('AmazonS3/latest/userguide/object-lifecycle-mgmt.html'),
   },
 
@@ -440,7 +440,7 @@ aws elbv2 create-load-balancer --name partner-nlb --type network \\
       { q: 'What does a 502 or a 504 from an ALB mean?', a: '502: the target closed the connection or sent an invalid response, often a crash or a keep-alive mismatch. 504: the target did not answer within the idle timeout. 503 usually means there is no healthy or registered target.' },
       { q: 'How do you deploy without dropping requests?', a: 'Start new targets, wait until health checks pass, deregister old ones with a draining period, and let the app finish its requests on `SIGTERM` before it exits.' },
     ],
-    quiz: { q: 'A partner’s firewall allows only fixed IP addresses. What do you put in front of your service?', options: ['An ALB', 'An NLB with Elastic IPs', 'A NAT gateway', 'A larger instance'], answer: 1, why: 'An NLB has one static address per zone. ALB addresses change, and a NAT gateway handles only outbound traffic.' },
+    quiz: { q: 'A partner’s firewall allows only fixed IP addresses. What do you put in front of your service?', options: ['An NLB with Elastic IPs', 'An ALB with a DNS name', 'A NAT gateway with an Elastic IP'], answer: 0, why: 'An NLB has one static address per zone. ALB addresses change, and a NAT gateway handles only outbound traffic.', notes: ['', 'The IP addresses behind that name can change at any time.', 'It gives outbound traffic a fixed address. It does not accept incoming connections.'] },
     docs: docs('elasticloadbalancing/latest/network/introduction.html'),
   },
 ];

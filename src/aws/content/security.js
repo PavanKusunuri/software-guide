@@ -31,7 +31,7 @@ export const SECURITY = [
     ],
     use: ['Customer login for web and mobile apps.', 'Protecting API Gateway or load balancer routes.'],
     watch: ['For your staff’s access to AWS accounts, use IAM Identity Center instead.', 'Plan attributes and sign-in options early; some cannot be changed later.', 'Signing in is not the same as permission: your app still decides what each user may do.'],
-    quiz: { q: 'Which part of Cognito signs users in and issues tokens?', options: ['Identity pool', 'User pool', 'Security group', 'Task role'], answer: 1, why: 'User pools handle authentication; identity pools hand out AWS credentials.' },
+    quiz: { q: 'Which part of Cognito signs users in and issues tokens?', options: ['User pool', 'Identity pool', 'IAM user group'], answer: 0, why: 'User pools handle authentication; identity pools hand out AWS credentials.', notes: ['', 'It exchanges a login for temporary AWS credentials. It does not sign users in.', 'It manages access for your staff and systems, not for your app’s customers.'] },
     docs: docs('cognito/latest/developerguide/what-is-amazon-cognito.html'),
   },
   {
@@ -66,7 +66,7 @@ export const SECURITY = [
     ],
     use: ['Database passwords, API keys, tokens.', 'Anything you want rotated and audited.'],
     watch: ['You pay per secret and per API call, so cache values in the app.', 'Apps must re-read the secret after rotation.', 'For simple configuration values, Systems Manager Parameter Store may be enough.'],
-    quiz: { q: 'Where should an app get its database password?', options: ['Hard-coded in the source', 'From Secrets Manager at run time, using its IAM role', 'From a README file', 'From the URL'], answer: 1, why: 'Fetching at run time keeps it out of code and lets it rotate.' },
+    quiz: { q: 'Where should an app get its database password?', options: ['From Secrets Manager at run time, using its IAM role', 'From an encrypted file in the repository', 'From a variable built into the container image'], answer: 0, why: 'Fetching at run time keeps it out of code and lets it rotate.', notes: ['', 'Better than plain text, but the key must be kept somewhere, and rotation needs a commit.', 'Anyone who can pull the image can read it.'] },
     docs: docs('secretsmanager/latest/userguide/intro.html'),
   },
   {
@@ -101,7 +101,7 @@ export const SECURITY = [
     ],
     use: ['Encrypting S3, EBS, RDS, DynamoDB, secrets and your own data.', 'When you need control and an audit trail of key use.'],
     watch: ['The `Encrypt` call takes at most 4 KB; use data keys for anything bigger.', 'Deleting a key makes its data unreadable for good.', 'Keys you create and requests you make are billed.'],
-    quiz: { q: 'In envelope encryption, what does the KMS key encrypt?', options: ['The whole database directly', 'The data key', 'The network cable', 'The user’s browser'], answer: 1, why: 'The small data key does the bulk work locally; KMS only protects that key.' },
+    quiz: { q: 'In envelope encryption, what does the KMS key encrypt?', options: ['The data key', 'The data itself', 'The connection between the app and KMS'], answer: 0, why: 'The small data key does the bulk work locally; KMS only protects that key.', notes: ['', 'Direct KMS encryption is limited to 4 KB, so large data uses a data key.', 'TLS protects that. Envelope encryption is about stored data.'] },
     docs: docs('kms/latest/developerguide/overview.html'),
   },
   {
@@ -134,7 +134,7 @@ export const SECURITY = [
     ],
     use: ['Public websites and APIs.', 'Attach to CloudFront, ALB, API Gateway REST APIs, AppSync, Cognito user pools and more.'],
     watch: ['Try new rules in Count mode first to avoid blocking real users.', 'It does not replace secure code.', 'Network-level DDoS protection is AWS Shield’s job.'],
-    quiz: { q: 'What can WAF do that a security group cannot?', options: ['Open a port', 'Block a request based on its HTTP content', 'Assign an IP address', 'Store files'], answer: 1, why: 'Security groups filter by address and port; WAF reads the web request itself.' },
+    quiz: { q: 'What can WAF do that a security group cannot?', options: ['Block a request because of its HTTP content', 'Allow only HTTPS traffic', 'Block traffic to a port'], answer: 0, why: 'Security groups filter by address and port; WAF reads the web request itself.', notes: ['', 'A security group does this by opening only port 443.', 'That is exactly what a security group does.'] },
     docs: docs('waf/latest/developerguide/waf-intro.html'),
   },
 ];

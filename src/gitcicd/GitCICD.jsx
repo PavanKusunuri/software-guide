@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import GitLab from './GitLab.jsx';
 import { PipelineSim, Lifecycle, YamlWalk, GatesSim, Pyramid, DeploySim, PromoteSim } from './ci.jsx';
 import { IRebase, Bisect, PRFlow, Strategies, Snapshots } from './widgets.jsx';
 import { GIT } from './lessonsGit.js';
 import { CI } from './lessonsCI.js';
+import { Quiz } from '../playbook/Playbook.jsx';
 import '../playbook/playbook.css';
 import './gitcicd.css';
 import { getParam, replaceItem } from '../nav/routes.js';
@@ -28,25 +29,17 @@ function rich(text) {
 const loadDone = () => { try { return new Set(JSON.parse(localStorage.getItem('gc-done') || '[]')); } catch { return new Set(); } };
 const readId = () => { try { const p = getParam('l'); return BY[p] ? p : ALL[0].id; } catch { return ALL[0].id; } };
 
-function Quiz({ items, onPass }) {
-  const [ans, setAns] = useState({});
-  useEffect(() => { setAns({}); }, [items]);
-  const right = items.filter((q, i) => ans[i] === q.a).length;
-  useEffect(() => { if (right === items.length) onPass?.(); }, [right]); // eslint-disable-line
+/* The lesson counts as done once every question has been answered correctly. */
+function LessonQuiz({ lesson, passed, onPass }) {
+  const [solved, setSolved] = useState([]);
+  const onSolve = (id) => {
+    const next = [...new Set([...solved, id])];
+    setSolved(next);
+    if (next.length === lesson.quiz.length) onPass();
+  };
   return (
     <div className="pbl-quiz-wrap">
-      {items.map((q, qi) => (
-        <div key={q.q} className="pbl-quiz">
-          <p className="pbl-q">{q.q}</p>
-          <div className="pbl-opts">
-            {q.o.map((o, i) => {
-              const picked = ans[qi] !== undefined;
-              return <button key={o} type="button" className={`pbl-opt ${picked && i === q.a ? 'right' : ''} ${picked && ans[qi] === i && i !== q.a ? 'wrong' : ''}`} disabled={picked} onClick={() => setAns({ ...ans, [qi]: i })}><span>{'ABCD'[i]}</span>{o}</button>;
-            })}
-          </div>
-          {ans[qi] !== undefined && <p className={`pbl-why ${ans[qi] === q.a ? 'ok' : ''}`}>{ans[qi] === q.a ? '✅ ' : '❌ '}{q.why}</p>}
-        </div>
-      ))}
+      {lesson.quiz.map((quiz, i) => <Quiz key={quiz.q} lesson={{ id: i, quiz }} passed={passed} onPass={onSolve} />)}
     </div>
   );
 }
@@ -112,7 +105,7 @@ function Lesson({ l, go, done, markDone }) {
       )}
       {l.tips && <section className="pbl-sec pbl-two">{l.tips.map((t) => <div key={t.t} className="pbl-box watch"><h4>⚠️ {t.t}</h4><p style={{ fontSize: 14.5, color: '#cdd3e1' }}>{rich(t.d)}</p></div>)}</section>}
 
-      <section className="pbl-sec"><h3><span>🧠</span> Quick check</h3><Quiz items={l.quiz} onPass={() => markDone(l.id)} /></section>
+      <section className="pbl-sec"><h3><span>🧠</span> Quick check</h3><LessonQuiz key={l.id} lesson={l} passed={done.has(l.id)} onPass={() => markDone(l.id)} /></section>
       <div className="gc-donebar">{done.has(l.id) ? <span className="ok">✓ Lesson complete</span> : <button type="button" className="gl-btn" onClick={() => markDone(l.id)}>Mark lesson as done</button>}</div>
 
       <nav className="pbl-nav">

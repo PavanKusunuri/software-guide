@@ -29,7 +29,7 @@ BEGIN;
   UPDATE products SET price = 19.99 WHERE id = 7;
 COMMIT;` },
     real: 'JPA/Hibernate’s `@Version`, Rails’ `lock_version`, DynamoDB conditional writes and HTTP `If-Match` are optimistic; MySQL/PostgreSQL `SELECT … FOR UPDATE` and SQL Server `UPDLOCK` are pessimistic.',
-    quiz: { q: 'A hot inventory row is updated by hundreds of concurrent checkouts. Which approach usually behaves better?', options: ['Optimistic locking with unlimited retries', 'Pessimistic locking or an atomic conditional update', 'No locking at all', 'Longer transactions'], answer: 1, why: 'With high contention optimistic attempts collide and retry repeatedly; serialising access (or an atomic update) wastes less work.' },
+    quiz: { q: 'A hot inventory row is updated by hundreds of concurrent checkouts. Which approach usually behaves better?', options: ['Pessimistic locking or an atomic conditional update', 'Optimistic locking that retries until it succeeds', 'Optimistic locking with a timestamp instead of a version number'], answer: 0, why: 'With high contention optimistic attempts collide and retry repeatedly; serialising access (or an atomic update) wastes less work.', notes: ['', 'Under heavy contention most attempts fail and retry, which wastes work.', 'Conflicts are detected the same way, so there are just as many retries.'] },
   },
   {
     id: 'eventual-consistency', n: 92, cat: 'database', icon: '⏳', title: 'Eventual consistency',
@@ -62,7 +62,7 @@ const laptop = new GSet(); laptop.add('eggs');
 // any sync order, any number of times -> same result on both sides
 const merged = phone.merge(laptop);       // { milk, eggs }` },
     real: 'Amazon’s Dynamo shopping cart merged conflicting carts (and occasionally resurrected deleted items); Figma, Apple Notes and Riak use CRDT-style techniques, and DynamoDB offers per-request strongly consistent reads.',
-    quiz: { q: 'Two replicas accept different updates concurrently while partitioned. Which strategy keeps both users’ changes?', options: ['Last-write-wins by timestamp', 'A mergeable data type (CRDT) or application-level merge', 'Rejecting the second replica forever', 'Rebooting a node'], answer: 1, why: 'LWW discards one side; deterministic merging (e.g., set union) preserves both.' },
+    quiz: { q: 'Two replicas accept different updates concurrently while partitioned. Which strategy keeps both users’ changes?', options: ['A CRDT or an application-level merge', 'Last-write-wins, using timestamps', 'Read repair on the next read'], answer: 0, why: 'LWW discards one side; deterministic merging (e.g., set union) preserves both.', notes: ['', 'One of the two changes is silently thrown away.', 'It copies the winning version to stale replicas. It does not combine two versions.'] },
   },
   {
     id: 'dead-letter-queue', n: 93, cat: 'reliability', icon: '☠️', title: 'Dead letter queue (DLQ)',
@@ -101,7 +101,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_not_empty" {
   threshold = 0  comparison_operator = "GreaterThanThreshold"
 }` },
     real: 'AWS SQS and SNS, RabbitMQ (dead-letter exchanges), Azure Service Bus and Google Pub/Sub provide native DLQs; Uber’s Kafka platform popularised retry + dead-letter topics to avoid blocking partitions.',
-    quiz: { q: 'What is the main purpose of a dead letter queue?', options: ['Speed up the main queue', 'Isolate repeatedly failing messages so they don’t block healthy ones', 'Store all successful messages', 'Encrypt messages'], answer: 1, why: 'It parks poison messages for inspection and later redrive, preventing endless retries and head-of-line blocking.' },
+    quiz: { q: 'What is the main purpose of a dead letter queue?', options: ['To move aside messages that keep failing', 'To keep a copy of every message for auditing', 'To retry failed messages faster than the main queue'], answer: 0, why: 'It parks poison messages for inspection and later redrive, preventing endless retries and head-of-line blocking.', notes: ['', 'Successful messages never go there. Use a log or an archive for that.', 'Messages arrive after their retries have run out. They wait there for someone to look.'] },
   },
   {
     id: 'wal', n: 94, cat: 'database', icon: '🪵', title: 'Write-ahead logging (WAL)',
@@ -133,7 +133,7 @@ ALTER SYSTEM SET max_wal_size = '4GB';
 ALTER SYSTEM SET wal_level = 'replica';
 SELECT pg_current_wal_lsn();        -- the current position in the log` },
     real: 'Every serious database (PostgreSQL, MySQL redo log, SQLite WAL mode, Oracle, SQL Server) uses WAL; ARIES (IBM, 1992) is the classic recovery algorithm, and Kafka is essentially a distributed commit log.',
-    quiz: { q: 'Why must the log be written to disk before the data pages are changed?', options: ['Logs are smaller', 'So that after a crash the database can redo or undo any change using the log', 'To make queries faster', 'To compress data'], answer: 1, why: 'If a page changes without a log record, recovery has no way to know what to redo or undo.' },
+    quiz: { q: 'Why must the log be written to disk before the data pages are changed?', options: ['So a crash can be repaired from the log', 'So other transactions can read the new values sooner', 'So data pages never have to be written'], answer: 0, why: 'If a page changes without a log record, recovery has no way to know what to redo or undo.', notes: ['', 'Visibility does not depend on the log. Recovery does.', 'They are still written, just later and in batches.'] },
   },
   {
     id: 'mvcc', n: 95, cat: 'database', icon: '🎞️', title: 'MVCC (multi-version concurrency control)',
@@ -168,7 +168,7 @@ COMMIT;
 SELECT relname, n_dead_tup FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 5;
 VACUUM (VERBOSE) accounts;` },
     real: 'PostgreSQL, Oracle, MySQL InnoDB, CockroachDB and Spanner all use MVCC; Uber famously cited PostgreSQL’s write amplification (new tuple per update) in its move to MySQL.',
-    quiz: { q: 'In an MVCC database, a long report transaction is running while rows are updated. What is the effect on writers?', options: ['They block until the report finishes', 'They proceed and create new row versions; the report keeps seeing its snapshot', 'They are rejected', 'They overwrite the report’s data'], answer: 1, why: 'MVCC lets readers use old versions while writers create new ones, so neither blocks the other.' },
+    quiz: { q: 'In an MVCC database, a long report transaction is running while rows are updated. What is the effect on writers?', options: ['They continue and create new row versions', 'They wait until the report has finished', 'They continue, and the report sees their changes'], answer: 0, why: 'MVCC lets readers use old versions while writers create new ones, so neither blocks the other.', notes: ['', 'That happens with plain read locks. Avoiding it is the main benefit of MVCC.', 'The report keeps reading its own snapshot.'] },
   },
   {
     id: 'n-plus-one', n: 96, cat: 'database', icon: '🐌', title: 'The N+1 query problem',
@@ -202,7 +202,7 @@ posts.forEach((p) => { p.author = byId.get(p.author_id); });
 // or one JOIN
 // SELECT p.*, u.name AS author_name FROM posts p JOIN users u ON u.id = p.author_id LIMIT 50;` },
     real: 'Rails’ `includes`/Bullet, Django’s `select_related`/`prefetch_related`, Hibernate’s `JOIN FETCH`, and Facebook’s DataLoader for GraphQL exist specifically to eliminate N+1 queries.',
-    quiz: { q: 'A list endpoint returns 100 rows and issues 101 queries. The quickest typical fix is to:', options: ['Add more RAM', 'Fetch related rows in bulk with a JOIN or a single `IN (…)` query', 'Use a bigger page size', 'Disable the ORM cache'], answer: 1, why: 'Replacing N per-row queries with one batched or joined query removes N network round trips.' },
+    quiz: { q: 'A list endpoint returns 100 rows and issues 101 queries. The quickest typical fix is to:', options: ['Load the related rows in bulk with a JOIN or one `IN (…)` query', 'Add an index on the foreign key', 'Run the 100 queries in parallel'], answer: 0, why: 'Replacing N per-row queries with one batched or joined query removes N network round trips.', notes: ['', 'Each query gets faster, but there are still 101 round trips.', 'The database still does 100 queries, and you use many connections at once.'] },
   },
   {
     id: 'pub-sub', n: 97, cat: 'architecture', icon: '📣', title: 'Publish–subscribe pattern',
@@ -235,7 +235,7 @@ for (const c of [email, loyalty]) {
 }
 // Instances sharing the same groupId SPLIT the work (competing consumers).` },
     real: 'Google Cloud Pub/Sub, AWS SNS + SQS, Apache Kafka, RabbitMQ and NATS provide the pattern; in-process event emitters and browser DOM events are the same idea at small scale.',
-    quiz: { q: 'You add a new service that must react to every order. In pub/sub, what changes in the publisher?', options: ['It must call the new service', 'Nothing — the new service subscribes to the topic', 'It must restart the broker', 'It must batch messages'], answer: 1, why: 'Pub/sub decouples producers from consumers; a new subscription simply starts receiving the topic’s messages.' },
+    quiz: { q: 'You add a new service that must react to every order. In pub/sub, what changes in the publisher?', options: ['Nothing: the new service subscribes to the topic', 'It adds the new service to its list of receivers', 'It publishes each order to a second topic'], answer: 0, why: 'Pub/sub decouples producers from consumers; a new subscription simply starts receiving the topic’s messages.', notes: ['', 'The broker keeps the subscriptions. The publisher does not know who listens.', 'Many subscribers can read the same topic.'] },
   },
   {
     id: 'delivery-semantics', n: 98, cat: 'architecture', icon: '✉️', title: 'Message delivery semantics',
@@ -269,6 +269,6 @@ for (const c of [email, loyalty]) {
   },
 });` },
     real: 'AWS SQS standard queues are at-least-once (FIFO queues dedupe within a window); Kafka offers idempotent producers and transactions; Stripe’s idempotency keys make payment retries safe.',
-    quiz: { q: 'Which combination gives exactly-once *effects* on an unreliable network?', options: ['At-most-once delivery', 'At-least-once delivery plus an idempotent consumer', 'No acknowledgements', 'Sending faster'], answer: 1, why: 'Retries guarantee delivery; deduplication ensures duplicates don’t repeat the side effect.' },
+    quiz: { q: 'Which combination gives exactly-once *effects* on an unreliable network?', options: ['At-least-once delivery plus an idempotent consumer', 'At-most-once delivery plus a fast consumer', 'At-least-once delivery plus acknowledging before processing'], answer: 0, why: 'Retries guarantee delivery; deduplication ensures duplicates don’t repeat the side effect.', notes: ['', 'A lost message is never sent again, so its effect may never happen.', 'If the consumer crashes after the acknowledgement, the message is lost.'] },
   },
 ];

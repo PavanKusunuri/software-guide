@@ -32,7 +32,7 @@ COMMIT;
 UPDATE tickets SET stock = stock - 1, version = version + 1
 WHERE event_id = 42 AND version = 17;        -- 0 rows => reload and retry` },
     real: 'PostgreSQL defaults to read committed and offers true serializable via SSI; MySQL InnoDB defaults to repeatable read; Google Spanner offers external consistency across the globe.',
-    quiz: { q: 'Which approach prevents two buyers taking the last ticket without holding a long lock?', options: ['Read stock, then write stock - 1', 'A single atomic UPDATE with WHERE stock > 0', 'Bigger servers', 'Caching the stock count'], answer: 1, why: 'The check and the decrement happen as one atomic operation, so there is no gap for another writer.' },
+    quiz: { q: 'Which approach prevents two buyers taking the last ticket without holding a long lock?', options: ['One atomic UPDATE with WHERE stock > 0', 'Read the stock, check it in code, then write stock - 1', 'Wrap the same read and write in a transaction at Read Committed'], answer: 0, why: 'The check and the decrement happen as one atomic operation, so there is no gap for another writer.', notes: ['', 'Both buyers can read 1 before either writes, so both succeed.', 'Read Committed does not lock rows you only read, so the gap is still there.'] },
   },
   {
     id: 'consistent-hashing', n: 42, cat: 'database', icon: '💍', title: 'Consistent hashing',
@@ -71,7 +71,7 @@ export class Ring {
   }
 }` },
     real: 'Amazon Dynamo and Apache Cassandra partition with it; Discord and Akamai-style CDNs use ring-based routing; Google’s Maglev and “bounded-load” variants fix hot spots.',
-    quiz: { q: 'Roughly how many keys move when you add one node to a ring of N nodes?', options: ['All of them', 'About 1/N of them', 'None', 'Half'], answer: 1, why: 'The new node takes over only the slice between itself and its predecessor, about K/N keys.' },
+    quiz: { q: 'Roughly how many keys move when you add one node to a ring of N nodes?', options: ['About 1/N of them', 'About half of them, because the ring is split again', 'Nearly all of them, because N has changed'], answer: 0, why: 'The new node takes over only the slice between itself and its predecessor, about K/N keys.', notes: ['', 'Only one slice of the ring is split. The other nodes keep their keys.', 'That is what happens with hash(key) % N. Avoiding it is the point of the ring.'] },
   },
   {
     id: 'raft', n: 43, cat: 'architecture', icon: '🛶', title: 'Consensus & Raft',
@@ -105,7 +105,7 @@ const v = await client.get('config/feature-x').string();
 const ok = await client.if('config/owner', 'Create', '==', 0)
   .then(client.put('config/owner').value(process.env.POD_NAME)).commit();` },
     real: 'etcd (Kubernetes’ brain), Consul, TiKV, CockroachDB and Kafka’s KRaft all run Raft; Google Chubby and ZooKeeper (ZAB) solve the same problem.',
-    quiz: { q: 'In a 5-node Raft cluster, how many nodes can fail while writes still commit?', options: ['0', '1', '2', '4'], answer: 2, why: 'A majority of 5 is 3, so up to 2 nodes can be down and the remaining 3 can still commit.' },
+    quiz: { q: 'In a 5-node Raft cluster, how many nodes can fail while writes still commit?', options: ['2', '1', '3'], answer: 0, why: 'A majority of 5 is 3, so up to 2 nodes can be down and the remaining 3 can still commit.', notes: ['', 'That is the limit for a 3-node cluster.', 'Only 2 nodes would remain. That is not a majority of 5, so nothing can commit.'] },
   },
   {
     id: 'slo', n: 44, cat: 'reliability', icon: '🎯', title: 'SLIs, SLOs & error budgets',
@@ -138,7 +138,7 @@ const ok = await client.if('config/owner', 'Create', '==', 0)
         labels: { severity: page }
         annotations: { summary: "Checkout is burning its error budget 14x too fast" }` },
     real: 'Google’s SRE books popularised SLOs and error budgets; Datadog, Nobl9 and Sloth productise them, and many teams freeze releases when the budget runs out.',
-    quiz: { q: 'A 99.9% SLO over 30 days allows roughly how much downtime?', options: ['~4 minutes', '~43 minutes', '~7 hours', '~3 days'], answer: 1, why: '0.1% of 30 days is 43.2 minutes — that is the error budget.' },
+    quiz: { q: 'A 99.9% SLO over 30 days allows roughly how much downtime?', options: ['~43 minutes', '~4 minutes', '~7 hours'], answer: 0, why: '0.1% of 30 days is 43.2 minutes — that is the error budget.', notes: ['', 'That is 99.99%, one nine more.', 'That is 99%, one nine less.'] },
   },
   {
     id: 'owasp', n: 45, cat: 'architecture', icon: '🛑', title: 'OWASP Top 10 essentials',
@@ -170,7 +170,7 @@ const ok = await client.if('config/owner', 'Create', '==', 0)
   res.json(rows[0]);
 });` },
     real: 'Injection and broken access control top the OWASP list year after year; the 2019 Capital One breach was an SSRF reaching cloud metadata credentials.',
-    quiz: { q: 'What is the most reliable defence against SQL injection?', options: ['Blacklisting quote characters', 'Parameterised queries', 'Hiding the database', 'Client-side validation'], answer: 1, why: 'Parameters are sent separately from the SQL text, so input can never change the query structure.' },
+    quiz: { q: 'What is the most reliable defence against SQL injection?', options: ['Parameterised queries', 'Escaping quote characters in every input', 'Strict validation in the browser'], answer: 0, why: 'Parameters are sent separately from the SQL text, so input can never change the query structure.', notes: ['', 'Easy to miss one place, and numeric fields can be attacked without any quotes.', 'An attacker can skip the browser and send the request directly.'] },
   },
   {
     id: 'cache-stampede', n: 46, cat: 'scale', icon: '🐘', title: 'Cache stampede & invalidation',
@@ -215,7 +215,7 @@ export async function getCached(key, load, ttl = 60) {
   return inflight.get(key);                        // everyone else awaits the same promise
 }` },
     real: 'Facebook’s memcache paper introduced leases to stop herds; Go’s singleflight package, Varnish “grace mode” and CDN stale-while-revalidate headers are the same idea.',
-    quiz: { q: 'Which technique lets only one request rebuild an expired hot key?', options: ['Longer TTL only', 'Single-flight / request coalescing', 'More cache nodes', 'Disabling the cache'], answer: 1, why: 'Concurrent misses share one in-flight rebuild instead of each querying the database.' },
+    quiz: { q: 'Which technique lets only one request rebuild an expired hot key?', options: ['Single-flight / request coalescing', 'Giving every key a longer TTL', 'Adding random jitter to TTLs'], answer: 0, why: 'Concurrent misses share one in-flight rebuild instead of each querying the database.', notes: ['', 'The key still expires in the end, and then every request misses at once.', 'Jitter stops many keys expiring together. It does not limit the misses on one hot key.'] },
   },
   {
     id: 'zero-downtime-migrations', n: 47, cat: 'database', icon: '🚚', title: 'Zero-downtime migrations',
@@ -250,7 +250,7 @@ ALTER TABLE users VALIDATE CONSTRAINT name_nn;   -- scans without blocking write
 -- Release 3 (contract): nothing reads fullname any more
 ALTER TABLE users DROP COLUMN fullname;` },
     real: 'GitHub’s gh-ost, Stripe’s online migrations and Shopify’s Ghostferry all exist because large tables cannot be locked; Rails’ strong_migrations gem blocks unsafe changes.',
-    quiz: { q: 'Why must a column rename be done in several releases?', options: ['SQL forbids renames', 'Old and new app versions run at the same time during rollout', 'It is faster', 'Indexes require it'], answer: 1, why: 'During a rolling deploy both code versions are live, so each schema state must work for both.' },
+    quiz: { q: 'Why must a column rename be done in several releases?', options: ['Old and new app versions run side by side during rollout', 'A rename rewrites every row, so it has to be done in batches', 'A rename cannot be rolled back once it has been committed'], answer: 0, why: 'During a rolling deploy both code versions are live, so each schema state must work for both.', notes: ['', 'In most databases a rename only changes metadata and is almost instant.', 'You can rename it back. The problem is the running code that still uses the other name.'] },
   },
   {
     id: 'feed-fanout', n: 48, cat: 'architecture', icon: '📰', title: 'News feed: fan-out on write vs read',
@@ -293,7 +293,7 @@ export async function readFeed(uid) {
   return rank(await hydrate([...ids, ...celeb.map((p) => p.id)]));
 }` },
     real: 'Twitter used fan-out on write into Redis timelines and handled very large accounts separately; Instagram and Facebook use ranking pipelines on top of similar hybrids.',
-    quiz: { q: 'Why do large feeds usually use a hybrid fan-out?', options: ['It is simpler', 'Pushing a celebrity post to millions of feeds is too costly; pull it at read time', 'Redis cannot store lists', 'To avoid caching'], answer: 1, why: 'Push is great for most users, but outliers with huge follower counts are cheaper to merge at read time.' },
+    quiz: { q: 'Why do large feeds usually use a hybrid fan-out?', options: ['Pushing a celebrity post to millions of feeds costs too much, so it is pulled', 'Pulling is too slow for everyone, so celebrities are pushed first', 'Pushed feeds cannot be ranked, so a second copy has to be pulled'], answer: 0, why: 'Push is great for most users, but outliers with huge follower counts are cheaper to merge at read time.', notes: ['', 'It is the other way round: celebrity posts are the ones that are pulled.', 'A pushed feed can still be ranked when it is read.'] },
   },
   {
     id: 'outbox-cdc', n: 49, cat: 'architecture', icon: '📤', title: 'Transactional outbox & CDC',
@@ -330,7 +330,7 @@ setInterval(async () => {
   }
 }, 500);` },
     real: 'Debezium streams MySQL/Postgres changes into Kafka; Uber, Shopify and many banks use outbox patterns for reliable events; DynamoDB Streams offers the same idea natively.',
-    quiz: { q: 'Why does the outbox pattern still require idempotent consumers?', options: ['The database is slow', 'The relay can publish an event twice after a crash (at-least-once)', 'Kafka drops messages', 'Events are encrypted'], answer: 1, why: 'A crash after publish but before marking sent causes a resend, so consumers must tolerate duplicates.' },
+    quiz: { q: 'Why does the outbox pattern still require idempotent consumers?', options: ['The relay can crash after publishing and publish again', 'The outbox row and the business row can commit separately', 'The relay may publish events that were later rolled back'], answer: 0, why: 'A crash after publish but before marking sent causes a resend, so consumers must tolerate duplicates.', notes: ['', 'They commit in one transaction. That is the guarantee the pattern gives.', 'Rolled-back rows never become visible in the outbox, so they are never sent.'] },
   },
   {
     id: 'backpressure', n: 50, cat: 'reliability', icon: '🚰', title: 'Backpressure & load shedding',
@@ -369,6 +369,6 @@ export function shed(req, res, next) {
   next();
 }` },
     real: 'Google’s SRE book describes client-side throttling and criticality-based shedding; Netflix’s concurrency limits library adapts limits automatically; Envoy and gRPC expose load-shedding hooks.',
-    quiz: { q: 'Why is a fast 503 often better than letting requests queue during overload?', options: ['503 is cheaper to log', 'It keeps latency bounded and protects capacity for requests that can still succeed', 'Users prefer errors', 'It avoids autoscaling'], answer: 1, why: 'Queued requests become slow and often abandoned; rejecting early preserves capacity for work that can still finish in time.' },
+    quiz: { q: 'Why is a fast 503 often better than letting requests queue during overload?', options: ['It keeps latency bounded and saves capacity for requests that can still succeed', 'Clients retry a 503 straight away, so the work finishes sooner', 'Queued requests are lost when the server restarts, but rejected ones are not'], answer: 0, why: 'Queued requests become slow and often abandoned; rejecting early preserves capacity for work that can still finish in time.', notes: ['', 'Instant retries add load. Clients should back off before they retry.', 'A rejected request is not saved anywhere. Durability is not the reason.'] },
   },
 ];

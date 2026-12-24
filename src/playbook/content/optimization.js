@@ -34,7 +34,7 @@ export const OPTIMIZATION = [
   res.json({ ...order, shipping });
 });` },
     real: 'APM tools such as Datadog, New Relic and OpenTelemetry backends show this breakdown per request and the percentiles per endpoint.',
-    quiz: { q: 'A request takes 900 ms: 700 ms in one database query, 100 ms in code, 100 ms sending JSON. What should you do first?', options: ['Compress the response', 'Add more API servers', 'Fix the query', 'Rewrite the code in a faster language'], answer: 2, why: 'The query is most of the total. Everything else together can save at most 200 ms.' },
+    quiz: { q: 'A request takes 900 ms: 700 ms in one database query, 100 ms in code, 100 ms sending JSON. What should you do first?', options: ['Fix the query', 'Run the code in a worker thread', 'Add more API servers'], answer: 0, why: 'The query is most of the total. Everything else together can save at most 200 ms.', notes: ['', 'The code takes 100 ms, so you save at most that.', 'That helps with many requests. One request would still take 900 ms.'] },
   },
   {
     id: 'parallel-async', n: 113, icon: '🔀', title: 'Parallel calls + background work',
@@ -69,7 +69,7 @@ const order = await db.createOrder({ user, sku, price });
 await queue.publish('order.created', { orderId: order.id }); // email, analytics
 res.status(201).json(order);` },
     real: 'Job systems such as Sidekiq, Celery and BullMQ, and queues such as SQS, take slow side effects off the request path.',
-    quiz: { q: 'Three independent calls take 100, 200 and 300 ms. Roughly how long if run in parallel?', options: ['600 ms', '300 ms', '200 ms', '100 ms'], answer: 1, why: 'You wait only for the slowest one.' },
+    quiz: { q: 'Three independent calls take 100, 200 and 300 ms. Roughly how long if run in parallel?', options: ['300 ms', '600 ms', '200 ms'], answer: 0, why: 'You wait only for the slowest one.', notes: ['', 'That is the time when they run one after another.', 'That is the average. You still have to wait for the slowest one.'] },
   },
   {
     id: 'compression', n: 114, icon: '🗜️', title: 'Smaller responses',
@@ -104,7 +104,7 @@ app.get('/products', async (req, res) => {
   res.json(rows);
 });` },
     real: 'Nginx, Cloudflare and other CDNs can compress for you; gRPC uses HTTP/2 and Protocol Buffers by default.',
-    quiz: { q: 'Which response benefits most from gzip or Brotli?', options: ['A JPEG photo', 'A 500 KB JSON list', 'An MP4 video', 'A 100-byte status reply'], answer: 1, why: 'Large repetitive text compresses very well. Media is already compressed and tiny replies gain nothing.' },
+    quiz: { q: 'Which response benefits most from gzip or Brotli?', options: ['A 500 KB JSON list', 'A 2 MB JPEG photo', 'A 100-byte JSON status reply'], answer: 0, why: 'Large repetitive text compresses very well. Media is already compressed and tiny replies gain nothing.', notes: ['', 'JPEG is already compressed, so gzip saves almost nothing.', 'The compression overhead can make it bigger, and it fits in one packet anyway.'] },
   },
   {
     id: 'http-caching', n: 115, icon: '🏷️', title: 'HTTP caching + ETags',
@@ -138,7 +138,7 @@ app.get('/products', async (req, res) => {
   res.json(await db.categories());                   // expensive part skipped on 304
 });` },
     real: 'The GitHub REST API returns ETags, and authorised conditional requests answered with 304 do not count against its primary rate limit.',
-    quiz: { q: 'The client sends If-None-Match with the current ETag. What should the server return?', options: ['200 with the full body', '304 with no body', '404', '500'], answer: 1, why: 'The client’s copy is current, so there is nothing to send.' },
+    quiz: { q: 'The client sends If-None-Match with the current ETag. What should the server return?', options: ['304 with no body', '200 with the full body, so the client can compare', '204 with no body'], answer: 0, why: 'The client’s copy is current, so there is nothing to send.', notes: ['', 'The server has already compared the ETags. Sending the body wastes bandwidth.', '204 means there is no content. 304 tells the client to use its copy.'] },
   },
   {
     id: 'node-performance', n: 116, icon: '🟢', title: 'Node.js optimization',
@@ -178,7 +178,7 @@ app.get('/report/:id', async (req, res) => {
   res.json(await pool.run({ id: req.params.id }));   // loop stays free
 });` },
     real: 'Piscina is a widely used worker pool, and Fastify speeds up JSON output when you declare a response schema.',
-    quiz: { q: 'A handler runs a 400 ms synchronous loop inside an async function. What happens?', options: ['Other requests continue because it is async', 'Other requests on that process wait', 'Node starts a new thread automatically', 'Only the database waits'], answer: 1, why: 'Synchronous code holds the event loop whether or not the function is marked async.' },
+    quiz: { q: 'A handler runs a 400 ms synchronous loop inside an async function. What happens?', options: ['Every other request on that process waits', 'Other requests continue, because async moves the loop off the main thread', 'Other requests continue, because the loop pauses at each iteration'], answer: 0, why: 'Synchronous code holds the event loop whether or not the function is marked async.', notes: ['', 'async does not create a thread. The code runs on the event loop.', 'Only an await gives control back. A plain loop never pauses.'] },
   },
   {
     id: 'django-performance', n: 117, icon: '🎸', title: 'Django optimization',
@@ -218,7 +218,7 @@ CACHES = {'default': {
     'LOCATION': 'redis://127.0.0.1:6379',
 }}` },
     real: '`select_related`, `prefetch_related` and the Redis cache backend ship with Django itself.',
-    quiz: { q: 'You show each book’s author (a ForeignKey) in a list. What removes the N+1?', options: ['prefetch_related only', 'select_related("author")', 'DEBUG = False', 'More Gunicorn workers'], answer: 1, why: 'A foreign key can be joined into the first query.' },
+    quiz: { q: 'You show each book’s author (a ForeignKey) in a list. What removes the N+1?', options: ['select_related("author")', 'prefetch_related("book_set") on the authors', 'only("title", "author") on the books'], answer: 0, why: 'A foreign key can be joined into the first query.', notes: ['', 'That goes from authors to books. This list starts from books.', 'It limits the columns, but each author\'s name still needs its own query.'] },
   },
   {
     id: 'fastapi-performance', n: 118, icon: '⚡', title: 'FastAPI optimization',
@@ -266,6 +266,6 @@ async def profile(uid: int, request: Request):
 
 # run: uvicorn main:app --workers 4` },
     real: 'The FastAPI documentation explains the difference between `def` and `async def` path operations in its concurrency guide.',
-    quiz: { q: 'You must use a blocking database library. How should you declare the endpoint?', options: ['async def and call it directly', 'def, so it runs in the thread pool', 'async def with time.sleep', 'It cannot be used'], answer: 1, why: 'A plain def keeps the blocking call off the event loop.' },
+    quiz: { q: 'You must use a blocking database library. How should you declare the endpoint?', options: ['def, so it runs in the thread pool', 'async def, calling the library directly', 'async def, with await in front of the library call'], answer: 0, why: 'A plain def keeps the blocking call off the event loop.', notes: ['', 'The blocking call stops the event loop, so all other requests wait.', 'You cannot await a normal function, and the call blocks before await matters.'] },
   },
 ];
