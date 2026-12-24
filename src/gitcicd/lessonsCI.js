@@ -27,8 +27,8 @@ export const CI = [
       { c: 'Popular tools', d: 'GitHub Actions, GitLab CI, Jenkins, CircleCI, Azure Pipelines, AWS CodePipeline, Argo CD (GitOps), Vercel/Netlify (built in).' },
     ], refTitle: 'Key terms',
     quiz: [
-      { q: 'What is the difference between Continuous Delivery and Continuous Deployment?', o: ['There is none', 'Delivery needs a human to approve the production release; Deployment does not', 'Deployment skips tests', 'Delivery is only for mobile'], a: 1, why: 'Both keep software always releasable; Deployment automates the final push as well.' },
-      { q: 'Why do small, frequent merges beat big, rare ones?', o: ['They look nicer', 'Smaller changes are easier to test, review and roll back', 'Git requires it', 'They use less disk'], a: 1, why: 'Small batch size = small risk and quick diagnosis.' },
+      { q: 'What is the difference between Continuous Delivery and Continuous Deployment?', options: ['In Delivery a person approves the production release', 'Delivery stops after the tests, before anything is deployable', 'Deployment sends changes to staging, Delivery sends them to production'], answer: 0, why: 'Both keep software always releasable; Deployment automates the final push as well.', notes: ['', 'That is Continuous Integration. Delivery always produces something ready to release.', 'Both can reach production. The difference is whether a person approves it.'] },
+      { q: 'Why do small, frequent merges beat big, rare ones?', options: ['Smaller changes are easier to test, review and roll back', 'They need fewer pipeline runs in total', 'They make automated tests less important'], answer: 0, why: 'Small batch size = small risk and quick diagnosis.', notes: ['', 'They need more runs. You accept that because each one is low risk.', 'Frequent merges depend on automated tests even more.'] },
     ],
   },
   {
@@ -53,8 +53,8 @@ export const CI = [
       { c: 'Pipeline as code', d: 'The pipeline lives in the repo (YAML), versioned and reviewed like any other code.' },
     ], refTitle: 'Key ideas',
     quiz: [
-      { q: 'Lint, unit tests and a security scan do not depend on each other. Best setup?', o: ['Run them one after another', 'Run them in parallel', 'Skip the scan', 'Run only on Fridays'], a: 1, why: 'Parallel jobs make total time equal to the slowest job.' },
-      { q: 'A test fails in the pipeline. What happens to the deploy job that needs it?', o: ['It runs anyway', 'It is skipped', 'It deploys half', 'It retries forever'], a: 1, why: 'Dependent jobs are skipped when a prerequisite fails. That protects production.' },
+      { q: 'Lint, unit tests and a security scan do not depend on each other. Best setup?', options: ['Run them in parallel', 'Run them in order, fastest first', 'Put them in one job, so setup happens once'], answer: 0, why: 'Parallel jobs make total time equal to the slowest job.', notes: ['', 'You find some failures early, but the total is still the sum of all three.', 'You save some setup, but the steps still run one after another.'] },
+      { q: 'A test fails in the pipeline. What happens to the deploy job that needs it?', options: ['It is skipped', 'It runs, and the pipeline is marked as failed', 'It waits until someone runs the test again'], answer: 0, why: 'Dependent jobs are skipped when a prerequisite fails. That protects production.', notes: ['', 'A job that needs another one does not start if that one fails.', 'The run ends as failed. Nothing stays waiting.'] },
     ],
   },
   {
@@ -80,8 +80,8 @@ export const CI = [
       { c: 'timeout-minutes: 15', d: 'Kill hung jobs so they do not burn minutes.' },
     ], refTitle: 'Handy YAML keys',
     quiz: [
-      { q: 'Why does almost every job start with actions/checkout?', o: ['It is decoration', 'The runner is a clean machine without your code', 'It caches Docker', 'It signs commits'], a: 1, why: 'Fresh runner = empty disk. You must fetch the repository first.' },
-      { q: 'You want a job to run only for pushes to main. Use…', o: ['on: schedule', 'if: github.ref == \'refs/heads/main\'', 'needs: main', 'runs-on: main'], a: 1, why: 'Conditions with if: control individual jobs and steps.' },
+      { q: 'Why does almost every job start with actions/checkout?', options: ['The runner is a clean machine without your code', 'It switches the runner to the main branch', 'It restores the files left by the previous job'], answer: 0, why: 'Fresh runner = empty disk. You must fetch the repository first.', notes: ['', 'By default it checks out the commit that started the workflow.', 'Jobs do not share a disk. You need artifacts or a cache for that.'] },
+      { q: 'You want a job to run only for pushes to main. Use…', options: ['if: github.ref == \'refs/heads/main\'', 'needs: main', 'environment: main'], answer: 0, why: 'Conditions with if: control individual jobs and steps.', notes: ['', 'needs takes the names of other jobs, not branches.', 'It names a deployment environment. It does not filter branches on its own.'] },
     ],
   },
   {
@@ -106,8 +106,8 @@ export const CI = [
       { c: 'Required status checks', d: 'Branch-protection setting: the merge button stays locked until named checks pass.' },
     ], refTitle: 'Gate vocabulary',
     quiz: [
-      { q: 'Which layer of the test pyramid should have the MOST tests?', o: ['End-to-end', 'Integration', 'Unit', 'Manual'], a: 2, why: 'Unit tests are fastest and cheapest, so you want thousands of them.' },
-      { q: 'What does a required status check do?', o: ['Emails the team', 'Blocks merging until the check passes', 'Deploys the code', 'Deletes the branch'], a: 1, why: 'It makes the pipeline an enforced rule, not a suggestion.' },
+      { q: 'Which layer of the test pyramid should have the MOST tests?', options: ['Unit', 'Integration tests', 'End-to-end tests'], answer: 0, why: 'Unit tests are fastest and cheapest, so you want thousands of them.', notes: ['', 'They matter, but they are slower and need real parts such as a database.', 'They are the slowest and break most easily, so keep only a few.'] },
+      { q: 'What does a required status check do?', options: ['It blocks merging until the check passes', 'It runs the check again after the merge', 'It shows a warning that the author can ignore'], answer: 0, why: 'It makes the pipeline an enforced rule, not a suggestion.', notes: ['', 'It acts before the merge, so broken code does not reach main.', 'That is a check that is not required.'] },
     ],
   },
   {
@@ -132,8 +132,8 @@ export const CI = [
       { c: 'Immutable infrastructure', d: 'Never patch servers in place: replace them with new images.' },
     ], refTitle: 'Related ideas',
     quiz: [
-      { q: 'Which strategy gives the fastest rollback?', o: ['Recreate', 'Rolling', 'Blue/Green (flip the router back)', 'Manual SSH fix'], a: 2, why: 'The old environment is still running, so rollback is a router switch.' },
-      { q: 'A canary release primarily reduces…', o: ['Build time', 'Blast radius of a bad release', 'Code size', 'Merge conflicts'], a: 1, why: 'Only a small slice of users is exposed while you watch the metrics.' },
+      { q: 'Which strategy gives the fastest rollback?', options: ['Blue/Green', 'Rolling update', 'Recreate'], answer: 0, why: 'The old environment is still running, so rollback is a router switch.', notes: ['', 'Servers were replaced step by step, so going back is step by step too.', 'The old version was stopped, so you must deploy it again.'] },
+      { q: 'A canary release primarily reduces…', options: ['How many users a bad release affects', 'The number of servers you need', 'The time a full rollout takes'], answer: 0, why: 'Only a small slice of users is exposed while you watch the metrics.', notes: ['', 'The old and new versions run together, so you may need a few more.', 'It takes longer, because you watch each step.'] },
     ],
   },
   {
@@ -158,8 +158,8 @@ export const CI = [
       { c: 'Preview environments', d: 'A temporary full environment per pull request for reviewers to click around.' },
     ], refTitle: 'Key ideas',
     quiz: [
-      { q: 'Why “build once, promote the same artifact”?', o: ['Saves disk', 'What you tested is exactly what you ship', 'Git requires it', 'It is faster to type'], a: 1, why: 'Rebuilding can pull different dependencies or compile differently.' },
-      { q: 'Where should an API key live?', o: ['In the repo', 'In a Dockerfile', 'In the CI secret store / vault', 'In the README'], a: 2, why: 'Secrets belong in an encrypted store, injected at runtime.' },
+      { q: 'Why “build once, promote the same artifact”?', options: ['What you tested is exactly what you ship', 'Every environment can then use the same configuration', 'Later environments can then skip their tests'], answer: 0, why: 'Rebuilding can pull different dependencies or compile differently.', notes: ['', 'Configuration should differ. It is added when the app starts, not when it is built.', 'Each stage still runs its own checks on the artifact.'] },
+      { q: 'Where should an API key live?', options: ['In the CI secret store or a vault', 'In an ENV line of the Dockerfile', 'In a .env file committed to a private repository'], answer: 0, why: 'Secrets belong in an encrypted store, injected at runtime.', notes: ['', 'Anyone who can pull the image can read it.', 'Everyone with access can read it, and it stays in the Git history.'] },
     ],
   },
   {
@@ -181,8 +181,8 @@ export const CI = [
       { c: 'Time to restore service', d: 'How fast you recover from a failure. Elite: under an hour.' },
     ], refTitle: 'DORA metrics',
     quiz: [
-      { q: 'The canary monitor job fails. What should a good pipeline do?', o: ['Roll out to 100% anyway', 'Automatically roll back and alert the team', 'Delete the repo', 'Wait for Monday'], a: 1, why: 'Automated verification + rollback is what makes frequent deploys safe.' },
-      { q: 'Which is NOT a DORA metric?', o: ['Deployment frequency', 'Lines of code written', 'Lead time for changes', 'Time to restore service'], a: 1, why: 'Lines of code is a vanity metric. DORA measures delivery speed and stability.' },
+      { q: 'The canary monitor job fails. What should a good pipeline do?', options: ['Roll back automatically and alert the team', 'Pause at the current percentage until someone looks', 'Move on to the next step and collect more data'], answer: 0, why: 'Automated verification + rollback is what makes frequent deploys safe.', notes: ['', 'Those users keep getting the bad version while you wait.', 'More users would then get a release that has already failed its check.'] },
+      { q: 'Which is NOT a DORA metric?', options: ['Test coverage', 'Change failure rate', 'Lead time for changes'], answer: 0, why: 'Test coverage can be useful, but it is not a DORA metric. DORA measures delivery speed and stability.', notes: ['', 'It is one: the share of deployments that cause a problem.', 'It is one: the time from commit to running in production.'] },
     ],
   },
 ];

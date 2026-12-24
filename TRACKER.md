@@ -6,7 +6,7 @@
 ## State
 - Branch: `main` only. Lessons done: **111** (n=1..111). Next lesson number: **112**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
-- Quizzes: the shared `Quiz` (`playbook/Playbook.jsx`) shuffles options. All Playbook, AWS and Security quizzes have believable wrong options plus `notes` explaining each; new ones must too. `src/__tests__/quiz.test.js` checks the format.
+- Quizzes: the shared `Quiz` (`playbook/Playbook.jsx`) shuffles options. All Playbook, AWS, Security and Git & CI/CD quizzes have believable wrong options plus `notes` explaining each; new ones must too. `src/__tests__/quiz.test.js` checks the format.
 
 ## File map (where each batch lives)
 | n | Content file (`src/playbook/content/`) | Demo file (`src/playbook/demos/`) |

@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../playbook/content/index.js';
 import { TOPICS } from '../aws/content/index.js';
 import { SEC_LESSONS } from '../security/content.js';
+import { GIT } from '../gitcicd/lessonsGit.js';
+import { CI } from '../gitcicd/lessonsCI.js';
 import { getBank } from '../practice/bank.js';
 
 const all = [['playbook', LESSONS], ['aws', TOPICS], ['security', SEC_LESSONS]]
-  .flatMap(([sec, list]) => list.map((l) => [`${sec}/${l.id}`, l.quiz]));
+  .flatMap(([sec, list]) => list.map((l) => [`${sec}/${l.id}`, l.quiz]))
+  .concat([...GIT, ...CI].flatMap((l) => l.quiz.map((q, i) => [`gitcicd/${l.id}#${i + 1}`, q])));
 
 describe('lesson quizzes', () => {
   it.each(all)('%s is well formed', (_, q) => {
