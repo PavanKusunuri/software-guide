@@ -122,3 +122,10 @@
 
 @media (max-width: 980px) { .pb-layout { grid-template-columns: minmax(0, 1fr); } .pb-index { max-width: 100%; } }
 .pbl-head > div, .pbl { min-width: 0; } .pbl-head h2, .pbl-tag { overflow-wrap: anywhere; }
+
+/* Two-paragraph answers and definitions; long inline code wraps instead of widening the page. */
+.pbl :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
+.pbl-terms p + p { margin-top: 8px; }
+.ln-reveal .a p, .ln-terms dd p { margin: 0; }
+.ln-terms dd p { margin-top: 8px; }
+.ln-reveal .a p + p { margin-top: 8px; }

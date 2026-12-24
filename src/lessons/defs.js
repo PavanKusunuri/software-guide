@@ -3,12 +3,20 @@ import { CS_OS, CS_NET } from './cs1.js';
 import { CS_DB, CS_CONC, CS_API } from './cs2.js';
 import { FRONTEND } from './frontend.js';
 import { CAREER, FOUNDATIONS } from './misc.js';
+import DEEPER_CS from './deeperCs.js';
 import { FRONTEND_EXTRA, CS_EXTRA } from './extra.js';
 
 /* Insert new lessons right after an existing one so related topics stay together. */
 const after = (list, id, items) => { const i = list.findIndex((l) => l.id === id); return [...list.slice(0, i + 1), ...items, ...list.slice(i + 1)]; };
 const FRONTEND_ALL = after(after(FRONTEND, 'rendering-pipeline', FRONTEND_EXTRA.filter((l) => l.id === 'css-layout')), 'react-rendering', FRONTEND_EXTRA.filter((l) => l.id === 'react-hooks'));
 FRONTEND_ALL.push(...FRONTEND_EXTRA.filter((l) => l.id === 'typescript-testing'));
+
+/* Adds the longer explanation: `more` on follow-ups, a third item on [term, definition] pairs. */
+const deepen = (list, more) => list.map((l) => ({
+  ...l,
+  followups: l.followups.map((f, i) => ({ ...f, more: more[l.id]?.q[i] })),
+  terms: l.terms.map(([t, d], i) => [t, d, more[l.id]?.t[i]]),
+}));
 
 export const DEFS = {
   behavioral: {
@@ -27,7 +35,7 @@ export const DEFS = {
       { id: 'conc', label: 'Concurrency', icon: '🧵', color: '#ff7a59', blurb: 'Races, locks, distributed locks and resilient async calls.' },
       { id: 'api', label: 'API design', icon: '🔌', color: '#46d18c', blurb: 'REST, idempotency, auth, pagination and caching.' },
     ],
-    lessons: [...CS_OS, ...CS_NET, ...CS_DB, ...CS_CONC, ...CS_API, ...CS_EXTRA],
+    lessons: deepen([...CS_OS, ...CS_NET, ...CS_DB, ...CS_CONC, ...CS_API, ...CS_EXTRA], DEEPER_CS),
   },
   frontend: {
     id: 'frontend', param: 'f', eyebrow: '🖥️ Frontend interviews', heading: '{n} frontend design and fundamentals lessons',

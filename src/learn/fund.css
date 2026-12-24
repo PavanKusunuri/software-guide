@@ -11,8 +11,6 @@
 .lnl-qa summary { cursor: pointer; padding: 11px 0; font-weight: 600; font-size: 15.5px; list-style: none; display: flex; gap: 10px; }
 .lnl-qa summary::before { content: '＋'; color: var(--cc); font-weight: 800; }
 .lnl-qa details[open] summary::before { content: '－'; }
-.pbl :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
-.pbl-terms p + p { margin-top: 8px; }
 .lnl-qa details { min-width: 0; }
 .lnl-qa details p { padding: 0 0 13px 24px; color: #cdd3e1; font-size: 15.5px; }
 

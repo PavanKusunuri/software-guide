@@ -17,8 +17,15 @@ import { FU1 } from '../followups1.js';
 import { FU2 } from '../followups2.js';
 import { FU3 } from '../followups3.js';
 import { FU4 } from '../followups4.js';
+import DEEP_A from '../deeper/a.js';
+import DEEP_B from '../deeper/b.js';
+import DEEP_C from '../deeper/c.js';
+import DEEP_D from '../deeper/d.js';
 
 const FOLLOWUPS = { ...FU1, ...FU2, ...FU3, ...FU4 };
+
+/* Longer explanation (`more`) for each follow-up answer (q) and term (t), by lesson id. */
+export const DEEPER = { ...DEEP_A, ...DEEP_B, ...DEEP_C, ...DEEP_D };
 
 export const CATS = {
   optimization: {
@@ -48,6 +55,10 @@ export const LESSONS = [
   ...EXTRA,
   ...API_STYLES,
   ...OPTIMIZATION.map((l) => ({ ...l, cat: 'optimization' })),
-].map((l) => ({ ...l, followups: (FOLLOWUPS[l.id] || []).map(([q, hint]) => ({ q, hint })) })).sort((a, b) => a.n - b.n);
+].map((l) => ({
+  ...l,
+  followups: (FOLLOWUPS[l.id] || []).map(([q, hint], i) => ({ q, hint, more: DEEPER[l.id]?.q?.[i] })),
+  terms: l.terms.map((t, i) => ({ ...t, more: DEEPER[l.id]?.t[i] })),
+})).sort((a, b) => a.n - b.n);
 
 export const NEXT_UP = ['Bulk import/export', 'Mobile app architecture', 'WebRTC & peer-to-peer', 'Message ordering & partitioning', 'Database internals: B-trees & LSM', 'Caching at the CPU & OS level', 'API rate plans & monetisation', 'Disaster-proof deploys', 'Blockchain basics', 'Capacity planning'];

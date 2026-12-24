@@ -6,7 +6,7 @@ import './playbook.css';
 import '../learn/learn.css';
 import { getParam, replaceItem } from '../nav/routes.js';
 
-/* Interviewer follow-up questions with a revealable hint (own copy to avoid an import cycle with learn/parts). */
+/* Interviewer follow-up questions with a revealable answer (own copy to avoid an import cycle with learn/parts). */
 function FollowUps({ items }) {
   const [open, setOpen] = useState(null);
   return (
@@ -14,7 +14,7 @@ function FollowUps({ items }) {
       {items.map((f, i) => (
         <div key={i} className={`ln-reveal ${open === i ? 'open' : ''}`}>
           <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}><span className="q">{f.q}</span><i aria-hidden="true">{open === i ? '−' : '+'}</i></button>
-          {open === i ? <div className="a">{rich(f.hint)}</div> : <small>Show the hint</small>}
+          {open === i ? <div className="a"><p>{rich(f.hint)}</p>{f.more && <p>{rich(f.more)}</p>}</div> : <small>Show the answer</small>}
         </div>
       ))}
     </div>
@@ -122,7 +122,7 @@ function Lesson({ lesson, done, onPass, go }) {
         <h3><span>💡</span> The idea</h3>
         <div className="pbl-prose">{lesson.idea.map((p, i) => <p key={i}>{rich(p)}</p>)}</div>
         <div className="pbl-terms">
-          {lesson.terms.map((t) => <div key={t.t}><b>{t.t}</b><p>{rich(t.d)}</p></div>)}
+          {lesson.terms.map((t) => <div key={t.t}><b>{t.t}</b><p>{rich(t.d)}</p>{t.more && <p>{rich(t.more)}</p>}</div>)}
         </div>
       </section>
 
@@ -147,7 +147,7 @@ function Lesson({ lesson, done, onPass, go }) {
       {lesson.followups?.length > 0 && (
         <section className="pbl-sec">
           <h3><span>🔁</span> Likely follow-up questions</h3>
-          <p className="pbl-real">Interviewers rarely stop at the first answer. Try answering each aloud before opening the hint.</p>
+          <p className="pbl-real">Interviewers rarely stop at the first answer. Try answering each aloud before opening the answer.</p>
           <FollowUps key={lesson.id} items={lesson.followups} />
         </section>
       )}

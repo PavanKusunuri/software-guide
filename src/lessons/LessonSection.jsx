@@ -36,7 +36,7 @@ function Lesson({ l, ctx }) {
 
       {l.terms?.length > 0 && (
         <Sec icon="📖" title="Vocabulary">
-          <dl className="ln-terms">{l.terms.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{rich(d)}</dd></div>)}</dl>
+          <dl className="ln-terms">{l.terms.map(([t, d, more]) => <div key={t}><dt>{t}</dt><dd>{rich(d)}{more && <p>{rich(more)}</p>}</dd></div>)}</dl>
         </Sec>
       )}
 

@@ -43,7 +43,9 @@ Dev Fundamentals (`src/learn/`, 144 lessons, sections `dev-js` ... `dev-mongo`):
 
 AWS Visual Guide (`src/aws/`, 46 topics): base topics in `content/*.js`, added ones in `content/extraNetwork.js` + `extraDesign.js` (placed by `after`), in-depth text/code/interview Q&A for the original 30 in `content/deep.js`, labs in `labs.jsx` (`topic.lab` = key). `content/deepParts.js` and `deepAnswers.js` hold the longer explanation for each "Words to know" entry and interview answer (topic id -> one text per item, same order). `neutral: true` = compares two good options (no red side); `modeLabels` renames the two tabs.
 
-Checks for both: `node scripts/validate-topics.mjs` (schema and minimum answer length: no one-line answers; run after any content change) and `node scripts/audit-topics.mjs` (coverage of the 254 "Concepts to master" topics; results in `COVERAGE.md`).
+Longer explanations for the Playbook live in `src/playbook/deeper/{a,b,c,d}.js` and for Core CS in `src/lessons/deeperCs.js` (lesson id -> `{ q: [per follow-up], t: [per term] }`, same order as the lesson). A new Playbook or Core CS lesson needs an entry there.
+
+Checks: `node scripts/validate-topics.mjs` (schema and minimum answer length: no one-line answers; run after any content change) and `node scripts/audit-topics.mjs` (coverage of the 254 "Concepts to master" topics; results in `COVERAGE.md`).
 
 React Deep Dive (section `react`, 10 lessons, real components with render counters): `src/reactdive/` (`content.js`, `demos.jsx`, `ReactDive.jsx`, `rd.css`; reuses `interviewqa/qa.css`). Registered in `nav/routes.js` (Learn group), `nav/searchIndex.js`, `App.jsx`, Home Start-here.
 

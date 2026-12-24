@@ -1,8 +1,11 @@
-/* Checks the shape of every Dev Fundamentals lesson and AWS topic: `node scripts/validate-topics.mjs`.
+/* Checks every Dev Fundamentals lesson and AWS topic, and the answer length in the Playbook and Core CS too: `node scripts/validate-topics.mjs`.
    Catches what the build cannot: a step that highlights a missing line, sets an unknown panel, or moves a packet to an unknown box. */
 import { TRACKS, ANSWERS } from '../src/learn/tracks.js';
 import { TOPICS, AWS_CATS, BIG_PICTURE } from '../src/aws/content/index.js';
 import { PARTS_MORE } from '../src/aws/content/deepParts.js';
+import { LESSONS, DEEPER } from '../src/playbook/content/index.js';
+import { DEFS } from '../src/lessons/defs.js';
+import DEEPER_CS from '../src/lessons/deeperCs.js';
 import { ANSWERS_MORE } from '../src/aws/content/deepAnswers.js';
 
 const bad = [];
@@ -70,6 +73,20 @@ for (const t of TOPICS) {
   scene(`${w} (2)`, t.with);
 }
 
-console.log(`${TRACKS.reduce((n, t) => n + t.lessons.length, 0)} lessons and ${TOPICS.length} AWS topics checked, ${bad.length} problems`);
+/* Playbook and Core CS: follow-up answers and vocabulary follow the same minimum. */
+const CS = DEFS.cs.lessons;
+for (const [ep, list, more] of [['playbook', LESSONS, DEEPER], ['cs', CS, DEEPER_CS]]) {
+  known(ep, more, list.map((l) => l.id));
+  for (const l of list) {
+    const w = `${ep}/${l.id}`;
+    const terms = l.terms.map((t) => (Array.isArray(t) ? { d: t[1], more: t[2] } : t));
+    if (l.followups.length) lined(w, more[l.id]?.q, l.followups);
+    lined(w, more[l.id]?.t, terms);
+    deepEnough(w, l.followups, MIN.answer, 'hint');
+    deepEnough(w, terms, MIN.part, 'd');
+  }
+}
+
+console.log(`${TRACKS.reduce((n, t) => n + t.lessons.length, 0)} lessons and ${TOPICS.length} AWS topics, ${LESSONS.length} Playbook and ${CS.length} Core CS lessons checked, ${bad.length} problems`);
 bad.forEach((b) => console.log('  ' + b));
 process.exit(bad.length ? 1 : 0);

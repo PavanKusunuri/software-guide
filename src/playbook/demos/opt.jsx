@@ -164,7 +164,7 @@ export function DjangoDemo() {
   return (
     <Demo
       stage={<>
-        <pre className="pb-code sql">{`Post.objects${f.author ? "\n  .select_related('author')" : ''}${f.tags ? "\n  .prefetch_related('tags')" : ''}${f.count ? "\n  .annotate(n=Count('comments'))" : ''}\n  [:${n}]`}</pre>
+        <pre className="pb-code sqlcode">{`Post.objects${f.author ? "\n  .select_related('author')" : ''}${f.tags ? "\n  .prefetch_related('tags')" : ''}${f.count ? "\n  .annotate(n=Count('comments'))" : ''}\n  [:${n}]`}</pre>
         <Meter label="Queries for one page" right={q} value={q} max={601} tone={q > 10 ? 'bad' : 'ok'} />
       </>}
       controls={<>
