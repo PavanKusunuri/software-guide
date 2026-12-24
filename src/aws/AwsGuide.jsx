@@ -69,7 +69,7 @@ function Topic({ topic, done, onPass, go }) {
       <section className="pbl-sec">
         <h3><span>🔤</span> Words to know</h3>
         <div className="pbl-terms">
-          {topic.parts.map((p) => <div key={p.t}><b>{p.t}</b><p>{rich(p.d)}</p></div>)}
+          {topic.parts.map((p) => <div key={p.t}><b>{p.t}</b><p>{rich(p.d)}</p>{p.more && <p>{rich(p.more)}</p>}</div>)}
         </div>
       </section>
 
@@ -85,7 +85,7 @@ function Topic({ topic, done, onPass, go }) {
 
       <section className="pbl-sec">
         <h3><span>🎤</span> Interview questions</h3>
-        <div className="lnl-qa">{topic.interview.map((x) => <details key={x.q}><summary>{x.q}</summary><p>{rich(x.a)}</p></details>)}</div>
+        <div className="lnl-qa">{topic.interview.map((x) => <details key={x.q}><summary>{x.q}</summary><p>{rich(x.a)}</p>{x.more && <p>{rich(x.more)}</p>}</details>)}</div>
       </section>
 
       <section className="pbl-sec">

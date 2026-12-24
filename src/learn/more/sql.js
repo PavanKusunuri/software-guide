@@ -472,7 +472,7 @@ EXPLAIN SELECT * FROM orders WHERE placed_at = '2026-01-15';
    const slot = hash(customerId) % VIRTUAL;   // never changes
    const server = slotMap[slot];              // change the map to move data */` },
     interview: [
-      { q: 'Partitioning vs sharding in one sentence?', a: 'Partitioning splits a table inside one database server to make pruning and maintenance cheap; sharding splits data across servers to add write and storage capacity.' },
+      { q: 'What is the difference between partitioning and sharding?', a: 'Partitioning splits a table inside one database server to make pruning and maintenance cheap; sharding splits data across servers to add write and storage capacity.' },
       { q: 'How do you choose a shard key?', a: 'High cardinality, even load, stable (it never changes for a row), and present in the most frequent queries so they reach one shard. Then check for hot keys, such as one huge tenant.' },
       { q: 'How do you add a shard without moving all the data?', a: 'Hash into a fixed large number of virtual shards and keep a map from virtual shard to server. Adding a server moves some virtual shards: copy them, catch up from the change log, then switch the map.' },
     ],

@@ -72,7 +72,7 @@ function Lesson({ track, lesson, done, onPass, go }) {
         <h3><span>🎤</span> Interview questions</h3>
         <div className="lnl-qa">
           {lesson.interview.map((x) => (
-            <details key={x.q}><summary>{rich(x.q)}</summary><p>{rich(x.a)}</p></details>
+            <details key={x.q}><summary>{rich(x.q)}</summary><p>{rich(x.a)}</p>{x.more && <p>{rich(x.more)}</p>}</details>
           ))}
         </div>
       </section>

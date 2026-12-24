@@ -1,7 +1,9 @@
 /* Checks the shape of every Dev Fundamentals lesson and AWS topic: `node scripts/validate-topics.mjs`.
    Catches what the build cannot: a step that highlights a missing line, sets an unknown panel, or moves a packet to an unknown box. */
-import { TRACKS } from '../src/learn/tracks.js';
+import { TRACKS, ANSWERS } from '../src/learn/tracks.js';
 import { TOPICS, AWS_CATS, BIG_PICTURE } from '../src/aws/content/index.js';
+import { PARTS_MORE } from '../src/aws/content/deepParts.js';
+import { ANSWERS_MORE } from '../src/aws/content/deepAnswers.js';
 
 const bad = [];
 const fail = (where, msg) => bad.push(`${where}: ${msg}`);
@@ -9,12 +11,22 @@ const need = (where, o, fields) => fields.forEach((f) => { if (o[f] === undefine
 const quiz = (where, q) => { if (!q?.q || !q.options || q.options.length < 3 || !(q.answer in q.options) || !q.why) fail(where, 'bad quiz'); };
 const unique = (where, ids) => ids.forEach((id, i) => { if (ids.indexOf(id) !== i) fail(where, `duplicate id ${id}`); });
 
+/* No one-line answers: the short text plus its `more` paragraph must reach a minimum number of words. */
+const MIN = { answer: 45, part: 30 };
+const words = (...s) => s.filter(Boolean).join(' ').split(/\s+/).length;
+const deepEnough = (w, list, min, text) => list.forEach((x, i) => { const n = words(x[text], x.more); if (n < min) fail(w, `${text}[${i}] has only ${n} words (minimum ${min})`); });
+const lined = (w, more, items) => { if (more?.length !== items.length) fail(w, `${more?.length ?? 0} deeper texts for ${items.length} items`); };
+const known = (w, more, ids) => Object.keys(more).forEach((id) => { if (!ids.includes(id)) fail(w, `deeper texts for unknown id ${id}`); });
+
 for (const t of TRACKS) {
+  known(t.id, ANSWERS[t.id], t.lessons.map((l) => l.id));
   unique(t.name, t.lessons.map((l) => l.id));
   for (const l of t.lessons) {
     const w = `${t.id || t.name}/${l.id}`;
     need(w, l, ['cat', 'icon', 'title', 'tagline', 'covers', 'definition', 'realWorld', 'problem', 'sim', 'idea', 'remember', 'pitfalls', 'code', 'interview', 'quiz']);
     quiz(w, l.quiz);
+    lined(w, ANSWERS[t.id][l.id], l.interview);
+    deepEnough(w, l.interview, MIN.answer, 'a');
     for (const s of l.sim?.sims || [l.sim]) {
       const lines = (s.code || '').split('\n').length;
       const panels = (s.panels || []).map((p) => p.id);
@@ -43,11 +55,17 @@ const scene = (w, s) => {
 };
 unique('aws', TOPICS.map((t) => t.id));
 scene('aws/map', BIG_PICTURE);
+known('aws', PARTS_MORE, TOPICS.map((t) => t.id));
+known('aws', ANSWERS_MORE, TOPICS.map((t) => t.id));
 for (const t of TOPICS) {
   const w = `aws/${t.id}`;
   need(w, t, ['icon', 'name', 'full', 'tagline', 'why', 'analogy', 'parts', 'use', 'watch', 'docs', 'idea', 'code', 'interview']);
   if (!AWS_CATS.some((c) => c.id === t.cat)) fail(w, `unknown category ${t.cat}`);
   quiz(w, t.quiz);
+  lined(w, PARTS_MORE[t.id], t.parts);
+  lined(w, ANSWERS_MORE[t.id], t.interview);
+  deepEnough(w, t.parts, MIN.part, 'd');
+  deepEnough(w, t.interview, MIN.answer, 'a');
   scene(`${w} (1)`, t.without);
   scene(`${w} (2)`, t.with);
 }

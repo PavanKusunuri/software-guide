@@ -177,7 +177,7 @@ export const JS_TRACK = {
       pitfalls: ['`var` in loops with async callbacks.', 'Holding big objects in a closure unintentionally (memory leak).', 'Assuming two closures share state when they came from separate calls.'],
       code: { title: 'Factory + private state', lang: 'js', src: "function makeBank(initial) {\n  let balance = initial;                // private: no outside access\n  return {\n    deposit(n) { balance += n; return balance; },\n    get balance() { return balance; },\n  };\n}\nconst acct = makeBank(100);\nacct.deposit(50);\nconsole.log(acct.balance);   // 150\nconsole.log(acct.initial, acct.amount);  // undefined: truly hidden" },
       interview: [
-        { q: 'Explain closures in one sentence.', a: 'A closure is a function together with the lexical environment it was defined in, letting it access outer variables even after the outer function has returned.' },
+        { q: 'What is a closure?', a: 'A closure is a function together with the lexical environment it was defined in, letting it access outer variables even after the outer function has returned.' },
         { q: 'Why does `for (var i...) setTimeout(() => log(i))` print the same number three times?', a: 'There is one shared `i` for the entire loop; all callbacks read it after the loop ended. `let` creates a new binding per iteration.' },
         { q: 'Can closures cause memory leaks?', a: 'Yes. Anything referenced by a long-lived closure (event handler, cache) cannot be garbage collected. Null out references or remove listeners when done.' },
       ],

@@ -8,6 +8,8 @@ import { OPERATE } from './operate.js';
 import { EXTRA_NETWORK } from './extraNetwork.js';
 import { EXTRA_DESIGN } from './extraDesign.js';
 import { DEEP } from './deep.js';
+import { PARTS_MORE } from './deepParts.js';
+import { ANSWERS_MORE } from './deepAnswers.js';
 import { N } from './helpers.js';
 
 export const AWS_CATS = [
@@ -32,7 +34,12 @@ const ordered = () => {
   }
   return out;
 };
-export const TOPICS = ordered().map((t, i) => ({ ...t, ...DEEP[t.id], n: i + 1 }));
+/* `more` = the fuller explanation shown under each short definition and interview answer. */
+const deepen = (list, more) => list.map((x, i) => ({ ...x, more: more?.[i] }));
+export const TOPICS = ordered().map((t, i) => {
+  const topic = { ...t, ...DEEP[t.id], n: i + 1 };
+  return { ...topic, parts: deepen(topic.parts, PARTS_MORE[t.id]), interview: deepen(topic.interview, ANSWERS_MORE[t.id]) };
+});
 
 /* One shop request travelling through the services. Node ids are topic ids so they can be clicked. */
 export const BIG_PICTURE = {

@@ -11,6 +11,14 @@ import { SQL_MORE } from './more/sql.js';
 import { NEXT_MORE } from './more/next.js';
 import { REACT_MORE } from './more/react.js';
 import { NODE_MORE } from './more/node.js';
+import JS_ANSWERS from './more/answers/js.js';
+import TS_ANSWERS from './more/answers/ts.js';
+import NEST_ANSWERS from './more/answers/nest.js';
+import REACT_ANSWERS from './more/answers/react.js';
+import NEXT_ANSWERS from './more/answers/next.js';
+import NODE_ANSWERS from './more/answers/node.js';
+import SQL_ANSWERS from './more/answers/sql.js';
+import MONGO_ANSWERS from './more/answers/mongo.js';
 
 /* Deep-dive lessons live in ./more; each one names the lesson it follows (`after`, null = first). */
 const MORE = { sql: SQL_MORE, next: NEXT_MORE, react: REACT_MORE, node: NODE_MORE };
@@ -20,8 +28,12 @@ const ordered = (t) => (MORE[t.id] || []).reduce((list, l) => {
   return [...list.slice(0, at), l, ...list.slice(at)];
 }, t.lessons);
 
+/* Second paragraph (`more`) for each interview answer: the reasoning, an example or the likely follow-up. */
+export const ANSWERS = { js: JS_ANSWERS, ts: TS_ANSWERS, nest: NEST_ANSWERS, react: REACT_ANSWERS, next: NEXT_ANSWERS, node: NODE_ANSWERS, sql: SQL_ANSWERS, mongo: MONGO_ANSWERS };
+const deepen = (t, l) => l.interview.map((x, i) => ({ ...x, more: ANSWERS[t.id][l.id]?.[i] }));
+
 /* Numbers lessons in order and wires each track together. */
-const finish = (t) => ({ ...t, ep: `dev-${t.id}`, lessons: ordered(t).map((l, i) => ({ ...l, ...(ENRICH[`${t.id}/${l.id}`] || {}), n: i + 1 })) });
+const finish = (t) => ({ ...t, ep: `dev-${t.id}`, lessons: ordered(t).map((l, i) => ({ ...l, ...(ENRICH[`${t.id}/${l.id}`] || {}), interview: deepen(t, l), n: i + 1 })) });
 
 export const TRACKS = [JS_TRACK, TS_TRACK, REACT_TRACK, NEXT_TRACK, NODE_TRACK, NEST_TRACK, SQL_TRACK, MONGO_TRACK].map(finish);
 export const TRACK_BY_ID = Object.fromEntries(TRACKS.map((t) => [t.id, t]));
