@@ -291,7 +291,7 @@ export const STORY2 = [
       { t: 'Typical mistakes to look for', d: 'Invented functions or options. Old versions of a library. Missing permission checks. Code that is fine for ten rows and terrible for a million. And too much code: 200 lines where 20 would do.' },
       { t: 'If AI is allowed in the interview', d: 'Ask first what is permitted. Then think out loud: say what you want before you ask the tool, and explain why you accept or reject the result. They are watching how you steer, not how fast you type.' },
     ],
-    weak: '“I use Copilot, ChatGPT, Claude and Cursor, and I am ten times faster.” A list and a number you cannot prove. My next question will be about a mistake it made.',
+    weak: '“I use Copilot, ChatGPT and Cursor, and I am ten times faster.” A list and a number you cannot prove. My next question will be about a mistake it made.',
     strong: 'One **specific story with a correction**, a clear way of checking, and clear limits for data and responsibility.',
     prep: [
       'Find one example where the AI was wrong and you noticed. How did you notice?',
