@@ -17,12 +17,13 @@ import { FU1 } from '../followups1.js';
 import { FU2 } from '../followups2.js';
 import { FU3 } from '../followups3.js';
 import { FU4 } from '../followups4.js';
+import { FU5 } from '../followups5.js';
 import DEEP_A from '../deeper/a.js';
 import DEEP_B from '../deeper/b.js';
 import DEEP_C from '../deeper/c.js';
 import DEEP_D from '../deeper/d.js';
 
-const FOLLOWUPS = { ...FU1, ...FU2, ...FU3, ...FU4 };
+const FOLLOWUPS = { ...FU1, ...FU2, ...FU3, ...FU4, ...FU5 };
 
 /* Longer explanation (`more`) for each follow-up answer (q) and term (t), by lesson id. */
 export const DEEPER = { ...DEEP_A, ...DEEP_B, ...DEEP_C, ...DEEP_D };

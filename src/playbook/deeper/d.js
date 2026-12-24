@@ -253,6 +253,11 @@ export default {
     ],
   },
   'query-optimization': {
+    q: [
+      "Remember `loops`: a step showing 0.05 ms with 40,000 loops costs 2 seconds in total. Then look for `Rows Removed by Filter`, which means the wrong rows were read first. Add `BUFFERS` to see whether the time went into reading from disk or from memory.",
+      "Example: `WHERE status = 'done'` matches 90% of rows, so reading the whole table is cheaper. To test, run `SET enable_seqscan = off` in your own session and compare the two times. If the index plan really is slower, the planner was right. Never leave that setting on in production.",
+      "A nested loop is perfect for 20 orders and terrible for 2 million. Run `EXPLAIN ANALYZE` with that customer's id and not with a random one. Usual cures are an index that matches the filter and the sort together, for example `(customer_id, created_at DESC)`, plus a `LIMIT` with cursor pagination.",
+    ],
     t: [
       "`WHERE YEAR(created_at) = 2026` is not, because the function hides the column. `created_at >= '2026-01-01' AND created_at < '2027-01-01'` gives the same result and can use the index.",
       "The database then answers from the index alone and never opens the table. It is a good reason to avoid `SELECT *`, which no index can cover.",
@@ -260,6 +265,11 @@ export default {
     ],
   },
   constraints: {
+    q: [
+      "Example: deleting a user cascades to orders, then to payments, and the accounting records are gone without a warning. A large cascade also runs in one transaction and holds locks for a long time. For customers, many teams use a soft delete and remove or anonymise the data later in small batches.",
+      "In PostgreSQL the first step needs only a short lock, and the second checks old rows while the table stays usable. Clean up bad rows before validating. For uniqueness, build the index with `CREATE UNIQUE INDEX CONCURRENTLY` and then attach it as the constraint. Set a `lock_timeout` for each step.",
+      "Scripts, admin consoles, a second service and next year's code all bypass today's validation. Keep both: check early in the app for a good message, and catch the database error (code 23505 for a unique violation in PostgreSQL) to answer 409 when two requests arrive together.",
+    ],
     t: [
       "Without it, orders remain whose customer no longer exists, and joins silently lose them. The database checks it for every writer, including scripts and other services.",
       "`RESTRICT` refuses, `CASCADE` deletes the children too, `SET NULL` only cuts the link. Be careful with cascade, since one deleted row can take thousands of others along.",
@@ -267,6 +277,11 @@ export default {
     ],
   },
   partitioning: {
+    q: [
+      "Partitioning makes maintenance and time-based queries easier but adds no write capacity, because the same machine does all the work. Joins and transactions still work normally. So try it first, and shard only when one server's CPU, disk or memory is truly full. Large systems often use both: shards that are partitioned by month.",
+      "Example: orders are partitioned by month, but the app looks them up by `customer_id`. Every lookup now searches the index of all 36 parts and not just one. A well-indexed table with tens of millions of rows is usually fine as it is. Fast removal of old data is the strongest reason to start.",
+      "During the copy, keep both tables in step with a trigger or by writing twice, and compare row counts before the swap. Create future partitions automatically, for example with `pg_partman`, and set an alert. A classic failure is an insert error on the first day of a month because nobody created the new part.",
+    ],
     t: [
       "It works only if the query filters by the partition key. Without the date in the `WHERE`, all 36 monthly parts are searched, which is slower than one table.",
       "Usually a date, since queries and deletion both go by time. In many databases it must also be part of every unique key, which often comes as a surprise.",
@@ -274,6 +289,11 @@ export default {
     ],
   },
   'reverse-proxy': {
+    q: [
+      "Example: nginx in front of your app is a reverse proxy, and visitors do not know which server answered. A company proxy that all employees' browsers must use is a forward proxy, and the website does not see which employee is asking. A quick test is to ask who installed it: the website's owner or the user's side.",
+      "For 502 check whether the process is running, crashed or listens on another port. Occasional ones often mean that the app closes idle connections earlier than the proxy does. For 504, find what is slow, such as a query or an external call. Raising the timeout only hides that, so begin with the proxy's error log.",
+      "Without this, rate limiting by address blocks all users at once, and redirects go to `http://`. Set the trusted proxy explicitly, such as `trust proxy` in Express, because a client can send `X-Forwarded-For` itself. For streaming and server-sent events, switch off response buffering, or messages arrive late in one large block.",
+    ],
     t: [
       "Certificates are kept and renewed in one place, and the app speaks plain HTTP. It must read `X-Forwarded-Proto` to know that the user came through HTTPS.",
       "It protects the app from slow clients: the proxy waits patiently for a phone with bad reception, and your worker is busy only for the few milliseconds it needs.",
@@ -281,6 +301,11 @@ export default {
     ],
   },
   'workers-scheduling': {
+    q: [
+      "Example: a job holds the full user, the user changes their email, and ten minutes later the message goes to the old address. Ids also keep the queue small and personal data out of it. Remember that a deployment can happen in between, so new worker code must still understand jobs created by the old version.",
+      "Example: to email 500,000 users, one job creates 500 jobs with 1,000 users each. If one fails, only that part is repeated. During a deployment, a worker should stop taking new jobs, finish or save the current one, and then exit. Put long jobs in their own queue so that they do not block password emails.",
+      "A job that never started writes no error, so ordinary error alerts stay silent. Teams have found out about failed backups months later this way. Record the last success, the duration and the number of items handled. Zero invoices on a normal weekday is also a failure, even though the job ended without an error.",
+    ],
     t: [
       "If a worker dies in the middle of a job, the lease runs out and another takes over. Long jobs must renew it regularly, or two workers do the same thing.",
       "Example: `0 8 * * 1-5` is weekdays at 8:00. Always check the time zone, since servers usually run in UTC, and avoid 2:30 at night because of the clock change.",
@@ -288,6 +313,11 @@ export default {
     ],
   },
   'webhook-verification': {
+    q: [
+      "In Express, use `express.raw({ type: 'application/json' })` on this route, before any general JSON parser. This is the most frequent reason why verification fails although the secret is right. Only after the check has passed should you parse the body. An invalid signature gets a 400 or 401, and nothing is saved or processed.",
+      "Events signed before the change may still be retried hours or days later, so keep the overlap longer than the provider's retry period, unless the secret was leaked. After a leak, end the old one quickly and fetch missed events through the provider's API. Log which secret matched, so you can see when the old one is no longer used.",
+      "Providers add new addresses, and then real events are rejected without anyone noticing. Behind a proxy you may also check the wrong address, or one that the client wrote into a header. The signature proves both who sent the message and that nobody changed it, wherever it came from, so that is the check you cannot skip.",
+    ],
     t: [
       "Both sides know a secret and calculate the hash over the body. Use the raw, unchanged bytes, because parsing and writing the JSON again changes spaces and the result.",
       "The signature is genuine, so checking it is not enough. Refuse messages whose signed time is older than about five minutes, and remember the ids you have processed.",
@@ -295,6 +325,11 @@ export default {
     ],
   },
   'webhook-retries': {
+    q: [
+      "Example: `subscription.cancelled` arrives, and then a delayed `subscription.updated` switches the customer back to active. Store the version of the last change and ignore anything older. If there is no version, treat the event as a hint that something changed, and ask the API for the present state before you save.",
+      "If you answer first and save later, a crash in between loses the event for good, because the sender believes it was delivered. If you do all the work first, you may exceed the time limit and receive it again. Saving with a unique index on the event id takes a few milliseconds and removes duplicates at the same time.",
+      "Retries are limited, so do not assume that everything will come. List all objects changed since the last event you processed, and repair the differences. Many teams run this comparison every night anyway, since it also finds events lost through bugs. Process the backlog at a limited speed, or the returning service is overloaded again.",
+    ],
     t: [
       "So the receiver must expect the same event twice and recognise it by its id. The order is not guaranteed either: 'paid' may arrive before 'created'.",
       "The sender cannot distinguish this from a real failure, so it sends again. Answer quickly, within a few seconds, and do the actual work afterwards in the background.",
@@ -313,6 +348,11 @@ export default {
     ],
   },
   'api-latency': {
+    q: [
+      "Ask since when, for whom, and how often. Then divide the time: waiting for a connection, queries, other services, own code, transfer. If 700 of 900 ms are one query, begin there. Afterwards measure again with the same load, because the next bottleneck is often a different one from what you expected.",
+      "Compare ten slow traces with ten normal ones and look for what differs, such as one server, one customer or one time of day. If the slow ones wait before the query even starts, the connection pool is full. If they come at regular intervals, suspect a scheduled job. The average will not show you any of this.",
+      "A distant user needs several round trips of perhaps 200 ms before the first byte arrives, and then downloads 2 MB on a slow connection. Requests may also wait in the proxy before your timer starts. Measure in real browsers, and compare with the time at the load balancer to see which side the delay is on.",
+    ],
     t: [
       "If a page makes 20 calls, one of them is slower than the p95 in about two thirds of all page views. So the slow tail concerns nearly everybody.",
       "Example with 300 ms: network 50, login check 20, database 150, the rest 80. Without such a division every team believes that its own 200 ms are fine.",
@@ -320,6 +360,11 @@ export default {
     ],
   },
   'parallel-async': {
+    q: [
+      "In JavaScript `Promise.all` rejects at the first error, while the other calls continue running unnoticed. `Promise.allSettled` gives you every result, so you can show the page without recommendations. Pass an `AbortSignal` to stop work that nobody needs any more. Decide which data is optional together with the product team, before an incident.",
+      "With 5,000 ids, `Promise.all(ids.map(load))` starts 5,000 calls immediately, empties the connection pool and may trigger the other side's rate limit. A library such as `p-limit` keeps ten running. Better still is one request for many ids, if the API offers it. Multiply by your number of servers when choosing the limit.",
+      "Example: check stock and charge the card in the request, but send the receipt and update statistics afterwards. A queue also brings new states to show, such as 'being processed', and failures after the user has left. If the work takes 20 ms and rarely fails, moving it to the background adds complexity without a benefit.",
+    ],
     t: [
       "The answer is as slow as the slowest of them, so with ten calls you meet a slow one often. Set a time limit for each, and answer without the optional parts.",
       "If B needs the result of A, the two add up; C, which needs neither, can run beside them. Only shortening this chain makes the answer faster.",
@@ -327,6 +372,11 @@ export default {
     ],
   },
   compression: {
+    q: [
+      "Brotli at its highest level takes far too long for each request but is ideal during the build, since the file is compressed once and served a million times. For dynamic JSON use a middle level, about 4 or 5, or gzip at 6. The browser announces what it supports, so the server can offer both and choose.",
+      "JPEG and MP4 are already compressed, so you spend CPU and gain nothing. Below about 1 KB the saving disappears within one network packet. The BREACH attack guesses a secret from the size of compressed answers, so do not reflect user input beside a CSRF token. Between services in one data centre, CPU may be worth more than bandwidth.",
+      "Example: 500 items with 40 fields become 20 items with 6 fields, which is already over 99% less, and the database, server and phone all do less work too. Compression helps only during transfer; the phone must still parse the full 2 MB. Offer `?fields=` or a separate list view, and load details when somebody opens an item.",
+    ],
     t: [
       "Usual values are `gzip`, `br` (Brotli) and `zstd`. The browser says in `Accept-Encoding` what it understands. Add `Vary: Accept-Encoding`, so that caches do not mix the versions.",
       "Compression hides it but does not solve it: the database still reads the 40 columns, and the phone still has to unpack and process them. So send less first.",
@@ -334,6 +384,11 @@ export default {
     ],
   },
   'http-caching': {
+    q: [
+      "For an account page with bank details use `no-store`. For HTML that names your hashed files use `no-cache`: the browser asks each time and mostly gets a tiny 304. The names mislead many people, who write `no-cache` and believe that nothing is saved. Add `private` when a browser may keep it but a CDN may not.",
+      "Example: `app.9f3c.js` becomes `app.71be.js`, and the HTML, which is checked every time, refers to the new one. Set `max-age=31536000, immutable` on the hashed files. Keep the old files online for some days, because users with an open tab still request them, and deleting them at once gives broken pages after each release.",
+      "Without `Vary: Accept-Language`, the first visitor's Hindi page could be served to everybody. Be careful with headers that have many values: `Vary: User-Agent` or `Vary: Cookie` creates thousands of copies, and hardly anything is ever found in the cache. It is often clearer to put the difference into the URL, such as `/hi/products`.",
+    ],
     t: [
       "Usually a hash of the content. The browser sends it back as `If-None-Match`, and if nothing has changed, only a short answer without content is returned.",
       "It saves the transfer but not the round trip, and often not the database query either. For files that never change, a long `max-age` is better, as nothing is asked at all.",
@@ -341,6 +396,11 @@ export default {
     ],
   },
   'node-performance': {
+    q: [
+      "`monitorEventLoopDelay` tells you *that* it is blocked, and `node --cpu-prof` or a flame graph shows *where*. Typical finds are `JSON.parse` on several megabytes, a slow regular expression, synchronous crypto and sorting huge lists. If all endpoints become slow together while the CPU is at 100% on one core, blocking is the likely cause.",
+      "If each request is light but there are many, run one process per core or several containers. If a single request calculates for 500 ms, more processes only make blocking rarer, so move the calculation to a worker. Workers can share memory with `SharedArrayBuffer`, while processes are isolated, so that a crash affects only one of them.",
+      "The usual suspects are a `Map` used as a cache without a limit, event listeners added per request and never removed, and timers that hold on to large objects. First make sure it is a leak: memory that rises and then falls after garbage collection is normal. Restarting every night hides it but buys you time for the search.",
+    ],
     t: [
       "If one callback calculates for 500 ms, all other users wait for 500 ms. Measure this delay with `monitorEventLoopDelay` and set an alarm above about 50 ms.",
       "Useful for images, PDFs or large calculations. Starting one takes some milliseconds and memory, so keep a pool, for example with `piscina`. For database access it brings nothing.",
@@ -348,6 +408,11 @@ export default {
     ],
   },
   'django-performance': {
+    q: [
+      "For 50 books with one author each, a join adds a few columns to 50 rows. For 50 posts with 20 tags each, a join would give 1,000 rows and repeat every post 20 times, so Django fetches the tags separately with `IN` and matches them in Python. You can combine both: `prefetch_related('comments__author')` follows a chain.",
+      "Test with several objects, because one row hides the problem: load a list of 3 and then of 10, and the number of queries must stay the same. In Django REST Framework look at nested serializers and `SerializerMethodField`, which often run a query per object. In production, a trace with 150 nearly identical queries is the clear sign.",
+      "Example: a page that asks three external APIs can wait for all of them together with `asyncio.gather`. You need an ASGI server for the full benefit. The ORM has async methods such as `aget()`, but they still use threads underneath, and transactions need synchronous code. For normal database pages, fixing the queries brings far more.",
+    ],
     t: [
       "Practical, since you can add filters step by step, but `if qs:` followed by a loop and `len(qs)` can cause surprises. `qs.exists()` and `qs.count()` are cheaper for simple questions.",
       "Suitable for 'one' relations, such as the customer of an order. Without it, a loop over 100 orders with `order.customer.name` makes 101 queries instead of one.",
@@ -355,6 +420,11 @@ export default {
     ],
   },
   'fastapi-performance': {
+    q: [
+      "A blocking call within `async def` stops *all* requests of that process, whereas in `def` it occupies one of 40 threads. So when in doubt, `def` is the safer choice. If a single blocking call sits in an otherwise async function, move it out with `await run_in_threadpool(func)`. Dependencies follow the same rule.",
+      "Every worker is a separate process with its own memory and its own pool: 8 workers with 10 connections each on 5 servers can open 400. In Kubernetes one worker per container is common, and you add containers. More workers help with CPU use, while an app that mostly waits is served well by async code in a few.",
+      "The task runs in the same process after the response, so a restart or deployment ends it without a trace, and there are no retries by default. A heavy one also slows down other requests. Writing an audit note is fine. Charging a card, sending an invoice or converting a video belongs in a queue that stores the job.",
+    ],
     t: [
       "Its predecessor WSGI handles one request per worker at a time. With ASGI one worker can wait for hundreds of answers at once, and WebSockets become possible as well.",
       "Functions with a plain `def` run there automatically, 40 at a time by default. A blocking call within `async def`, such as `requests.get`, stops everybody, a very frequent mistake.",
