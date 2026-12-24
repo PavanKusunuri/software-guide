@@ -34,7 +34,11 @@ LIMIT 20;
 -- Want: "Index Scan using idx_orders_user_created"
 -- Red flag: "Seq Scan on orders"` },
     real: 'Missing indexes are one of the most common causes of production slowdowns; “add the right index” is often a 1000× improvement for a one-line change.',
-    quiz: { q: 'You have an index on (country, city). Which query can NOT use it efficiently?', options: ["WHERE country = 'IN'", "WHERE country = 'IN' AND city = 'Pune'", "WHERE city = 'Pune'", "WHERE country = 'IN' ORDER BY city"], answer: 2, why: 'The index is sorted by country first. Without a country condition, the database cannot jump to a position — the leftmost-prefix rule.' },
+    quiz: [{ q: 'You have an index on (country, city). Which query can NOT use it efficiently?', options: [
+      ["WHERE city = 'Pune'", 'Correct. The index is sorted by country first. Without a country condition, the database cannot jump to a position — the leftmost-prefix rule.'],
+      ["WHERE country = 'IN' AND city = 'Pune'", 'This uses both columns of the index, which is the best case.'],
+      ["WHERE country = 'IN' ORDER BY city", 'Rows for one country are already sorted by city, so the index helps twice.'],
+    ] }],
   },
   {
     id: 'connection-pooling', n: 10, icon: '🔌', title: 'Connection pooling',
@@ -79,7 +83,11 @@ try {
 } catch (e) { await client.query('ROLLBACK'); throw e; }
 finally { client.release(); }` },
     real: 'The HikariCP project’s “About Pool Sizing” page famously shows that a small pool outperforms a huge one. Postgres users commonly deploy PgBouncer in front of the database.',
-    quiz: { q: '20 app instances each have a pool of 20 connections. The database allows 100. What happens?', options: ['Nothing — pools are lazy so it always works', 'Up to 400 connections are requested; many will fail or the database will be starved', 'The database auto-increases max_connections', 'Queries become faster'], answer: 1, why: 'Total demand (400) exceeds the limit (100). Reduce per-instance pools or add a pooler such as PgBouncer.' },
+    quiz: [{ q: '20 app instances each have a pool of 20 connections. The database allows 100. What happens?', options: [
+      ['Demand is up to 400, so many connections fail', 'Correct. Total demand (400) exceeds the limit (100). Reduce per-instance pools or add a pooler such as PgBouncer.'],
+      ['Each pool shrinks automatically to share the 100', 'Pools do not know about each other. Each one opens up to its own limit.'],
+      ['Extra connections wait inside the database until one is free', 'The database refuses connections over its limit. Waiting needs a pooler such as PgBouncer.'],
+    ] }],
   },
   {
     id: 'replication', n: 11, icon: '🪞', title: 'Database replication',
@@ -117,7 +125,11 @@ export async function getUser(id, { justWrote = false } = {}) {
 export const saveUser = (u) =>
   primary.query('UPDATE users SET name = $2 WHERE id = $1', [u.id, u.name]);` },
     real: 'Amazon RDS/Aurora, Google Cloud SQL and most managed databases offer read replicas and automatic failover; MySQL’s binlog and Postgres’ streaming replication work as described here.',
-    quiz: { q: 'A user updates their profile and the page immediately shows the old data. What is the most likely cause and fix?', options: ['The CDN is broken', 'The read went to a lagging replica; read from the primary right after a write', 'The index is missing', 'The password is wrong'], answer: 1, why: 'Replicas apply changes slightly later. Read-your-writes routing (primary or sticky for a few seconds) hides the lag.' },
+    quiz: [{ q: 'A user updates their profile and the page immediately shows the old data. What is the most likely cause and fix?', options: [
+      ['The read hit a lagging replica; read from the primary after a write', 'Correct. Replicas apply changes slightly later. Read-your-writes routing (primary or sticky for a few seconds) hides the lag.'],
+      ['The write failed; retry it until the page is right', 'The write succeeded on the primary. The new value will appear once the replica catches up.'],
+      ['The replica needs an index; add one on the user ID', 'An index makes the read faster, but the replica would still return old data.'],
+    ] }],
   },
   {
     id: 'sharding', n: 12, icon: '🧩', title: 'Sharding',
@@ -155,7 +167,11 @@ await db.query('INSERT INTO orders (user_id, total) VALUES ($1, $2)', [order.use
 // Better: a consistent-hash ring, or let the database (Vitess, Citus,
 // Cassandra, DynamoDB) own the placement.` },
     real: 'Instagram sharded Postgres by user; Discord, Pinterest and Slack have all written about sharding MySQL; Cassandra and DynamoDB are sharded by design.',
-    quiz: { q: 'With shard = hash(id) % N, you grow from 4 to 5 shards. Roughly what fraction of keys must move?', options: ['About 20%', 'About 50%', 'About 80%', '0%'], answer: 2, why: 'A key stays only if hash % 4 equals hash % 5, which is true for about 1 in 5 keys. So ~80% relocate — the reason consistent hashing exists.' },
+    quiz: [{ q: 'With shard = hash(id) % N, you grow from 4 to 5 shards. Roughly what fraction of keys must move?', options: [
+      ['About 80%', 'Correct. A key stays only if hash % 4 equals hash % 5, which is true for about 1 in 5 keys. So ~80% relocate — the reason consistent hashing exists.'],
+      ['About 20%', 'That is close to what consistent hashing achieves. Plain modulo moves far more.'],
+      ['About 50%', 'Only about 1 key in 5 has the same remainder for both 4 and 5, so far more than half move.'],
+    ] }],
   },
   {
     id: 'pagination', n: 13, icon: '📄', title: 'Pagination + limits',
@@ -190,7 +206,11 @@ LIMIT 21;                               -- limit + 1 to detect "has more"
 -- API response:
 -- { "items": [ ...20 rows ], "next_cursor": "eyJ0IjoiMjAyNS...", "has_more": true }` },
     real: 'Stripe, Slack, GitHub (GraphQL connections) and Twitter/X all use cursor-based pagination for their lists.',
-    quiz: { q: 'Users scroll an infinite feed where new posts arrive constantly. Which approach avoids duplicates and stays fast?', options: ['OFFSET / LIMIT', 'Keyset (cursor) pagination', 'Return everything at once', 'Random sampling'], answer: 1, why: 'A cursor anchors to a specific row, so inserts above it do not shift the next page, and the index makes the lookup cheap at any depth.' },
+    quiz: [{ q: 'Users scroll an infinite feed where new posts arrive constantly. Which approach avoids duplicates and stays fast?', options: [
+      ['Keyset (cursor) pagination', 'Correct. A cursor anchors to a specific row, so inserts above it do not shift the next page, and the index makes the lookup cheap at any depth.'],
+      ['OFFSET / LIMIT', 'New posts push rows down, so users see repeats. Deep pages also get slower.'],
+      ['OFFSET with an index on the date', 'Sorting is faster, but the database still skips every earlier row, and repeats remain.'],
+    ] }],
   },
   {
     id: 'backup-failover', n: 14, icon: '💾', title: 'Backup + failover',
@@ -225,6 +245,10 @@ archive_command = 'aws s3 cp %p s3://prod-db-wal/%f'
 restore_command = 'aws s3 cp s3://prod-db-wal/%f %p'
 recovery_target_time = '2026-03-14 14:02:00'` },
     real: 'In 2017 GitLab lost hours of production data and found that several of its backup methods had silently not been working — a famous argument for testing restores.',
-    quiz: { q: 'You run a hot standby. An engineer accidentally drops a critical table. Does the standby save you?', options: ['Yes, just fail over to it', 'No — the drop replicated; you need backups with point-in-time recovery', 'Yes, but only after a reboot', 'Only if replication is asynchronous'], answer: 1, why: 'Replication applies every change, including mistakes, within a second. PITR from backups lets you rewind to just before the error.' },
+    quiz: [{ q: 'You run a hot standby. An engineer accidentally drops a critical table. Does the standby save you?', options: [
+      ['No, the drop was replicated; you need point-in-time recovery', 'Correct. Replication applies every change, including mistakes, within a second. PITR from backups lets you rewind to just before the error.'],
+      ['Yes, fail over before the standby notices', 'Changes replicate within about a second. Nobody reacts that fast.'],
+      ['Yes, if replication is synchronous', 'Synchronous replication copies the mistake even more reliably.'],
+    ] }],
   },
 ];

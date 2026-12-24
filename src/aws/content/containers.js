@@ -31,7 +31,11 @@ export const CONTAINERS = [
     ],
     use: ['Storing images for ECS, EKS or Lambda container functions.'],
     watch: ['Tags are mutable by default; turn on tag immutability for releases.', 'Old images cost storage; add a lifecycle policy.', 'Whatever pulls the image needs permission to do so.'],
-    quiz: { q: 'What is ECR for?', options: ['Running containers', 'Storing container images', 'Load balancing', 'DNS'], answer: 1, why: 'ECR is the registry; ECS or EKS run what you store there.' },
+    quiz: [{ q: 'What is ECR for?', options: [
+      ['Storing container images', 'Correct. ECR is the registry; ECS or EKS run what you store there.'],
+      ['Running containers', 'ECS and EKS run them. They pull the image from ECR first.'],
+      ['Building images from source code', 'CodeBuild or your CI does that, and then pushes the result to ECR.'],
+    ] }],
     docs: docs('AmazonECR/latest/userguide/what-is-ecr.html'),
   },
   {
@@ -64,7 +68,11 @@ export const CONTAINERS = [
     ],
     use: ['Containers on AWS without learning Kubernetes.', 'Web services and background workers.'],
     watch: ['The task role is for your code; the execution role is for pulling images and writing logs.', 'Add health checks, or ECS cannot tell a hung app from a healthy one.'],
-    quiz: { q: 'A service wants 3 tasks and one stops. What does ECS do?', options: ['Nothing', 'Starts a replacement task', 'Deletes the service', 'Emails the user'], answer: 1, why: 'The service scheduler keeps the running count at the desired count.' },
+    quiz: [{ q: 'A service wants 3 tasks and one stops. What does ECS do?', options: [
+      ['Starts a replacement task', 'Correct. The service scheduler keeps the running count at the desired count.'],
+      ['Waits for the next deployment', 'The service checks all the time and does not need a deployment.'],
+      ['Sends its traffic to the other two and stays at 2', 'Traffic does move, but ECS also restores the desired count of 3.'],
+    ] }],
     docs: docs('AmazonECS/latest/developerguide/Welcome.html'),
   },
   {
@@ -99,7 +107,11 @@ export const CONTAINERS = [
     ],
     use: ['Teams that do not want to manage container hosts.', 'Variable or bursty container workloads.'],
     watch: ['You cannot access or customise the underlying host.', 'Steady, tightly packed workloads can be cheaper on EC2.', 'Large images make tasks start slowly.'],
-    quiz: { q: 'What do you stop managing when you use Fargate?', options: ['Your container image', 'The servers the containers run on', 'Your application code', 'IAM permissions'], answer: 1, why: 'AWS runs the hosts; you still own the image, code and permissions.' },
+    quiz: [{ q: 'What do you stop managing when you use Fargate?', options: [
+      ['The servers that run the containers', 'Correct. AWS runs the hosts; you still own the image, code and permissions.'],
+      ['The container image and its updates', 'The image is yours, including security patches inside it.'],
+      ['CPU and memory settings for each task', 'You still choose them, and you pay for what you choose.'],
+    ] }],
     docs: docs('AmazonECS/latest/developerguide/AWS_Fargate.html'),
   },
   {
@@ -133,7 +145,11 @@ export const CONTAINERS = [
     ],
     use: ['Your team already knows Kubernetes or needs its ecosystem.', 'The same tooling across clouds and data centres.'],
     watch: ['Each cluster has its own hourly fee, on top of compute.', 'You must keep Kubernetes versions up to date.', 'If you do not need Kubernetes, ECS is simpler.'],
-    quiz: { q: 'What does EKS manage for you?', options: ['Your application bugs', 'The Kubernetes control plane', 'Your container images', 'Your domain name'], answer: 1, why: 'AWS operates and scales the control plane; your workloads remain yours.' },
+    quiz: [{ q: 'What does EKS manage for you?', options: [
+      ['The Kubernetes control plane', 'Correct. AWS operates and scales the control plane; your workloads remain yours.'],
+      ['Your deployments and pod settings', 'You still write and maintain these yourself.'],
+      ['Both the control plane and your app’s scaling rules', 'The control plane is managed. Scaling rules for your app are up to you.'],
+    ] }],
     docs: docs('eks/latest/userguide/what-is-eks.html'),
   },
 ];

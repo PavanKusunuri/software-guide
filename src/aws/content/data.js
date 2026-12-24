@@ -34,7 +34,11 @@ export const DATA = [
     ],
     use: ['Data with relationships, joins and transactions.', 'Existing apps that expect a SQL database.'],
     watch: ['The standby in a Multi-AZ instance deployment does not serve reads.', 'Your app must reconnect after a failover.', 'Schema design, indexes and slow queries are still yours.'],
-    quiz: { q: 'Which RDS feature is mainly for surviving a server or zone failure?', options: ['Read replica', 'Multi-AZ', 'A bigger disk', 'An index'], answer: 1, why: 'Multi-AZ keeps a synchronous standby and fails over to it; read replicas are for read scaling.' },
+    quiz: [{ q: 'Which RDS feature is mainly for surviving a server or zone failure?', options: [
+      ['Multi-AZ', 'Correct. Multi-AZ keeps a synchronous standby and fails over to it; read replicas are for read scaling.'],
+      ['Read replicas', 'Mainly for read scaling. Copies can lag, and you usually promote one yourself.'],
+      ['Automated backups', 'They protect against data loss, but restoring takes much longer than a failover.'],
+    ] }],
     docs: docs('AmazonRDS/latest/UserGuide/Welcome.html'),
   },
   {
@@ -68,7 +72,11 @@ export const DATA = [
     ],
     use: ['Known access patterns: carts, sessions, profiles, game state, IoT.', 'Serverless apps with spiky traffic.'],
     watch: ['Design the keys around your queries first; there are no joins.', 'A `Scan` reads the whole table. Prefer `Query`.', 'A single very popular key can become a hot spot.'],
-    quiz: { q: 'What decides where DynamoDB stores an item?', options: ['The time it was written', 'Its partition key', 'The item size', 'A SQL join'], answer: 1, why: 'The partition key is hashed to choose the partition, which is why a well-spread key matters.' },
+    quiz: [{ q: 'What decides where DynamoDB stores an item?', options: [
+      ['Its partition key', 'Correct. The partition key is hashed to choose the partition, which is why a well-spread key matters.'],
+      ['Its sort key', 'It orders items that share a partition key. It does not choose the partition.'],
+      ['The order in which items are written', 'Items are placed by a hash of the partition key, not by time.'],
+    ] }],
     docs: docs('amazondynamodb/latest/developerguide/Introduction.html'),
   },
   {
@@ -101,7 +109,11 @@ export const DATA = [
     ],
     use: ['Read-heavy data that is asked for again and again.', 'Sessions, leaderboards, rate-limit counters.'],
     watch: ['Cached data can be stale; pick TTLs and invalidation on purpose.', 'The app should still work if the cache is empty.', 'Do not treat a cache as your only copy of important data.'],
-    quiz: { q: 'On a cache miss in cache-aside, what does the app do?', options: ['Returns an error', 'Reads the database and stores the result in the cache', 'Deletes the database row', 'Waits for the TTL'], answer: 1, why: 'The miss fills the cache so the next request is a hit.' },
+    quiz: [{ q: 'On a cache miss in cache-aside, what does the app do?', options: [
+      ['Reads the database, then fills the cache', 'Correct. The miss fills the cache so the next request is a hit.'],
+      ['Waits while the cache loads the row itself', 'That is read-through. In cache-aside, the app does the work.'],
+      ['Reads the database and leaves the cache alone', 'Then every later request would miss too.'],
+    ] }],
     docs: docs('AmazonElastiCache/latest/dg/WhatIs.html'),
   },
 ];

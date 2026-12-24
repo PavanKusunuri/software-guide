@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { rich, Code } from '../playbook/Playbook.jsx';
-import { FE_LESSONS, FE_CATS, QUESTIONS, shuffle } from './content.js';
+import { rich, Quiz, Code, shuffle } from '../components/lesson.jsx';
+import { setParams } from '../nav.js';
+import { FE_LESSONS, FE_CATS, QUESTIONS } from './content.js';
 import { EventLoopDemo, ClosureDemo, ThisDemo, ProtoDemo, PromiseDemo, CopyDemo, DebounceDemo, TypeDemo } from './demosJs.jsx';
 import { KeysDemo, StateDemo, EffectDemo, MemoDemo, ContextDemo, HooksDemo, VirtualDemo, SsrDemo } from './demosReact.jsx';
+import '../playbook/playbook.css';
 import './frontend.css';
 
 const DEMOS = {
@@ -17,7 +19,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const GROUPS = Object.values(FE_CATS).map((c) => ({ ...c, items: FE_LESSONS.filter((l) => l.cat === c.id) }));
 const params = () => new URLSearchParams(location.search);
 const readTopic = () => { const t = params().get('t'); return (FE_LESSONS.find((l) => l.id === t || String(l.n) === t) || FE_LESSONS[0]).id; };
-const setUrl = (t) => { try { const u = new URL(location.href); u.searchParams.set('ep', 'frontend'); u.searchParams.set('t', t); history.replaceState(null, '', u); } catch { /* ignore */ } };
+const setUrl = (t) => setParams({ ep: 'frontend', t });
 
 /* Counts down from `secs`. Give it a new key to restart it. */
 function Timer({ secs, onEnd }) {
@@ -69,44 +71,6 @@ function Challenge({ c }) {
   );
 }
 
-/* One attempt per question, options shuffled, every option explained. Passing needs all correct. */
-const deal = (quiz) => quiz.map((q) => ({ ...q, options: shuffle(q.options.map(([text, why], i) => ({ text, why, ok: i === 0 }))) }));
-function FeQuiz({ lesson, passed, onPass }) {
-  const [qs, setQs] = useState(() => deal(lesson.quiz));
-  const [picked, setPicked] = useState({});
-  const answered = Object.keys(picked).length;
-  const right = qs.filter((q, i) => q.options[picked[i]]?.ok).length;
-  const choose = (qi, oi) => {
-    if (picked[qi] != null) return;
-    const next = { ...picked, [qi]: oi };
-    setPicked(next);
-    if (qs.every((q, i) => q.options[next[i]]?.ok)) onPass(lesson.id);
-  };
-  return (
-    <div className="pbl-quiz">
-      {qs.map((q, qi) => {
-        const done = picked[qi] != null;
-        return (
-          <div key={q.q} className="fe-q">
-            <p className="pbl-q">{qi + 1}. {rich(q.q)}</p>
-            <div className="pbl-opts">
-              {q.options.map((o, oi) => (
-                <button key={o.text} className={`pbl-opt ${done ? (o.ok ? 'right' : picked[qi] === oi ? 'wrong' : 'seen') : ''}`} aria-disabled={done} onClick={() => choose(qi, oi)}>
-                  <span>{done ? (o.ok ? '✓' : '✕') : 'ABCD'[oi]}</span><i className="pbl-opt-t">{rich(o.text)}{done && <small>{rich(o.why)}</small>}</i>
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })}
-      <div className="pb-row spread" aria-live="polite">
-        <p className="pbl-why ok">{answered === qs.length ? (right === qs.length ? '✅ All correct. Lesson done.' : `${right} of ${qs.length} correct. Read the notes, then try again.`) : passed ? '✅ You passed this before.' : ''}</p>
-        {answered === qs.length && <button className="pb-btn" onClick={() => { setQs(deal(lesson.quiz)); setPicked({}); }}>Try again</button>}
-      </div>
-    </div>
-  );
-}
-
 function Lesson({ lesson, done, onPass, go }) {
   const Demo = DEMOS[lesson.id];
   const idx = FE_LESSONS.indexOf(lesson);
@@ -133,7 +97,7 @@ function Lesson({ lesson, done, onPass, go }) {
       </section>
       <section className="pbl-sec"><h3><span>⚠️</span> Mistakes interviewers notice</h3><div className="pbl-box watch"><ul>{lesson.mistakes.map((m) => <li key={m}>{rich(m)}</li>)}</ul></div></section>
       <section className="pbl-sec"><h3><span>🛠️</span> Build it live</h3><Challenge c={lesson.challenge} /></section>
-      <section className="pbl-sec"><h3><span>🧠</span> Quick check</h3><FeQuiz lesson={lesson} passed={done.includes(lesson.id)} onPass={onPass} /></section>
+      <section className="pbl-sec"><h3><span>🧠</span> Quick check</h3><Quiz lesson={lesson} passed={done.includes(lesson.id)} onPass={onPass} /></section>
       <nav className="pbl-nav" aria-label="Lessons">
         {prev ? <button onClick={() => go(prev.id)}><small>← Previous</small><b>{pad(prev.n)} · {prev.title}</b></button> : <span />}
         {next ? <button className="next" onClick={() => go(next.id)}><small>Next →</small><b>{pad(next.n)} · {next.title}</b></button> : <button className="next" onClick={() => go('mock')}><small>Next →</small><b>Take a mock round</b></button>}

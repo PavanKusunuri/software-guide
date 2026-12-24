@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AWS_CATS, TOPICS, BIG_PICTURE } from './content/index.js';
 import Player from './Scene.jsx';
-import { Quiz, rich } from '../playbook/Playbook.jsx';
+import { Quiz, rich } from '../components/lesson.jsx';
+import { setParams } from '../nav.js';
 import '../playbook/playbook.css';
 import './aws.css';
 
@@ -81,10 +82,7 @@ export default function AwsGuide() {
   const go = useCallback((to) => {
     if (!TOPICS.some((t) => t.id === to)) return;
     setId(to);
-    try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'aws'); u.searchParams.set('t', to);
-      history.replaceState(null, '', u);
-    } catch { /* ignore */ }
+    setParams({ ep: 'aws', t: to });
     requestAnimationFrame(() => document.getElementById('aws-topic')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 

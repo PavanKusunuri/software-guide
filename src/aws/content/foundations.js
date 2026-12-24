@@ -33,7 +33,11 @@ export const FOUNDATIONS = [
     ],
     use: ['Every AWS account. IAM sits in front of every API call.', 'Give EC2, Lambda and containers a role instead of access keys.'],
     watch: ['Do not use the root user for daily work; protect it with MFA.', 'Avoid `*` permissions. Start small and add what is missing.', 'Long-lived access keys leak. Prefer temporary credentials.'],
-    quiz: { q: 'An app on EC2 needs to read from S3. What is the safe way?', options: ['Put an admin access key in the code', 'Attach an IAM role that allows reading that bucket', 'Make the bucket public', 'Share the root password'], answer: 1, why: 'A role gives temporary credentials limited to exactly what the policy allows.' },
+    quiz: [{ q: 'An app on EC2 needs to read from S3. What is the safe way?', options: [
+      ['An IAM role that can read that bucket', 'Correct. A role gives temporary credentials limited to exactly what the policy allows.'],
+      ['An IAM user’s access key in an environment variable', 'It works, but the key is long-lived and must be stored and rotated.'],
+      ['A bucket policy that allows the server’s public IP', 'IPs change, and anyone behind the same address gets access.'],
+    ] }],
     docs: docs('IAM/latest/UserGuide/introduction.html'),
   },
   {
@@ -68,7 +72,11 @@ export const FOUNDATIONS = [
     ],
     use: ['Any workload with servers, containers or databases.', 'Separating public entry points from private data.'],
     watch: ['NAT gateways are billed per hour and per GB.', 'Opening SSH or database ports to `0.0.0.0/0` undoes the protection.', 'Plan IP ranges early so VPCs you connect later do not overlap.'],
-    quiz: { q: 'Where should the database usually live?', options: ['In a public subnet with a public IP', 'In a private subnet', 'Outside the VPC', 'On the load balancer'], answer: 1, why: 'A private subnet has no direct route from the internet; only your app can reach the database.' },
+    quiz: [{ q: 'Where should the database usually live?', options: [
+      ['In a private subnet', 'Correct. A private subnet has no direct route from the internet; only your app can reach the database.'],
+      ['In a public subnet, protected by a security group', 'One wrong rule exposes it. Without a public route, that mistake does less harm.'],
+      ['In a public subnet, with a strong password', 'It can still be scanned and attacked from anywhere.'],
+    ] }],
     docs: docs('vpc/latest/userguide/what-is-amazon-vpc.html'),
   },
   {
@@ -102,7 +110,11 @@ export const FOUNDATIONS = [
     ],
     use: ['You need control of the operating system.', 'Long-running or special software that does not fit serverless or containers.'],
     watch: ['You patch and secure the operating system yourself.', 'Spot Instances can be reclaimed with a two-minute warning.', 'Forgotten instances keep billing.'],
-    quiz: { q: 'Which option suits a batch job that can be interrupted, at the lowest price?', options: ['On-Demand', 'Spot Instances', 'A physical server', 'A bigger EBS volume'], answer: 1, why: 'Spot uses spare capacity at a discount; AWS can take it back after a two-minute notice.' },
+    quiz: [{ q: 'Which option suits a batch job that can be interrupted, at the lowest price?', options: [
+      ['Spot Instances', 'Correct. Spot uses spare capacity at a discount; AWS can take it back after a two-minute notice.'],
+      ['On-Demand Instances', 'No interruptions, but you pay the full price.'],
+      ['Reserved Instances', 'Cheaper for steady use over 1 to 3 years, not for occasional batch jobs.'],
+    ] }],
     docs: docs('AWSEC2/latest/UserGuide/concepts.html'),
   },
   {
@@ -135,7 +147,11 @@ export const FOUNDATIONS = [
     ],
     use: ['Uploads, images, videos, backups, logs, data lakes.', 'Hosting static website files behind CloudFront.'],
     watch: ['It stores objects. It is not a database or a normal disk.', 'Do not open buckets to the public; share with presigned URLs or CloudFront.', 'Add lifecycle rules so old data does not pile up in costly storage.'],
-    quiz: { q: 'Why keep user uploads in S3 and not on the web server?', options: ['S3 runs your code faster', 'Files survive server replacement and every server can reach them', 'It removes the need for HTTPS', 'S3 replaces your database'], answer: 1, why: 'Storage is separated from compute, so servers become replaceable.' },
+    quiz: [{ q: 'Why keep user uploads in S3 and not on the web server?', options: [
+      ['Files survive server replacement and all servers can reach them', 'Correct. Storage is separated from compute, so servers become replaceable.'],
+      ['Uploads are faster than writing to a local disk', 'A local disk is faster. The gains are durability and sharing.'],
+      ['S3 lets you edit part of a file in place', 'S3 replaces whole objects. Block or file storage is better for edits.'],
+    ] }],
     docs: docs('AmazonS3/latest/userguide/Welcome.html'),
   },
 ];

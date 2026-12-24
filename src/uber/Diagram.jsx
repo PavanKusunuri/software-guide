@@ -94,7 +94,7 @@ function Box({ id, n, icon, label, detail, util, off, selected, active, onSelect
       {util != null && !off && (
         <>
           <rect x={left + 11} y={top + h - 14} width={w - 22} height={5} rx={2.5} fill="rgba(255,255,255,.08)" />
-          <rect x={left + 11} y={top + h - 14} height={5} rx={2.5} fill={color} width={(w - 22) * Math.min(1, util)} style={{ transition: 'width .4s' }} />
+          <rect x={left + 11} y={top + h - 14} height={5} rx={2.5} fill={color} width={(w - 22) * Math.min(1, Math.max(0, util))} style={{ transition: 'width .4s' }} />
         </>
       )}
     </g>

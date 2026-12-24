@@ -366,3 +366,8 @@ em.ok, em.bad { font-style: normal; }
 .pbl-code { max-width: 100%; min-width: 0; } .pb-wf { min-width: 0; } .pb-wfrow > span { min-width: 0; }
 .pb-wfrow > span:last-child { overflow-wrap: anywhere; } .pb-wfrow { overflow: hidden; }
 .pbl-opt-t { font-style: normal; }
+
+/* Quiz: every option explains itself after you answer */
+.pbl-qi + .pbl-qi { margin-top: 26px; } .pbl-qi + .pb-row { margin-top: 14px; }
+.pbl-qi .pbl-opt small { display: block; margin-top: 3px; font-size: 13.5px; color: #b9c1d3; } .pbl-qi .pbl-opt.wrong { opacity: 1; } .pbl-qi .pbl-opt[aria-disabled='true'] { cursor: default; transform: none; }
+.pbl-qi .pbl-opt-t { font-style: normal; min-width: 0; }

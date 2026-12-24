@@ -37,17 +37,12 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- Hero ---------- */
 .hero {
-  position: relative; text-align: center; padding: 96px 20px 80px; overflow: hidden; isolation: isolate;
-  display: flex; flex-direction: column; align-items: center; gap: 22px; min-height: 86vh; justify-content: center;
+  position: relative; text-align: center; padding: 56px 20px 28px; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
 }
-.hero h1 { font-size: clamp(40px, 8vw, 92px); line-height: 1.02; letter-spacing: -0.04em; max-width: 14ch; perspective: 600px; }
-.hero h1 span { display: inline-block; margin-right: 0.24em; }
+.hero h1 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1.1; letter-spacing: -0.03em; max-width: 18ch; }
 .hero h1 .accent { background: linear-gradient(90deg, #ff4d57, #e50914 40%, #f5c542); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero p { max-width: 640px; color: var(--muted); font-size: clamp(16px, 2vw, 19px); }
-.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.steps { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; list-style: none; padding: 0; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
-.steps li { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 99px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
-.steps b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff; font-size: 12px; }
 
 .aurora { position: absolute; inset: 0; z-index: -2; filter: blur(70px); opacity: 0.7; }
 .aurora i { position: absolute; border-radius: 50%; animation: drift 14s ease-in-out infinite alternate; }
@@ -60,13 +55,6 @@ h1, h2, h3, p { margin: 0; }
   background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 56px 56px; mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%); opacity: 0.55;
 }
-.hero-packets span {
-  position: absolute; left: -10px; top: var(--y); width: 8px; height: 8px; border-radius: 50%; background: var(--red);
-  box-shadow: 0 0 14px 2px var(--red); animation: fly 7s linear infinite; animation-delay: calc(var(--i) * -0.5s); opacity: 0.8; z-index: -1;
-}
-.hero-packets span:nth-child(3n) { background: var(--cyan); box-shadow: 0 0 14px 2px var(--cyan); }
-.hero-packets span:nth-child(4n) { background: var(--amber); box-shadow: 0 0 14px 2px var(--amber); }
-@keyframes fly { to { transform: translateX(calc(100vw + 20px)); } }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -276,12 +264,12 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .assume-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
 .assume-row b { display: block; font-size: 14px; }
 .assume-note { display: block; font-size: 12.5px; color: var(--muted); }
-.assume-row code { font-size: 13px; color: var(--cyan); text-align: right; }
+.assume .assume-row code { font-size: 13px; color: var(--cyan); text-align: right; }
 .sourcesnote { color: var(--muted); font-size: 12.5px; max-width: 880px; margin: 22px auto 0; text-align: center; }
 .sourcesnote a { color: var(--cyan); }
 @media (max-width: 720px) {
   .assume-row { grid-template-columns: 1fr; }
-  .assume-row code { text-align: left; }
+  .assume .assume-row code { text-align: left; }
   .episodes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 8px 0; }
   .episode { min-width: 0; flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; }
   .ep-icon { font-size: 20px; line-height: 1.2; }
@@ -294,7 +282,7 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 
 .section, .def { scroll-margin-top: 96px; }
 
-/* Seven sections: names only, so the sticky menu stays short on every screen */
+/* Eight sections: names only, so the sticky menu stays short on every screen */
 .ep-text small { display: none; }
 @media (min-width: 721px) {
   .episodes { gap: 6px; padding: 8px 10px 0; }

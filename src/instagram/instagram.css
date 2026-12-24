@@ -210,3 +210,4 @@
   .ig-shards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .ig-barrow, .ig-repl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
+.ig-flow.bad, .ig-flow.bad b { color: #ff7d89; }

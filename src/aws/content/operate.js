@@ -32,7 +32,11 @@ export const OPERATE = [
     ],
     use: ['Repeatable environments, reviews and disaster recovery.', 'AWS CDK also produces CloudFormation templates from code.'],
     watch: ['Manual edits cause drift.', 'Some property changes replace a resource; read the change set.', 'Protect databases with a `DeletionPolicy` before deleting stacks.'],
-    quiz: { q: 'What does a change set give you?', options: ['A backup of your data', 'A preview of what an update will change', 'A faster server', 'A new password'], answer: 1, why: 'You can see additions, changes and replacements before executing.' },
+    quiz: [{ q: 'What does a change set give you?', options: [
+      ['A preview of what an update will change', 'Correct. You can see additions, changes and replacements before executing.'],
+      ['A list of changes made outside the template', 'That is drift detection.'],
+      ['A way to undo the last update', 'A failed update rolls back by itself. A change set is made before you update.'],
+    ] }],
     docs: docs('AWSCloudFormation/latest/UserGuide/Welcome.html'),
   },
   {
@@ -66,7 +70,11 @@ export const OPERATE = [
     ],
     use: ['Automating releases for ECS, Lambda, CloudFormation and more.'],
     watch: ['CodePipeline coordinates; other tools such as CodeBuild do the building.', 'A pipeline is only as good as its tests.', 'Plan how you roll back a bad release.'],
-    quiz: { q: 'A test action fails in the pipeline. What happens to that change?', options: ['It still deploys', 'It does not move on to later stages', 'It deletes production', 'It skips to approval'], answer: 1, why: 'A failed action stops the change from progressing.' },
+    quiz: [{ q: 'A test action fails in the pipeline. What happens to that change?', options: [
+      ['It stops there and does not reach later stages', 'Correct. A failed action stops the change from progressing.'],
+      ['It goes to the approval stage for a person to decide', 'Approval is a separate step. A failed action does not turn into a question.'],
+      ['It deploys, and then rolls back', 'It never reaches the deploy stage, so there is nothing to undo.'],
+    ] }],
     docs: docs('codepipeline/latest/userguide/welcome.html'),
   },
   {
@@ -99,7 +107,11 @@ export const OPERATE = [
     ],
     use: ['Every production system.', 'Triggering Auto Scaling and notifications.'],
     watch: ['EC2 does not report memory or disk space use by default; install the CloudWatch agent.', 'Set log retention, or logs are kept (and billed) indefinitely.', 'Too many noisy alarms get ignored.'],
-    quiz: { q: 'You need EC2 memory usage in CloudWatch. What is required?', options: ['Nothing, it is automatic', 'The CloudWatch agent on the instance', 'A bigger instance', 'Route 53'], answer: 1, why: 'Memory is inside the operating system, so an agent has to report it.' },
+    quiz: [{ q: 'You need EC2 memory usage in CloudWatch. What is required?', options: [
+      ['The CloudWatch agent on the instance', 'Correct. Memory is inside the operating system, so an agent has to report it.'],
+      ['Detailed monitoring turned on', 'It sends the same metrics every minute instead of every five. Memory is still missing.'],
+      ['A CloudWatch alarm on memory', 'An alarm needs a metric to watch, and this metric does not exist yet.'],
+    ] }],
     docs: docs('AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html'),
   },
   {
@@ -132,7 +144,11 @@ export const OPERATE = [
     ],
     use: ['Auditing, security investigations and compliance.'],
     watch: ['Event history is not a long-term archive; create a trail.', 'Protect the log bucket so records cannot be altered.', 'CloudWatch answers "how is it performing?"; CloudTrail answers "who did what?".'],
-    quiz: { q: 'Which service tells you who deleted a resource?', options: ['CloudWatch metrics', 'CloudTrail', 'CloudFront', 'Route 53'], answer: 1, why: 'CloudTrail records API calls with the identity that made them.' },
+    quiz: [{ q: 'Which service tells you who deleted a resource?', options: [
+      ['CloudTrail', 'Correct. CloudTrail records API calls with the identity that made them.'],
+      ['CloudWatch Logs', 'It stores what your apps and services write, not who called which AWS API by default.'],
+      ['AWS Config', 'It shows how a resource changed over time. CloudTrail names who made the call.'],
+    ] }],
     docs: docs('awscloudtrail/latest/userguide/cloudtrail-user-guide.html'),
   },
 ];

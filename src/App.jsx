@@ -1,23 +1,27 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import Hero from './components/Hero.jsx';
-import NetflixLab from './NetflixLab.jsx';
-import WhatsAppLab from './whatsapp/Lab.jsx';
-import PhonePeLab from './phonepe/Lab.jsx';
-import BookingLab from './booking/Lab.jsx';
-import UberLab from './uber/Lab.jsx';
-import YouTubeLab from './youtube/Lab.jsx';
-import InstagramLab from './instagram/Lab.jsx';
-import Playbook from './playbook/Playbook.jsx';
-import AwsGuide from './aws/AwsGuide.jsx';
-import Architectures from './arch/Architectures.jsx';
-import DesignPatterns from './patterns/DesignPatterns.jsx';
-import Security from './security/Security.jsx';
+import { open } from './nav.js';
 
-// Loaded only when opened, so it does not slow the first page load
-const Frontend = lazy(() => import('./frontend/Frontend.jsx'));
+// Each section loads when it is opened, so the first page stays small.
+const SECTIONS = {
+  plan: lazy(() => import('./plan/Plan.jsx')),
+  frontend: lazy(() => import('./frontend/Frontend.jsx')),
+  playbook: lazy(() => import('./playbook/Playbook.jsx')),
+  arch: lazy(() => import('./arch/Architectures.jsx')),
+  aws: lazy(() => import('./aws/AwsGuide.jsx')),
+  patterns: lazy(() => import('./patterns/DesignPatterns.jsx')),
+  security: lazy(() => import('./security/Security.jsx')),
+  netflix: lazy(() => import('./NetflixLab.jsx')),
+  whatsapp: lazy(() => import('./whatsapp/Lab.jsx')),
+  phonepe: lazy(() => import('./phonepe/Lab.jsx')),
+  booking: lazy(() => import('./booking/Lab.jsx')),
+  uber: lazy(() => import('./uber/Lab.jsx')),
+  youtube: lazy(() => import('./youtube/Lab.jsx')),
+  instagram: lazy(() => import('./instagram/Lab.jsx')),
+};
 
 const MENU = [
+  { id: 'plan', icon: '🗺️', name: 'My Plan', tag: 'A day-by-day plan for your interview date' },
   { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
   { id: 'frontend', icon: '⚛️', name: 'JavaScript & React', tag: '16 interview topics · demos, spoken answers, mock round' },
   { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated · with real examples' },
@@ -35,19 +39,21 @@ const CASES = [
   { id: 'youtube', icon: '▶️', name: 'YouTube', tag: 'Video platform, break it yourself' },
   { id: 'instagram', icon: '📸', name: 'Instagram', tag: 'Photo feeds, break it yourself' },
 ];
-const ALL = ['playbook', 'frontend', 'arch', 'aws', 'patterns', 'security', ...CASES.map((c) => c.id)];
+const read = () => {
+  const p = new URLSearchParams(location.search).get('ep');
+  return Object.hasOwn(SECTIONS, p) ? p : 'plan';
+};
 
 export default function App() {
-  const [ep, setEp] = useState(() => {
-    try {
-      const p = new URLSearchParams(location.search).get('ep');
-      return ALL.includes(p) ? p : 'playbook';
-    } catch { return 'playbook'; }
-  });
-  const pick = (id) => {
-    setEp(id);
-    try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
-  };
+  // `visit` changes on Back/Forward and links between sections, so the section re-reads the address.
+  const [{ ep, visit }, setPage] = useState(() => ({ ep: read(), visit: 0 }));
+  useEffect(() => {
+    const sync = () => setPage((p) => ({ ep: read(), visit: p.visit + 1 }));
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  const pick = (id) => { open({ ep: id }); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  const Section = SECTIONS[ep];
 
   const isCase = CASES.some((c) => c.id === ep);
   const group = isCase ? 'cases' : ep;
@@ -55,8 +61,6 @@ export default function App() {
 
   return (
     <div className="app">
-      <Hero onStart={() => document.getElementById('episodes')?.scrollIntoView({ behavior: 'smooth' })} />
-
       <div id="episodes" className="menu">
         <nav className="episodes" aria-label="Sections">
           {MENU.map((e) => (
@@ -76,7 +80,9 @@ export default function App() {
         )}
       </div>
 
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'frontend' ? <Suspense key="fe" fallback={<p className="section" style={{ minHeight: '100vh', textAlign: 'center' }}>Loading lessons…</p>}><Frontend /></Suspense> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : ep === 'uber' ? <UberLab key="ub" /> : ep === 'youtube' ? <YouTubeLab key="yt" /> : ep === 'instagram' ? <InstagramLab key="ig" /> :<NetflixLab key="nf" />}
+      <Suspense fallback={<p className="section" style={{ minHeight: '100vh', textAlign: 'center' }}>Loading…</p>}>
+        <Section key={`${ep}${visit}`} />
+      </Suspense>
 
       <footer className="footer">
         ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Instagram, Meta, PhonePe, NPCI, BookMyShow, redBus, Uber, YouTube, Google or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.

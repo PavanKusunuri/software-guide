@@ -5,6 +5,7 @@ import { SCENES } from './scenes/index.js';
 import { ARCHS, PICK, SCORE_LABELS } from './content.js';
 import '../playbook/playbook.css';
 import './arch.css';
+import { setParams } from '../nav.js';
 
 const bold = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
 const byId = (id) => ARCHS.find((a) => a.id === id);
@@ -94,12 +95,7 @@ export default function Architectures() {
 
   const go = useCallback((to) => {
     setId(to);
-    try {
-      const u = new URL(location.href);
-      u.searchParams.set('ep', 'arch');
-      u.searchParams.set('a', to);
-      history.replaceState(null, '', u);
-    } catch { /* ignore */ }
+    setParams({ ep: 'arch', a: to });
     requestAnimationFrame(() => document.getElementById('arch-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 

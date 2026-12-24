@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
+import { rich, Quiz, Code } from '../components/lesson.jsx';
+import { setParams } from '../nav.js';
 import { SEC_LESSONS, SEC_CATS } from './content.js';
 import { SEC_DEMOS } from './demos.js';
 import '../playbook/playbook.css';
@@ -109,10 +110,7 @@ export default function Security() {
 
   const go = useCallback((to) => {
     setId(to);
-    try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'security'); u.searchParams.set('t', String(SEC_LESSONS.find((l) => l.id === to).n));
-      history.replaceState(null, '', u);
-    } catch { /* ignore */ }
+    setParams({ ep: 'security', t: SEC_LESSONS.find((l) => l.id === to).n });
     requestAnimationFrame(() => document.getElementById('sec-lesson-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 

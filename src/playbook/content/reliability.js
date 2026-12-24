@@ -39,7 +39,11 @@ startupProbe:                # "I'm still booting — be patient"
 #   GET /healthz -> 200 if the process can answer at all
 #   GET /ready   -> 200 only after caches are warm & migrations done` },
     real: 'AWS ELB/ALB target-group health checks, Kubernetes probes and Envoy outlier detection all implement the loop shown in the demo.',
-    quiz: { q: 'Your database has a 30 s outage. Your /healthz endpoint queries the database and Kubernetes restarts any pod whose liveness probe fails. What goes wrong?', options: ['Nothing — that is the intended behaviour', 'Every pod is restarted at once, turning a DB blip into a full outage', 'The database recovers faster', 'The load balancer stops working'], answer: 1, why: 'Liveness should reflect only whether this process is stuck. A downstream failure is not fixed by restarting you — and the restart storm makes recovery slower.' },
+    quiz: [{ q: 'Your database has a 30 s outage. Your /healthz endpoint queries the database and Kubernetes restarts any pod whose liveness probe fails. What goes wrong?', options: [
+      ['All pods restart at once, making a short outage a full one', 'Correct. Liveness should reflect only whether this process is stuck. A downstream failure is not fixed by restarting you — and the restart storm makes recovery slower.'],
+      ['Pods are only removed from the load balancer until the database is back', 'That is what a readiness probe does. A failed liveness probe restarts the pod.'],
+      ['Nothing, because restarting gives each pod a fresh connection', 'The database is still down after the restart, and the restarts slow recovery.'],
+    ] }],
   },
   {
     id: 'timeouts-retries', n: 16, icon: '⏱️', title: 'Timeouts + retries',
@@ -79,7 +83,11 @@ startupProbe:                # "I'm still booting — be patient"
 const isRetryable = (e) =>
   e.name === 'TimeoutError' || [429, 502, 503, 504].includes(e.status);` },
     real: 'The AWS Builders’ Library article “Timeouts, retries and backoff with jitter” and Google’s SRE book both describe these practices and the dangers of retry amplification.',
-    quiz: { q: 'Service A calls B, which calls C. Each layer retries up to 3 times (4 attempts). C is down. At most how many calls hit C for one user request?', options: ['4', '12', '16', '64'], answer: 3, why: 'Attempts multiply across layers: 4 × 4 × 4 = 64. Retry at one layer only, with a budget.' },
+    quiz: [{ q: 'The client calls A, A calls B, and B calls C. Each caller makes up to 4 attempts. C is down. At most how many calls hit C for one user request?', options: [
+      ['64', 'Correct. Attempts multiply across layers: 4 × 4 × 4 = 64. Retry at one layer only, with a budget.'],
+      ['12', 'That adds the callers (4 + 4 + 4). Retries multiply.'],
+      ['16', 'That counts only A and B. The client retries too, so it is 4 × 4 × 4.'],
+    ] }],
   },
   {
     id: 'circuit-breaker', n: 17, icon: '🔌', title: 'Circuit breaker',
@@ -118,7 +126,11 @@ breaker.on('open', () => metrics.increment('payments.breaker.open'));
 
 const result = await breaker.fire(order);` },
     real: 'Popularised by Netflix’s Hystrix and Michael Nygard’s book “Release It!”. Today: Resilience4j (Java), Polly (.NET), opossum (Node), and Envoy/Istio outlier detection.',
-    quiz: { q: 'What does an OPEN circuit breaker do with new calls?', options: ['Sends them faster', 'Fails them immediately without calling the dependency', 'Retries them 10 times', 'Queues them forever'], answer: 1, why: 'Open means “don’t even try” — saving your resources and the dependency’s capacity — until the cool-down ends and a probe succeeds.' },
+    quiz: [{ q: 'What does an OPEN circuit breaker do with new calls?', options: [
+      ['Fails them at once without calling the dependency', 'Correct. Open means “don’t even try” — saving your resources and the dependency’s capacity — until the cool-down ends and a probe succeeds.'],
+      ['Lets a few through to test the dependency', 'That is the half-open state, after the cool-down.'],
+      ['Lets them all through and counts failures', 'That is the closed state, which is normal operation.'],
+    ] }],
   },
   {
     id: 'monitoring', n: 18, icon: '📊', title: 'Monitoring + alerts',
@@ -156,7 +168,11 @@ const result = await breaker.fire(order);` },
           summary: "Checkout 5xx rate > 5% for 3 minutes"
           runbook: "https://wiki.example.com/runbooks/checkout-errors"` },
     real: 'The Google SRE book popularised golden signals, SLOs and symptom-based alerting. Tools: Prometheus + Grafana, Datadog, New Relic, Honeycomb, OpenTelemetry for instrumentation.',
-    quiz: { q: 'Which is the best candidate for a page that wakes someone at night?', options: ['CPU above 70% for 1 minute', 'Checkout error rate above 5% for 3 minutes', 'Disk usage changed', 'A single failed request'], answer: 1, why: 'It is a symptom customers feel, it is sustained (not a blip), and someone can act on it. High CPU alone may be perfectly fine.' },
+    quiz: [{ q: 'Which is the best candidate for a page that wakes someone at night?', options: [
+      ['Checkout errors above 5% for 3 minutes', 'Correct. It is a symptom customers feel, it is sustained (not a blip), and someone can act on it. High CPU alone may be perfectly fine.'],
+      ['CPU above 70% for 1 minute', 'High CPU may be healthy and nobody is hurt yet. Put it on a dashboard.'],
+      ['Disk is 60% full and slowly growing', 'It needs action this week, not tonight. Create a ticket.'],
+    ] }],
   },
   {
     id: 'load-testing', n: 19, icon: '🔥', title: 'Load test (k6)',
@@ -202,7 +218,11 @@ export default function () {
   sleep(1);                            // think time
 }` },
     real: 'k6 (Grafana Labs), Gatling, Locust and JMeter are common tools. Companies such as Netflix also run chaos and load experiments in production under tight controls.',
-    quiz: { q: 'Latency is steady at ~100 ms up to 400 users but jumps to 2 s at 450. What is happening?', options: ['A measurement error', 'You have hit the knee: the system is saturating and queues are forming', 'The network got faster', 'The test is too short'], answer: 1, why: 'Near capacity, even small extra load builds queues and latency grows non-linearly. Stay safely below that point.' },
+    quiz: [{ q: 'Latency is steady at ~100 ms up to 400 users but jumps to 2 s at 450. What is happening?', options: [
+      ['The system is saturated and queues are forming', 'Correct. Near capacity, even small extra load builds queues and latency grows non-linearly. Stay safely below that point.'],
+      ['The system scales linearly and needs no action', 'Linear scaling would show steady latency. A sudden jump means a limit was reached.'],
+      ['The cache is cold and needs to warm up', 'A cold cache is slow at the start of a test, not from a certain number of users.'],
+    ] }],
   },
   {
     id: 'graceful-degradation', n: 20, icon: '🪂', title: 'Graceful degradation',
@@ -242,6 +262,10 @@ export default function () {
   };
 }` },
     real: 'Netflix has described falling back to non-personalised content when personalisation is unavailable, and large retailers commonly switch off non-essential features during peak events to protect checkout.',
-    quiz: { q: 'Which is an example of graceful degradation?', options: ['Returning HTTP 500 when any dependency fails', 'Showing a cached “Popular right now” list when recommendations are down', 'Retrying the failing service forever', 'Restarting the server'], answer: 1, why: 'The page keeps working with slightly lower quality instead of failing completely.' },
+    quiz: [{ q: 'Which is an example of graceful degradation?', options: [
+      ['Showing a cached “Popular now” list when recommendations are down', 'Correct. The page keeps working with slightly lower quality instead of failing completely.'],
+      ['Retrying the recommendation service until it answers', 'The user waits, and the retries add load to a service that is already failing.'],
+      ['Showing an error page that says which service failed', 'That is honest, but the whole page is lost because of an optional feature.'],
+    ] }],
   },
 ];

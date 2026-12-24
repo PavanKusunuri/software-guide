@@ -32,7 +32,11 @@ spec:
         - destination: { host: payments, subset: v2 }
           weight: 5` },
     real: 'Lyft built Envoy; Google, IBM and Lyft launched Istio; Linkerd is a lightweight CNCF alternative. Newer “ambient” modes drop sidecars to cut overhead.',
-    quiz: { q: 'What does a mesh’s sidecar do that app code would otherwise do?', options: ['Business logic', 'Retries, mTLS, timeouts and telemetry for service calls', 'Database sharding', 'Render pages'], answer: 1, why: 'Cross-cutting network behaviour is handled once by the proxy instead of in every service.' },
+    quiz: [{ q: 'What does a mesh’s sidecar do that app code would otherwise do?', options: [
+      ['Retries, mTLS, timeouts and telemetry for service calls', 'Correct. Cross-cutting network behaviour is handled once by the proxy instead of in every service.'],
+      ['Scaling pods up and down with traffic', 'That is the job of an autoscaler. The sidecar handles network calls.'],
+      ['Routing public traffic and issuing API keys', 'That is an API gateway, at the edge. A mesh handles traffic between services.'],
+    ] }],
   },
   {
     id: 'saga', n: 32, cat: 'architecture', icon: '🎭', title: 'Saga pattern',
@@ -66,7 +70,11 @@ spec:
   }
 }` },
     real: 'Uber’s Cadence/Temporal, Netflix Conductor and AWS Step Functions orchestrate sagas for payments, rides and provisioning.',
-    quiz: { q: 'A saga’s payment succeeded but stock reservation failed. What happens?', options: ['The database rolls back automatically', 'A compensating action refunds the payment', 'Nothing; leave it', 'The stock service locks the payment table'], answer: 1, why: 'There is no global rollback; the saga executes an explicit compensation (refund) for each completed step.' },
+    quiz: [{ q: 'A saga’s payment succeeded but stock reservation failed. What happens?', options: [
+      ['A compensating action refunds the payment', 'Correct. There is no global rollback; the saga executes an explicit compensation (refund) for each completed step.'],
+      ['Both services roll back in one shared transaction', 'A saga exists because there is no shared transaction. Each step has already committed.'],
+      ['The payment step is retried until stock is available', 'Payment already succeeded, so retrying it could charge the customer again.'],
+    ] }],
   },
   {
     id: 'leader-election', n: 33, cat: 'reliability', icon: '👑', title: 'Leader election',
@@ -97,7 +105,11 @@ campaign.on('elected', async () => {
 });
 campaign.on('error', () => stopSingletonJob());` },
     real: 'Kubernetes controllers use leader election via Lease objects; Kafka uses a controller election; Raft powers etcd and Consul.',
-    quiz: { q: 'Why does leader election require a majority vote?', options: ['It is faster', 'Two majorities cannot both exist, preventing two leaders', 'It reduces cost', 'Followers get bored'], answer: 1, why: 'Any two majorities overlap, so only one candidate can win a term — the basis for avoiding split brain.' },
+    quiz: [{ q: 'Why does leader election require a majority vote?', options: [
+      ['Two majorities cannot exist at once, so there is one leader', 'Correct. Any two majorities overlap, so only one candidate can win a term — the basis for avoiding split brain.'],
+      ['A majority proves the leader has the fastest network', 'Votes say nothing about speed.'],
+      ['A majority means every node has the latest data', 'A minority can still be behind. A majority is enough to be safe.'],
+    ] }],
   },
   {
     id: 'bloom-filters', n: 34, cat: 'database', icon: '🌸', title: 'Bloom filters',
@@ -127,7 +139,11 @@ async function getUser(id) {
   return cache.get(id) ?? db.findUser(id); // "maybe": do the real work
 }` },
     real: 'Bigtable, Cassandra, RocksDB and HBase use Bloom filters to avoid disk seeks; Chrome used one for malicious-URL checks; Medium used them to avoid recommending already-read posts.',
-    quiz: { q: 'A Bloom filter says “not present”. What does that mean?', options: ['Probably not present', 'Definitely not present', 'Maybe present', 'The filter is full'], answer: 1, why: 'A zero bit proves the item was never added — no false negatives.' },
+    quiz: [{ q: 'A Bloom filter says “not present”. What does that mean?', options: [
+      ['Definitely not present', 'Correct. A zero bit proves the item was never added — no false negatives.'],
+      ['Probably not present', '“Probably” is for the other answer: “present” can be wrong, “not present” cannot.'],
+      ['Not present, unless the filter is full', 'A full filter gives more false “present” answers, never a false “not present”.'],
+    ] }],
   },
   {
     id: 'realtime', n: 35, cat: 'scale', icon: '🔌', title: 'WebSockets & real-time',
@@ -158,7 +174,11 @@ sub.on('message', (_, raw) => {
 });
 // any service: pub.publish('events', JSON.stringify({ to: 42, payload: { text: 'hi' } }))` },
     real: 'Slack, Discord and WhatsApp Web hold millions of live connections; stock tickers and Figma-style editors use WebSockets, while many dashboards use SSE.',
-    quiz: { q: 'Your chat runs on 10 servers. User A’s socket is on server 3; a message arrives at server 7. What routes it?', options: ['Server 7 guesses', 'A pub/sub backplane delivers it to server 3', 'The client polls', 'DNS'], answer: 1, why: 'Sockets are tied to a specific server; a shared pub/sub layer lets any server publish and the right one deliver.' },
+    quiz: [{ q: 'Your chat runs on 10 servers. User A’s socket is on server 3; a message arrives at server 7. What routes it?', options: [
+      ['A pub/sub layer delivers it to server 3', 'Correct. Sockets are tied to a specific server; a shared pub/sub layer lets any server publish and the right one deliver.'],
+      ['The load balancer forwards it to server 3', 'It routes client connections. It does not pass messages between servers.'],
+      ['Sticky sessions send it to server 3', 'They keep a client on its server, but the message came from another user on server 7.'],
+    ] }],
   },
   {
     id: 'search', n: 36, cat: 'database', icon: '🔎', title: 'Search & inverted indexes',
@@ -190,7 +210,11 @@ sub.on('message', (_, raw) => {
   size: 10,
 });` },
     real: 'Lucene powers Elasticsearch, Solr and OpenSearch; GitHub, Netflix and Uber use them for code, catalogue and log search. Postgres full-text search suffices for modest needs.',
-    quiz: { q: 'What does an inverted index store?', options: ['Document → list of words', 'Word → list of documents containing it', 'Only document titles', 'User sessions'], answer: 1, why: 'Mapping each term to its posting list lets a query jump straight to matching documents.' },
+    quiz: [{ q: 'What does an inverted index store?', options: [
+      ['Word → documents that contain it', 'Correct. Mapping each term to its posting list lets a query jump straight to matching documents.'],
+      ['Document → words that it contains', 'That is a forward index. To search, you would have to scan every document.'],
+      ['Document → a relevance score', 'Scores depend on the query, so they are calculated at search time.'],
+    ] }],
   },
   {
     id: 'feature-flags', n: 37, cat: 'reliability', icon: '🚩', title: 'Feature flags',
@@ -224,7 +248,11 @@ function isEnabled(flag, user) {
   return bucket(user.id, flag) < rule.percent;
 }` },
     real: 'Facebook (Gatekeeper), Netflix and Google ship with flags and dark launches daily; OpenFeature is a vendor-neutral standard.',
-    quiz: { q: 'A newly released feature is failing in production. Fastest safe mitigation with flags?', options: ['Redeploy the old build', 'Flip the kill switch', 'Wait for users to complain', 'Edit the database by hand'], answer: 1, why: 'A kill switch disables the feature at runtime within seconds, with no build or deploy.' },
+    quiz: [{ q: 'A newly released feature is failing in production. Fastest safe mitigation with flags?', options: [
+      ['Turn the flag off', 'Correct. A kill switch disables the feature at runtime within seconds, with no build or deploy.'],
+      ['Roll back to the previous build', 'It works, but takes minutes and also removes every other change in that build.'],
+      ['Reduce the rollout to 50%', 'Half of your users would still have the broken feature.'],
+    ] }],
   },
   {
     id: 'oauth-jwt', n: 38, cat: 'architecture', icon: '🪪', title: 'OAuth 2.0 & JWT',
@@ -257,7 +285,11 @@ export async function requireAuth(req, res, next) {
   } catch { res.sendStatus(401); }
 }` },
     real: 'Google, GitHub, Okta, Auth0 and Keycloak all implement OAuth 2.0/OIDC; AWS Cognito and Firebase Auth issue JWTs.',
-    quiz: { q: 'Can a client read the contents of a signed (JWS) JWT?', options: ['No, it is encrypted', 'Yes — it is only Base64-encoded and signed, so never put secrets in it', 'Only the server can', 'Only with the refresh token'], answer: 1, why: 'The signature guarantees integrity, not secrecy. Anyone can decode the payload.' },
+    quiz: [{ q: 'Can a client read the contents of a signed (JWS) JWT?', options: [
+      ['Yes, it is only encoded and signed, so keep secrets out', 'Correct. The signature guarantees integrity, not secrecy. Anyone can decode the payload.'],
+      ['No, it is encrypted with the server’s key', 'A signature is not encryption. You can decode the payload with one line of code.'],
+      ['Only if the client has the public key', 'The public key is for checking the signature. Reading needs no key at all.'],
+    ] }],
   },
   {
     id: 'chaos', n: 39, cat: 'reliability', icon: '🐒', title: 'Chaos engineering',
@@ -286,7 +318,11 @@ export async function requireAuth(req, res, next) {
   "stopConditions": [ { "source": "aws:cloudwatch:alarm", "value": "arn:aws:cloudwatch:...:checkout-success-low" } ]
 }` },
     real: 'Netflix created Chaos Monkey and the Simian Army; Amazon, Google and Microsoft run regular game days; Gremlin, Litmus and AWS FIS productise it.',
-    quiz: { q: 'What turns a random failure into a chaos experiment?', options: ['Doing it in production', 'A steady-state metric, a hypothesis, a limited blast radius and an abort plan', 'Using a famous tool', 'Doing it at night'], answer: 1, why: 'The scientific method — measurable hypothesis and controlled scope — is what makes it engineering, not vandalism.' },
+    quiz: [{ q: 'What turns a random failure into a chaos experiment?', options: [
+      ['A metric, a hypothesis, a small scope and a way to stop', 'Correct. The scientific method — measurable hypothesis and controlled scope — is what makes it engineering, not vandalism.'],
+      ['Running it in production without telling the team', 'That is an incident. Experiments are announced and controlled.'],
+      ['A tool that breaks things at random', 'Random failure with nothing to measure teaches you very little.'],
+    ] }],
   },
   {
     id: 'finops', n: 40, cat: 'architecture', icon: '💸', title: 'Cost optimisation (FinOps)',
@@ -322,6 +358,10 @@ resource "aws_budgets_budget" "team_api" {
   notification { comparison_operator = "GREATER_THAN" threshold = 80 threshold_type = "PERCENTAGE" notification_type = "ACTUAL" subscriber_email_addresses = ["team@example.com"] }
 }` },
     real: 'The FinOps Foundation codifies the practice; Prime Video famously cut costs ~90% by consolidating a distributed pipeline, a reminder to question architecture fashion.',
-    quiz: { q: 'Which metric best shows whether growth is healthy for your cloud spend?', options: ['Total monthly bill only', 'Cost per request or per customer (unit economics)', 'Number of servers', 'Lines of code'], answer: 1, why: 'A rising bill can be fine if unit cost is falling; unit economics separates efficient growth from waste.' },
+    quiz: [{ q: 'Which metric best shows whether growth is healthy for your cloud spend?', options: [
+      ['Cost per request or per customer', 'Correct. A rising bill can be fine if unit cost is falling; unit economics separates efficient growth from waste.'],
+      ['Total monthly bill', 'It rises with growth, so it cannot tell healthy growth from waste.'],
+      ['Average CPU utilisation', 'It helps you size servers, but does not link cost to business value.'],
+    ] }],
   },
 ];
