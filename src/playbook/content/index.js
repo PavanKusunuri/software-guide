@@ -3,8 +3,37 @@ import { DATABASE } from './database.js';
 import { RELIABILITY } from './reliability.js';
 import { MORE } from './more.js';
 import { MORE2 } from './more2.js';
+import { OPTIMIZATION } from './optimization.js';
+import { MORE3 } from './more3.js';
+import { MORE4 } from './more4.js';
+import { MORE5 } from './more5.js';
+import { MORE6 } from './more6.js';
+import { MORE7 } from './more7.js';
+import { MORE8 } from './more8.js';
+import { MORE9 } from './more9.js';
+import { EXTRA } from './extra.js';
+import { API_STYLES } from './apiStyles.js';
+import { FU1 } from '../followups1.js';
+import { FU2 } from '../followups2.js';
+import { FU3 } from '../followups3.js';
+import { FU4 } from '../followups4.js';
+import { FU5 } from '../followups5.js';
+import DEEP_A from '../deeper/a.js';
+import DEEP_B from '../deeper/b.js';
+import DEEP_C from '../deeper/c.js';
+import DEEP_D from '../deeper/d.js';
+
+const FOLLOWUPS = { ...FU1, ...FU2, ...FU3, ...FU4, ...FU5 };
+
+/* Longer explanation (`more`) for each follow-up answer (q) and term (t), by lesson id. */
+export const DEEPER = { ...DEEP_A, ...DEEP_B, ...DEEP_C, ...DEEP_D };
 
 export const CATS = {
+  optimization: {
+    id: 'optimization', label: 'Optimization', icon: '🚀', color: '#ffd166', blurb: 'Make backend APIs respond faster: measure, then remove the waiting. Includes Node.js, Django and FastAPI.',
+    // lessons from other categories that are also optimisation tools
+    related: ['n-plus-one', 'cache-stampede', 'query-optimization', 'indexes', 'connection-pooling', 'pagination', 'redis-cache', 'cdn', 'replication', 'load-balancer', 'health-checks', 'queues', 'timeouts-retries', 'monitoring', 'load-testing'],
+  },
   scale: { id: 'scale', label: 'Scale', icon: '⚡', color: '#ff7a59', blurb: 'Handle more users by adding capacity, spreading load and avoiding repeated work.' },
   database: { id: 'database', label: 'Database', icon: '🗄️', color: '#3ddc84', blurb: 'The hardest layer to scale — make it fast, shared, split and safe.' },
   architecture: { id: 'architecture', label: 'Architecture', icon: '🏗️', color: '#b57bff', blurb: 'Patterns for building systems out of many cooperating parts, across the globe.' },
@@ -17,6 +46,20 @@ export const LESSONS = [
   ...RELIABILITY.map((l) => ({ ...l, cat: 'reliability' })),
   ...MORE,
   ...MORE2,
-].sort((a, b) => a.n - b.n);
+  ...MORE3,
+  ...MORE4,
+  ...MORE5,
+  ...MORE6,
+  ...MORE7,
+  ...MORE8,
+  ...MORE9,
+  ...EXTRA,
+  ...API_STYLES,
+  ...OPTIMIZATION.map((l) => ({ ...l, cat: 'optimization' })),
+].map((l) => ({
+  ...l,
+  followups: (FOLLOWUPS[l.id] || []).map(([q, hint], i) => ({ q, hint, more: DEEPER[l.id]?.q?.[i] })),
+  terms: l.terms.map((t, i) => ({ ...t, more: DEEPER[l.id]?.t[i] })),
+})).sort((a, b) => a.n - b.n);
 
-export const NEXT_UP = ['Consistent hashing', 'Two-phase commit & distributed locks', 'Kafka internals & log compaction', 'Gossip protocols', 'Rate-limit algorithms in depth', 'Zero-downtime DB migrations', 'Data lakes & stream processing', 'Multi-tenancy', 'Edge computing & serverless', 'SLOs, SLIs & error budgets'];
+export const NEXT_UP = ['Bulk import/export', 'Mobile app architecture', 'WebRTC & peer-to-peer', 'Message ordering & partitioning', 'Database internals: B-trees & LSM', 'Caching at the CPU & OS level', 'API rate plans & monetisation', 'Disaster-proof deploys', 'Blockchain basics', 'Capacity planning'];

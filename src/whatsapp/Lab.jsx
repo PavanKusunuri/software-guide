@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { CaseNav, CaseBefore, CaseAfter } from '../components/CaseChapters.jsx';
+import { WHATSAPP } from '../cases/whatsapp.js';
 import { motion, AnimatePresence } from 'framer-motion';
 import Diagram from './Diagram.jsx';
 import Controls from './Controls.jsx';
 import Metrics from './Metrics.jsx';
 import Trace, { Badge } from './Trace.jsx';
 import Definitions from './Definitions.jsx';
+import OrderingLab from './OrderingLab.jsx';
 import { simulate, DEFAULT_CONFIG, LIMITS, CAP, MISSIONS } from './sim.js';
 import { COMPONENTS, TRACES } from './data.js';
 import { fmt } from '../sim/netflix.js';
@@ -111,6 +114,14 @@ export default function WhatsAppLab() {
     document.getElementById('wa-playground')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // chapter drills load a scenario into the playground
+  const tryScenario = useCallback((set) => {
+    setCfg({ ...DEFAULT_CONFIG, ...set });
+    setAutoscale(false);
+    setActiveMission(null);
+    document.getElementById('wa-playground')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
   const stepData = traceKey ? TRACES[traceKey].steps[traceStep] : null;
   const trace = stepData ? { nodes: stepData.nodes, edges: stepData.edges } : null;
 
@@ -119,6 +130,9 @@ export default function WhatsAppLab() {
 
   return (
     <>
+      <CaseNav data={WHATSAPP} />
+      <CaseBefore data={WHATSAPP} />
+
       <section id="wa-playground" className="section playground">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🎮 Playground · Episode 2</span>
@@ -157,6 +171,9 @@ export default function WhatsAppLab() {
         <Trace active={traceKey} setActive={setTraceKey} step={traceStep} setStep={setTraceStep} />
         <Metrics sim={sim} history={history} onApplyFix={applyFix} />
       </section>
+
+      <CaseAfter data={WHATSAPP} onTry={tryScenario} />
+      <OrderingLab />
 
       <Definitions selected={selected} onSelect={setSelected} />
 

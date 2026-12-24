@@ -224,16 +224,18 @@ export default function Player({ scene, label }) {
   return (
     <div className="ax-player" ref={ref} onKeyDown={onKey}>
       <div className={`ax-stage ${playing && visible ? '' : 'paused'}`} tabIndex={0} aria-label={`${label} animation. Use left and right arrow keys to change step.`}>
-        <svg viewBox="0 0 1000 560" role="img" aria-label={`${label}: ${step.title}. ${step.text}`}>
+        <svg viewBox={`0 0 1000 ${scene.h || 560}`} role="img" aria-label={`${label}: ${step.title}. ${step.text}`}>
           <defs>
             <pattern id="ax-dots" width="26" height="26" patternUnits="userSpaceOnUse">
               <circle cx="1.5" cy="1.5" r="1.1" fill="rgba(255,255,255,.07)" />
             </pattern>
           </defs>
-          <rect width="1000" height="560" fill="url(#ax-dots)" />
+          <rect width="1000" height={scene.h || 560} fill="url(#ax-dots)" />
           {scene.draw({ s: pos.s, p })}
         </svg>
       </div>
+
+      {scene.extra?.({ s: pos.s, p })}
 
       <p className="ax-swipe">↔ Swipe the diagram, or turn your phone sideways</p>
 
