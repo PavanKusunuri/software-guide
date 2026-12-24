@@ -282,7 +282,7 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 @media (max-width: 720px) {
   .assume-row { grid-template-columns: 1fr; }
   .assume-row code { text-align: left; }
-  .episodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 8px 0; }
+  .episodes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 8px 0; }
   .episode { min-width: 0; flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; }
   .ep-icon { font-size: 20px; line-height: 1.2; }
   .ep-text b { font-size: 12px; line-height: 1.25; }
@@ -293,3 +293,12 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 }
 
 .section, .def { scroll-margin-top: 96px; }
+
+/* Seven sections: names only, so the sticky menu stays short on every screen */
+.ep-text small { display: none; }
+@media (min-width: 721px) {
+  .episodes { gap: 6px; padding: 8px 10px 0; }
+  .episode { gap: 7px; padding: 8px 12px 8px 9px; }
+  .ep-icon { font-size: 19px; }
+  .ep-text b { font-size: 13.5px; white-space: nowrap; }
+}
