@@ -1,0 +1,38 @@
+/* shared styles for lessons 41-59 */
+.x-script { display: grid; gap: 4px; font-size: 13.5px; }
+.x-lane { text-align: center; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-bottom: 2px; }
+.x-cell { min-height: 26px; border-radius: 8px; padding: 4px 8px; opacity: 0; transition: opacity .25s, transform .25s; display: flex; align-items: center; }
+.x-cell.on { background: rgba(255,255,255,.05); border: 1px solid var(--line); opacity: .22; }
+.x-cell.on.seen { opacity: .8; }
+.x-cell.on.cur { opacity: 1; transform: scale(1.02); border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
+.x-cell.on.bad { background: rgba(255,59,78,.14); border-color: rgba(255,59,78,.6); }
+.x-cell.on.ok { background: rgba(46,204,113,.12); border-color: rgba(46,204,113,.5); }
+.x-cell.on.warn { background: rgba(245,197,66,.12); border-color: rgba(245,197,66,.55); }
+.x-cell:not(.on) { visibility: hidden; }
+.x-cell:not(.on):empty { visibility: hidden; min-height: 0; }
+.x-kv { display: flex; gap: 8px; flex-wrap: wrap; }
+.x-kv > span { background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; font-size: 14px; }
+.x-kv b { color: var(--cyan); font-family: ui-monospace, Menlo, monospace; }
+.x-kv .bad b { color: #ff6b7a; } .x-kv .ok b { color: #5fe3a0; }
+.x-mono { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; background: #0a0c16; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; color: #cfe3ff; margin: 0; overflow-x: auto; }
+.x-mono .hl { color: #ffb86b; } .x-mono .gd { color: #5fe3a0; } .x-mono .bd { color: #ff6b7a; }
+.x-grid { display: grid; gap: 4px; }
+.x-grid i { aspect-ratio: 1; border-radius: 3px; background: rgba(255,255,255,.08); transition: background .15s; }
+.x-grid i.hot { background: #ffb347; } .x-grid i.scan { background: #4cc9f0; } .x-grid i.hit { background: #3ddc84; }
+.x-chips { display: flex; flex-wrap: wrap; gap: 4px; min-height: 26px; align-items: center; }
+.x-chips i { width: 14px; height: 14px; border-radius: 4px; background: #4cc9f0; display: inline-block; }
+.x-chips i.poison { background: #ff3b4e; } .x-chips i.retry { background: #f5c542; } .x-chips i.fixed { background: #3ddc84; }
+.x-box { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: rgba(255,255,255,.04); min-width: 0; }
+.x-box b { display: block; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.x-box.bad { border-color: rgba(255,59,78,.6); background: rgba(255,59,78,.08); } .x-box.ok { border-color: rgba(46,204,113,.5); background: rgba(46,204,113,.08); } .x-box.warn { border-color: rgba(245,197,66,.55); background: rgba(245,197,66,.08); }
+.x-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.x-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.x-bar { height: 16px; border-radius: 6px; background: #4cc9f0; transition: width .3s; min-width: 2px; }
+.x-bar.bad { background: #ff6b7a; } .x-bar.ok { background: #3ddc84; } .x-bar.warn { background: #f5c542; }
+.x-barrow { display: grid; grid-template-columns: 130px 1fr 80px; gap: 10px; align-items: center; font-size: 14px; }
+.x-barrow span:last-child { text-align: right; font-family: ui-monospace, Menlo, monospace; color: var(--muted); }
+.x-pulse { animation: xpulse .5s ease-out; } @keyframes xpulse { from { box-shadow: 0 0 0 0 rgba(76,201,240,.9); transform: scale(1.06); } to { box-shadow: 0 0 0 12px rgba(76,201,240,0); transform: scale(1); } }
+.x-db td, .x-db th { padding: 3px 8px; } .x-db td.bad { color: #ff6b7a; font-weight: 700; }
+.x-ring text { fill: #cdd3e1; font-size: 12px; }
+.x-matrix { width: 100%; border-collapse: collapse; font-size: 13.5px; } .x-matrix th, .x-matrix td { padding: 4px 8px; border: 1px solid var(--line); text-align: center; } .x-matrix td.y { color: #ff6b7a; } .x-matrix td.n { color: #5fe3a0; } .x-matrix tr.cur { background: rgba(76,201,240,.12); }
+@media (max-width: 640px) { .x-row4 { grid-template-columns: 1fr 1fr; } .x-row3 { grid-template-columns: 1fr; } .x-barrow { grid-template-columns: 90px 1fr 64px; } }

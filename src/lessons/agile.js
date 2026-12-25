@@ -1,0 +1,40 @@
+const L = (o) => ({ level: 'Junior to senior', minutes: 12, terms: [], mistakes: [], related: [], ...o });
+export const AGILE = [
+  L({ id: 'agile-scrum', cat: 'prep', icon: '🔄', title: 'Agile, Scrum, Waterfall and ticket tools', tagline: 'How your team works, told as a story and not as a list of meetings.',
+    intro: '**Agile** means delivering in small steps and adjusting after each one. **Scrum** and **Kanban** are two ways to do that. **Waterfall** plans everything first and delivers at the end. Interviewers want to hear how *you* worked in a team.',
+    points: [
+      { t: 'Agile vs Waterfall', d: 'Waterfall runs through fixed phases: requirements, design, build, test, release. Agile goes through all of them every one or two weeks for a small piece. Waterfall suits fixed requirements, such as a regulated or hardware project. Agile suits products where you learn from users along the way.' },
+      { t: 'Scrum: the roles', d: 'The **Product Owner** decides what is most valuable and orders the backlog. The **Developers** decide how to build it and how much fits. The **Scrum Master** helps the team to work well and removes obstacles. They are not the boss of the team.' },
+      { t: 'Scrum: the events', d: '**Planning**: choose a goal and the work for the sprint. **Daily** (15 minutes): are we still on course for the goal? **Review**: show the working product and collect feedback. **Retrospective**: improve how we work, with one or two concrete actions.' },
+      { t: 'Scrum: the artifacts', d: 'The **product backlog** is the ordered list of everything that might be done. The **sprint backlog** is the goal plus the chosen items. The **increment** is the finished, usable result that meets the **definition of done**.' },
+      { t: 'Kanban', d: 'No sprints. Work flows across a board, and each column has a limit, for example three tickets in review. If the column is full, you help to finish instead of starting something new. A good fit for support and operations.' },
+      { t: 'The life of a ticket', d: 'Backlog → ready → in progress → in review → testing → done. A good ticket names the user, the problem and the **acceptance criteria**. Put its key in the branch and the pull request (`SHOP-142-fix-coupon`), and the tool links the code to the ticket.' },
+    ],
+    table: { title: 'Three ways to work', head: ['', 'Waterfall', 'Scrum', 'Kanban'], rows: [
+      ['Rhythm', 'One long project', 'Sprints of 1 to 4 weeks', 'Continuous flow'],
+      ['Change of plan', 'Expensive, by change request', 'Welcome, usually for the next sprint', 'Any time, by reordering'],
+      ['Feedback from users', 'At the end', 'After each sprint', 'After each delivery'],
+      ['Measure', 'Milestones', 'Sprint goal, velocity', 'Cycle time, work in progress'],
+      ['Main risk', 'You build the wrong thing for a year', 'Meetings without improvement', 'No shared goal'],
+    ] },
+    example: { title: 'Sample answer: "Describe your process"', text: '"We were six people and worked in two-week sprints. In planning we agreed on one goal, for example *customers can pay with UPI*, and picked tickets from the backlog in Jira. I usually split a story into tickets that take one or two days, because large ones hide problems.\n\nOne example: in the middle of a sprint, the payment provider changed its test environment. I raised it in the daily the same morning, and we agreed with the product owner to deliver card payments first and move UPI to the next sprint. We kept the goal small and still released something useful.\n\nIn the retrospective we saw that code reviews took two days on average. We set a limit of three open reviews, and the average dropped to half a day."' },
+    terms: [
+      ['User story', 'A requirement from the point of view of a user: as a customer, I want to save my address, so that I can order faster.'],
+      ['Acceptance criteria', 'The testable conditions a ticket must meet before the product owner accepts it.'],
+      ['Definition of done', 'The team\'s checklist for every item: reviewed, tested, documented, deployed.'],
+      ['Story points', 'A relative estimate of effort and uncertainty. They are not hours and cannot be compared between teams.'],
+      ['Velocity', 'How many points a team finished in recent sprints. Useful for its own planning, harmful as a target.'],
+      ['Epic', 'A large topic that is split into several stories.'],
+      ['Spike', 'A short, time-limited investigation that answers a question, so that the real work can be estimated.'],
+    ],
+    mistakes: ['Listing the meetings without a single example from your own work', 'Saying "Agile means no planning and no documentation"', 'Describing the daily as a status report to the manager', 'Comparing teams by velocity', 'Criticising your old company because "it was not real Scrum"'],
+    followups: [
+      { q: 'Explain Agile and Scrum. Are they the same?', hint: 'No. Agile is a set of values and principles: small steps, working software, feedback, reacting to change. Scrum is one concrete framework that puts them into practice with roles, events and artifacts. Kanban is another one. A team can hold every Scrum meeting and still not be agile, if nothing ever changes because of the feedback.' },
+      { q: 'Agile vs Waterfall: when would you choose Waterfall?', hint: 'When the requirements are fixed and a late change is very expensive, for example hardware, a legal deadline or a contract with a fixed scope. For most web products, the requirements are guesses, so shorter cycles reduce the risk. Many companies mix both: a fixed yearly plan, with agile delivery inside it.' },
+      { q: 'Which tools have you used to log and track tickets?', hint: 'Name the ones you really used, such as Jira, Azure DevOps, Linear, GitHub Issues or Trello, and describe how: how a bug report looks (steps, expected, actual, environment, screenshot), how you link the pull request, and one filter or board that helped you. For errors in production, mention that Sentry can create tickets automatically.' },
+      { q: 'You notice that you will not finish your ticket in this sprint. What do you do?', hint: 'Say so as early as possible, not on the last day. Explain what is left and why. Offer options: reduce the scope, split the ticket, or ask for help. The product owner decides which part is worth the most. In the retrospective, look at the cause, for example a ticket that was too large.' },
+      { q: 'A new urgent request arrives in the middle of a sprint. How do you react?', hint: 'It goes to the product owner, who weighs it against the sprint goal. If it is a production problem, fix it at once. Otherwise it usually waits for the next sprint. If it has to come in, something of a similar size goes out. Teams with many interruptions plan a buffer or choose Kanban.' },
+    ],
+    quiz: { q: 'Who decides how much work goes into a sprint?', options: ['The Scrum Master', 'The Developers, based on their capacity and experience', 'The Product Owner alone', 'The department manager'], answer: 1, why: 'The Product Owner orders the backlog by value. How much of it is realistic is decided by the people who do the work.', notes: ['They support the process and do not assign work.', '', 'They decide the order and discuss the goal, but not the amount.', 'Scrum has no such role. Work pushed in from outside makes plans unreliable.'] },
+    related: [['gitcicd', 'workflows', 'Team workflows & pull requests'], ['behavioral', 'ambiguity', 'Ambiguity, deadlines and prioritisation']] }),
+];

@@ -2,9 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AWS_CATS, TOPICS, BIG_PICTURE } from './content/index.js';
 import Player from './Scene.jsx';
-import { Quiz, rich } from '../playbook/Playbook.jsx';
+import { AWS_LABS } from './labs.jsx';
+import { Code, Quiz, rich } from '../playbook/kit.jsx';
 import '../playbook/playbook.css';
+import '../learn/fund.css';
 import './aws.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 const KEY = 'scalelab.aws.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -13,17 +16,20 @@ const pad = (n) => String(n).padStart(2, '0');
 const GROUPS = AWS_CATS.map((c) => ({ ...c, items: TOPICS.filter((t) => t.cat === c.id) }));
 const OVERVIEW = [{ id: 'map', label: 'Big picture', scene: BIG_PICTURE }];
 
-const fromUrl = () => { try { return new URLSearchParams(location.search).get('t'); } catch { return null; } };
+const fromUrl = () => { try { return getParam('t'); } catch { return null; } };
 
 function Topic({ topic, done, onPass, go }) {
   const idx = topic.n - 1;
   const prev = TOPICS[idx - 1];
   const next = TOPICS[idx + 1];
   const cat = AWS_CATS.find((c) => c.id === topic.cat);
+  const labels = topic.modeLabels || [`😖 Without ${topic.name}`, `✅ With ${topic.name}`];
+  // neutral topics compare two good options, so neither side is shown in red
   const modes = [
-    { id: 'without', label: `😖 Without ${topic.name}`, scene: topic.without },
-    { id: 'with', label: `✅ With ${topic.name}`, scene: topic.with },
+    { id: topic.neutral ? 'with a' : 'without', label: labels[0], scene: topic.without },
+    { id: topic.neutral ? 'with b' : 'with', label: labels[1], scene: topic.with },
   ];
+  const Lab = topic.lab && AWS_LABS[topic.lab];
   return (
     <motion.article className="pbl" style={{ '--cc': cat.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
       <header className="pbl-head">
@@ -48,16 +54,38 @@ function Topic({ topic, done, onPass, go }) {
         </div>
       </section>
 
+      {Lab && (
+        <section className="pbl-sec">
+          <h3><span>🧪</span> Try it live</h3>
+          <div className="pbl-demo"><Lab /></div>
+        </section>
+      )}
+
+      <section className="pbl-sec">
+        <h3><span>🔬</span> How it works, in depth</h3>
+        <ul className="aws-deep">{topic.idea.map((x) => <li key={x}>{rich(x)}</li>)}</ul>
+      </section>
+
       <section className="pbl-sec">
         <h3><span>🔤</span> Words to know</h3>
         <div className="pbl-terms">
-          {topic.parts.map((p) => <div key={p.t}><b>{p.t}</b><p>{rich(p.d)}</p></div>)}
+          {topic.parts.map((p) => <div key={p.t}><b>{p.t}</b><p>{rich(p.d)}</p>{p.more && <p>{rich(p.more)}</p>}</div>)}
         </div>
       </section>
 
       <section className="pbl-sec pbl-two">
         <div className="pbl-box use"><h4>✅ Use it when</h4><ul>{topic.use.map((u) => <li key={u}>{rich(u)}</li>)}</ul></div>
         <div className="pbl-box watch"><h4>⚠️ Watch out for</h4><ul>{topic.watch.map((u) => <li key={u}>{rich(u)}</li>)}</ul></div>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>💻</span> In practice</h3>
+        <Code code={topic.code} />
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>🎤</span> Interview questions</h3>
+        <div className="lnl-qa">{topic.interview.map((x) => <details key={x.q}><summary>{x.q}</summary><p>{rich(x.a)}</p>{x.more && <p>{rich(x.more)}</p>}</details>)}</div>
       </section>
 
       <section className="pbl-sec">
@@ -82,8 +110,7 @@ export default function AwsGuide() {
     if (!TOPICS.some((t) => t.id === to)) return;
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'aws'); u.searchParams.set('t', to);
-      history.replaceState(null, '', u);
+      replaceItem('aws', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('aws-topic')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
@@ -98,8 +125,8 @@ export default function AwsGuide() {
       <section className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">☁️ AWS Visual Guide</span>
-          <h2>{TOPICS.length} AWS services, and why each one exists</h2>
-          <p>Every topic plays two short animations: <b>life without it</b>, then <b>life with it</b>. Follow them in order, or click any box in the map below.</p>
+          <h2>{TOPICS.length} AWS topics, and why each one matters</h2>
+          <p>Every topic plays two short animations (usually <b>life without it</b>, then <b>life with it</b>), followed by how it works in depth, real code and interview questions. Follow them in order, or click any box in the map below.</p>
         </motion.div>
 
         <div className="pbl-demo aws-map" style={{ '--cc': '#4cc9f0' }}>

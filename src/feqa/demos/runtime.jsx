@@ -32,9 +32,9 @@ export function GlobalLoadDemo() {
   return (
     <Demo
       stage={<>
-        <div className="fe-wf">
+        <div className="fq-wf">
           {rows.map((r) => (
-            <div key={r.n} className="fe-wfrow">
+            <div key={r.n} className="fq-wfrow">
               <span>{r.n}</span>
               <div>
                 <u style={{ left: `${(2500 / scale) * 100}%` }} />
@@ -93,13 +93,13 @@ export function LeakDemo() {
       stage={<>
         <p className="pb-hintline">A user keeps opening and closing the same screen. <b>Every close should give the memory back.</b></p>
         <LineChart series={[{ label: 'heap', data: h.hist, color: active.length ? '#ff7d89' : '#5fe39a', area: true }]} xMax={80} yMax={300} yFmt={(v) => `${Math.round(v)} MB`} xLabel="visits →" h={170} />
-        <div className="fe-ghosts" aria-label={`${h.nodes} detached nodes`}>
+        <div className="fq-ghosts" aria-label={`${h.nodes} detached nodes`}>
           <span className="live">📱 live screen</span>
           {Array.from({ length: Math.min(36, Math.round(h.nodes / 200)) }, (_, i) => <i key={i}>👻</i>)}
           {!h.nodes && <small>No ghosts: closed screens are really gone.</small>}
         </div>
         {h.dead ? <Say tone="bad"><b>💥 Tab crashed.</b> The heap passed the limit after {h.visits} visits. Tick the fixes, then reload.</Say>
-          : active.length ? <Say tone="warn"><b>What a heap snapshot would show (retainers):</b><br />{active.map(([k, l]) => <span key={k} className="fe-mono">{l.path}<br /></span>)}</Say>
+          : active.length ? <Say tone="warn"><b>What a heap snapshot would show (retainers):</b><br />{active.map(([k, l]) => <span key={k} className="fq-mono">{l.path}<br /></span>)}</Say>
             : <Say><b>Healthy sawtooth.</b> Memory climbs, the garbage collector runs, and it drops back to the same floor.{h.base > 60 && ' Memory that already leaked stays until a reload: a fix only helps new page loads.'}</Say>}
       </>}
       controls={<>
@@ -147,8 +147,8 @@ export function PeakDemo() {
   return (
     <Demo
       stage={<>
-        <div className="fe-peak">
-          <div className={`fe-phone ${face}`}>
+        <div className="fq-peak">
+          <div className={`fq-phone ${face}`}>
             <b>FlashSale</b>
             {face === 'broken' ? <><div className="spin" /><p>Loading…</p></> : <>
               <div className="card">👟 Sneaker X<br /><small>{face === 'degraded' ? '₹4,999 · price from 1 min ago' : '₹4,999'}</small></div>
@@ -157,11 +157,11 @@ export function PeakDemo() {
               {face === 'flaky' && <p className="err">Something went wrong</p>}
             </>}
           </div>
-          <div className="fe-grow">
+          <div className="fq-grow">
             <LineChart series={[{ label: 'load', data: s.load, color: now > CAP ? '#ff7d89' : '#4cc9f0', area: true }]} xMax={60} yMax={Math.max(900, ...s.load) * 1.1} hlines={[{ y: CAP, label: 'backend capacity' }]} xLabel="requests / second, live" h={190} />
           </div>
         </div>
-        <div className="fe-split" role="img" aria-label="Share of users by experience"><i className="g" style={{ width: `${s.fresh}%` }} /><i className="y" style={{ width: `${s.fall}%` }} /><i className="r" style={{ width: `${s.broken}%` }} /></div>
+        <div className="fq-split" role="img" aria-label="Share of users by experience"><i className="g" style={{ width: `${s.fresh}%` }} /><i className="y" style={{ width: `${s.fall}%` }} /><i className="r" style={{ width: `${s.broken}%` }} /></div>
         <Legend items={[{ label: 'works', color: '#2ecc71' }, { label: 'usable fallback', color: '#f5c542' }, { label: 'broken screen', color: '#ff3b4e' }]} />
       </>}
       controls={<>
@@ -208,7 +208,7 @@ export function MonitorDemo() {
   return (
     <Demo
       stage={<>
-        <div className={`fe-mon ${auto ? 'run' : ''}`}>
+        <div className={`fq-mon ${auto ? 'run' : ''}`}>
           {STAGES.map(([ic, n, d], i) => <div key={n} className={`${i === 2 && !scrub ? 'bad' : ''} ${i === 5 && s.alert != null ? 'fire' : ''}`}><span>{ic}</span><b>{n}</b><small>{d}</small></div>)}
           {[0, 1, 2, 3, 4].map((i) => <i key={i} className={down && i % 2 ? 'e' : ''} style={{ animationDelay: `${i * -0.8}s` }} />)}
         </div>
@@ -269,8 +269,8 @@ export function RealtimeUiDemo() {
   return (
     <Demo
       stage={<>
-        <div className={`fe-wire ${off ? 'cut' : ''} ${auto ? 'run' : ''}`}><span>📡 Server</span><div>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ animationDelay: `${i * -0.25}s` }} />)}{off && <b>connection lost · retrying with backoff…</b>}</div><span>🖥️ Browser</span></div>
-        <div className={`fe-prices ${off ? 'stale' : ''}`}>{TICK.map((n, i) => <div key={n}><small>{n}</small><b key={s.up[i]} className={s.up[i] > 0 ? 'u' : s.up[i] < 0 ? 'd' : ''}>{s.px[i].toFixed(1)}</b></div>)}</div>
+        <div className={`fq-wire ${off ? 'cut' : ''} ${auto ? 'run' : ''}`}><span>📡 Server</span><div>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ animationDelay: `${i * -0.25}s` }} />)}{off && <b>connection lost · retrying with backoff…</b>}</div><span>🖥️ Browser</span></div>
+        <div className={`fq-prices ${off ? 'stale' : ''}`}>{TICK.map((n, i) => <div key={n}><small>{n}</small><b key={s.up[i]} className={s.up[i] > 0 ? 'u' : s.up[i] < 0 ? 'd' : ''}>{s.px[i].toFixed(1)}</b></div>)}</div>
         <div className="pb-row"><Btn tone="danger" small disabled={off || !auto} onClick={() => setS((o) => ({ ...o, off: 14, missed: 0 }))}>✂️ Cut the connection</Btn><PlayBtn on={auto} set={setAuto} label="feed" /></div>
         {off ? <Say tone="warn">Prices are greyed out on purpose: <b>show that data is stale</b> instead of pretending it is live. Missed so far: {fmtN(s.missed)} messages.</Say>
           : s.missed > 0 ? <Say tone="bad"><b>Reconnected, but {fmtN(s.missed)} updates are gone.</b> The screen looks live and is wrong until each price happens to change again.</Say>

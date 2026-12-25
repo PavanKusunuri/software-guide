@@ -17,7 +17,8 @@ export const SEC1 = [
       { t: 'Expensive late fixes', d: 'A flaw caught in design costs a conversation; the same flaw found after launch costs an incident, a patch, and customer trust.' },
     ],
     idea: [
-      "The 2021 edition (the one most courses and audits still use) lists: **A01 Broken Access Control**, **A02 Cryptographic Failures**, **A03 Injection**, **A04 Insecure Design**, **A05 Security Misconfiguration**, **A06 Vulnerable and Outdated Components**, **A07 Identification and Authentication Failures**, **A08 Software and Data Integrity Failures**, **A09 Security Logging and Monitoring Failures** and **A10 Server-Side Request Forgery**. OWASP refreshes the list every few years, so check owasp.org for the latest edition — the underlying ideas change slowly.",
+      "The current edition, from 2025, lists: **A01 Broken Access Control**, **A02 Security Misconfiguration**, **A03 Software Supply Chain Failures**, **A04 Cryptographic Failures**, **A05 Injection**, **A06 Insecure Design**, **A07 Authentication Failures**, **A08 Software or Data Integrity Failures**, **A09 Security Logging and Alerting Failures** and **A10 Mishandling of Exceptional Conditions**.",
+      "Many courses and audits still quote the **2021 edition**, so know what moved. “Vulnerable and Outdated Components” (A06) grew into Software Supply Chain Failures. Server-Side Request Forgery (A10) is now part of Broken Access Control. Injection went from third to fifth, and mishandled errors are new. Always say which edition a number comes from.",
       "Notice the pattern: almost none of these are “genius hacker” problems. They are **ordinary engineering oversights** — forgetting an authorisation check, trusting user input, leaving a default password, never updating a library, not logging failed logins. That is good news: ordinary oversights can be prevented with ordinary discipline.",
       "The #1 category, **Broken Access Control**, means a user can do something they should not be allowed to — view someone else’s order (**IDOR**, insecure direct object reference), reach an admin page, or edit another user’s profile. It is #1 because every single endpoint needs its own check, and humans forget.",
       "The rest of this course walks through the important items one by one: injection (lessons 2–3), CSRF, CORS and SSRF (4–6), cryptography and passwords (7–9), sessions, tokens and identity (10–14), hardening (15–19) and the newest frontier, prompt injection (20).",
@@ -58,9 +59,9 @@ app.get('/api/invoices/:id', requireLogin, async (req, res) => {
   if (!invoice || invoice.ownerId !== req.user.id) return res.sendStatus(404);
   res.json(invoice);
 });` },
-    real: 'Equifax (2017): attackers exploited a known, already-patched flaw in the Apache Struts library (A06 — outdated components) that the company had not applied. Data on roughly 147 million people was exposed, and the settlement with US regulators and consumers exceeded half a billion dollars.',
+    real: 'Equifax (2017): attackers exploited a known, already-patched flaw in the Apache Struts library (outdated components: A06 in the 2021 list, A03 in 2025) that the company had not applied. Data on roughly 147 million people was exposed, and the settlement with US regulators and consumers exceeded half a billion dollars.',
     tryIt: ['Switch every control off and press “Run attacker scan” — count the red tiles.', 'Turn controls on one at a time and watch which OWASP categories turn green.', 'Find the single control that closes two categories at once.', 'Which controls are cheap design habits and which need tooling?'],
-    quiz: { q: 'A logged-in user changes `/invoice/1001` to `/invoice/1002` and sees another customer’s invoice. Which OWASP category is this?', options: ['A03 Injection', 'A01 Broken Access Control', 'A06 Outdated Components', 'A09 Logging Failures'], answer: 1, why: 'The server authenticated the user but never checked that the invoice belongs to them — a classic access-control failure (IDOR).' },
+    quiz: { q: 'A logged-in user changes `/invoice/1001` to `/invoice/1002` and sees another customer’s invoice. Which OWASP category is this?', options: ['Broken Access Control', 'Authentication Failures', 'Injection'], answer: 0, why: 'The server authenticated the user but never checked that the invoice belongs to them — a classic access-control failure (IDOR).', notes: ['', 'The user logged in correctly. The missing check is what they are allowed to see.', 'The input was not run as code. It was a normal ID that belongs to someone else.'] },
   },
   {
     id: 'sql-injection', n: 2, cat: 'web', icon: '💉', title: 'SQL Injection',
@@ -125,7 +126,7 @@ app.get('/api/invoices/:id', requireLogin, async (req, res) => {
 });` },
     real: 'TalkTalk (2015): attackers used SQL injection against old web pages and took personal details of roughly 157,000 customers. The UK regulator fined the company £400,000 — then the largest such fine — noting the flaw was basic and well known.',
     tryIt: ['With unsafe concatenation, log in as `admin` using the injection preset `admin\'--`.', 'Try `\' OR \'1\'=\'1` as the password.', 'Turn on parameterised queries and repeat — read the query shown on screen.', 'Try the `DROP TABLE` preset in both modes.'],
-    quiz: { q: 'Why do parameterised queries stop SQL injection?', options: ['They escape quote characters more cleverly', 'The query structure is fixed before values arrive, so values can never become SQL', 'They encrypt the data', 'They make the query run faster'], answer: 1, why: 'The database parses the SQL with placeholders first; values are bound afterwards as data only, so they cannot change the command.' },
+    quiz: { q: 'Why do parameterised queries stop SQL injection?', options: ['The query structure is fixed before the values arrive', 'They escape quotes in the values more reliably', 'They reject values that contain SQL keywords'], answer: 0, why: 'The database parses the SQL with placeholders first; values are bound afterwards as data only, so they cannot change the command.', notes: ['', 'Nothing is escaped into the SQL text. Values travel separately from the command.', 'A value such as “DROP TABLE” is accepted and stored as plain text.'] },
   },
   {
     id: 'xss', n: 3, cat: 'web', icon: '📜', title: 'XSS (Cross-Site Scripting)',
@@ -185,7 +186,7 @@ import DOMPurify from 'dompurify';
 commentEl.innerHTML = DOMPurify.sanitize(comment.html, { ALLOWED_TAGS: ['b', 'i', 'a', 'p'], ALLOWED_ATTR: ['href'] });` },
     real: 'The “Samy” worm (MySpace, 2005): a stored-XSS payload in a profile page copied itself to the profile of every visitor. It added over a million “friends” in under a day and forced MySpace to shut the site down to clean up.',
     tryIt: ['Choose “Raw HTML” and post the `<script>` payload — see what the browser would run.', 'Switch to “Escaped” and post it again: it becomes harmless text.', 'Try the `<img onerror>` payload against “Sanitised”.', 'Post a normal comment with `<b>bold</b>` in each mode and compare.'],
-    quiz: { q: 'What is the most reliable primary defence against XSS?', options: ['Remove the word “script” from input', 'Encode output for its context (and sanitise only when HTML is required)', 'Use a longer password', 'Hide the form with CSS'], answer: 1, why: 'Output encoding makes the browser treat user data as text. Blacklists are bypassed by countless payload variants.' },
+    quiz: { q: 'What is the most reliable primary defence against XSS?', options: ['Encode output for the place where it appears', 'Remove `<script>` tags from the input', 'Set `HttpOnly` on the session cookie'], answer: 0, why: 'Output encoding makes the browser treat user data as text. Blacklists are bypassed by countless payload variants.', notes: ['', 'Attackers use many other ways in, such as `<img onerror=…>`.', 'It limits the damage, but the script still runs and can act as the user.'] },
   },
   {
     id: 'csrf', n: 4, cat: 'web', icon: '🎭', title: 'CSRF (Cross-Site Request Forgery)',
@@ -248,7 +249,7 @@ app.post('/transfer', requireLogin, (req, res) => {      // POST, token verified
 });` },
     real: 'In 2007 researchers showed a CSRF flaw in Gmail’s filter settings: visiting a crafted page while logged in could add a hidden mail-forwarding filter. Such attacks have since been demonstrated against routers, banking sites and countless apps — which is why browsers moved to `SameSite=Lax` by default.',
     tryIt: ['Set cookie SameSite to None and trigger the POST form attack — watch the balance.', 'Change to Lax: which attacks still work? (Try the link click.)', 'Turn on CSRF tokens with SameSite None: does the forged request still succeed?', 'Find the cheapest combination that blocks all three attacks.'],
-    quiz: { q: 'Why can a forged cross-site request succeed even though the attacker cannot read your cookie?', options: ['Cookies are not encrypted', 'The browser attaches the victim’s cookie automatically, so the server sees a valid session', 'The attacker guesses the password', 'HTTPS is turned off'], answer: 1, why: 'CSRF abuses automatic cookie sending. The attacker needs only the side effect, not the cookie value.' },
+    quiz: { q: 'Why can a forged cross-site request succeed even though the attacker cannot read your cookie?', options: ['The browser adds the victim’s cookie automatically', 'The attacker reads the cookie through CORS', 'The attacker’s page runs script inside your site'], answer: 0, why: 'CSRF abuses automatic cookie sending. The attacker needs only the side effect, not the cookie value.', notes: ['', 'CORS never exposes cookies. The attacker does not need to see it.', 'That would be XSS. In CSRF, the request comes from another site.'] },
   },
   {
     id: 'cors', n: 5, cat: 'web', icon: '🚧', title: 'CORS',
@@ -313,7 +314,7 @@ app.use((req, res, next) => {
 });` },
     real: 'Reflected-Origin-with-credentials misconfigurations are one of the most common findings in bug-bounty programmes: researchers repeatedly show that an attacker’s page could read logged-in users’ account data and API keys from otherwise well-protected sites.',
     tryIt: ['Select the evil origin with “Reflect any origin” + credentials — can it read the data?', 'Switch to “Exact allow-list” and compare both origins.', 'Pick `*` and enable credentials: what does the browser do?', 'Notice the “request reached server” line — CORS never stops the request itself.'],
-    quiz: { q: 'A page on `evil.test` calls your API and gets a CORS error. What is true?', options: ['The request never reached your server', 'The browser may have sent the request but hid the response from the script', 'Your server is fully secured', 'The user’s cookies were deleted'], answer: 1, why: 'CORS is a browser-side read restriction. The request (and its side effects) can still arrive — keep server-side authorisation.' },
+    quiz: { q: 'A page on `evil.test` calls your API and gets a CORS error. What is true?', options: ['The request may have arrived, but the script cannot read the reply', 'The request was blocked before it left the browser', 'The server refused the request and did nothing'], answer: 0, why: 'CORS is a browser-side read restriction. The request (and its side effects) can still arrive — keep server-side authorisation.', notes: ['', 'That is only true when a preflight fails. Simple requests are sent anyway.', 'The browser enforces CORS. The server may have done the work already.'] },
   },
   {
     id: 'ssrf', n: 6, cat: 'web', icon: '🪞', title: 'SSRF (Server-Side Request Forgery)',
@@ -321,7 +322,7 @@ app.use((req, res, next) => {
     problem: "Your app has a feature: “paste an image URL and we will fetch it for you”. An attacker pastes `http://169.254.169.254/latest/meta-data/` instead. Your server — which lives inside your cloud network — dutifully fetches it and shows the cloud credentials to the attacker.",
     why: [
       "Servers sit in a **trusted position**: they can reach internal APIs, databases, admin panels and the cloud provider’s metadata service that the public internet cannot. SSRF lets an outsider *borrow* that position.",
-      "Any feature that fetches a URL — link previews, webhooks, PDF/image import, “import from URL”, XML parsers, OAuth callbacks — is a potential entry point. SSRF was added to the OWASP Top 10 (2021, A10) because cloud adoption made it so much more dangerous.",
+      "Any feature that fetches a URL — link previews, webhooks, PDF/image import, “import from URL”, XML parsers, OAuth callbacks — is a potential entry point. SSRF got its own place in the OWASP Top 10 in 2021 (A10) because cloud adoption made it so much more dangerous. The 2025 edition counts it under A01, Broken Access Control.",
     ],
     impact: [
       { t: 'Theft of cloud credentials', d: 'The metadata endpoint can return temporary keys with the server’s permissions — a full cloud account compromise can follow.' },
@@ -378,7 +379,7 @@ app.get('/preview', async (req, res) => {
 });` },
     real: 'Capital One (2019): an attacker exploited an SSRF flaw in a misconfigured web-application firewall to reach the AWS metadata service, obtained credentials for an over-privileged role, and copied data on about 100 million people in the US and 6 million in Canada. Regulators later fined the bank $80 million.',
     tryIt: ['With no defences, fetch the metadata URL and see what leaks.', 'Enable “Block private IPs” and retry each target — which one still gets through?', 'Try the “redirector” URL with and without “Don’t follow redirects”.', 'Turn on the allow-list: which targets survive?'],
-    quiz: { q: 'Why is SSRF especially dangerous in cloud environments?', options: ['Cloud servers are slower', 'A fetch to the metadata endpoint can return the server’s temporary credentials', 'Clouds do not use HTTPS', 'It deletes the database'], answer: 1, why: 'The link-local metadata service hands out credentials to the instance; SSRF lets an outsider make the instance ask for them.' },
+    quiz: { q: 'Why is SSRF especially dangerous in cloud environments?', options: ['The metadata endpoint can hand out the server’s credentials', 'Cloud firewalls allow all incoming traffic', 'The attacker can read the TLS private key'], answer: 0, why: 'The link-local metadata service hands out credentials to the instance; SSRF lets an outsider make the instance ask for them.', notes: ['', 'They do not by default. SSRF works because the request comes from inside.', 'The usual prize is temporary cloud credentials from an internal address.'] },
   },
   {
     id: 'https-tls', n: 7, cat: 'crypto', icon: '🔒', title: 'HTTPS and TLS',
@@ -440,7 +441,7 @@ app.use((req, res, next) => {
 // clients keep default verification (never disable it); fix the CA/cert instead` },
     real: 'Firesheep (2010): a free browser extension let anyone on a public Wi-Fi hijack other people’s Facebook, Twitter and other accounts because sites only encrypted the login page, not later requests. It pushed the industry to “HTTPS everywhere”.',
     tryIt: ['Choose “HTTP only” with the passive sniffer — read the password on the wire.', 'Switch to HTTPS: the sniffer sees only ciphertext.', 'Use the active attacker with a fake certificate; does clicking through the warning matter?', 'Choose “Typed http://”, run the SSL-strip attacker, then enable HSTS.'],
-    quiz: { q: 'A browser shows a certificate warning for your bank. What should you do?', options: ['Click “proceed anyway” — it is probably fine', 'Stop: the warning may mean a man-in-the-middle is present', 'Switch to HTTP', 'Clear cookies'], answer: 1, why: 'The warning means the server could not prove its identity. Proceeding is exactly what lets an attacker with a fake certificate read your traffic.' },
+    quiz: { q: 'A browser shows a certificate warning for your bank. What should you do?', options: ['Stop, because someone may be intercepting the connection', 'Continue, because the connection is still encrypted', 'Continue, but only on your home network'], answer: 0, why: 'The warning means the server could not prove its identity. Proceeding is exactly what lets an attacker with a fake certificate read your traffic.', notes: ['', 'It may be encrypted, but to the attacker. The identity was not proven.', 'A home router can be compromised as well. The warning has the same meaning.'] },
   },
   {
     id: 'hashing-encryption', n: 8, cat: 'crypto', icon: '🧬', title: 'Hashing and Encryption',
@@ -507,7 +508,7 @@ const tag = c.getAuthTag();                     // detects tampering on decrypt
 const mac = crypto.createHmac('sha256', sharedSecret).update(body).digest('hex');` },
     real: 'Adobe (2013): about 150 million user records leaked. Passwords had been *encrypted* (3DES in ECB mode, one key for all) rather than hashed, and password hints were stored in plain text. Identical passwords produced identical ciphertext, so attackers could work out the most common passwords simply by comparing entries and reading the hints.',
     tryIt: ['Hash tab: type “hello”, then “hellp” — see how completely the fingerprint changes.', 'Encrypt tab: encrypt a message, then try decrypting with the wrong key.', 'Encode tab: Base64-encode a “secret” and decode it without any key.', 'Which tab lets you recover the original with no secret at all?'],
-    quiz: { q: 'You need to check that a downloaded installer was not corrupted or modified. Which primitive fits best?', options: ['Base64 encoding', 'Symmetric encryption', 'A cryptographic hash (compare with a published SHA-256)', 'Compression'], answer: 2, why: 'A hash gives a fixed fingerprint; if the file changes by even one bit, the hash differs. You do not need to recover the original.' },
+    quiz: { q: 'You need to check that a downloaded installer was not corrupted or modified. Which primitive fits best?', options: ['A hash compared with the published SHA-256', 'Symmetric encryption with a shared key', 'Base64 encoding'], answer: 0, why: 'A hash gives a fixed fingerprint; if the file changes by even one bit, the hash differs. You do not need to recover the original.', notes: ['', 'It hides content. Here you want to detect a change, and users have no shared key.', 'It only changes the format. Anyone can encode a modified file.'] },
   },
   {
     id: 'password-hashing', n: 9, cat: 'crypto', icon: '🧂', title: 'Password Hashing',
@@ -568,7 +569,7 @@ const ok = await argon2.verify(user.hash, password);   // constant-time comparis
 if (ok && argon2.needsRehash(user.hash)) await db.users.update(user.id, { hash: await argon2.hash(password) });` },
     real: 'LinkedIn (2012): about 6.5 million password hashes were posted online; they were unsalted SHA-1 and most were cracked within days. In 2016 a far larger set (over 100 million accounts) from the same breach surfaced for sale — fuelling years of credential-stuffing attacks.',
     tryIt: ['Pick MD5 and an 8-character lowercase password — how long to crack?', 'Switch to bcrypt or Argon2id — same password, new time.', 'Slide the length from 6 to 12 and watch the time explode.', 'Use the “common passwords” attack: does length help against a dictionary?'],
-    quiz: { q: 'Why is a slow hash like Argon2id better than SHA-256 for passwords?', options: ['It makes the database smaller', 'It forces each guess to cost real time and memory, so mass cracking becomes impractical', 'It encrypts the password', 'It prevents weak passwords'], answer: 1, why: 'Password hashes should be expensive: attackers need millions or billions of guesses, so slowing each guess by 10,000× makes cracking impractical.' },
+    quiz: { q: 'Why is a slow hash like Argon2id better than SHA-256 for passwords?', options: ['Each guess costs real time and memory', 'Its output is longer, so it is harder to reverse', 'It adds a salt, which SHA-256 cannot use'], answer: 0, why: 'Password hashes should be expensive: attackers need millions or billions of guesses, so slowing each guess by 10,000× makes cracking impractical.', notes: ['', 'Attackers do not reverse hashes. They guess and compare, so speed matters.', 'You can salt SHA-256 too. It would still be far too fast.'] },
   },
   {
     id: 'secure-sessions', n: 10, cat: 'identity', icon: '🍪', title: 'Secure Sessions',
@@ -634,6 +635,6 @@ app.post('/login', async (req, res) => {
 app.post('/logout', (req, res) => req.session.destroy(() => res.clearCookie('__Host-sid').sendStatus(204)));` },
     real: 'In 2023 a well-known YouTube creator’s channel was taken over after an employee ran malware that stole browser session cookies — letting attackers bypass the password and two-factor prompts entirely. “Infostealer” malware now sells stolen session cookies at scale.',
     tryIt: ['Turn everything off and run all five attacks — count the failures.', 'Enable `HttpOnly` and rerun the XSS attack.', 'Enable `Secure` and then the network sniffing attack.', 'Which single missing setting lets session fixation succeed?'],
-    quiz: { q: 'Which cookie flag stops injected JavaScript (XSS) from reading the session cookie?', options: ['Secure', 'SameSite', 'HttpOnly', 'Path'], answer: 2, why: '`HttpOnly` makes the cookie invisible to `document.cookie`, so an XSS payload cannot read and exfiltrate it.' },
+    quiz: { q: 'Which cookie flag stops injected JavaScript (XSS) from reading the session cookie?', options: ['HttpOnly', 'Secure', 'SameSite'], answer: 0, why: '`HttpOnly` makes the cookie invisible to `document.cookie`, so an XSS payload cannot read and exfiltrate it.', notes: ['', 'It sends the cookie only over HTTPS. Scripts can still read it.', 'It limits cross-site sending, which helps against CSRF, not against scripts on your page.'] },
   },
 ];

@@ -30,12 +30,12 @@ export function DependencyDemo() {
     <Demo
       stage={<>
         <p className="pb-hintline">Your app uses <b>chart-kit {range}2.3.1</b>. The maintainers just published <b>{rel}</b>, and it contains a surprise.</p>
-        <div className="fe-gates">
-          <div className={`fe-gate ${at >= 0 ? 'pass' : ''}`}><span>📦</span><b>npm install</b><small>{silent ? `picks ${rel} by itself` : lock ? 'npm ci: lockfile says 2.3.1' : `${rel} is out of range`}</small></div>
-          {enabled.map(([k, ic, n], i) => <div key={k} className={`fe-gate ${at > i + 1 || (at === i + 1 && done && !caught) ? 'pass' : ''} ${at === i + 1 && caught && caughtAt === i ? 'stop' : at === i + 1 ? 'now' : ''}`}><span>{ic}</span><b>{n}</b><small>{at === i + 1 && caught && caughtAt === i ? 'caught it!' : at > i + 1 ? 'passed' : 'waiting'}</small></div>)}
-          <div className={`fe-gate ${done && !caught ? 'stop' : ''}`}><span>🌍</span><b>All users</b><small>{done ? (caught ? 'never reached' : 'broken') : 'production'}</small></div>
+        <div className="fq-gates">
+          <div className={`fq-gate ${at >= 0 ? 'pass' : ''}`}><span>📦</span><b>npm install</b><small>{silent ? `picks ${rel} by itself` : lock ? 'npm ci: lockfile says 2.3.1' : `${rel} is out of range`}</small></div>
+          {enabled.map(([k, ic, n], i) => <div key={k} className={`fq-gate ${at > i + 1 || (at === i + 1 && done && !caught) ? 'pass' : ''} ${at === i + 1 && caught && caughtAt === i ? 'stop' : at === i + 1 ? 'now' : ''}`}><span>{ic}</span><b>{n}</b><small>{at === i + 1 && caught && caughtAt === i ? 'caught it!' : at > i + 1 ? 'passed' : 'waiting'}</small></div>)}
+          <div className={`fq-gate ${done && !caught ? 'stop' : ''}`}><span>🌍</span><b>All users</b><small>{done ? (caught ? 'never reached' : 'broken') : 'production'}</small></div>
         </div>
-        <div className="fe-checks"><small>Checks between an install and your users</small>{GATES.map(([k, , n]) => <Check key={k} label={n} checked={g[k]} onChange={reset((v) => setG((x) => ({ ...x, [k]: v })))} />)}</div>
+        <div className="fq-checks"><small>Checks between an install and your users</small>{GATES.map(([k, , n]) => <Check key={k} label={n} checked={g[k]} onChange={reset((v) => setG((x) => ({ ...x, [k]: v })))} />)}</div>
         <Btn tone="primary" onClick={() => setAt(0)} disabled={running}>{running ? 'Pipeline running…' : silent ? '▶ Run a normal deploy' : `▶ Open an upgrade PR for ${rel}`}</Btn>
         {done && <Say tone={caught ? '' : 'bad'}>{caught ? <><b>{via[2]} caught “{BUGS[bug].l.toLowerCase()}”.</b> {via[0] === 'canary' ? 'A few users saw it, then the canary rolled back.' : 'No user ever saw it.'}</> : <><b>It reached everyone.</b> None of the enabled checks can see this kind of break.</>} {silent && 'And nobody chose this upgrade: without a lockfile, an unrelated deploy pulled it in.'}</Say>}
       </>}
@@ -71,8 +71,8 @@ export function MigrationDemo() {
   return (
     <Demo
       stage={<>
-        <div className={`fe-route ${auto ? 'run' : ''}`}><span>👥 Users</span><u><i /><i /><i /></u><span className="r">🚦 Router / proxy</span><u><i /><i /><i /></u><span>{Math.round((newCount / 12) * 100)}% new · {100 - Math.round((newCount / 12) * 100)}% legacy</span></div>
-        <div className="fe-tiles">{ROUTES.map((r, i) => {
+        <div className={`fq-route ${auto ? 'run' : ''}`}><span>👥 Users</span><u><i /><i /><i /></u><span className="r">🚦 Router / proxy</span><u><i /><i /><i /></u><span>{Math.round((newCount / 12) * 100)}% new · {100 - Math.round((newCount / 12) * 100)}% legacy</span></div>
+        <div className="fq-tiles">{ROUTES.map((r, i) => {
           const back = bug && i < done && (bug.all || bug.i === i);
           const wip = !isNew(i) && !back && (mode === 'bigbang' ? wk > 0 && wk < 30 : i === done && wk >= 2);
           return <div key={r} className={back ? 'back' : isNew(i) ? 'new' : wip ? 'wip' : ''}><b>{r}</b><small>{back ? '⏪ rolled back' : isNew(i) ? '✨ new app' : wip ? '🔨 rebuilding' : '🦖 legacy'}</small></div>;
@@ -113,12 +113,12 @@ export function ClientSecurityDemo() {
   return (
     <Demo
       stage={<>
-        <div className={`fe-attack ${cur[0]}`} key={`${i}${store}${d.csp}${d.same}${d.short}`}>
+        <div className={`fq-attack ${cur[0]}`} key={`${i}${store}${d.csp}${d.same}${d.short}`}>
           <div className="who"><span>{ATTACKS[i].ic}</span><small>{ATTACKS[i].n}</small></div>
-          <div className="fe-track"><i>{ATTACKS[i].ic}</i><b>🛡️</b></div>
+          <div className="fq-track"><i>{ATTACKS[i].ic}</i><b>🛡️</b></div>
           <div className="who vault"><span>{store === 'ls' ? '🗒️' : store === 'mem' ? '🧠' : store === 'cookie' ? '🍪' : '🏦'}</span><small>{STORES[store]}</small></div>
         </div>
-        <ul className="fe-out">{ATTACKS.map((a, k) => (
+        <ul className="fq-out">{ATTACKS.map((a, k) => (
           <li key={a.id} className={`${res[k][0]} ${k === i ? 'cur' : ''}`}><button type="button" onClick={() => { setAuto(false); setI(k); }}><em>{WORD[res[k][0]]}</em><span><b>{a.n}</b><small>{res[k][1]}</small></span></button></li>
         ))}</ul>
         <PlayBtn on={auto} set={setAuto} label="attacks" />
@@ -171,8 +171,8 @@ export function BrowserGlitchDemo() {
       stage={<>
         <p className="pb-hintline">120 bug reports. Each dot is one report. <b>Group them until one column is far bigger than it should be.</b></p>
         <svg className="pb-svg" viewBox={`0 0 ${W} 232`} role="img" aria-label={`Reports grouped by ${DIMS[dim].l}`}>
-          {reps.map((r, k) => <circle key={r.i} r="4.4" className="fe-dot" style={{ transform: `translate(${pos[k].x}px, ${pos[k].y}px)` }} fill={lift[opts.findIndex(([n]) => n === r[dim])] >= 2 ? '#ff5a6a' : '#4cc9f0'} />)}
-          {opts.map(([n, p], g) => <g key={n} transform={`translate(${g * col + col / 2},0)`}><text y="200" textAnchor="middle" className="fe-nt">{n}</text><text y="218" textAnchor="middle" className="tick" style={lift[g] >= 2 ? { fill: '#ff8a93', fontWeight: 700 } : undefined}>{Math.round(((count[g] || 0) / 120) * 100)}% of bugs · {Math.round(p * 100)}% of users</text></g>)}
+          {reps.map((r, k) => <circle key={r.i} r="4.4" className="fq-dot" style={{ transform: `translate(${pos[k].x}px, ${pos[k].y}px)` }} fill={lift[opts.findIndex(([n]) => n === r[dim])] >= 2 ? '#ff5a6a' : '#4cc9f0'} />)}
+          {opts.map(([n, p], g) => <g key={n} transform={`translate(${g * col + col / 2},0)`}><text y="200" textAnchor="middle" className="fq-nt">{n}</text><text y="218" textAnchor="middle" className="tick" style={lift[g] >= 2 ? { fill: '#ff8a93', fontWeight: 700 } : undefined}>{Math.round(((count[g] || 0) / 120) * 100)}% of bugs · {Math.round(p * 100)}% of users</text></g>)}
         </svg>
         <div className="pb-chips">{keys.map((k) => <button key={k} type="button" className={dim === k ? 'on' : ''} onClick={() => { setAuto(false); setDim(k); }}>Group by {DIMS[k].l.toLowerCase()}</button>)}</div>
         {found ? <Say><b>Found the cluster: {cs.v}.</b> {cs.cause}<br /><b>Fix:</b> {cs.fix}</Say> : <Say tone="warn">Bugs are spread about the same way as your users, so {DIMS[dim].l.toLowerCase()} does not explain it. Try another grouping.</Say>}
@@ -222,7 +222,7 @@ export function AbTestDemo() {
   return (
     <Demo
       stage={<>
-        <div className="fe-users">{s.cur.map((v, i) => <i key={i} className={`${v === 'A' ? 'a' : v === 'B' ? (broken ? 'x' : 'b') : ''} ${s.a[i] && s.b[i] ? 'both' : ''}`} title={`user ${i}`}>{v === '-' ? '' : v}</i>)}</div>
+        <div className="fq-users">{s.cur.map((v, i) => <i key={i} className={`${v === 'A' ? 'a' : v === 'B' ? (broken ? 'x' : 'b') : ''} ${s.a[i] && s.b[i] ? 'both' : ''}`} title={`user ${i}`}>{v === '-' ? '' : v}</i>)}</div>
         <Legend items={[{ label: 'not in the test (nothing changes)', color: '#3a4058' }, { label: 'A: control', color: '#4cc9f0' }, { label: 'B: new version', color: '#b57bff' }, { label: 'yellow ring: has seen both', color: '#f5c542' }]} />
         <div className="pb-row"><PlayBtn on={auto} set={setAuto} label="visits" /><Btn small onClick={visit}>Next visit</Btn><Btn small onClick={() => setS(blank())}>↻ Reset</Btn></div>
         {s.killed ? <Say tone="warn"><b>🔌 Kill switch fired on visit {s.visit}.</b> The error guardrail tripped and everyone is back on the current version, with no deploy.</Say>

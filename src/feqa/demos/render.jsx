@@ -44,30 +44,30 @@ export function VirtualListDemo() {
   return (
     <Demo
       stage={<>
-        <div className="fe-virt">
-          <div className="fe-scroll" ref={box} style={{ height: VIEW }} tabIndex={0} role="region" aria-label="Virtualised list"
+        <div className="fq-virt">
+          <div className="fq-scroll" ref={box} style={{ height: VIEW }} tabIndex={0} role="region" aria-label="Virtualised list"
             onScroll={(e) => setTop(e.currentTarget.scrollTop)} onWheel={() => setAuto(false)} onPointerDown={() => setAuto(false)}>
             <div style={{ height: n * ROW, position: 'relative' }}>
               {rows.map((i) => (
-                <div key={i} className={`fe-row ${visible(i) ? '' : 'over'}`} style={{ transform: `translateY(${i * ROW}px)`, height: ROW }}>
+                <div key={i} className={`fq-row ${visible(i) ? '' : 'over'}`} style={{ transform: `translateY(${i * ROW}px)`, height: ROW }}>
                   <span>#{(i + 1).toLocaleString('en-US')}</span><b>{NAMES[i % 8]}</b><em>order {((i * 7919) % 99991) + 1}</em>
                 </div>
               ))}
             </div>
           </div>
-          <div className="fe-dom" aria-hidden="true">
+          <div className="fq-dom" aria-hidden="true">
             <small>Full list</small>
-            <div className="fe-map"><i style={{ top: `${(top / Math.max(1, n * ROW - VIEW)) * 97}%` }} /></div>
+            <div className="fq-map"><i style={{ top: `${(top / Math.max(1, n * ROW - VIEW)) * 97}%` }} /></div>
           </div>
-          <div className="fe-dom" aria-hidden="true">
+          <div className="fq-dom" aria-hidden="true">
             <small>Rows in the DOM</small>
-            <div className="fe-nodes">{rows.map((i) => <i key={i} className={visible(i) ? 'v' : 'o'} />)}</div>
+            <div className="fq-nodes">{rows.map((i) => <i key={i} className={visible(i) ? 'v' : 'o'} />)}</div>
           </div>
         </div>
         <Legend items={[{ label: 'visible row', color: '#4cc9f0' }, { label: 'overscan (rendered just off-screen)', color: '#b57bff' }]} />
         <div className="pb-row"><PlayBtn on={auto} set={setAuto} label="scroll" /><Btn small tone="primary" onClick={measure}>⏱ Mount 5,000 real rows and time it</Btn></div>
         {res && <Say tone={res.big > 50 ? 'bad' : 'warn'}>Measured in <b>your</b> browser: {rows.length} windowed rows took <b>{fmtMs(res.small)}</b>; 5,000 plain rows took <b>{fmtMs(res.big)}</b>. Scaled up linearly, {n.toLocaleString('en-US')} rows would block for roughly <b>{fmtMs((res.big / 5000) * n)}</b>.</Say>}
-        <div className="fe-probe" ref={probeRef} aria-hidden="true">{Array.from({ length: probe }, (_, i) => <div key={i} className="fe-row plain"><span>#{i}</span><b>{NAMES[i % 8]}</b><em>order {i}</em></div>)}</div>
+        <div className="fq-probe" ref={probeRef} aria-hidden="true">{Array.from({ length: probe }, (_, i) => <div key={i} className="fq-row plain"><span>#{i}</span><b>{NAMES[i % 8]}</b><em>order {i}</em></div>)}</div>
       </>}
       controls={<>
         <Slider label="Items in the list" value={n} min={1000} max={100000} step={1000} onChange={(v) => { setN(v); setRes(null); }} fmt={(v) => v.toLocaleString('en-US')} hint="Watch “Rows in the DOM”: it does not move." />
@@ -115,16 +115,16 @@ export function ProfilerDemo() {
   return (
     <Demo
       stage={<>
-        <div className="fe-type">
+        <div className="fq-type">
           <div><small>Keys pressed</small><code>{WORD.slice(0, pressed)}<i /></code></div>
           <div><small>What the user sees</small><code className={pressed - painted > 1 ? 'lag' : ''}>{WORD.slice(0, painted)}<i /></code></div>
         </div>
-        <div className="fe-flame" role="img" aria-label="Flame chart of one keystroke">
-          <span className="fe-play" style={{ left: `${sweep * 100}%` }} />
-          <div className="fe-fl"><b className="cool" style={{ width: w(total) }}>App · {total} ms</b></div>
-          <div className="fe-fl">{parts.map((p) => <b key={p.id} className={heat(p.ms)} style={{ width: p.ms ? w(p.ms) : 14 }} title={`${p.id}: ${p.ms ? `${p.ms} ms` : 'did not render'}`}>{p.ms ? `${p.id} ${p.ms}` : ''}</b>)}</div>
-          <div className="fe-fl"><u style={{ width: stable ? `calc(${w(3)} + 14px)` : w(17) }} />{parts[3].kids.filter((k) => k.ms).map((k) => <b key={k.id} className={heat(k.ms)} style={{ width: w(k.ms) }} title={k.id}>{k.id} {k.ms}</b>)}</div>
-          <div className="fe-axis"><span>0</span><span style={{ left: w(50) }}>▲ 50 ms: long task</span><span>{MAX} ms</span></div>
+        <div className="fq-flame" role="img" aria-label="Flame chart of one keystroke">
+          <span className="fq-play" style={{ left: `${sweep * 100}%` }} />
+          <div className="fq-fl"><b className="cool" style={{ width: w(total) }}>App · {total} ms</b></div>
+          <div className="fq-fl">{parts.map((p) => <b key={p.id} className={heat(p.ms)} style={{ width: p.ms ? w(p.ms) : 14 }} title={`${p.id}: ${p.ms ? `${p.ms} ms` : 'did not render'}`}>{p.ms ? `${p.id} ${p.ms}` : ''}</b>)}</div>
+          <div className="fq-fl"><u style={{ width: stable ? `calc(${w(3)} + 14px)` : w(17) }} />{parts[3].kids.filter((k) => k.ms).map((k) => <b key={k.id} className={heat(k.ms)} style={{ width: w(k.ms) }} title={k.id}>{k.id} {k.ms}</b>)}</div>
+          <div className="fq-axis"><span>0</span><span style={{ left: w(50) }}>▲ 50 ms: long task</span><span>{MAX} ms</span></div>
         </div>
         <Legend items={[{ label: 'fast', color: '#2ecc71' }, { label: 'worth a look', color: '#f5c542' }, { label: 'the bottleneck', color: '#ff3b4e' }, { label: 'did not render', color: '#4a5168' }]} />
         <PlayBtn on={auto} set={setAuto} label="typing" />
@@ -186,15 +186,15 @@ export function RerenderDemo() {
   return (
     <Demo
       stage={<>
-        <svg className="pb-svg fe-tree" viewBox="0 0 610 295" role="img" aria-label="Component tree; components flash when they re-render">
+        <svg className="pb-svg fq-tree" viewBox="0 0 610 295" role="img" aria-label="Component tree; components flash when they re-render">
           {NODES.filter((x) => x.p).map((x) => <line key={x.id} x1={by[x.p].x} y1={by[x.p].y + 15} x2={x.x} y2={x.y - 15} stroke="rgba(255,255,255,.18)" strokeWidth="1.5" />)}
           {NODES.map((x) => {
             const on = hit.set.includes(x.id); const need = hit.a && NEED[hit.a].includes(x.id);
             return (
               <g key={x.id}>
                 <rect x={x.x - 41} y={x.y - 15} width="82" height="30" rx="9" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.22)" />
-                {on && <rect key={hit.k} className={`fe-flash ${need ? 'need' : 'waste'}`} x={x.x - 41} y={x.y - 15} width="82" height="30" rx="9" />}
-                <text x={x.x} y={x.y + 4} textAnchor="middle" className="fe-nt">{x.id}</text>
+                {on && <rect key={hit.k} className={`fq-flash ${need ? 'need' : 'waste'}`} x={x.x - 41} y={x.y - 15} width="82" height="30" rx="9" />}
+                <text x={x.x} y={x.y + 4} textAnchor="middle" className="fq-nt">{x.id}</text>
               </g>
             );
           })}
@@ -279,18 +279,18 @@ export function MainThreadDemo() {
     <Demo
       stage={<>
         <p className="pb-hintline">Pick an approach, then keep clicking the counter while it works. <b>The freeze is real.</b></p>
-        <div className="fe-ball"><i ref={ball} /></div>
+        <div className="fq-ball"><i ref={ball} /></div>
         <div className="pb-row">
           {Object.entries(L).map(([k, l]) => <Btn key={k} tone={k === 'sync' ? 'danger' : ''} disabled={!!busy} onClick={() => run(k)}>{busy === k ? '⏳ ' : ''}{l}</Btn>)}
           <Btn tone="primary" onClick={() => setClicks((c) => c + 1)}>👆 Clicked {clicks}×</Btn>
         </div>
-        <div className="fe-frames" role="img" aria-label="Time per frame">
+        <div className="fq-frames" role="img" aria-label="Time per frame">
           {bars.map((b, i) => <i key={i} className={b > 100 ? 'bad' : b > 34 ? 'warn' : ''} style={{ height: `${clamp((b / 200) * 100, 4, 100)}%` }} />)}
           {!bars.length && <span>Frame times appear here: short green bars = smooth, a tall red bar = frozen.</span>}
         </div>
         {busy === 'chunk' && <div className="pb-meter-track"><i className="info" style={{ width: `${prog * 100}%` }} /></div>}
       </>}
-      controls={<div className="fe-table">
+      controls={<div className="fq-table">
         <div><b>Approach</b><b>Freeze</b><b>Total</b></div>
         {Object.entries(L).map(([k, l]) => <div key={k}><span>{l}</span><em className={!out[k] ? '' : out[k].freeze > 100 ? 'bad' : 'ok'}>{out[k] ? fmtMs(out[k].freeze) : '—'}</em><em>{out[k] ? fmtMs(out[k].took) : '—'}</em></div>)}
         <small>“Freeze” is the longest gap between two frames. Chunking usually finishes a little later than the sync loop, and that is a trade worth making.</small>
@@ -327,13 +327,13 @@ export function JankDemo() {
   return (
     <Demo
       stage={<>
-        <div className="fe-lanes">
-          <div><small>animates <code>left</code> · main thread</small><div className="fe-lane"><i className="byleft" /></div></div>
-          <div><small>animates <code>transform</code> · compositor thread</small><div className="fe-lane"><i className="bytransform" /></div></div>
+        <div className="fq-lanes">
+          <div><small>animates <code>left</code> · main thread</small><div className="fq-lane"><i className="byleft" /></div></div>
+          <div><small>animates <code>transform</code> · compositor thread</small><div className="fq-lane"><i className="bytransform" /></div></div>
         </div>
         <div className="pb-row"><Btn tone="danger" onClick={block} disabled={blocked}>{blocked ? '🧊 Main thread blocked…' : '🧊 Block the main thread for 1.5 s'}</Btn>{prefersReduced() && <span className="pb-hintline">Your system asks for reduced motion, so the lanes stay still.</span>}</div>
-        <div className="fe-pipe">{names.map((nm, i) => <span key={nm} className={p.s[i] ? 'on' : ''}>{nm}<small>{p.s[i] ? `${cost[i].toFixed(1)} ms` : 'skipped'}</small></span>)}</div>
-        <div className="fe-budget"><div style={{ width: `${clamp((total / (budget * 2)) * 100, 1, 100)}%` }} className={total > budget ? 'bad' : 'ok'} /><em>frame budget {budget.toFixed(1)} ms</em></div>
+        <div className="fq-pipe">{names.map((nm, i) => <span key={nm} className={p.s[i] ? 'on' : ''}>{nm}<small>{p.s[i] ? `${cost[i].toFixed(1)} ms` : 'skipped'}</small></span>)}</div>
+        <div className="fq-budget"><div style={{ width: `${clamp((total / (budget * 2)) * 100, 1, 100)}%` }} className={total > budget ? 'bad' : 'ok'} /><em>frame budget {budget.toFixed(1)} ms</em></div>
       </>}
       controls={<>
         <Seg label="Property you animate" value={prop} onChange={setProp} options={Object.entries(PROPS).map(([v, o]) => ({ v, l: o.l }))} />
