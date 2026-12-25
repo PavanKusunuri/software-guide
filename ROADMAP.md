@@ -129,7 +129,7 @@ Target 15–20. Each needs requirements, estimates, API, schema, high-level diag
 
 ## Conventions to follow when adding content
 
-- Each section lives in its own folder under `src/` with its own CSS; register it in `SECTIONS`/`GROUPS` in `src/nav/routes.js`, the page map in `src/App.jsx`, and (for lesson-style content) `src/nav/searchIndex.js`. Navigate with `useNav().go(ep, item)` / `<Link>`.
+- Each section lives in its own folder under `src/` with its own CSS; register it in `SECTIONS`/`GROUPS` in `src/nav/routes.js`, the page map in `src/pages.jsx`, its CSS in `src/stylesheets.js`, and (for lesson-style content) `src/nav/buildIndex.js`. Navigate with `useNav().go(ep, item)` / `<Link>`.
 - Lesson content is plain JS data (`id`, `title`, `tagline`, `problem`, `idea`, `steps`, `code`, `real`, `quiz`, ...); inline formatting uses `**bold**`, `` `code` ``, `*italic*` via the `rich()` helper in `src/playbook/Playbook.jsx`.
 - Progress keys follow `scalelab.<section>.done` in localStorage; wrap storage access in try/catch.
 - Repo rules in `WORKING-RULES.md`/`TRACKER.md` apply (work on `main`, update TRACKER for playbook lessons).

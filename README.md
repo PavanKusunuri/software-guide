@@ -24,8 +24,8 @@ The top menu groups everything as **Learn**, **Cloud & DevOps**, **Interview** a
 
 ## Layout of the code
 
-- `src/App.jsx`: page map (`ep` id → page component).
-- `src/nav/routes.js`: sections, menu groups and URL rules. `src/nav/searchIndex.js` feeds search and the counts.
+- `src/pages.jsx`: page map (`ep` id → section, each one its own download). `src/App.jsx` is the shell around it.
+- `src/nav/routes.js`: sections, menu groups and URL rules. `src/nav/buildIndex.js` works out search and the counts at build time (served by `scripts/site-data-plugin.mjs`). New CSS files go in `src/stylesheets.js`.
 - `src/components/Home.jsx`: home page, including the technology tracks.
 - `src/<section>/`: one folder per guide (`playbook`, `js`, `jsprep`, `node`, `interviewqa`, `interview`, …).
 - `public/<name>-atlas/index.html`: the standalone Atlas pages (plain HTML, no build step).
