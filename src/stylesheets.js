@@ -31,6 +31,7 @@ import './sqlcourse/sql.css';
 import './interview/interview.css';
 import './interviewqa/qa.css';
 import './realtime/realtime.css';
+import './feqa/feqa.css';
 import './reactdive/rd.css';
 import './jslab/jslab.css';
 import './nodelab/nodelab.css';

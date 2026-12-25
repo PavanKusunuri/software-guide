@@ -18,6 +18,7 @@ import { SQL_LESSONS, SQL_CATS } from '../sqlcourse/content.js';
 import { ARRAY_METHODS, STRING_METHODS } from '../jsmethods/methods.js';
 import { IV_LESSONS, IV_CATS } from '../interviewqa/content.js';
 import { QUESTIONS as RT_QUESTIONS, ICATS as RT_CATS } from '../realtime/content/index.js';
+import { FE_QUESTIONS, FE_CATS } from '../feqa/content/index.js';
 import { RD_LESSONS, RD_CATS } from '../reactdive/content.js';
 import { JL_LESSONS, JL_CATS } from '../jslab/content.js';
 import { NL_LESSONS, NL_CATS } from '../nodelab/content.js';
@@ -41,6 +42,7 @@ SEC_LESSONS.forEach((l) => add('security', l.id, l.title, l.tagline, l.icon, [ni
 SQL_LESSONS.forEach((l) => add('sqlcourse', l.id, l.title, l.tagline, l.icon, [nice(l.id), SQL_CATS[l.cat]?.label], `SQL course · ${String(l.n).padStart(2, '0')}`));
 IV_LESSONS.forEach((l) => add('qa', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), IV_CATS[l.cat]?.label, l.question], `Interview Q&A · ${String(l.n).padStart(2, '0')}`));
 RT_QUESTIONS.forEach((x) => add('realtime', x.id, x.short, x.q, x.icon, [nice(x.id), RT_CATS[x.cat].label, 'real time situational senior interview'], `Real-time · ${String(x.n).padStart(2, '0')}`));
+FE_QUESTIONS.forEach((x) => add('feqa', x.id, x.title, x.question, x.icon, [nice(x.id), FE_CATS[x.cat].label, x.terms.map((t) => t.t), 'frontend scenario interview'], `Frontend scenario · ${String(x.n).padStart(2, '0')}`));
 RD_LESSONS.forEach((l) => add('react', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), RD_CATS[l.cat]?.label, l.question, 'react hooks'], `React Deep Dive · ${String(l.n).padStart(2, '0')}`));
 JL_LESSONS.forEach((l) => add('jslab', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), JL_CATS[l.cat]?.label, l.question], `JavaScript Labs · ${String(l.n).padStart(2, '0')}`));
 NL_LESSONS.forEach((l) => add('nodelab', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), NL_CATS[l.cat]?.label, l.question], `Node.js Labs · ${String(l.n).padStart(2, '0')}`));
@@ -86,6 +88,7 @@ export const COUNTS = {
   security: SEC_LESSONS.length,
   qa: IV_LESSONS.length,
   realtime: RT_QUESTIONS.length,
+  feqa: FE_QUESTIONS.length,
   react: RD_LESSONS.length,
   jslab: JL_LESSONS.length,
   nodelab: NL_LESSONS.length,
@@ -124,6 +127,7 @@ export const COUNT_LABEL = {
   security: `${COUNTS.security} lessons`,
   qa: `${COUNTS.qa} questions`,
   realtime: `${COUNTS.realtime} questions`,
+  feqa: `${COUNTS.feqa} questions`,
   react: `${COUNTS.react} lessons`,
   jslab: `${COUNTS.jslab} labs`,
   nodelab: `${COUNTS.nodelab} labs`,

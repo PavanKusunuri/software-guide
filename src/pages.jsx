@@ -20,6 +20,7 @@ export const PAGES = {
   interview: page(() => import('./interview/Interview.jsx')),
   qa: page(() => import('./interviewqa/Interview.jsx')),
   realtime: page(() => import('./realtime/RealTime.jsx')),
+  feqa: page(() => import('./feqa/FeQa.jsx')),
   practice: page(() => import('./practice/Practice.jsx')),
   problems: page(() => import('./problems/Problems.jsx')),
   lld: page(() => import('./lld/Lld.jsx')),

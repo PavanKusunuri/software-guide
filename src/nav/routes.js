@@ -19,6 +19,7 @@ export const SECTIONS = {
   react: { id: 'react', icon: '⚛️', name: 'React Deep Dive', short: 'React', param: 't', blurb: 'useState, rendering and keys, useEffect, useRef, Context, useReducer, Redux vs Zustand, useMemo, useCallback and performance, each with a live demo that counts re-renders.' },
   qa: { id: 'qa', icon: '🎤', name: 'Interview Q&A', short: 'Interview Q&A', param: 't', blurb: 'Real interview questions answered: your project, Lambda vs cron, Context, Redux, the event loop, closures, promises, useEffect and a string coding question, each with a 30-second answer.' },
   realtime: { id: 'realtime', icon: '🚨', name: 'Real-Time Questions', short: 'Real-time', param: 'q', blurb: 'Situational questions for a full-stack developer with 7 years of experience: production down, tech choices, live scores at scale, secure APIs. Each has a spoken answer, follow-ups and a timed mock mode.' },
+  feqa: { id: 'feqa', icon: '🎬', name: 'Frontend Scenario Questions', short: 'FE scenarios', param: 't', blurb: 'Fifteen real-world frontend questions asked in 2026: 100k rows, memory leaks, migrations, A/B tests, real-time updates and more. Each has an animated simulator, a detailed answer and five follow-ups.' },
   interview: { id: 'interview', icon: '🧭', name: 'Interview Prep', short: 'Interview Prep', param: 't', blurb: 'A day-by-day study plan, the answer framework for system-design rounds, and a back-of-envelope estimation toolkit.' },
   playbook: { id: 'playbook', icon: '📘', name: 'Scaling Playbook', short: 'Playbook', param: 't', blurb: 'Scale, data, reliability and architecture lessons with a live simulator each.' },
   arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
@@ -70,7 +71,7 @@ export const CASE_IDS = ['checkout', 'flashsale', 'rail', 'livematch', 'netflix'
 /* Mega-menu structure. Every section appears exactly once. */
 export const GROUPS = [
   { id: 'interview', label: 'Interview Prep', icon: '🧭', blurb: 'Plan your prep and structure every answer.', columns: [
-    { heading: 'Prepare', items: ['interview', 'realtime', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
+    { heading: 'Prepare', items: ['interview', 'realtime', 'feqa', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
   ] },
   { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
     { heading: 'Learn', items: ['problems', 'playbook', 'foundations', 'arch', 'systems'] },
