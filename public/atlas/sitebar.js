@@ -3,7 +3,7 @@
 (function(){
  const G=[
   ['Interview Prep',[['/interview','🧭','Interview Prep'],['/realtime','🚨','Real-Time Questions'],['/qa','🎤','Interview Q&A'],['/practice','🏋️','Practice Hub'],['/cheatsheet','🖨️','Cheat Sheets']]],
-  ['React & JavaScript',[['/react','⚛️','React Deep Dive'],['/react-atlas/index.html','⚛️','React Atlas'],['/js','🟨','JavaScript Deep Dive'],['/jsprep','🎯','JavaScript Interviews'],['/jslab','🟨','JavaScript Interview Labs']]],
+  ['React & JavaScript',[['/react','⚛️','React Deep Dive'],['/reactbuild','🛠️','React Machine Coding'],['/react-atlas/index.html','⚛️','React Atlas'],['/js','🟨','JavaScript Deep Dive'],['/jsprep','🎯','JavaScript Interviews'],['/jslab','🟨','JavaScript Interview Labs']]],
   ['Node.js',[['/node','🟢','Node.js Visual Guide'],['/node-atlas/index.html','🟢','Node.js Atlas'],['/nodelab','🟢','Node.js Interview Labs']]],
   ['Python & backend',[['/devstack','🗺️','All backend topics'],['/python','🐍','Python'],['/django','🎸','Django'],['/drf','🧰','Django REST Framework'],['/fastapi','⚡','FastAPI'],['/pytest','🧪','Testing with pytest'],['/restapi','🧭','REST API Design'],['/graphql','🕸️','GraphQL']]],
   ['Cloud & DevOps',[['/aws','☁️','AWS Visual Guide'],['/aws-atlas/index.html','☁️','AWS Atlas'],['/docker','🐳','Docker'],['/cicd','🔁','CI/CD & Deployment'],['/gitcicd','🌿','Git & CI/CD'],['/security','🔐','Cyber Security']]],

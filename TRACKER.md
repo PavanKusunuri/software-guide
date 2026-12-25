@@ -3,6 +3,12 @@
 > Read THIS file first. Do not scan `src/` to find out what exists.
 > Update it in the same commit as any lesson change. Last updated: 2026-12-22 (lesson 111).
 
+## React Machine Coding (`reactbuild` section) — added 2026-12-25
+- 11 lessons in `src/reactbuild/` (content.js, demos.jsx, logic.js, rb.css), same lesson shape as React Deep Dive and rendered by `reactdive/LessonSection.jsx`.
+- Covers the frontend machine-coding round: search multi-select, tag input, multi-step form, API data table, six requests with one failing, Kanban rollback, file explorer, toasts, virtual DOM diff, four React bugs, JSX/events/default props.
+- Checks: `src/__tests__/reactbuild.test.js` (lesson shape and the pure logic).
+- Possible next: seat map with expiring holds, live cursors, versioning a shared Button across apps, DOM-only (no React) machine coding.
+
 ## State
 - Branch: `main` only. Lessons done: **111** (n=1..111). Next lesson number: **112**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).

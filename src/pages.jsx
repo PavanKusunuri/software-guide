@@ -54,6 +54,7 @@ export const PAGES = {
   jsprep: page(() => import('./jsprep/JsPrep.jsx')),
   jslab: page(() => import('./jslab/JsLab.jsx')),
   react: page(() => import('./reactdive/ReactDive.jsx')),
+  reactbuild: page(() => import('./reactbuild/ReactBuild.jsx')),
   nodelab: page(() => import('./nodelab/NodeLab.jsx')),
   node: page(() => import('./node/NodeGuide.jsx')),
   fesd: page(() => import('./frontend/Frontend.jsx')),

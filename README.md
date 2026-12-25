@@ -8,7 +8,7 @@ Open the home page: **Pick a technology** groups everything by what you want to 
 
 | I want to prepare for… | Open |
 |---|---|
-| React | React Deep Dive `/react` (10 lessons: useState, keys, useEffect, useRef, Context, useReducer, Redux vs Zustand, useMemo, useCallback, performance; live demos with render counters), plus `/react-atlas/` (10 labs, 41 flip cards) |
+| React | React Deep Dive `/react` (10 lessons: useState, keys, useEffect, useRef, Context, useReducer, Redux vs Zustand, useMemo, useCallback, performance; live demos with render counters), React Machine Coding `/reactbuild` (11 build tasks with working components: search multi-select, tag input, multi-step form, data table, partial failures, Kanban, file explorer, toasts, virtual DOM diff, common React bugs, JSX/events/default props), plus `/react-atlas/` (10 labs, 41 flip cards) |
 | Node.js | Node.js Interview Labs `/nodelab` (execution order, blocking and Workers, streams, rate limiting, caching), `/node-atlas/` (7 labs, 36 flip cards), plus the Node.js Visual Guide at `/node` |
 | AWS | `/aws-atlas/` (11 labs, 43 flip cards), plus the AWS Visual Guide at `/aws` |
 | DynamoDB | `/dynamodb-atlas/` (8 labs, 35 flip cards) |

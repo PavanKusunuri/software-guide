@@ -17,6 +17,7 @@ export const SECTIONS = {
   jslab: { id: 'jslab', icon: '🟨', name: 'JavaScript Interview Labs', short: 'JS Labs', param: 't', blurb: 'this, the closure loop bug, == vs ===, shallow vs deep copy, Promise.all/any/race and debounce vs throttle, with real code running in each demo.' },
   nodelab: { id: 'nodelab', icon: '🟢', name: 'Node.js Interview Labs', short: 'Node Labs', param: 't', blurb: 'Execution order, blocking the event loop with a Worker, streams and backpressure, rate limiting and caching, each with a simulator.' },
   react: { id: 'react', icon: '⚛️', name: 'React Deep Dive', short: 'React', param: 't', blurb: 'useState, rendering and keys, useEffect, useRef, Context, useReducer, Redux vs Zustand, useMemo, useCallback and performance, each with a live demo that counts re-renders.' },
+  reactbuild: { id: 'reactbuild', icon: '🛠️', name: 'React Machine Coding', short: 'React Build', param: 't', blurb: 'Build what the coding round asks for: search multi-select, tag input, multi-step form, data table, Kanban, file explorer, toasts, a virtual DOM diff and rapid-fire React bugs.' },
   qa: { id: 'qa', icon: '🎤', name: 'Interview Q&A', short: 'Interview Q&A', param: 't', blurb: 'Real interview questions answered: your project, Lambda vs cron, Context, Redux, the event loop, closures, promises, useEffect and a string coding question, each with a 30-second answer.' },
   realtime: { id: 'realtime', icon: '🚨', name: 'Real-Time Questions', short: 'Real-time', param: 'q', blurb: 'Situational questions for a full-stack developer with 7 years of experience: production down, tech choices, live scores at scale, secure APIs. Each has a spoken answer, follow-ups and a timed mock mode.' },
   feqa: { id: 'feqa', icon: '🎬', name: 'Frontend Scenario Questions', short: 'FE scenarios', param: 't', blurb: 'Fifteen real-world frontend questions asked in 2026: 100k rows, memory leaks, migrations, A/B tests, real-time updates and more. Each has an animated simulator, a detailed answer and five follow-ups.' },
@@ -78,7 +79,7 @@ export const GROUPS = [
     { heading: 'Case studies', items: CASE_IDS },
   ] },
   { id: 'code', label: 'Code', icon: '💻', blurb: 'Pick a technology and go deep.', columns: [
-    { heading: 'Frontend & JavaScript', items: ['frontend', 'fesd', 'react', 'js', 'jslab', 'jsprep', 'jsmethods', 'jsall', 'jses'],
+    { heading: 'Frontend & JavaScript', items: ['frontend', 'fesd', 'react', 'reactbuild', 'js', 'jslab', 'jsprep', 'jsmethods', 'jsall', 'jses'],
       links: [{ href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, React 19, with 10 live labs and 41 flip cards.' }] },
     { heading: 'Node.js', items: ['node', 'nodelab'],
       links: [{ href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' }] },
