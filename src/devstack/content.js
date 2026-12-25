@@ -17,7 +17,7 @@ export const DEV_CATS = {
   drf: { id: 'drf', label: 'Django REST Framework', icon: '🧰', color: '#2ec4b6', blurb: 'Serializers, viewsets, permissions, throttling and pagination.' },
   testing: { id: 'testing', label: 'Testing with pytest', icon: '🧪', color: '#ff9f1c', blurb: 'Fixtures, mocking, and a test strategy that stays fast and trustworthy.' },
   api: { id: 'api', label: 'REST API design', icon: '🧭', color: '#e07bff', blurb: 'Resources, status codes, errors, idempotency, caching, pagination, rate limiting, retries, auth, webhooks, CORS and a design drill, with live labs.' },
-  graphql: { id: 'graphql', label: 'GraphQL', icon: '🕸️', color: '#e535ab', blurb: 'Schema and resolvers, REST trade-offs, DataLoader batching and query security.' },
+  graphql: { id: 'graphql', label: 'GraphQL', icon: '🕸️', color: '#e535ab', blurb: 'Schema design and resolvers, REST trade-offs, DataLoader, query security and the Apollo client cache.' },
   cicd: { id: 'cicd', label: 'CI/CD', icon: '🔁', color: '#ff7a59', blurb: 'Pipelines, deployment strategies, migrations and secrets in the release flow.' },
 };
 

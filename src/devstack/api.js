@@ -562,4 +562,134 @@ schema = strawberry.Schema(Query, extensions=[QueryDepthLimiter(max_depth=6)])` 
     interview: '“How do you stop N+1 and abusive queries in GraphQL?” DataLoader batching and per-request caching, depth and cost limits, pagination caps, persisted queries, resolver-level authorisation and rate limiting by cost.',
     quiz: { q: 'What does DataLoader do?', options: ['Compresses responses', 'Batches many per-item lookups into one query within a request', 'Generates the schema', 'Encrypts tokens'], answer: 1, why: 'It gathers the keys requested in one tick, calls a single batch function, and caches results for the request, removing N+1 queries.' },
   },
+  {
+    id: 'graphql-shop-schema', n: 75, cat: 'graphql', icon: '🛍️', title: 'Schema design: a shop with many sellers',
+    tagline: 'Separate the product from each seller’s offer, page every list and return business errors as data.',
+    problem: 'A marketplace adds a second seller for the same phone. The schema has `Product.price` and `Product.stock`, so there is nowhere to put the second price, and every client has to change.',
+    why: [
+      '“Design a GraphQL schema for a marketplace” is a common senior frontend and full-stack question, because it shows whether you model the **domain** or copy database tables.',
+      'A schema is a public contract. Mistakes such as a price on the product are expensive to undo once apps depend on them.',
+    ],
+    demo: {
+      title: 'One product page across three sellers',
+      code: ['type Product { id: ID!  title: String!  offers(first: Int = 3, after: String): OfferConnection! }', 'type Offer   { id: ID!  seller: Seller!  price: Money!  inStock: Boolean! }', 'type Money   { amountMinor: Int!  currency: String! }', 'type Cart    { id: ID!  lines: [CartLine!]! }', 'type CartLine { offer: Offer!  quantity: Int! }', 'type Order   { id: ID!  shipments: [Shipment!]! }', 'type Shipment { seller: Seller!  status: ShipmentStatus!  lines: [CartLine!]! }', 'union AddToCartResult = Cart | OutOfStock | PriceChanged'],
+      frames: [
+        { hl: 0, note: 'A **Product** is the catalogue entry: title, photos, description. It has no price of its own.', out: 'Product: “Phone X”' },
+        { hl: 1, note: 'An **Offer** is one seller’s price and stock for that product. A second seller is just another offer.', out: 'offers: 3 sellers' },
+        { hl: 4, note: 'The cart refers to an **offer**, not a product, so it is clear who is selling and at what price.', out: 'cart line -> offerId' },
+        { hl: 6, note: 'One payment can become several **shipments**, each with its own seller and status.', out: 'order: 2 shipments' },
+        { hl: 7, note: 'Expected failures are part of the schema. The client has to handle `PriceChanged`, instead of parsing an error string.', out: '__typename: PriceChanged' },
+      ],
+    },
+    tryIt: ['Where would a seller rating go, and why not on Offer?', 'What should the client do when it receives `PriceChanged`?'],
+    idea: [
+      'Model what the business talks about: **Product**, **Offer**, **Seller**, **Cart**, **Order**, **Shipment**. Keep database ids and table shapes out of the contract. Give every object a globally unique `id` so clients can cache it.',
+      'Every list that can grow uses a **connection**: `edges`, `cursor` and `pageInfo`, with a capped `first`. **Money** is an integer in the smallest unit plus a currency, never a floating point number.',
+      'Authorise per field and object: `Offer.costPrice` is visible only to the seller who owns it. Resolvers batch with **DataLoader**, so a list of 20 offers does not mean 20 seller queries. In a large company each team can own part of the graph through **federation**.',
+    ],
+    terms: [
+      { t: 'Connection', d: 'The cursor pagination shape: edges, cursors and page info.' },
+      { t: 'Union result', d: 'A mutation returns one of several types: success or a named failure.' },
+      { t: 'Deprecation', d: 'Mark a field `@deprecated`, watch who still uses it, then remove it.' },
+      { t: 'Federation', d: 'Several services each define part of one graph behind a router.' },
+    ],
+    defend: ['Separate Product from Offer from the start.', 'Cursor connections with a maximum page size.', 'Typed results for expected failures.', 'Add fields; deprecate rather than rename.'],
+    mistakes: ['Putting price and stock on Product.', 'Returning unbounded lists.', 'Using Float for money.'],
+    bad: { title: 'One seller baked into the product', lang: 'graphql', src: `type Product {
+  id: ID!
+  title: String!
+  price: Float!          # whose price?
+  stock: Int!
+  reviews: [Review!]!    # all of them, every time
+}` },
+    code: { title: 'Offers, money and typed failures', lang: 'graphql', src: `type Product {
+  id: ID!
+  title: String!
+  offers(first: Int = 3, after: String): OfferConnection!
+}
+
+type Offer {
+  id: ID!
+  seller: Seller!
+  price: Money!
+  inStock: Boolean!
+}
+
+type Money { amountMinor: Int!  currency: String! }
+
+type OfferConnection { edges: [OfferEdge!]!  pageInfo: PageInfo! }
+type OfferEdge { cursor: String!  node: Offer! }
+type PageInfo { endCursor: String  hasNextPage: Boolean! }
+
+input AddToCartInput { offerId: ID!  quantity: Int!  seenPriceMinor: Int! }
+
+type OutOfStock   { offer: Offer! }
+type PriceChanged { offer: Offer! }
+union AddToCartResult = Cart | OutOfStock | PriceChanged
+
+type Mutation { addToCart(input: AddToCartInput!): AddToCartResult! }` },
+    interview: '“Design the schema for a marketplace.” Product and Offer are different things, carts hold offers, one order splits into a shipment per seller. Add connections, integer money, typed failures, per-field authorisation and DataLoader.',
+    quiz: { q: 'Two sellers sell the same product at different prices. Where does the price belong?', options: ['On Product', 'On an Offer that links a product and a seller', 'On Seller', 'On the cart only'], answer: 1, why: 'The price depends on both the product and the seller, so it lives on the object that joins them.' },
+  },
+  {
+    id: 'graphql-apollo-client', n: 76, cat: 'graphql', icon: '🚀', title: 'GraphQL on the client: Apollo cache and persisted queries',
+    tagline: 'A normalised cache updates every screen at once, and sending a query’s hash instead of its text lets a CDN help.',
+    problem: 'The cart badge says 2 and the cart page says 3. Meanwhile millions of clients POST the same 4 KB query text on every page view, and nothing can cache it.',
+    why: [
+      'Frontend interviews for GraphQL teams ask about **Apollo’s cache**: how data is stored, when it refetches and how to paginate.',
+      '“How would you serve millions of queries?” is about **persisted queries**, HTTP caching and keeping queries small.',
+    ],
+    demo: {
+      title: 'One update, every component follows',
+      code: ['const cache = new InMemoryCache();', '// stored flat: "Offer:42" -> { price, inStock }', 'useQuery(PRODUCT, { fetchPolicy: "cache-and-network" });', 'useMutation(SET_QTY, { optimisticResponse });', '// GET /graphql?extensions={"persistedQuery":{"sha256Hash":"9f2c..."}}', '// -> PersistedQueryNotFound  -> send text once  -> stored'],
+      frames: [
+        { hl: 1, note: 'Apollo splits a response into objects and stores each under `__typename:id`. Queries hold references to them.', out: 'cache: Offer:42, Seller:7' },
+        { hl: 2, note: '`cache-and-network` shows what is cached at once, then refreshes it. Good for prices that may be stale.', out: 'render cached, then update' },
+        { hl: 3, note: 'A mutation returns the changed object with its id, so **every** component showing it re-renders. `optimisticResponse` shows it before the reply.', out: 'badge 3, cart page 3' },
+        { hl: 4, note: 'The client sends only a **hash** of the query. The request is small and, as a GET, can be cached by a CDN.', out: 'request: about 100 bytes of query' },
+        { hl: 5, note: 'If the server has not seen the hash, the client sends the text once. After that everyone benefits.', out: 'stored for all clients' },
+      ],
+    },
+    tryIt: ['Why does a mutation need to return `id`?', 'Which of these responses must never be cached publicly?'],
+    idea: [
+      'The cache key is `__typename` plus `id` (or `keyFields` that you choose). Without a stable id, objects are stored inside one query and other screens do not update. Lists need a **field policy** so that page two is appended, not overwritten.',
+      'Choose a fetch policy per screen: `cache-first` for data that rarely changes, `cache-and-network` for freshness with no blank screen, `network-only` for checkout totals. Server data belongs in the Apollo cache; do not copy it into Redux as well.',
+      '**Automatic persisted queries** save bandwidth and enable CDN caching. An **allow-list** (trusted documents registered at build time) is different: the server runs only those, which also blocks hand-written abusive queries. Personal data must not be cached at a shared CDN.',
+    ],
+    terms: [
+      { t: 'Normalised cache', d: 'Each object is stored once and referenced by every query that uses it.' },
+      { t: 'Fetch policy', d: 'Whether to read the cache, the network or both.' },
+      { t: 'Automatic persisted query', d: 'Send a hash; send the full text only when the server does not know it.' },
+      { t: 'Trusted documents', d: 'A build-time allow-list of the queries the server will run.' },
+    ],
+    defend: ['Request `id` on every object.', 'Use fragments so components declare their own fields.', 'Set a fetch policy on purpose.', 'Allow-list queries for your own apps.'],
+    mistakes: ['Refetching every query after every mutation.', 'Treating persisted queries as security when any new query is still accepted.', 'Caching personalised responses publicly.'],
+    bad: { title: 'No ids, refetch everything', lang: 'tsx', src: `const [setQty] = useMutation(SET_QTY, {
+  refetchQueries: 'active',   // every query on screen, again
+});
+
+// query { cart { lines { quantity } } }   no ids: nothing can be merged` },
+    code: { title: 'Cache policies, optimistic update, persisted queries (Apollo Client 3)', lang: 'tsx', src: `import { ApolloClient, InMemoryCache, HttpLink, useMutation } from '@apollo/client';
+import { createPersistedQueryLink } from '@apollo/client/link/persisted-queries';
+import { relayStylePagination } from '@apollo/client/utilities';
+import { sha256 } from 'crypto-hash';
+
+export const client = new ApolloClient({
+  link: createPersistedQueryLink({ sha256, useGETForHashedQueries: true })
+    .concat(new HttpLink({ uri: '/graphql' })),
+  cache: new InMemoryCache({
+    typePolicies: {
+      Product: { fields: { offers: relayStylePagination() } },   // append pages
+    },
+  }),
+});
+
+const [setQty] = useMutation(SET_QTY);
+setQty({
+  variables: { lineId, quantity },
+  optimisticResponse: { setQuantity: { __typename: 'CartLine', id: lineId, quantity } },
+});` },
+    interview: '“Redux, Zustand or Apollo?” Apollo (or TanStack Query) for server data, because it caches and refetches; a small store for UI state. For scale: fragments, pagination, persisted queries over GET with a CDN, and an allow-list.',
+    quiz: { q: 'A mutation succeeds but another component still shows the old quantity. What is the most likely cause?', options: ['Apollo never updates other components', 'The result has no id, so it cannot be matched to the cached object', 'The mutation must use GET', 'DataLoader is missing on the server'], answer: 1, why: 'The cache merges by type and id. Without the id it cannot tell which stored object changed.' },
+  },
 ];

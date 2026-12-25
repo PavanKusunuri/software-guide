@@ -243,6 +243,8 @@ const EXTRA = [
   ['behavioral', 'conflict', 2, 'bsfd', 15, 'Behavioural rounds decide offers as often as coding.'],
   ['behavioral', 'failure', 2, 'bsfd', 15, 'Behavioural rounds decide offers as often as coding.'],
   ['behavioral', 'ambiguity', 2, 'bsfd', 15, 'Behavioural rounds decide offers as often as coding.'],
+  ['behavioral', 'explain-non-technical', 2, 'bsfd', 15, 'Behavioural rounds decide offers as often as coding.'],
+  ['behavioral', 'unrealistic-expectations', 2, 'bsfd', 15, 'Behavioural rounds decide offers as often as coding.'],
   ['behavioral', 'amazon-principles', 2, 'bsfd', 15, 'Behavioural rounds decide offers as often as coding.'],
   ['behavioral', 'leadership', 3, 'bsfd', 15, 'Behavioural rounds decide offers as often as coding.'],
   ['cs', 'process-thread', 1, 'bsfd', 15, 'Fundamentals interviewers still probe.'],

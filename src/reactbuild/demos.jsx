@@ -1,7 +1,8 @@
 import { Component, createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { Demo, Seg, Check, Btn, Stat } from '../playbook/ui.jsx';
-import { addTags, moveCard, rollbackCard, insertNode, removeNode, visibleRows, h, diff } from './logic.js';
+import { addTags, moveCard, rollbackCard, insertNode, removeNode, visibleRows, h, diff, seatStatus, holdSeat, releaseSeat, expireHolds, buySeat, visibleRange, throttle, applyCursor, prunePresence, impact } from './logic.js';
+import { mountTodo } from './vanillaTodo.js';
 import '../reactdive/rd.css';
 import './rb.css';
 
@@ -793,6 +794,285 @@ export function ReactBasicsDemo() {
   );
 }
 
+/* ───────────────────────── 12 · seat map ───────────────────────── */
+const SEATS = 100; // rows and columns
+const CELL = 30;
+const VIEW_H = 270;
+const TTL = 12000;
+const seatName = (id) => { const [r, c] = id.split('-').map(Number); return `row ${r + 1} seat ${c + 1}`; };
+const startWorld = () => {
+  const sold = new Set();
+  for (let r = 0; r < SEATS; r++) for (let c = 0; c < SEATS; c++) if ((r * 7 + c * 13) % 11 === 0) sold.add(`${r}-${c}`);
+  return { holds: {}, sold };
+};
+
+export function SeatMapDemo() {
+  const world = useRef(null);
+  if (!world.current) world.current = startWorld();
+  const [, setVersion] = useState(0);
+  const [now, setNow] = useState(0);
+  const [pending, setPending] = useState(null);
+  const [rival, setRival] = useState(false);
+  const [msg, setMsg] = useState('Pick a free seat. It is held for 12 seconds.');
+  const [scroll, setScroll] = useState({ x: 0, y: 0, w: 600 });
+  const [at, setAt] = useState([0, 1]);
+  const box = useRef(null);
+  const wantFocus = useRef(false);
+  const later = useTimers();
+  const commit = useCallback((next) => { world.current = next; setVersion((v) => v + 1); }, []);
+  const mine = Object.keys(world.current.holds).filter((id) => seatStatus(world.current, id, 'me', now) === 'mine');
+
+  /* the "server": expires holds, and other people hold seats near what you are looking at */
+  const view = useRef(scroll);
+  view.current = scroll;
+  useEffect(() => {
+    const tick = setInterval(() => {
+      const t = Date.now();
+      let w = expireHolds(world.current, t);
+      const gone = Object.entries(world.current.holds).filter(([id, hd]) => hd.by === 'me' && !w.holds[id]);
+      if (gone.length) setMsg(`Your hold on ${gone.map(([id]) => seatName(id)).join(', ')} expired. It is free again.`);
+      const r = Math.floor(view.current.y / CELL) + Math.floor(Math.random() * 9);
+      const c = Math.floor(view.current.x / CELL) + Math.floor(Math.random() * 18);
+      if (r < SEATS && c < SEATS) w = holdSeat(w, `${r}-${c}`, 'other', t, 6000).world;
+      setNow(t);
+      commit(w);
+    }, 500);
+    setNow(Date.now());
+    return () => clearInterval(tick);
+  }, [commit]);
+
+  useEffect(() => {
+    const el = box.current;
+    if (el) setScroll((s) => ({ ...s, w: el.clientWidth }));
+  }, []);
+  useEffect(() => {
+    if (!wantFocus.current) return;
+    wantFocus.current = false;
+    box.current?.querySelector(`[data-seat="${at[0]}-${at[1]}"]`)?.focus();
+  });
+
+  const pick = (id) => {
+    const status = seatStatus(world.current, id, 'me', Date.now());
+    if (status === 'mine') { commit(releaseSeat(world.current, id, 'me')); setMsg(`Released ${seatName(id)}.`); return; }
+    if (status !== 'free') { setMsg(`${seatName(id)} is ${status}.`); return; }
+    if (pending) return;
+    if (mine.length >= 4) { setMsg('You can hold 4 seats at most.'); return; }
+    setPending(id);
+    setMsg(`Asking the server for ${seatName(id)}…`);
+    later(() => {
+      const t = Date.now();
+      let w = world.current;
+      if (rival) w = holdSeat(w, id, 'other', t, 6000).world;
+      const r = holdSeat(w, id, 'me', t, TTL);
+      commit(r.world);
+      setNow(t);
+      setPending(null);
+      setMsg(r.ok ? `The server holds ${seatName(id)} for you.` : `409: someone else took ${seatName(id)} first.`);
+    }, 400);
+  };
+
+  const pay = () => {
+    let w = world.current;
+    let bought = 0;
+    for (const id of mine) { const r = buySeat(w, id, 'me', Date.now()); w = r.world; if (r.ok) bought += 1; }
+    commit(w);
+    setMsg(`Paid for ${bought} seat${bought === 1 ? '' : 's'}.`);
+  };
+
+  const onKeyDown = (e) => {
+    const move = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    const r = Math.min(SEATS - 1, Math.max(0, at[0] + move[0]));
+    const c = Math.min(SEATS - 1, Math.max(0, at[1] + move[1]));
+    const el = box.current;
+    if (r * CELL < el.scrollTop) el.scrollTop = r * CELL;
+    if ((r + 1) * CELL > el.scrollTop + el.clientHeight) el.scrollTop = (r + 1) * CELL - el.clientHeight;
+    if (c * CELL < el.scrollLeft) el.scrollLeft = c * CELL;
+    if ((c + 1) * CELL > el.scrollLeft + el.clientWidth) el.scrollLeft = (c + 1) * CELL - el.clientWidth;
+    wantFocus.current = true;
+    setScroll((s) => ({ ...s, x: el.scrollLeft, y: el.scrollTop }));
+    setAt([r, c]);
+  };
+
+  const [r0, r1] = visibleRange(scroll.y, VIEW_H, CELL, SEATS);
+  const [c0, c1] = visibleRange(scroll.x, scroll.w, CELL, SEATS);
+  const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+  const tabRow = at[0] >= r0 && at[0] < r1 ? at[0] : r0;
+  const tabCol = at[1] >= c0 && at[1] < c1 ? at[1] : c0;
+  const left = mine.length ? Math.max(0, Math.ceil((Math.min(...mine.map((id) => world.current.holds[id].until)) - now) / 1000)) : null;
+  const MARK = { free: '', sold: '×', held: '…', mine: '✓' };
+
+  return (
+    <Demo
+      stage={<>
+        <div ref={box} className="rb-seats" role="grid" aria-label="Seat map" aria-rowcount={SEATS} aria-colcount={SEATS} onKeyDown={onKeyDown}
+          onScroll={(e) => setScroll({ x: e.currentTarget.scrollLeft, y: e.currentTarget.scrollTop, w: e.currentTarget.clientWidth })}>
+          <div style={{ width: SEATS * CELL, height: SEATS * CELL, position: 'relative' }}>
+            {range(r0, r1).map((r) => (
+              <div key={r} role="row" aria-rowindex={r + 1}>
+                {range(c0, c1).map((c) => {
+                  const id = `${r}-${c}`;
+                  const status = pending === id ? 'pending' : seatStatus(world.current, id, 'me', now);
+                  return (
+                    <button key={c} type="button" role="gridcell" aria-colindex={c + 1} data-seat={id} className={`rb-seat ${status}`}
+                      aria-label={`${seatName(id)}, ${status}`} tabIndex={r === tabRow && c === tabCol ? 0 : -1}
+                      style={{ top: r * CELL, left: c * CELL }} onClick={() => { setAt([r, c]); pick(id); }}>
+                      {MARK[status]}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="rd-note" aria-live="polite">{msg}</p>
+        <div className="rd-actions">
+          <Btn tone="primary" disabled={!mine.length} onClick={pay}>Pay for {mine.length} seat{mine.length === 1 ? '' : 's'}</Btn>
+          {left !== null && <span className="rd-pill">first hold ends in {left} s</span>}
+        </div>
+      </>}
+      controls={<Check label="A rival is faster" checked={rival} onChange={setRival} hint="Someone takes the seat just before your request arrives" />}
+      stats={<>
+        <Stat label="Seats in the venue" value="10,000" />
+        <Stat label="Seats in the DOM" value={(r1 - r0) * (c1 - c0)} />
+      </>}
+    />
+  );
+}
+
+/* ───────────────────────── 13 · live cursors ───────────────────────── */
+const YOU = { w: 100, h: 160 };
+
+export function LiveCursorsDemo() {
+  const [rate, setRate] = useState('50');
+  const [smooth, setSmooth] = useState(true);
+  const [units, setUnits] = useState('relative');
+  const [local, setLocal] = useState({ x: 0.5, y: 0.5 });
+  const [peers, setPeers] = useState({});
+  const [sent, setSent] = useState(0);
+  const [moves, setMoves] = useState(0);
+  const [connected, setConnected] = useState(true);
+  const area = useRef(null);
+  const seq = useRef(0);
+  const later = useTimers();
+  const live = useRef(connected);
+  live.current = connected;
+  const last = useRef(local);
+  last.current = local;
+
+  const send = useMemo(() => throttle((pos) => {
+    if (!live.current) return;
+    const msg = { id: 'you', seq: ++seq.current, ...pos };
+    setSent((n) => n + 1);
+    later(() => setPeers((p) => applyCursor(p, msg, Date.now())), 120); // network delay
+  }, Number(rate)), [rate, later]);
+  useEffect(() => () => send.cancel(), [send]);
+
+  /* heartbeat while connected, and the other side drops whoever goes quiet */
+  useEffect(() => {
+    const beat = setInterval(() => {
+      if (live.current) later(() => setPeers((p) => (p.you ? { ...p, you: { ...p.you, seen: Date.now() } } : p)), 120);
+      setPeers((p) => prunePresence(p, Date.now(), 2500));
+    }, 500);
+    return () => clearInterval(beat);
+  }, [later]);
+
+  const moveTo = (x, y) => {
+    const box = area.current.getBoundingClientRect();
+    const pos = { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
+    setLocal(pos);
+    setMoves((n) => n + 1);
+    send({ ...pos, px: pos.x * box.width, py: pos.y * box.height });
+  };
+  const onMove = (e) => {
+    const box = area.current.getBoundingClientRect();
+    moveTo((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height);
+  };
+  const onKeyDown = (e) => {
+    const step = { ArrowUp: [0, -0.08], ArrowDown: [0, 0.08], ArrowLeft: [-0.08, 0], ArrowRight: [0.08, 0] }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    moveTo(last.current.x + step[0], last.current.y + step[1]);
+  };
+  const you = peers.you;
+
+  return (
+    <Demo
+      stage={<>
+        <div className="rb-screens">
+          <div>
+            <span className="rd-sub">Your screen</span>
+            <div ref={area} className="rb-screen" style={{ height: YOU.h, width: `${YOU.w}%` }} tabIndex={0} role="application" aria-label="Your screen: move the pointer or use arrow keys" onPointerMove={onMove} onKeyDown={onKeyDown}>
+              <span className="rb-target" />
+              <span className={`rb-cursor me ${local.x > 0.85 ? 'flip' : ''}`} style={{ left: `${local.x * 100}%`, top: `${local.y * 100}%` }}>▲<em>you</em></span>
+            </div>
+          </div>
+          <div>
+            <span className="rd-sub">Asha’s smaller screen</span>
+            <div className="rb-screen small">
+              <span className="rb-target" />
+              {you && <span className={`rb-cursor peer ${smooth ? 'smooth' : ''} ${you.x > 0.85 ? 'flip' : ''}`} style={units === 'relative' ? { left: `${you.x * 100}%`, top: `${you.y * 100}%` } : { left: you.px, top: you.py }}>▲<em>you</em></span>}
+            </div>
+          </div>
+        </div>
+        <div className="rd-actions">
+          <Btn tone={connected ? 'danger' : 'primary'} onClick={() => setConnected((c) => !c)}>{connected ? 'Close my tab (no goodbye)' : 'Reconnect'}</Btn>
+          <span className="rd-pill">{you ? 'Asha sees you' : 'Asha sees nobody'}</span>
+        </div>
+      </>}
+      controls={<>
+        <Seg label="Send at most every" value={rate} onChange={setRate} options={[{ v: '0', l: 'move' }, { v: '50', l: '50 ms' }, { v: '250', l: '250 ms' }]} />
+        <Seg label="Coordinates" value={units} onChange={setUnits} options={[{ v: 'relative', l: 'relative' }, { v: 'pixels', l: 'pixels' }]} />
+        <Check label="Smooth between updates" checked={smooth} onChange={setSmooth} />
+      </>}
+      stats={<>
+        <Stat label="Pointer moves" value={moves} />
+        <Stat label="Messages sent" value={sent} />
+      </>}
+    />
+  );
+}
+
+/* ───────────────────────── 14 · shared button ───────────────────────── */
+const APPS = ['Checkout', 'Search', 'Admin', 'Seller', 'Support', 'Mobile web', 'Marketing', 'Billing', 'Analytics', 'Onboarding', 'Careers', 'Docs']
+  .map((name, i) => ({ name, usesType: i % 3 === 0, usesLink: i % 4 === 1, setsSize: i % 2 === 0 }));
+const STATUS = { ok: ['✓', 'fine'], warns: ['⚠', 'works, warns'], broken: ['✕', 'broken'], changed: ['👀', 'looks different'], old: ['⏸', 'still on 1.x'] };
+
+export function SharedButtonDemo() {
+  const [change, setChange] = useState('rename');
+  const [approach, setApproach] = useState('edit');
+  const results = APPS.map((app) => ({ app, is: impact(app, change, approach) }));
+  const count = (k) => results.filter((r) => r.is === k).length;
+  return (
+    <Demo
+      stage={<div className="rd-grid3">
+        {results.map(({ app, is }) => (
+          <div key={app.name} className={`rd-box rb-app ${is}`}>
+            <b>{app.name}</b>
+            <small>{STATUS[is][0]} {STATUS[is][1]}</small>
+          </div>
+        ))}
+      </div>}
+      controls={<>
+        <Seg label="The change" value={change} onChange={setChange} options={[{ v: 'add', l: 'add a prop' }, { v: 'rename', l: 'rename a prop' }, { v: 'remove', l: 'remove a variant' }, { v: 'default', l: 'change the default size' }]} />
+        <Seg label="How you ship it" value={approach} onChange={setApproach} options={[{ v: 'edit', l: 'change it in place' }, { v: 'compat', l: 'keep both and warn' }, { v: 'major', l: 'new major version' }]} />
+      </>}
+      stats={<>
+        <Stat label="Broken or changed" value={count('broken') + count('changed')} />
+        <Stat label="Must migrate later" value={approach === 'major' ? results.length : count('warns')} />
+      </>}
+    />
+  );
+}
+
+/* ───────────────────────── 15 · plain DOM ───────────────────────── */
+export function VanillaDomDemo() {
+  const root = useRef(null);
+  useEffect(() => mountTodo(root.current), []);
+  return <Demo stage={<div ref={root} className="rb-todo" />} note="Everything inside this box is plain JavaScript: one listener on the list, one on the filters, one on the form." />;
+}
+
 export const RB_DEMOS = {
   'search-multiselect': SearchMultiSelectDemo,
   'tag-input': TagInputDemo,
@@ -805,4 +1085,8 @@ export const RB_DEMOS = {
   'virtual-dom': VirtualDomDemo,
   'react-bugs': ReactBugsDemo,
   'react-basics': ReactBasicsDemo,
+  'seat-map': SeatMapDemo,
+  'live-cursors': LiveCursorsDemo,
+  'shared-button': SharedButtonDemo,
+  'vanilla-dom': VanillaDomDemo,
 };

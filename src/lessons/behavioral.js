@@ -129,6 +129,43 @@ export const BEHAVIORAL = [
     quiz: { q: 'Why map stories to a company\'s written values?', options: ['To memorise slogans', 'Interviewers score you against those values, so each story should prove specific ones with evidence', 'It shortens the interview', 'Values are optional'], answer: 1, why: 'The values are the rubric. Evidence-backed stories aligned to them are how you pass the behavioural round.' },
   }),
   L({
+    id: 'explain-non-technical', icon: '🗺️', title: 'Explaining technical ideas to non-technical people', tagline: 'Start from what they care about, use one comparison, and check they followed.',
+    intro: 'The question tests whether you can turn a technical fact into **an effect on users, money or time**, and a choice the listener can make.',
+    points: [
+      { t: 'Start with their goal', d: 'A product manager cares about conversions and dates, not the bundle. Open with the effect: "Shoppers on cheap phones wait six seconds to see the buy button."' },
+      { t: 'One comparison, no jargon', d: 'A cache is "keeping the popular items by the till". Drop the comparison once the point is made.' },
+      { t: 'Offer a choice', d: 'Give two or three options with cost and benefit, and say which one you recommend.' },
+      { t: 'Check understanding', d: 'Ask "what would you tell your team about this?" rather than "does that make sense?".' },
+    ],
+    table: { title: 'Web performance words, said plainly', head: ['Term', 'What to say'], rows: [['LCP (Largest Contentful Paint)', 'How long until the main thing on the page shows up'], ['FCP (First Contentful Paint)', 'How long the visitor stares at a blank screen'], ['TTI (Time to Interactive)', 'How long until tapping actually does something'], ['INP (Interaction to Next Paint)', 'How long the page takes to react after a tap'], ['CLS (Cumulative Layout Shift)', 'How much things jump around while you try to read or tap']] },
+    example: { title: 'Sample answer outline', text: '**Situation:** Marketing wanted to know why a new landing page lost sign-ups.\n\n**Action:** Instead of showing a Lighthouse report, I played a side by side recording on a mid-range phone and said "the button appears after five seconds and then jumps". I offered two options: a lighter hero in two days, or a full rebuild in three weeks.\n\n**Result:** They chose the first. Sign-ups recovered, and they now ask for the recording before approving large images.' },
+    terms: [['Curse of knowledge', 'Forgetting what it is like not to know something.'], ['Plain language', 'Short sentences and everyday words, so the reader understands the first time.']],
+    mistakes: ['Listing acronyms', 'Explaining how it works when they asked what it means for them', 'Talking down to the listener', 'Ending without a decision or next step'],
+    followups: [
+      { q: 'Explain an API to someone in sales.', hint: 'A waiter: you ask from a menu, the kitchen does the work, and you get the dish without entering the kitchen. Then link it to their world: it is how a partner’s system can place an order in ours.' },
+      { q: 'What if they still disagree after you explained?', hint: 'Find the concern behind the disagreement, show evidence they can see for themselves, write down the risk, and let the person who owns the decision make it.' },
+    ],
+    quiz: { q: 'How should you explain a poor LCP score to a business stakeholder?', options: ['Define the metric and its thresholds in full', 'Say what the visitor experiences and what it costs, then offer options', 'Send the Lighthouse report', 'Say it is an engineering matter'], answer: 1, why: 'They need the effect and a decision, not the measurement details.' },
+  }),
+  L({
+    id: 'unrealistic-expectations', icon: '🎯', title: 'Unrealistic expectations from a client or stakeholder', tagline: 'Do not say a flat yes or no. Find the real need and put the trade-off on the table.',
+    intro: 'A strong story shows you **took the goal seriously, made the cost visible early, and offered a way to get most of the value**.',
+    points: [
+      { t: 'Find the need behind the request', d: '"Real time everywhere by Friday" may mean one dashboard for a Monday demo. Ask what happens on that day.' },
+      { t: 'Show the cost with facts', d: 'Break the work into parts with estimates and risks, so it is not your opinion against their wish.' },
+      { t: 'Offer options', d: 'Smaller scope by the date, full scope later, or more people with the risk that brings. Recommend one.' },
+      { t: 'Confirm in writing', d: 'Send what was agreed, what is out, and when you will next report.' },
+    ],
+    example: { title: 'Sample answer outline', text: '**Situation:** A client expected offline support, live sync and a new design in two weeks, promised to their own customers.\n\n**Action:** I asked which part the customers had been told about: offline forms for field staff. I showed estimates for all three, proposed offline drafts in two weeks and sync later, and sent a short written summary.\n\n**Result:** The client announced offline forms on time. Sync followed a month later, and they asked for estimates earlier on the next project.' },
+    terms: [['Negotiating scope', 'Changing what is delivered so that the date and quality can hold.'], ['Managing expectations', 'Keeping others’ picture of the outcome accurate, early and often.']],
+    mistakes: ['Saying yes and hoping', 'A flat no with no alternative', 'Describing the client as stupid or difficult', 'Agreeing changes only verbally'],
+    followups: [
+      { q: 'The client insists on the full scope by the same date. What now?', hint: 'State calmly what will probably be missing or risky, propose a staged release, and escalate to your manager with the facts. Do not quietly drop testing or security.' },
+      { q: 'How do you stop it happening again?', hint: 'Involve engineering before promises are made, estimate in ranges, and demo early so expectations form around real software.' },
+    ],
+    quiz: { q: 'A stakeholder asks for something that cannot be done by their date. What is the best response?', options: ['Agree and work weekends', 'Refuse and end the discussion', 'Ask what they need it for and offer options with their trade-offs', 'Deliver late without warning'], answer: 2, why: 'The real need is often smaller than the request, and options let them choose with full information.' },
+  }),
+  L({
     id: 'questions-to-ask', icon: '🙋', title: 'Questions to ask the interviewer', tagline: 'Your last five minutes are a signal. Use them well.',
     intro: 'Good questions show seniority and help **you** decide whether to join. Prepare five and ask the best two or three.',
     points: [

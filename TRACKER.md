@@ -4,10 +4,10 @@
 > Update it in the same commit as any lesson change. Last updated: 2026-12-22 (lesson 111).
 
 ## React Machine Coding (`reactbuild` section) — added 2026-12-25
-- 11 lessons in `src/reactbuild/` (content.js, demos.jsx, logic.js, rb.css), same lesson shape as React Deep Dive and rendered by `reactdive/LessonSection.jsx`.
-- Covers the frontend machine-coding round: search multi-select, tag input, multi-step form, API data table, six requests with one failing, Kanban rollback, file explorer, toasts, virtual DOM diff, four React bugs, JSX/events/default props.
+- 15 lessons in `src/reactbuild/` (content.js, demos.jsx, logic.js, vanillaTodo.js, rb.css), same lesson shape as React Deep Dive and rendered by `reactdive/LessonSection.jsx`.
+- Covers the frontend machine-coding round: search multi-select, tag input, multi-step form, API data table, six requests with one failing, Kanban rollback, file explorer, toasts, virtual DOM diff, four React bugs, JSX/events/default props, 10,000-seat map with expiring holds, live cursors, changing a Button used by 12 apps, plain-DOM to-do.
+- Added with it: GraphQL `graphql-shop-schema` and `graphql-apollo-client`, TypeScript `js-to-ts`, Behavioural `explain-non-technical` and `unrealistic-expectations`.
 - Checks: `src/__tests__/reactbuild.test.js` (lesson shape and the pure logic).
-- Possible next: seat map with expiring holds, live cursors, versioning a shared Button across apps, DOM-only (no React) machine coding.
 
 ## State
 - Branch: `main` only. Lessons done: **111** (n=1..111). Next lesson number: **112**.

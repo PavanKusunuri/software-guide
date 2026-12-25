@@ -60,4 +60,9 @@ export default {
     "`const User = z.object({ name: z.string(), age: z.number().optional() }); type User = z.infer<typeof User>;`. If you add a field to the schema, the type changes automatically. When both are written by hand, they drift apart after a few months, and nobody notices. If a schema transforms, for example text into a date, there are two types: `z.input` before and `z.output` after (`z.infer` is the latter). Forms need the first, your logic the second.",
     "Use `safeParse` when wrong input is *normal*: a form or a request. `const r = Schema.safeParse(body); if (!r.success) return res.status(400).json(z.flattenError(r.error));` gives one message per field (in Zod 3: `r.error.flatten()`). Use `parse` when an error means that something is broken, for example when checking environment variables at the start: the program should stop at once. For checks that need the database, such as 'email is free', use the async variants.",
   ],
+  'js-to-ts': [
+    "Say the order out loud: the build first, then shared types, then the data layer, then screens as they are touched. Agree a rule with the team, for example that new files are TypeScript and that a rename is its own commit, so reviews stay small and a problem is easy to revert.",
+    "Pick something the team already feels, such as a checkout crash caused by an `undefined` field. Convert that one flow, show the error the compiler now reports, and let people judge. Be honest about the cost too: slower first weeks, a build step and some learning.",
+    "Example: you add `// @ts-expect-error legacy date library has no types` above an import. When someone later installs the types, the compiler reports that the comment is no longer needed, and you delete it. With `@ts-ignore` it would stay forever and could hide a new, real error.",
+  ],
 };

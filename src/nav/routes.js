@@ -47,7 +47,7 @@ export const SECTIONS = {
   fastapi: { id: 'fastapi', icon: '⚡', name: 'FastAPI', short: 'FastAPI', param: 't', blurb: 'Learn FastAPI from your first endpoint to production: parameters, Pydantic, errors, dependency injection, settings, auth, databases, OpenAPI, testing, background jobs, caching, observability and deployment.' },
   pytest: { id: 'pytest', icon: '🧪', name: 'Testing with pytest', short: 'pytest', param: 't', blurb: 'Fixtures, mocking and test doubles, and a test strategy that stays fast and trustworthy.' },
   restapi: { id: 'restapi', icon: '🧭', name: 'REST API Design', short: 'REST API', param: 't', blurb: 'Resources, status codes, errors, idempotency, versioning and caching headers.' },
-  graphql: { id: 'graphql', icon: '🕸️', name: 'GraphQL', short: 'GraphQL', param: 't', blurb: 'Schema and resolvers, GraphQL vs REST, DataLoader batching and query security.' },
+  graphql: { id: 'graphql', icon: '🕸️', name: 'GraphQL', short: 'GraphQL', param: 't', blurb: 'Schema and resolvers, GraphQL vs REST, DataLoader, query security, marketplace schema design, the Apollo cache and persisted queries.' },
   docker: { id: 'docker', icon: '🐳', name: 'Docker', short: 'Docker', param: 't', blurb: 'Layers and caching, multi-stage small and secure images, Compose networking and volumes.' },
   cicd: { id: 'cicd', icon: '🔁', name: 'CI/CD & Deployment', short: 'CI/CD', param: 't', blurb: 'Pipelines, deployment strategies, safe database migrations and secrets in the release flow.' },
   gitcicd: { id: 'gitcicd', icon: '🌿', name: 'Git & CI/CD', short: 'Git & CI/CD', param: 'l', blurb: 'Every Git command animated on a live commit graph, plus pipelines, gates and deployments you can break on purpose.' },

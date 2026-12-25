@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RB_LESSONS, RB_CATS } from '../reactbuild/content.js';
-import { addTags, moveCard, rollbackCard, insertNode, removeNode, visibleRows, h, diff } from '../reactbuild/logic.js';
+import { addTags, moveCard, rollbackCard, insertNode, removeNode, visibleRows, h, diff, seatStatus, holdSeat, releaseSeat, expireHolds, buySeat, visibleRange, throttle, applyCursor, prunePresence, impact } from '../reactbuild/logic.js';
 
 describe('React machine coding lessons', () => {
   it('ids are unique and numbered in order', () => {
@@ -68,5 +68,60 @@ describe('virtual DOM diff', () => {
   it('replaces a changed type and updates attributes', () => {
     expect(ops(h('div', null, 'x'), h('p', null, 'x'))).toEqual(['REPLACE']);
     expect(ops(h('a', { href: '/1', title: 't' }), h('a', { href: '/2' }))).toEqual(['PROPS', 'PROPS']);
+  });
+});
+
+describe('seat holds', () => {
+  const empty = { holds: {}, sold: new Set() };
+  it('refuses a seat someone else holds, until it expires', () => {
+    const w = holdSeat(empty, 'a', 'ann', 0, 100).world;
+    expect(holdSeat(w, 'a', 'bob', 50, 100).ok).toBe(false);
+    expect(holdSeat(w, 'a', 'bob', 100, 100).ok).toBe(true);
+  });
+  it('does not extend a hold that is picked again', () => {
+    const w = holdSeat(empty, 'a', 'ann', 0, 100).world;
+    expect(holdSeat(w, 'a', 'ann', 90, 100).world.holds.a.until).toBe(100);
+  });
+  it('sells only while the hold is alive', () => {
+    const w = holdSeat(empty, 'a', 'ann', 0, 100).world;
+    expect(buySeat(w, 'a', 'ann', 101).ok).toBe(false);
+    const sold = buySeat(w, 'a', 'ann', 99);
+    expect(seatStatus(sold.world, 'a', 'bob', 200)).toBe('sold');
+  });
+  it('expires and releases', () => {
+    const w = holdSeat(empty, 'a', 'ann', 0, 100).world;
+    expect(expireHolds(w, 50)).toBe(w);
+    expect(expireHolds(w, 100).holds).toEqual({});
+    expect(releaseSeat(w, 'a', 'bob')).toBe(w);
+  });
+  it('renders only what is in view', () => expect(visibleRange(300, 270, 30, 100)).toEqual([8, 21]));
+});
+
+describe('live cursors', () => {
+  afterEach(() => vi.useRealTimers());
+  it('throttles and still delivers the last position', () => {
+    vi.useFakeTimers();
+    const got = [];
+    const send = throttle((x) => got.push(x), 50);
+    send(1); send(2); send(3);
+    vi.advanceTimersByTime(60);
+    expect(got).toEqual([1, 3]);
+  });
+  it('ignores late messages and drops quiet peers', () => {
+    const peers = applyCursor({}, { id: 'a', seq: 2, x: 1 }, 1000);
+    expect(applyCursor(peers, { id: 'a', seq: 1, x: 9 }, 1001)).toBe(peers);
+    expect(prunePresence(peers, 2000, 2500)).toBe(peers);
+    expect(prunePresence(peers, 4000, 2500)).toEqual({});
+  });
+});
+
+describe('shared button impact', () => {
+  const app = { usesType: true, usesLink: false, setsSize: false };
+  it('breaks, warns or waits depending on how the change ships', () => {
+    expect(impact(app, 'rename', 'edit')).toBe('broken');
+    expect(impact(app, 'rename', 'compat')).toBe('warns');
+    expect(impact(app, 'rename', 'major')).toBe('old');
+    expect(impact(app, 'default', 'edit')).toBe('changed');
+    expect(impact(app, 'remove', 'edit')).toBe('ok');
   });
 });

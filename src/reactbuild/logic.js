@@ -102,3 +102,86 @@ export function diff(prev, next, path = 'root', ops = []) {
   for (const { node, i } of before.values()) ops.push({ op: 'REMOVE', path: `${path} > ${i}`, text: label(node) });
   return ops;
 }
+
+/* ---------- seat map ---------- */
+/* world = { holds: { [seatId]: { by, until } }, sold: Set }. The server owns it; `until` is server time. */
+export function seatStatus(world, id, me, now) {
+  if (world.sold.has(id)) return 'sold';
+  const hold = world.holds[id];
+  if (!hold || hold.until <= now) return 'free';
+  return hold.by === me ? 'mine' : 'held';
+}
+
+export function holdSeat(world, id, by, now, ttl) {
+  const status = seatStatus(world, id, by, now);
+  if (status === 'sold' || status === 'held') return { world, ok: false };
+  /* holding your own seat again must not extend the clock */
+  if (status === 'mine') return { world, ok: true };
+  return { ok: true, world: { ...world, holds: { ...world.holds, [id]: { by, until: now + ttl } } } };
+}
+
+export function releaseSeat(world, id, by) {
+  if (world.holds[id]?.by !== by) return world;
+  const holds = { ...world.holds };
+  delete holds[id];
+  return { ...world, holds };
+}
+
+export function expireHolds(world, now) {
+  const gone = Object.keys(world.holds).filter((id) => world.holds[id].until <= now);
+  if (!gone.length) return world;
+  const holds = { ...world.holds };
+  gone.forEach((id) => delete holds[id]);
+  return { ...world, holds };
+}
+
+/* payment succeeds only while the hold is still yours and still alive */
+export function buySeat(world, id, by, now) {
+  if (seatStatus(world, id, by, now) !== 'mine') return { world, ok: false };
+  const sold = new Set(world.sold).add(id);
+  return { ok: true, world: { ...releaseSeat(world, id, by), sold } };
+}
+
+/* which rows or columns to render: [start, end) */
+export function visibleRange(scroll, size, cell, total, overscan = 2) {
+  return [Math.max(0, Math.floor(scroll / cell) - overscan), Math.min(total, Math.ceil((scroll + size) / cell) + overscan)];
+}
+
+/* ---------- live cursors ---------- */
+/* runs at once, then at most every `ms`, and always delivers the last call */
+export function throttle(fn, ms) {
+  let last = -Infinity;
+  let timer = null;
+  let pending = null;
+  const run = () => { timer = null; last = Date.now(); fn(...pending); };
+  const out = (...args) => {
+    pending = args;
+    if (timer) return;
+    const wait = last + ms - Date.now();
+    if (wait <= 0) run(); else timer = setTimeout(run, wait);
+  };
+  out.cancel = () => { clearTimeout(timer); timer = null; };
+  return out;
+}
+
+/* apply a cursor message only if it is newer than what we have */
+export function applyCursor(peers, msg, now) {
+  const old = peers[msg.id];
+  if (old && msg.seq <= old.seq) return peers;
+  return { ...peers, [msg.id]: { ...msg, seen: now } };
+}
+
+export function prunePresence(peers, now, timeout) {
+  const alive = Object.entries(peers).filter(([, p]) => now - p.seen <= timeout);
+  return alive.length === Object.keys(peers).length ? peers : Object.fromEntries(alive);
+}
+
+/* ---------- shared button ---------- */
+/* What happens to one app when the shared Button changes. */
+export function impact(app, change, approach) {
+  if (approach === 'major') return 'old';
+  const touched = { add: false, rename: app.usesType, remove: app.usesLink, default: !app.setsSize }[change];
+  if (!touched) return 'ok';
+  if (approach === 'compat') return 'warns';
+  return change === 'default' ? 'changed' : 'broken';
+}

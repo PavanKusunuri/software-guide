@@ -23,7 +23,7 @@ const deepen = (list, more) => list.map((l) => ({
 export const DEFS = {
   behavioral: {
     id: 'behavioral', param: 't', eyebrow: '🗣️ Behavioural interviews', heading: '{n} lessons for the people side of the loop',
-    intro: 'STAR, a story bank you can write in, conflict, failure, leadership, ambiguity, company values and the questions to ask back.',
+    intro: 'STAR, a story bank you can write in, conflict, failure, leadership, ambiguity, explaining to non-technical people, unrealistic expectations, company values and the questions to ask back.',
     groups: [{ id: 'method', label: 'Behavioural toolkit', icon: '🗣️', color: '#ff7a59', blurb: 'Structure, stories and the themes interviewers score.' }],
     lessons: BEHAVIORAL,
   },

@@ -1,9 +1,9 @@
-/* TypeScript track: 12 lessons covering the 34 concepts in the "Master TypeScript" list. */
+/* TypeScript track: 13 lessons covering the 34 concepts in the "Master TypeScript" list, plus migrating a JavaScript codebase. */
 const P = (id, label, kind) => ({ id, label, kind });
 
 export const TS_TRACK = {
   id: 'ts', icon: '🔷', name: 'TypeScript',
-  headline: 'TypeScript, from annotations to type-level programming: 34 concepts, 12 lessons',
+  headline: 'TypeScript, from annotations to type-level programming: 35 concepts, 13 lessons',
   intro: 'TypeScript interviews test whether you can model data precisely, narrow unions safely, write reusable generics and configure the compiler strictly. Watch the compiler think, then transform real types in the utility-type lab.',
   cats: {
     core: { id: 'core', icon: '🧱', label: 'Core types', color: '#4cc9f0', blurb: 'Annotations, inference, collections, shapes.' },
@@ -472,6 +472,40 @@ export const TS_TRACK = {
         { q: 'parse vs safeParse?', a: '`parse` returns the data or throws a ZodError; `safeParse` returns `{ success, data | error }` so you can handle failure without try/catch.' },
       ],
       quiz: { q: 'Where should untrusted data be validated?', options: ['Only in the React form', 'At every boundary where it enters the system', 'Only in the database', 'TypeScript already does it'], answer: 1, why: 'Validate wherever external data enters: HTTP, env vars, queues, storage.' },
+    },
+
+    {
+      id: 'js-to-ts', cat: 'project', icon: '🚚', title: 'Migrating a JavaScript Codebase to TypeScript',
+      tagline: 'Convert in small steps, keep shipping, and tighten the rules as you go.',
+      covers: ['JavaScript to TypeScript Migration'],
+      definition: '**Migration** means letting JavaScript and TypeScript live in the same project (`allowJs`), converting file by file, and switching on stricter checks over time, instead of rewriting everything at once.',
+      problem: 'A team stops features for a “TypeScript sprint” and renames 400 files. The build shows 3,000 errors, people add `any` everywhere, and the branch never merges.',
+      realWorld: { title: 'a five-year-old storefront', text: 'The team added TypeScript to the build with `allowJs`, so nothing had to change on day one. New files had to be `.ts`. Shared API types and utilities were converted first, then each screen as it was touched. A CI check stopped the number of `any` and JavaScript files from going up.' },
+      sim: { sims: [{ label: 'Step by step',
+        code: "// 1. tsconfig.json\n{ \"compilerOptions\": { \"allowJs\": true, \"checkJs\": false, \"strict\": false, \"noEmit\": true } }\n// 2. CI runs:  tsc --noEmit\n// 3. rename leaf files first:  money.js -> money.ts\n// 4. type the edges: API responses, events, env\n// 5. turn on one strict flag at a time\n// 6. ban new JavaScript files",
+        panels: [P('files', 'Project', 'list'), P('ci', 'CI', 'log'), P('rules', 'Strictness', 'list')],
+        steps: [
+          { l: 2, say: '`allowJs` lets the compiler include both kinds of file. Nothing is renamed yet, and the app still builds.', set: { files: ['!400 .js files, 0 .ts'] } },
+          { l: 3, say: 'Add `tsc --noEmit` to CI **now**, while there are no errors, so it stays that way.', set: { ci: ['!tsc: 0 errors'] } },
+          { l: 4, say: 'Convert **leaf** modules first: they import little, so typing them does not drag in the whole app. Their types then help every caller.', set: { files: ['!money.ts, dates.ts, api-types.ts'] } },
+          { l: 5, say: 'Type the **boundaries** where data enters. Validate what comes from outside, because a type written by hand is only a promise.', set: { ci: ['tsc: 0 errors', '!caught: order.total may be a string'] } },
+          { l: 6, say: 'Turn on `noImplicitAny`, then `strictNullChecks`, fixing one group of errors at a time, until `strict: true` holds.', set: { rules: ['noImplicitAny', '!strictNullChecks'] } },
+          { l: 7, say: 'A lint rule or CI script stops new `.js` files, so the remaining number only goes down.', set: { files: ['!.js count may only shrink'] } },
+        ] }] },
+      idea: [
+        'Keep the app **shippable at every step**. A migration is many small pull requests mixed with normal work, not a long-lived branch.',
+        'Order by value: shared types and utilities, then the data layer, then components that change often or break often. Code nobody touches can stay JavaScript for a long time. **JSDoc** comments with `checkJs` give some safety without renaming.',
+        'Untyped dependencies get types from `@types/...`, or a short `.d.ts` of your own. Use `unknown` plus a check at the edges, and mark temporary escapes with `// @ts-expect-error` and a reason: unlike `@ts-ignore` it tells you when the error has gone.',
+      ],
+      remember: ['`allowJs` first, `strict` last.', 'Leaf modules and shared types before screens.', 'Run `tsc --noEmit` in CI from day one.', 'Types do not validate runtime data.'],
+      pitfalls: ['A big-bang rename in one pull request.', 'Using `any` to make the error count reach zero.', 'Changing behaviour in the same commit as the rename.'],
+      code: { title: 'A tsconfig for the first week', lang: 'json', src: "{\n  \"compilerOptions\": {\n    \"allowJs\": true,\n    \"checkJs\": false,\n    \"strict\": false,\n    \"noEmit\": true,\n    \"isolatedModules\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"target\": \"es2022\",\n    \"jsx\": \"react-jsx\",\n    \"skipLibCheck\": true\n  },\n  \"include\": [\"src\"]\n}" },
+      interview: [
+        { q: 'How would you migrate a large JavaScript app?', a: 'Add TypeScript with `allowJs`, run the type check in CI, convert leaf modules and shared types first, then tighten one strict flag at a time, while features keep shipping.' },
+        { q: 'How do you convince a team that it is worth it?', a: 'Show real bugs from the last months that types would have caught, start with one painful module, and measure: production type errors, review time, refactoring confidence.' },
+        { q: 'ts-ignore vs ts-expect-error?', a: 'Both silence the next line. `@ts-expect-error` also fails when there is no error there any more, so stale suppressions get removed.' },
+      ],
+      quiz: { q: 'Which is the best first step for a large JavaScript codebase?', options: ['Rename every file to .ts', 'Enable allowJs and add the type check to CI', 'Turn on strict mode and fix all errors', 'Rewrite the app'], answer: 1, why: 'Both kinds of file can then coexist, nothing breaks, and conversion can go one file at a time with CI protecting it.' },
     },
   ],
 };

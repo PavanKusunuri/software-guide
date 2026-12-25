@@ -4,8 +4,9 @@
 export const RB_CATS = {
   inputs: { id: 'inputs', label: 'Inputs and forms', icon: '⌨️', color: '#4cc9f0', blurb: 'Search with multi-select, tag input and a multi-step form: keyboard, focus and validation.' },
   data: { id: 'data', label: 'Data and async', icon: '📡', color: '#3ddc84', blurb: 'Tables from an API, several requests on one page and optimistic updates that can fail.' },
-  widgets: { id: 'widgets', label: 'Trees and overlays', icon: '🌳', color: '#b57bff', blurb: 'File explorer, toast stack and a small virtual DOM written by hand.' },
+  widgets: { id: 'widgets', label: 'Trees, overlays and the DOM', icon: '🌳', color: '#b57bff', blurb: 'File explorer, toast stack, a small virtual DOM and a to-do list with no React at all.' },
   round: { id: 'round', label: 'Rapid-fire round', icon: '⚡', color: '#f5c542', blurb: 'Four bugs interviewers love to show you, and the basics they still ask first.' },
+  scale: { id: 'scale', label: 'Real time and scale', icon: '🛰️', color: '#ff8a5c', blurb: 'A 10,000-seat map, live cursors and one button shared by twelve apps.' },
 };
 
 export const RB_LESSONS = [
@@ -890,6 +891,321 @@ function Form({ onSave }) {
       answer: 1,
       why: 'Default values apply only when the argument is `undefined`. `null` is passed through unchanged.',
       notes: ['That happens for a missing prop or `undefined`, not for `null`.', '', 'You passed `null`, and nothing converts it.', '`null` is a perfectly valid prop value.'],
+    },
+  },
+
+  /* ───────────────────────── 12 ───────────────────────── */
+  {
+    id: 'seat-map', n: 12, cat: 'scale', icon: '💺', title: 'Seat map: 10,000 seats and holds that expire',
+    tagline: 'Draw only the seats on screen, let the server decide who holds one, and count down to the expiry it gives you.',
+    question: 'Build a seat picker for a 10,000-seat venue where a selected seat is held for a few minutes.',
+    say: "“Ten thousand buttons is too much for the DOM, so I render only the rows and columns in view, or draw on a canvas with an accessible list beside it. The server owns the holds. When a user picks a seat I show it as pending, ask the server, and either confirm it with the server’s expiry time or roll it back because someone else was first. The countdown is computed from that expiry, not from a local timer I started. Updates from other users arrive over a WebSocket or polling, and payment checks the hold again on the server.”",
+    why: [
+      "It mixes **rendering performance** with **concurrency**, so it works as both a frontend and a system design question.",
+      "The traps are trusting the client clock, and believing a seat is yours because **your screen** says so.",
+    ],
+    idea: [
+      "Two seats can be clicked at the same moment on two phones. Only the **server** can decide, with an atomic check such as “set this hold only if the seat is free”.",
+      "A hold has an **expiry time**. The client shows the time left, corrected for the difference between its clock and the server’s. When it passes, the seat is free again for everyone.",
+      "The screen needs only a few hundred seats at once. **Virtualise both directions**: a tall and wide empty box gives the scrollbars, and only the visible cells are placed inside it.",
+    ],
+    terms: [
+      { t: 'Hold', d: 'A temporary reservation that expires unless it is paid for.' },
+      { t: 'Virtualisation', d: 'Rendering only the items in view, plus a few around them.' },
+      { t: 'Atomic check', d: 'Check and write as one step, so two requests cannot both succeed.' },
+      { t: 'Clock offset', d: 'The difference between server time and browser time.' },
+    ],
+    steps: [
+      { t: 'Model', d: 'Seats have ids. Keep holds and sold seats separate from the layout, so an update touches little data.' },
+      { t: 'Render', d: 'Virtualise the grid, or use a canvas with hit testing for very dense maps.' },
+      { t: 'Hold', d: 'Show pending, call the server, then confirm or roll back.' },
+      { t: 'Expire and pay', d: 'Count down to the server’s `expiresAt`. Release on timeout. The server re-checks the hold at payment.' },
+    ],
+    use: [
+      'Return `expiresAt` **and** the server’s current time, so a wrong device clock does not matter.',
+      'Send only **changes** (`seat A-14 held`) after the first load, and refetch after a reconnect.',
+      'Show held seats differently from sold ones: a held seat may come back.',
+    ],
+    watch: [
+      'A countdown that restarts on reload gives the user **more time than the server does**.',
+      '`setInterval` slows down in background tabs. Compute time left from the expiry on each tick.',
+      'Colour alone cannot show a seat’s state. Add a label, shape or symbol.',
+    ],
+    code: { title: 'Optimistic hold that the server can refuse', lang: 'jsx', src: `async function pick(seatId) {
+  setPending((p) => new Set(p).add(seatId));
+  try {
+    const res = await fetch(\`/api/shows/\${showId}/holds\`, {
+      method: 'POST', body: JSON.stringify({ seatId }),
+    });
+    if (res.status === 409) return toast('Someone just took that seat.');
+    if (!res.ok) throw new Error(res.status);
+    const { expiresAt, serverNow } = await res.json();
+    offset.current = serverNow - Date.now();            // correct a wrong device clock
+    setMine((m) => ({ ...m, [seatId]: expiresAt }));
+  } catch {
+    toast('Could not hold the seat. Please try again.');
+  } finally {
+    setPending((p) => { const next = new Set(p); next.delete(seatId); return next; });
+  }
+}
+
+const secondsLeft = Math.max(0, Math.ceil((expiresAt - (Date.now() + offset.current)) / 1000));
+
+// only these rows are rendered
+const first = Math.max(0, Math.floor(scrollTop / CELL) - 2);
+const last = Math.min(ROWS, Math.ceil((scrollTop + height) / CELL) + 2);` },
+    followUps: [
+      { q: 'How does the server stop two users holding the same seat?', a: 'One atomic operation: for example Redis `SET seat:show:A14 user NX EX 300`, or a database row updated with `WHERE status = \'free\'`. The loser gets **409 Conflict**.' },
+      { q: 'The user pays one second after the hold ends. What happens?', a: 'The server checks the hold as part of confirming the order. If it has gone, do not issue the seat: refund or release the payment authorisation and tell the user. A short grace period during payment reduces this.' },
+      { q: '100,000 people watch the same map. How do updates arrive?', a: 'Batch changes, for example once a second, and push them through a pub/sub layer or serve a cached snapshot with a version number that clients poll. Not one message per click per viewer.' },
+    ],
+    tryIt: [
+      'Pick a seat and wait. The countdown ends and the seat is released.',
+      'Tick **A rival is faster** and pick a seat. It is refused and rolled back.',
+      'Scroll the map and watch **seats in the DOM** stay small.',
+    ],
+    quiz: {
+      q: 'Where should the decision “this seat is now held by you” be made?',
+      options: ['In the browser, as soon as the seat is clicked', 'On the server, with an atomic check', 'In the WebSocket client', 'In localStorage, so it survives a reload'],
+      answer: 1,
+      why: 'Many browsers compete for the same seat. Only one shared authority can check and write in one step.',
+      notes: ['Two browsers can both believe they were first.', '', 'The client end of a socket only carries messages.', 'Each browser has its own storage, so it cannot settle a conflict.'],
+    },
+  },
+
+  /* ───────────────────────── 13 ───────────────────────── */
+  {
+    id: 'live-cursors', n: 13, cat: 'scale', icon: '🖱️', title: 'Live cursors on a shared document',
+    tagline: 'Send fewer positions, smooth them on arrival, use coordinates that survive other screen sizes and remove people who leave.',
+    question: 'Show other users’ cursors on a shared document in real time.',
+    say: "“I send my pointer position over a WebSocket, throttled to about twenty times a second, with a sequence number so late messages are ignored. Positions are relative to the document, not the window, so they land in the right place on another screen size and scroll position. On the other side I animate between updates with a transform. Cursor data is temporary: it is never saved, and if a user stops sending heartbeats I remove their cursor.”",
+    why: [
+      "It is a compact **real-time** question: network volume, smoothness and clean-up in one feature.",
+      "It checks you can tell **presence data**, which may be lost, from document data, which may not.",
+    ],
+    idea: [
+      "A mouse fires far more often than anyone can see. **Throttle** to a fixed rate, and always send the last position so the cursor does not stop short.",
+      "Pixels on your screen mean nothing on mine. Send a position **relative to the content**: a fraction of the page, or a text anchor such as paragraph and character offset.",
+      "Cursors are **ephemeral**. Losing one message is fine because the next replaces it. A closed laptop sends no goodbye, so a timeout has to remove it.",
+    ],
+    terms: [
+      { t: 'Throttle', d: 'Run at most once per interval, however often it is called.' },
+      { t: 'Presence', d: 'Who is here now and what they are pointing at. Temporary by nature.' },
+      { t: 'Heartbeat', d: 'A small message sent regularly to say “still here”.' },
+      { t: 'Interpolation', d: 'Moving smoothly between two known positions.' },
+    ],
+    steps: [
+      { t: 'Capture', d: '`pointermove` on the document area, converted to relative coordinates.' },
+      { t: 'Send', d: 'Throttle to about 50 ms. Send `{ id, x, y, seq }`.' },
+      { t: 'Receive', d: 'Ignore older sequence numbers, store by user id, animate with `transform`.' },
+      { t: 'Clean up', d: 'Remove on a leave message, and also after a few missed heartbeats.' },
+    ],
+    use: [
+      'Keep cursors in a **small external store** or refs, so a moving mouse does not re-render the whole document.',
+      'Animate with `transform` and a transition about as long as the send interval.',
+      'Label each cursor with a name, not only a colour.',
+    ],
+    watch: [
+      'Without a trailing send, the last move is dropped and the cursor rests in the wrong place.',
+      'With N people each move is delivered N−1 times. Cap how many cursors you show and lower the rate in big rooms.',
+      'Do not write cursor moves to the database.',
+    ],
+    code: { title: 'Throttled send, newest wins, stale removed', lang: 'js', src: `const send = throttle((x, y) => socket.send(JSON.stringify({ type: 'cursor', x, y, seq: ++seq })), 50);
+
+area.addEventListener('pointermove', (e) => {
+  const r = area.getBoundingClientRect();              // relative, so any screen size works
+  send((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+});
+
+socket.addEventListener('message', ({ data }) => {
+  const m = JSON.parse(data);
+  const old = peers.get(m.id);
+  if (old && m.seq <= old.seq) return;                 // late message
+  peers.set(m.id, { ...m, seen: Date.now() });
+  draw();
+});
+
+setInterval(() => {                                    // people who vanished
+  for (const [id, p] of peers) if (Date.now() - p.seen > 5000) peers.delete(id);
+  draw();
+}, 1000);` },
+    followUps: [
+      { q: 'The text is edited while someone’s cursor is in it. What happens?', a: 'A pixel or character position goes stale. Anchor to the document model instead, such as a position in the CRDT or an operation-transform index, which moves with inserts and deletes.' },
+      { q: 'WebSocket, server-sent events or WebRTC?', a: 'WebSocket is the usual choice because both sides send often. SSE only pushes from the server. WebRTC data channels reduce delay peer to peer but cost more to set up and scale poorly in big rooms.' },
+      { q: 'Should a user who is not moving disappear?', a: 'No. Keep sending a heartbeat while the tab is connected, and fade an idle cursor. Remove it only when heartbeats stop.' },
+    ],
+    tryIt: [
+      'Move in **your screen** and watch **messages sent** with each send rate.',
+      'Switch coordinates to **pixels**. The cursor lands in the wrong place on the narrow screen.',
+      'Press **Close my tab** and watch the other side remove you after the timeout.',
+    ],
+    quiz: {
+      q: 'Why send cursor positions as a fraction of the content instead of window pixels?',
+      options: ['It uses fewer bytes', 'Other users have different screen sizes and scroll positions', 'WebSockets cannot send integers', 'It stops messages arriving out of order'],
+      answer: 1,
+      why: 'The same point in the document sits at different window pixels on different devices.',
+      notes: ['A fraction usually takes more bytes than a small integer.', '', 'WebSockets can send any text or binary data.', 'Ordering is handled with a sequence number.'],
+    },
+  },
+
+  /* ───────────────────────── 14 ───────────────────────── */
+  {
+    id: 'shared-button', n: 14, cat: 'scale', icon: '📦', title: 'One Button used by 12 apps',
+    tagline: 'Change a shared component without breaking the teams that depend on it.',
+    question: 'A Button in your shared library is used by 12 applications. How do you change its API safely?',
+    say: "“I treat its props and its look as a public contract. Adding an optional prop is a minor release. A rename or a removal is breaking, so first I keep the old prop working by mapping it to the new one, with a deprecation warning and a codemod, and remove it in the next major version after the teams have moved. A changed default or spacing is breaking too, even though the types still pass, so I catch it with visual regression tests. I search the apps to see who uses what, and publish a changelog with the migration.”",
+    why: [
+      "It is the question that separates **writing components** from **maintaining them** for other teams.",
+      "Many candidates say “use semantic versioning” and stop. The interesting part is **how consumers migrate**.",
+    ],
+    idea: [
+      "Anything a consumer can depend on is part of the contract: prop names, defaults, events, DOM structure that their CSS targets, size and colour.",
+      "**Expand, migrate, contract**: add the new way, move everyone to it, then remove the old way. The same method used for database columns.",
+      "A major version alone moves the pain to the consumers, and you then maintain **two versions**. Make upgrading cheap.",
+    ],
+    terms: [
+      { t: 'Semantic versioning', d: 'Major for breaking changes, minor for features, patch for fixes.' },
+      { t: 'Deprecation', d: 'Still works, warns, and has a stated removal date.' },
+      { t: 'Codemod', d: 'A script that rewrites consumers’ code to the new API.' },
+      { t: 'Visual regression test', d: 'Compares screenshots to catch changes in appearance.' },
+    ],
+    steps: [
+      { t: 'Find the users', d: 'Search the code, or collect which props each app passes.' },
+      { t: 'Expand', d: 'Add the new prop and keep the old one mapped to it, with a warning.' },
+      { t: 'Migrate', d: 'Ship a codemod, open the pull requests or pair with teams, and track who is left.' },
+      { t: 'Contract', d: 'Remove the old prop in the next major release, on the announced date.' },
+    ],
+    use: [
+      'Keep the surface **small**: fewer props and variants mean fewer promises.',
+      'Run the main consumers’ tests against a release candidate.',
+      'Offer `children` and composition before adding another boolean prop.',
+    ],
+    watch: [
+      'A changed **default** compiles everywhere and silently changes screens.',
+      'Apps that override your class names break when the markup changes.',
+      'Two copies of the library on one page can mean two React contexts and two themes.',
+    ],
+    code: { title: 'Keep the old prop working while apps move', lang: 'tsx', src: `type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'primary' | 'secondary';
+  /** @deprecated use \`variant\`. Will be removed in 3.0. */
+  kind?: 'main' | 'alt';
+};
+
+const FROM_KIND = { main: 'primary', alt: 'secondary' } as const;
+let warned = false;
+
+export function Button({ variant, kind, type = 'button', ...rest }: ButtonProps) {
+  if (kind && !warned && process.env.NODE_ENV !== 'production') {
+    warned = true;
+    console.warn('Button: "kind" is deprecated, use "variant". See MIGRATING.md');
+  }
+  const look = variant ?? (kind ? FROM_KIND[kind] : 'primary');   // new prop wins
+  return <button type={type} data-variant={look} {...rest} />;
+}` },
+    followUps: [
+      { q: 'One team will not upgrade. What do you do?', a: 'Find out what blocks them and offer a codemod or help. Keep security fixes on the old major for a stated period, with an end date agreed by both sides.' },
+      { q: 'How do you release a visual redesign?', a: 'As a major version, or behind a theme or opt-in prop, so each app switches when its screens have been checked. Show before and after screenshots.' },
+      { q: 'Monorepo or published package?', a: 'In a monorepo you can change the component and all callers in one commit, and CI tests them together. A published package lets teams upgrade on their own schedule, at the cost of old versions living on.' },
+    ],
+    tryIt: [
+      'Pick **rename a prop** and **change it in place**. Count the broken apps.',
+      'Switch to **keep both and warn**: nothing breaks and you know who must move.',
+      'Pick **change the default size**: nothing fails to compile, yet screens change.',
+    ],
+    quiz: {
+      q: 'You change the Button’s default size from medium to small. Types and tests still pass. What is this?',
+      options: ['A patch release', 'A breaking change for apps that relied on the default', 'A minor release, because no prop changed', 'Not a change to the API'],
+      answer: 1,
+      why: 'Those apps look different after upgrading without changing any code.',
+      notes: ['Patch releases should not change behaviour people rely on.', '', 'The prop list is only part of the contract. Behaviour and appearance count.', 'The default is something consumers depend on.'],
+    },
+  },
+
+  /* ───────────────────────── 15 ───────────────────────── */
+  {
+    id: 'vanilla-dom', n: 15, cat: 'widgets', icon: '🧰', title: 'No React: a to-do list with plain DOM',
+    tagline: 'Create elements safely, listen once on the parent and keep one render function.',
+    question: 'Build a to-do list with plain JavaScript and the DOM. No libraries.',
+    say: "“I keep the data in an array and write one render function that rebuilds the list from it, so the screen never drifts from the data. I create elements with createElement and set user text with textContent, never innerHTML, which would let typed HTML run. Instead of a listener per row I put one on the list and find the clicked button with closest, so rows added later work too. A real form handles Enter, and labels and a live region keep it accessible.”",
+    why: [
+      "Many machine coding rounds **ban frameworks** to see whether you know what they do for you.",
+      "Two things are being checked above all: **event delegation** and **not injecting HTML**.",
+    ],
+    idea: [
+      "**State first, then render.** Events change the array; `render()` draws it. Editing the DOM from many places is how lists go out of sync.",
+      "Events **bubble**, so one listener on the parent hears every child. `event.target.closest('button')` says which control was used.",
+      "`innerHTML` **parses** its input as HTML. `textContent` puts it on screen as text, which is what you want for anything a user typed.",
+    ],
+    terms: [
+      { t: 'Event delegation', d: 'One listener on a parent handles events from its children.' },
+      { t: 'XSS', d: 'Running an attacker’s script inside your page.' },
+      { t: 'DocumentFragment', d: 'An off-screen container for adding many nodes in one go.' },
+      { t: 'data attribute', d: '`data-id` stores which item an element belongs to.' },
+    ],
+    steps: [
+      { t: 'Markup', d: 'A form, an input with a label, filter buttons and a list.' },
+      { t: 'State and render', d: 'An array and a filter; `render()` rebuilds the rows.' },
+      { t: 'Events', d: '`submit` on the form, one `click` on the list and one on the filters.' },
+      { t: 'Edge cases', d: 'Empty input, very long text, HTML in the input, and an empty list.' },
+    ],
+    use: [
+      'Use `replaceChildren()` to clear and refill in one call.',
+      'Toggle state with `aria-pressed` on the filter buttons.',
+      'Return a function that removes listeners, so the widget can be torn down.',
+    ],
+    watch: [
+      'Building rows with a template string and `innerHTML` is the classic **XSS** hole.',
+      'Rebuilding the list loses focus. Put focus back, or update only the row that changed.',
+      'A button inside a form defaults to `type="submit"`.',
+    ],
+    code: { title: 'State, render and one delegated listener', lang: 'js', src: `let todos = [];
+
+function render() {
+  list.replaceChildren(...todos.map((t) => {
+    const li = document.createElement('li');
+    li.dataset.id = t.id;
+    const label = document.createElement('span');
+    label.textContent = t.text;                       // never innerHTML
+    const done = document.createElement('button');
+    done.dataset.action = 'toggle';
+    done.textContent = t.done ? 'Undo' : 'Done';
+    li.append(label, done);
+    return li;
+  }));
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  todos = [...todos, { id: String(Date.now()), text, done: false }];
+  input.value = '';
+  render();
+});
+
+list.addEventListener('click', (e) => {               // one listener for every row
+  const button = e.target.closest('button[data-action]');
+  if (!button) return;
+  const { id } = button.closest('li').dataset;
+  todos = todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+  render();
+});` },
+    followUps: [
+      { q: 'The list has 10,000 items and re-rendering is slow. What now?', a: 'Update only the changed row by its `data-id`, build large batches in a `DocumentFragment`, and virtualise so only visible rows exist.' },
+      { q: 'What does React do that you just did by hand?', a: 'It keeps the DOM matching the state by comparing trees, so you do not write update code, keep focus or remove listeners yourself.' },
+      { q: 'When do you need `innerHTML`?', a: 'When the content really is HTML, such as a rich text body. Sanitise it first with a library such as DOMPurify and add a Content Security Policy.' },
+    ],
+    tryIt: [
+      'Add `<img src=x onerror=alert(1)>` as a to-do. It shows as plain text.',
+      'Add several items and use **Done** and **Delete**: still one listener on the list.',
+      'Switch between **All**, **Open** and **Done**.',
+    ],
+    quiz: {
+      q: 'Why put one click listener on the list instead of one on every button?',
+      options: ['Buttons cannot have listeners', 'It also covers rows added later, with one listener to manage', 'It stops the event bubbling', 'It makes `innerHTML` safe'],
+      answer: 1,
+      why: 'Clicks bubble up to the list, so new rows work with no extra wiring.',
+      notes: ['Buttons can have listeners; you would just need many of them.', '', 'Delegation relies on bubbling and does not stop it.', 'Listeners have nothing to do with how HTML is parsed.'],
     },
   },
 ];
