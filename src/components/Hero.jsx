@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { COUNTS } from '../nav/searchIndex.js';
+import { COUNTS } from 'virtual:site-summary';
 import { useNav } from '../nav/NavContext.jsx';
 
 const words = ['Learn', 'software', 'engineering', 'by', 'playing.'];

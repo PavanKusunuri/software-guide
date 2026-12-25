@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { AWS_CATS, TOPICS, BIG_PICTURE } from './content/index.js';
 import Player from './Scene.jsx';
 import { AWS_LABS } from './labs.jsx';
-import { Code, Quiz, rich } from '../playbook/Playbook.jsx';
+import { Code, Quiz, rich } from '../playbook/kit.jsx';
 import '../playbook/playbook.css';
 import '../learn/fund.css';
 import './aws.css';

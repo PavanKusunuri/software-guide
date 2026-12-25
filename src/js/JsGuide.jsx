@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CORE, ES, CORE_CATS, ES_CATS } from './content/index.js';
 import { DEMOS } from './demos.jsx';
-import { Quiz, rich } from '../playbook/Playbook.jsx';
+import { Quiz, rich } from '../playbook/kit.jsx';
 import '../playbook/playbook.css';
 import './js.css';
 import { getParam, replaceItem } from '../nav/routes.js';

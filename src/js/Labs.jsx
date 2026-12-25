@@ -18,14 +18,14 @@ const show = (v) => {
 };
 
 const Chip = ({ children, tone = '', k }) => (
-  <motion.span layout key={k} className={`jl-chip ${tone}`} initial={{ opacity: 0, scale: 0.6, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.5 }} transition={{ type: 'spring', stiffness: 420, damping: 28 }}>
+  <motion.span layout key={k} className={`jg-chip ${tone}`} initial={{ opacity: 0, scale: 0.6, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.5 }} transition={{ type: 'spring', stiffness: 420, damping: 28 }}>
     {children}
   </motion.span>
 );
 
 function Chips({ items, tones = [], label }) {
   return (
-    <div className="jl-chips" aria-label={label}>
+    <div className="jg-chips" aria-label={label}>
       <AnimatePresence initial={false} mode="popLayout">
         {items.map((v, i) => <Chip key={`${i}-${show(v)}`} tone={tones[i] || ''}>{show(v)}</Chip>)}
       </AnimatePresence>
@@ -87,29 +87,29 @@ export function ArrayLab() {
   const groups = [...new Set(AM.map((x) => x.g))];
   const retIsArr = Array.isArray(result.ret);
   return (
-    <div className="jl">
-      <label className="jl-field"><span>arr =</span>
+    <div className="jg">
+      <label className="jg-field"><span>arr =</span>
         <input value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} aria-label="Array items, comma separated" />
         <small>comma-separated: edit it!</small>
       </label>
-      <div className="jl-groups">
+      <div className="jg-groups">
         {groups.map((g) => (
           <div key={g}><small>{g}</small>
-            <div className="jl-pills">{AM.filter((x) => x.g === g).map((x) => <button key={x.n} className={m === x.n ? 'on' : ''} onClick={() => setM(x.n)}>{x.n}</button>)}</div>
+            <div className="jg-pills">{AM.filter((x) => x.g === g).map((x) => <button key={x.n} className={m === x.n ? 'on' : ''} onClick={() => setM(x.n)}>{x.n}</button>)}</div>
           </div>
         ))}
       </div>
-      <pre className="jl-code"><code>{`const arr = [${arr.map(show).join(', ')}];\n${method.code}`}</code></pre>
-      <div className="jl-io">
+      <pre className="jg-code"><code>{`const arr = [${arr.map(show).join(', ')}];\n${method.code}`}</code></pre>
+      <div className="jg-io">
         <div><h5>arr BEFORE</h5><Chips items={arr} label="before" /></div>
-        <div className="jl-arrow">➜</div>
+        <div className="jg-arrow">➜</div>
         <div><h5>RETURNED VALUE</h5>
-          {result.err ? <span className="jl-err">{result.err.name}: {result.err.message}</span>
+          {result.err ? <span className="jg-err">{result.err.name}: {result.err.message}</span>
             : retIsArr ? <Chips items={result.ret} tones={result.ret.map(() => 'ok')} label="returned" />
-              : <span className="jl-scalar">{show(result.ret)}</span>}
+              : <span className="jg-scalar">{show(result.ret)}</span>}
         </div>
       </div>
-      <div className={`jl-mut ${result.mutated ? 'bad' : 'ok'}`}>
+      <div className={`jg-mut ${result.mutated ? 'bad' : 'ok'}`}>
         {result.mutated
           ? <>⚠️ <b>Mutates</b> the original. arr AFTER: <code>{show(result.copy)}</code></>
           : <>✅ <b>Does not mutate</b> the original. arr is still <code>{show(arr)}</code></>}
@@ -163,24 +163,24 @@ export function StringLab() {
   const range = method.hl && !err ? method.hl(s, ...parsed) : null;
   const chars = [...s].slice(0, 48);
   return (
-    <div className="jl">
-      <label className="jl-field"><span>s =</span><input value={s} onChange={(e) => setS(e.target.value)} spellCheck={false} aria-label="The string" /><small>type anything</small></label>
-      <div className="jl-cells" aria-label="Characters with indexes">
+    <div className="jg">
+      <label className="jg-field"><span>s =</span><input value={s} onChange={(e) => setS(e.target.value)} spellCheck={false} aria-label="The string" /><small>type anything</small></label>
+      <div className="jg-cells" aria-label="Characters with indexes">
         {chars.map((c, i) => <span key={i} className={range && i >= range[0] && i < range[1] ? 'hit' : ''}><b>{c === ' ' ? '␣' : c}</b><i>{i}</i></span>)}
       </div>
-      <div className="jl-pills">{SM.map((x) => <button key={x.n} className={m === x.n ? 'on' : ''} onClick={() => setM(x.n)}>{x.n}</button>)}</div>
+      <div className="jg-pills">{SM.map((x) => <button key={x.n} className={m === x.n ? 'on' : ''} onClick={() => setM(x.n)}>{x.n}</button>)}</div>
       {argDefs.length > 0 && (
-        <div className="jl-args">
+        <div className="jg-args">
           {argDefs.map((d, i) => (
             <label key={i}><span>{d.l}</span><input value={argv[i]} onChange={(e) => setVals((v) => ({ ...v, [`${m}${i}`]: e.target.value }))} spellCheck={false} /></label>
           ))}
         </div>
       )}
-      <pre className="jl-code"><code>{`const s = ${show(s)};\n${method.code(argv)}`}</code></pre>
-      <div className="jl-result">
+      <pre className="jg-code"><code>{`const s = ${show(s)};\n${method.code(argv)}`}</code></pre>
+      <div className="jg-result">
         <span>returns</span>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.b key={show(out) + (err ? 'e' : '')} className={err ? 'jl-err' : ''} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{err ? `${err.name}: ${err.message}` : show(out)}</motion.b>
+          <motion.b key={show(out) + (err ? 'e' : '')} className={err ? 'jg-err' : ''} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{err ? `${err.name}: ${err.message}` : show(out)}</motion.b>
         </AnimatePresence>
       </div>
       <p className="pb-note">{method.note}</p>
@@ -205,16 +205,16 @@ export function PipelineLab() {
   return (
     <div className="pb-demo">
       <div className="pb-demo-grid">
-        <div className="pb-stage jl-pipe">
+        <div className="pb-stage jg-pipe">
           <div><h5>1 · source</h5><Chips items={src} label="source" /></div>
-          <div className="jl-stage"><code>.map((x) =&gt; {MAPS[mk].l})</code></div>
+          <div className="jg-stage"><code>.map((x) =&gt; {MAPS[mk].l})</code></div>
           <div><h5>2 · mapped: same length, new values</h5><Chips items={mapped} tones={mapped.map(() => 'key')} label="mapped" /></div>
-          <div className="jl-stage"><code>.filter((x) =&gt; x &gt;= {min})</code></div>
+          <div className="jg-stage"><code>.filter((x) =&gt; x &gt;= {min})</code></div>
           <div><h5>3 · filtered: some dropped</h5>
-            <div className="jl-chips">{mapped.map((x, i) => <span key={i} className={`jl-chip ${kept[i] ? 'ok' : 'gone'}`}>{x}</span>)}</div>
+            <div className="jg-chips">{mapped.map((x, i) => <span key={i} className={`jg-chip ${kept[i] ? 'ok' : 'gone'}`}>{x}</span>)}</div>
           </div>
-          <div className="jl-stage"><code>.reduce((sum, x) =&gt; sum + x, 0)</code></div>
-          <div><h5>4 · reduced to ONE value</h5><motion.div key={total} className="jl-scalar" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>{total}</motion.div></div>
+          <div className="jg-stage"><code>.reduce((sum, x) =&gt; sum + x, 0)</code></div>
+          <div><h5>4 · reduced to ONE value</h5><motion.div key={total} className="jg-scalar" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>{total}</motion.div></div>
         </div>
         <div className="pb-controls">
           <Seg label="map callback" value={mk} onChange={setMk} options={Object.entries(MAPS).map(([v, o]) => ({ v, l: o.l }))} />
@@ -256,8 +256,8 @@ export function DebounceLab() {
   const reset = () => { clearTimeout(dTimer.current); setEv([]); setDeb([]); setThr([]); t0.current = performance.now(); lastThr.current = -1e9; };
   const span = Math.max(3000, ...ev, ...deb, ...thr);
   const Row = ({ title, list, tone }) => (
-    <div className="jl-tl"><h5>{title} <b>{list.length}×</b></h5>
-      <div className="jl-track">{list.map((t, i) => <i key={i} className={tone} style={{ left: `${(t / span) * 100}%` }} />)}</div></div>
+    <div className="jg-tl"><h5>{title} <b>{list.length}×</b></h5>
+      <div className="jg-track">{list.map((t, i) => <i key={i} className={tone} style={{ left: `${(t / span) * 100}%` }} />)}</div></div>
   );
   return (
     <div className="pb-demo">
@@ -266,7 +266,7 @@ export function DebounceLab() {
           <Row title="Raw events (every keystroke / scroll)" list={ev} tone="warn" />
           <Row title="debounce(fn, wait): runs once things go quiet" list={deb} tone="ok" />
           <Row title="throttle(fn, wait): at most once per wait" list={thr} tone="key" />
-          <div className="jl-btnrow">
+          <div className="jg-btnrow">
             <Btn tone="go" onClick={fire}>⌨️ Fire one event</Btn>
             <Btn onClick={() => setAuto(true)} disabled={auto}>⚡ Burst of 14 fast events</Btn>
             <Btn onClick={reset} small>Reset</Btn>
@@ -306,17 +306,17 @@ export function CombinatorLab() {
     <div className="pb-demo">
       <div className="pb-demo-grid">
         <div className="pb-stage">
-          <pre className="jl-code"><code>{`const result = await Promise.${fn}([taskA(), taskB(), taskC()]);`}</code></pre>
-          <div className="jl-lanes">
+          <pre className="jg-code"><code>{`const result = await Promise.${fn}([taskA(), taskB(), taskC()]);`}</code></pre>
+          <div className="jg-lanes">
             {items.map((x) => (
-              <div key={x.n} className="jl-lane"><span>task {x.n}</span>
-                <div className="jl-lane-bar"><i className={x.bad ? 'bad' : 'ok'} style={{ width: `${(x.t / MAX) * 100}%` }}>{x.bad ? `✗ fails @${x.t}ms` : `✓ done @${x.t}ms`}</i></div>
+              <div key={x.n} className="jg-lane"><span>task {x.n}</span>
+                <div className="jg-lane-bar"><i className={x.bad ? 'bad' : 'ok'} style={{ width: `${(x.t / MAX) * 100}%` }}>{x.bad ? `✗ fails @${x.t}ms` : `✓ done @${x.t}ms`}</i></div>
               </div>
             ))}
-            <div className="jl-sweep"><motion.u key={run} initial={{ left: '0%' }} animate={{ left: done ? `${(res.at / MAX) * 100}%` : `${(res.at / MAX) * 100}%` }} transition={{ duration: run ? res.at / 500 : 0, ease: 'linear' }} onAnimationComplete={() => setDone(true)} /></div>
+            <div className="jg-sweep"><motion.u key={run} initial={{ left: '0%' }} animate={{ left: done ? `${(res.at / MAX) * 100}%` : `${(res.at / MAX) * 100}%` }} transition={{ duration: run ? res.at / 500 : 0, ease: 'linear' }} onAnimationComplete={() => setDone(true)} /></div>
           </div>
-          <div className={`jl-res ${res.ok ? 'ok' : 'bad'}`}>{done ? <><b>{res.ok ? '✅' : '❌'} @ {res.at} ms</b> · Promise.{fn} {res.text}</> : <i>running…</i>}</div>
-          <div className="jl-btnrow"><Btn tone="go" onClick={play}>▶ Run it</Btn></div>
+          <div className={`jg-res ${res.ok ? 'ok' : 'bad'}`}>{done ? <><b>{res.ok ? '✅' : '❌'} @ {res.at} ms</b> · Promise.{fn} {res.text}</> : <i>running…</i>}</div>
+          <div className="jg-btnrow"><Btn tone="go" onClick={play}>▶ Run it</Btn></div>
         </div>
         <div className="pb-controls">
           <Seg label="Combinator" value={fn} onChange={(v) => { setFn(v); setDone(true); }} options={['all', 'allSettled', 'race', 'any'].map((v) => ({ v, l: v }))} />
@@ -346,11 +346,11 @@ export function LoopLab() {
     <div className="pb-demo">
       <div className="pb-demo-grid">
         <div className="pb-stage">
-          <pre className="jl-code"><code>{code}</code></pre>
+          <pre className="jg-code"><code>{code}</code></pre>
           <div><h5>Variables that exist when the timers fire</h5>
-            <div className="jl-chips">{boxes.map((b) => <motion.span key={mode + b.n} className="jl-chip key" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>{b.n} = <b>{b.v}</b></motion.span>)}</div></div>
+            <div className="jg-chips">{boxes.map((b) => <motion.span key={mode + b.n} className="jg-chip key" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>{b.n} = <b>{b.v}</b></motion.span>)}</div></div>
           <div><h5>Console output</h5>
-            <div className="jl-chips">{out.map((v, i) => <motion.span key={mode + i} className={`jl-chip ${mode === 'var' ? 'bad' : 'ok'}`} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.12 }}>{v}</motion.span>)}</div></div>
+            <div className="jg-chips">{out.map((v, i) => <motion.span key={mode + i} className={`jg-chip ${mode === 'var' ? 'bad' : 'ok'}`} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.12 }}>{v}</motion.span>)}</div></div>
         </div>
         <div className="pb-controls">
           <Seg label="Loop style" value={mode} onChange={setMode} options={[{ v: 'var', l: 'var' }, { v: 'let', l: 'let' }, { v: 'iife', l: 'var + IIFE' }]} />
@@ -374,12 +374,12 @@ export function CoercionLab() {
   // eslint-disable-next-line eqeqeq
   const rows = [['a == b', A == B], ['a === b', A === B], ['Object.is(a, b)', Object.is(A, B)], ['a + b', A + B], ['Boolean(a)', Boolean(A)], ['Boolean(b)', Boolean(B)]];
   const Pick = ({ label, value, set }) => (
-    <div className="jl-pickcol"><h5>{label}</h5><div className="jl-pills">{VALS.map((x) => <button key={x.l} className={value === x.l ? 'on' : ''} onClick={() => set(x.l)}>{x.l}</button>)}</div></div>
+    <div className="jg-pickcol"><h5>{label}</h5><div className="jg-pills">{VALS.map((x) => <button key={x.l} className={value === x.l ? 'on' : ''} onClick={() => set(x.l)}>{x.l}</button>)}</div></div>
   );
   return (
     <div className="pb-demo">
-      <div className="jl-two"><Pick label="a =" value={a} set={setA} /><Pick label="b =" value={b} set={setB} /></div>
-      <div className="jl-table">
+      <div className="jg-two"><Pick label="a =" value={a} set={setA} /><Pick label="b =" value={b} set={setB} /></div>
+      <div className="jg-table">
         {rows.map(([k, v]) => (
           <div key={k} className={typeof v === 'boolean' ? (v ? 'yes' : 'no') : ''}><code>{k}</code><b>{show(v)}</b></div>
         ))}
@@ -416,12 +416,12 @@ export function BubbleLab() {
     <div className="pb-demo">
       <div className="pb-demo-grid">
         <div className="pb-stage">
-          <div className={`jl-box outer ${live?.id === 'outer' ? 'on' : ''}`}><span>outer &lt;div&gt;</span>
-            <div className={`jl-box middle ${live?.id === 'middle' ? 'on' : ''}`}><span>middle &lt;div&gt;</span>
-              <button className={`jl-box inner ${live?.id === 'inner' ? 'on' : ''}`} onClick={click}>👆 click the inner button</button>
+          <div className={`jg-box outer ${live?.id === 'outer' ? 'on' : ''}`}><span>outer &lt;div&gt;</span>
+            <div className={`jg-box middle ${live?.id === 'middle' ? 'on' : ''}`}><span>middle &lt;div&gt;</span>
+              <button className={`jg-box inner ${live?.id === 'inner' ? 'on' : ''}`} onClick={click}>👆 click the inner button</button>
             </div>
           </div>
-          <ol className="jl-seq">{seq.map((s, i) => <li key={i} className={i <= at ? `on ${s.ph}` : ''}><b>{s.id}</b> handler runs <em>({s.ph})</em></li>)}{!seq.length && <li>Click the button to see which handlers run, and in what order.</li>}</ol>
+          <ol className="jg-seq">{seq.map((s, i) => <li key={i} className={i <= at ? `on ${s.ph}` : ''}><b>{s.id}</b> handler runs <em>({s.ph})</em></li>)}{!seq.length && <li>Click the button to see which handlers run, and in what order.</li>}</ol>
         </div>
         <div className="pb-controls">
           <Check label="Outer listens in the capture phase" hint="addEventListener('click', fn, true)" checked={capOuter} onChange={setCapOuter} />
@@ -445,14 +445,14 @@ export function ChainLab() {
   const count = vals[c];
   return (
     <div className="pb-demo">
-      <div className="jl-two">
-        <div className="jl-card"><h4>Optional chaining <code>?.</code></h4>
+      <div className="jg-two">
+        <div className="jg-card"><h4>Optional chaining <code>?.</code></h4>
           <Seg label="user is…" value={u} onChange={setU} options={[{ v: 'full', l: 'has address' }, { v: 'none', l: 'no address' }, { v: 'nul', l: 'null' }]} />
-          <div className="jl-table"><div className={typeof plain === 'string' && plain.includes('Error') ? 'no' : 'yes'}><code>user.address.street</code><b>{show(plain)}</b></div><div className="yes"><code>user?.address?.street</code><b>{show(safe)}</b></div></div>
+          <div className="jg-table"><div className={typeof plain === 'string' && plain.includes('Error') ? 'no' : 'yes'}><code>user.address.street</code><b>{show(plain)}</b></div><div className="yes"><code>user?.address?.street</code><b>{show(safe)}</b></div></div>
         </div>
-        <div className="jl-card"><h4>Nullish coalescing <code>??</code></h4>
+        <div className="jg-card"><h4>Nullish coalescing <code>??</code></h4>
           <Seg label="count is…" value={c} onChange={setC} options={[{ v: '0', l: '0' }, { v: '""', l: '""' }, { v: 'null', l: 'null' }, { v: 'undef', l: 'undefined' }, { v: 'five', l: '5' }]} />
-          <div className="jl-table"><div className={count === 0 || count === '' ? 'no' : 'yes'}><code>count || 10</code><b>{show(count || 10)}</b></div><div className="yes"><code>count ?? 10</code><b>{show(count ?? 10)}</b></div></div>
+          <div className="jg-table"><div className={count === 0 || count === '' ? 'no' : 'yes'}><code>count || 10</code><b>{show(count || 10)}</b></div><div className="yes"><code>count ?? 10</code><b>{show(count ?? 10)}</b></div></div>
           <p className="pb-hintline"><code>||</code> replaces ANY falsy value (0 and "" too). <code>??</code> replaces only <b>null / undefined</b>.</p>
         </div>
       </div>
@@ -479,12 +479,12 @@ export function DestructureLab() {
   const rows = d.run();
   return (
     <div className="pb-demo">
-      <div className="jl-pills">{DS.map((x) => <button key={x.id} className={id === x.id ? 'on' : ''} onClick={() => setId(x.id)}>{x.t}</button>)}</div>
-      <pre className="jl-code"><code>{`${d.src}\n${d.code}`}</code></pre>
-      <div className="jl-map">
+      <div className="jg-pills">{DS.map((x) => <button key={x.id} className={id === x.id ? 'on' : ''} onClick={() => setId(x.id)}>{x.t}</button>)}</div>
+      <pre className="jg-code"><code>{`${d.src}\n${d.code}`}</code></pre>
+      <div className="jg-map">
         <AnimatePresence mode="popLayout" initial={false}>
           {rows.map(([v, from, val]) => (
-            <motion.div layout key={id + v} className="jl-maprow" initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
+            <motion.div layout key={id + v} className="jg-maprow" initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
               <code className="v">{v}</code><span className="from">← {from}</span><b>{show(val)}</b>
             </motion.div>
           ))}

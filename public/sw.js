@@ -1,5 +1,5 @@
 /* ScaleLab service worker: offline reading. Network-first for pages (so deploys show up), cache-first for hashed assets. */
-const VERSION = 'sl-v1';
+const VERSION = 'sl-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -19,7 +19,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-    if (res.ok && (url.pathname.startsWith('/assets/') || /\.(svg|png|webmanifest|css|js)$/.test(url.pathname))) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+    // Never store a page in place of a missing script or style.
+    const isPage = (res.headers.get('content-type') || '').includes('text/html');
+    if (res.ok && !isPage && (url.pathname.startsWith('/assets/') || /\.(svg|png|webmanifest|css|js)$/.test(url.pathname))) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
     return res;
   })));
 });

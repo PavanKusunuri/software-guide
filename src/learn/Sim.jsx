@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { rich } from '../playbook/Playbook.jsx';
+import { rich } from '../playbook/kit.jsx';
 
 /* Data-driven step simulator.
    sim = { code, panels:[{id,label,kind}], steps:[{ l, say, set:{panelId:[items]} }] }

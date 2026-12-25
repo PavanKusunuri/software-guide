@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
+import { rich, Quiz, Code } from '../playbook/kit.jsx';
 import { SEC_LESSONS, SEC_CATS } from './content.js';
 import { SEC_DEMOS } from './demos.js';
 import '../playbook/playbook.css';

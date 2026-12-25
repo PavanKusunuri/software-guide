@@ -1,13 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { LESSONS } from '../playbook/content/index.js';
-import { PATTERNS } from '../patterns/index.js';
-import { TOPICS } from '../aws/content/index.js';
-import { SEC_LESSONS } from '../security/content.js';
-import { ARCHS } from '../arch/content.js';
-import { SYSTEMS } from '../systems/content.js';
-import { LESSONS as JSP } from '../jsprep/content/index.js';
-import { LESSONS as SQL } from '../sql/lessons.js';
+import { TITLES as LESSON_TITLES } from 'virtual:site-titles';
 import { ROLES, LEVELS, TIMELINES, CURRICULUM } from './plan.js';
 import Framework from './Framework.jsx';
 import Estimate from './Estimate.jsx';
@@ -20,25 +13,12 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'
 const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
 const readDone = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
 
-import { PROBLEMS as DESIGN_PROBLEMS } from '../problems/content.js';
-import { PROBLEMS as LLD_PROBLEMS } from '../lld/content.js';
-import { DEFS as LESSON_DEFS } from '../lessons/defs.js';
 import { getParam, replaceItem } from '../nav/routes.js';
 
 const CASES = { netflix: 'Netflix', whatsapp: 'WhatsApp', phonepe: 'PhonePe', booking: 'Ticket Booking', uber: 'Uber', youtube: 'YouTube', instagram: 'Instagram' };
 const TITLES = {
-  playbook: Object.fromEntries(LESSONS.map((l) => [l.id, l.title])),
-  patterns: Object.fromEntries(PATTERNS.map((p) => [p.id, p.title])),
-  aws: Object.fromEntries(TOPICS.map((t) => [t.id, t.title || t.name])),
-  security: Object.fromEntries(SEC_LESSONS.map((l) => [l.id, l.title])),
-  arch: Object.fromEntries(ARCHS.map((a) => [a.id, a.title || a.name])),
+  ...LESSON_TITLES,
   cases: CASES,
-  systems: Object.fromEntries(SYSTEMS.map((s) => [s.id, `${s.name}: ${s.topic}`])),
-  jsprep: Object.fromEntries(JSP.map((l) => [l.id, l.title])),
-  sql: Object.fromEntries(SQL.map((l) => [l.id, l.title])),
-  problems: Object.fromEntries(DESIGN_PROBLEMS.map((l) => [l.id, l.title])),
-  lld: Object.fromEntries(LLD_PROBLEMS.map((l) => [l.id, l.title])),
-  ...Object.fromEntries(Object.values(LESSON_DEFS).map((d) => [d.id, Object.fromEntries(d.lessons.map((l) => [l.id, l.title]))])),
   interview: { framework: 'System-design interview framework', estimate: 'Back-of-envelope estimation toolkit', cheats: 'Trade-off cheat sheets' },
 };
 const SECTION = { playbook: 'Playbook', patterns: 'Pattern', aws: 'AWS', security: 'Security', arch: 'Architecture', cases: 'Case study', systems: 'System design', jsprep: 'JS interview', sql: 'SQL Lab', interview: 'Interview toolkit', problems: 'Design problem', lld: 'Machine coding', behavioral: 'Behavioural', cs: 'Core CS', frontend: 'Frontend', career: 'Career', foundations: 'Foundations' };

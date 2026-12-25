@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { rich } from '../playbook/Playbook.jsx';
+import { rich } from '../playbook/kit.jsx';
 import {
   METHOD_FACTS, freshStore, handle, sendTwice,
   makeFeed, addNewest, fetchPage,

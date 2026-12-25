@@ -1,5 +1,5 @@
 /* Single source of truth for sections, menu groups and URL handling. */
-import { TRACKS } from '../learn/tracks.js';
+import { TRACK_INFO as TRACKS } from 'virtual:tracks';
 
 export const SECTIONS = {
   cheatsheet: { id: 'cheatsheet', icon: '🖨️', name: 'Cheat Sheets', short: 'Cheat sheets', blurb: 'Printable revision sheets: every key term and likely interview question, by section.' },
@@ -37,7 +37,7 @@ export const SECTIONS = {
   sql: { id: 'sql', icon: '🗄️', name: 'SQL Lab', short: 'SQL', param: 'l', blurb: 'Run real SQL in your browser: animated WHERE, joins and GROUP BY, a click-to-build query maker and challenges.' },
   sqlcourse: { id: 'sqlcourse', icon: '🗃️', name: 'SQL Course', short: 'SQL Course', param: 't', blurb: 'Sixteen lessons from SELECT to window functions, indexes and transactions, on real in-browser SQLite with auto-checked practice.' },
   security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Attacks, cryptography, identity and defence you can try safely.' },
-  ...Object.fromEntries(TRACKS.map((t) => [t.ep, { id: t.ep, icon: t.icon, name: `${t.name} Fundamentals`, short: t.name, param: 't', blurb: `${t.lessons.length} animated lessons with definitions, real-world examples, step-through simulations and interview Q&A.` }])),
+  ...Object.fromEntries(TRACKS.map((t) => [t.ep, { id: t.ep, icon: t.icon, name: `${t.name} Fundamentals`, short: t.name, param: 't', blurb: `${t.lessons} animated lessons with definitions, real-world examples, step-through simulations and interview Q&A.` }])),
   devstack: { id: 'devstack', icon: '🗺️', name: 'Python & Backend (all topics)', short: 'Backend topics', param: 't', blurb: 'One page that lists every Python and backend technology, each with its own lessons: Python, Django, DRF, FastAPI, pytest, REST, GraphQL, Docker and CI/CD.' },
   python: { id: 'python', icon: '🐍', name: 'Python', short: 'Python', param: 't', blurb: 'Generators, decorators, the GIL, asyncio, references and copying, data structures, context managers, classes, exceptions and memory, with step-through tracers.' },
   django: { id: 'django', icon: '🎸', name: 'Django', short: 'Django', param: 't', blurb: 'Models and relationships, ORM and query tools, transactions, middleware, auth and CSRF, signals, caching, views, migrations, Celery and deployment settings.' },

@@ -10,20 +10,20 @@ function Timeline({ go }) {
   const [y, setY] = useState(2015);
   const list = BY_YEAR[y] || [];
   return (
-    <div className="jl">
-      <div className="jl-years" role="tablist" aria-label="ECMAScript editions">
+    <div className="jg">
+      <div className="jg-years" role="tablist" aria-label="ECMAScript editions">
         {years.map((yr) => (
           <button key={yr} role="tab" aria-selected={yr === y} className={yr === y ? 'on' : ''} onClick={() => setY(yr)}>
             <b>{yr === 2015 ? 'ES6' : `ES${yr}`}</b><small>{yr}</small><i style={{ height: 6 + BY_YEAR[yr].length * 4 }} />
           </button>
         ))}
       </div>
-      <div className="jl-feat">
+      <div className="jg-feat">
         <h5>{y === 2015 ? 'ES6 / ES2015' : `ES${y}`} · {list.length} headline features</h5>
-        <div className="jl-chips">
+        <div className="jg-chips">
           <AnimatePresence mode="popLayout" initial={false}>
             {list.map((f) => (
-              <motion.button layout key={`${y}-${f.name}`} className="jl-chip key link" onClick={() => go(f.topic)} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} title="Open the lesson">
+              <motion.button layout key={`${y}-${f.name}`} className="jg-chip key link" onClick={() => go(f.topic)} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} title="Open the lesson">
                 {f.name}
               </motion.button>
             ))}

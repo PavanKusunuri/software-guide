@@ -5,7 +5,7 @@ import { PipelineSim, Lifecycle, YamlWalk, GatesSim, Pyramid, DeploySim, Promote
 import { IRebase, Bisect, PRFlow, Strategies, Snapshots } from './widgets.jsx';
 import { GIT } from './lessonsGit.js';
 import { CI } from './lessonsCI.js';
-import { Quiz } from '../playbook/Playbook.jsx';
+import { Quiz } from '../playbook/kit.jsx';
 import '../playbook/playbook.css';
 import './gitcicd.css';
 import { getParam, replaceItem } from '../nav/routes.js';

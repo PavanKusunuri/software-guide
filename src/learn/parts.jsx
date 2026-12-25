@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { rich } from '../playbook/Playbook.jsx';
+import { rich } from '../playbook/kit.jsx';
 
 export { rich };
 

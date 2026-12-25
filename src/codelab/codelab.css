@@ -35,7 +35,7 @@
 .cl-facts > div.tip { border-color: rgba(245,197,66,.4); }
 .cl-facts h4 { font-size: 15px; margin-bottom: 4px; color: var(--cc); letter-spacing: .02em; }
 .cl-facts p { font-size: 15px; color: #d5dae7; line-height: 1.55; }
-.cl-facts code, .cl-points code, .cl-callp code, .cl-gotcha code, .dp-card code, .pbl-box code { font: .88em ui-monospace, Menlo, monospace; background: rgba(255,255,255,.09); padding: 1px 6px; border-radius: 6px; color: #ffd9a8; }
+.cl-facts code, .cl-points code, .cl-callp code, .cl-gotcha code, :where(#oop, #pytypes) .dp-card code, :where(.cl-layout) .pbl-box code { font: .88em ui-monospace, Menlo, monospace; background: rgba(255,255,255,.09); padding: 1px 6px; border-radius: 6px; color: #ffd9a8; }
 
 /* ---------- animation ---------- */
 .cl-viz { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px 14px; box-shadow: 0 20px 60px -30px rgba(0,0,0,.8); display: grid; gap: 14px; }

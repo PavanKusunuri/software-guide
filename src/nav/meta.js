@@ -1,6 +1,5 @@
 /* Page metadata shared by the browser (live updates) and the build-time prerender script. */
 import { SECTIONS, hrefFor } from './routes.js';
-import { byKey } from './searchIndex.js';
 
 export const SITE_NAME = 'ScaleLab';
 export const HOME_TITLE = 'ScaleLab: interview prep for system design, machine coding, CS fundamentals and behavioural rounds';
@@ -8,18 +7,28 @@ export const HOME_DESC = 'Interactive lessons, simulators, runnable machine-codi
 
 const clip = (s, n = 160) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : s);
 
-export function pageMeta(ep, item) {
+/* `lessons` maps "section:lesson" to [title, subtitle]; without it a lesson page gets its section's title. */
+export function pageMeta(ep, item, lessons) {
   if (!ep || ep === 'home') return { title: HOME_TITLE, description: HOME_DESC, path: '/', heading: SITE_NAME, kind: 'home' };
   const sec = SECTIONS[ep];
   if (!sec) return { title: HOME_TITLE, description: HOME_DESC, path: '/', heading: SITE_NAME, kind: 'home' };
-  const it = item ? byKey[`${ep}:${item}`] : null;
-  if (it) return { title: `${it.title} · ${sec.short} · ${SITE_NAME}`, description: clip(it.sub || sec.blurb), path: hrefFor(ep, item), heading: it.title, kind: 'item', section: sec.name };
+  const [title, sub] = (item && lessons?.[`${ep}:${item}`]) || [];
+  if (title) return { title: `${title} · ${sec.short} · ${SITE_NAME}`, description: clip(sub || sec.blurb), path: hrefFor(ep, item), heading: title, kind: 'item', section: sec.name };
   return { title: `${sec.name} · ${SITE_NAME}`, description: clip(sec.blurb), path: hrefFor(ep), heading: sec.name, kind: 'section', section: sec.name };
 }
 
-/* Browser-only: apply metadata to <head>. */
-export function applyMeta(ep, item) {
-  const m = pageMeta(ep, item);
+/* Browser-only: apply metadata to <head>. Lesson titles load on demand. */
+let latest = 0;
+export async function applyMeta(ep, item) {
+  latest += 1;
+  const mine = latest;
+  if (!item) { write(pageMeta(ep)); return; }
+  let lessons;
+  try { ({ META: lessons } = await import('virtual:site-meta')); } catch { /* offline: use the section's title */ }
+  if (mine === latest) write(pageMeta(ep, item, lessons));
+}
+
+function write(m) {
   document.title = m.title;
   const set = (sel, attr, val, make) => {
     let el = document.head.querySelector(sel);

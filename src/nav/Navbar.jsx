@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GROUPS, SECTIONS, groupOf } from './routes.js';
-import { COUNT_LABEL } from './searchIndex.js';
+import { COUNT_LABEL } from 'virtual:site-summary';
 import { Link } from './NavContext.jsx';
 
 const SearchIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>;

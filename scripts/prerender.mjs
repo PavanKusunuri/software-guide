@@ -2,7 +2,7 @@
    crawlable summary with internal links), plus sitemap.xml and robots.txt. The interactive app still hydrates
    client-side; crawlers and link previews get real per-page metadata without running JavaScript. */
 import { createServer } from 'vite';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,15 +25,16 @@ g.ResizeObserver = class { observe() {} disconnect() {} }; g.IntersectionObserve
 const base = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/$/, '');
 
 const vite = await createServer({ root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
-let INDEX, SECTIONS, hrefFor, pageMeta, SITE_NAME, PAGES, NavContext, Home, JsGuide, React, renderToString;
+let INDEX, SECTIONS, hrefFor, pageMeta, SITE_NAME, PAGES, NavContext, Home, META, React, renderToString;
 try {
-  ({ INDEX } = await vite.ssrLoadModule('/src/nav/searchIndex.js'));
+  ({ INDEX } = await vite.ssrLoadModule('virtual:site-index'));
+  ({ META } = await vite.ssrLoadModule('virtual:site-meta'));
   ({ SECTIONS, hrefFor } = await vite.ssrLoadModule('/src/nav/routes.js'));
   ({ pageMeta, SITE_NAME } = await vite.ssrLoadModule('/src/nav/meta.js'));
-  ({ PAGES } = await vite.ssrLoadModule('/src/App.jsx'));
+  ({ PAGES } = await vite.ssrLoadModule('/src/pages.jsx'));
   ({ NavContext } = await vite.ssrLoadModule('/src/nav/NavContext.jsx'));
   ({ default: Home } = await vite.ssrLoadModule('/src/components/Home.jsx'));
-  ({ default: JsGuide } = await vite.ssrLoadModule('/src/js/JsGuide.jsx'));
+  await Promise.all(Object.values(PAGES).map((p) => p.preload())); // sections load on demand: fetch them all before the server closes
   React = (await import('react')).default;
   ({ renderToString } = await import('react-dom/server'));
 } finally { await vite.close(); }
@@ -41,20 +42,44 @@ try {
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 const swap = (html, re, val) => (re.test(html) ? html.replace(re, () => val) : html);
 
+/* Files each section needs, so its page can ask for them straight away instead of after the main script has run.
+   Browsers hold an inline script until the stylesheets before it have loaded, so these files never slow down the
+   stylesheet: the page's text is already in the HTML and shows as soon as it is styled.
+   `loaders` come from src/pages.jsx; on the server their text names the module each one imports. */
+const manifest = JSON.parse(readFileSync(join(dist, '.vite/manifest.json'), 'utf8'));
+rmSync(join(dist, '.vite'), { recursive: true });
+const entry = Object.values(manifest).find((c) => c.isEntry);
+const filesOf = (key, seen = new Set()) => {
+  const c = manifest[key];
+  if (!c || seen.has(c.file)) return seen;
+  seen.add(c.file);
+  (c.imports || []).forEach((k) => filesOf(k, seen));
+  return seen;
+};
+const already = new Set([entry.file, ...(entry.imports || []).flatMap((k) => [...filesOf(k)])]);
+function preloads(ep) {
+  if (!PAGES[ep]) return '';
+  const mods = PAGES[ep].loaders.map((load) => String(load).match(/import__\(["']\/([^"']+)/)?.[1]);
+  const missing = mods.filter((k) => !manifest[k]);
+  if (!mods.length || missing.length) throw new Error(`prerender: no built file for section "${ep}" (${missing})`);
+  const files = [...new Set(mods.flatMap((k) => [...filesOf(k)]))].filter((f) => !already.has(f)).map((f) => `/${f}`);
+  return `<script>for (const href of ${JSON.stringify(files)}) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', crossOrigin: '', href }));</script>`;
+}
+
 let rendered = 0, fellBack = 0;
 function appHtml(ep, item) {
-  const Comp = ep === 'home' ? Home : ep === 'js' ? (() => React.createElement(JsGuide, { part: 'core' })) : ep === 'jses' ? (() => React.createElement(JsGuide, { part: 'es' })) : PAGES[ep];
+  const Comp = ep === 'home' ? Home : PAGES[ep];
   if (!Comp) return null;
   g.location = new URL(`http://localhost${hrefFor(ep, item)}`);
   const err = console.error; console.error = () => {};
   try {
-    const html = renderToString(React.createElement(NavContext.Provider, { value: { go() {}, openSearch() {} } }, React.createElement(Comp)));
+    const html = renderToString(React.createElement(NavContext.Provider, { value: { go() {}, openSearch() {}, preload() {} } }, React.createElement(Comp)));
     return html && html.length > 400 ? html : null;
   } catch { return null; } finally { console.error = err; }
 }
 
 function render(ep, item, extraBody = '') {
-  const m = pageMeta(ep, item);
+  const m = pageMeta(ep, item, META);
   const url = base ? base + m.path : '';
   let h = template;
   h = swap(h, /<title>[\s\S]*?<\/title>/, `<title>${esc(m.title)}</title>`);
@@ -75,7 +100,7 @@ function render(ep, item, extraBody = '') {
   const app = appHtml(ep, item);
   if (app) rendered++; else fellBack++;
   const body = app ? `<div class="app"><main id="main">${app}</main></div>` : `<div class="prerender" style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;color:#dfe3ff"><p><a href="/" style="color:#9fb0ff">${esc(SITE_NAME)}</a>${m.section && m.kind === 'item' ? ` / <a href="${hrefFor(ep)}" style="color:#9fb0ff">${esc(m.section)}</a>` : ''}</p><h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${extraBody}</div>`;
-  h = h.replace('<!--prerender-body-->', () => body);
+  h = h.replace('<!--prerender-body-->', () => body).replace('</body>', () => `${preloads(ep)}\n  </body>`);
   return { html: h, path: m.path };
 }
 

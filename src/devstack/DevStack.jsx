@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
+import { rich, Quiz, Code } from '../playbook/kit.jsx';
 import { ApiLab, API_LABS } from './ApiLabs.jsx';
 import { DEV_LESSONS, DEV_CATS, DEV_EP, DEV_ORDER, lessonsOf } from './content.js';
 import { Link } from '../nav/NavContext.jsx';

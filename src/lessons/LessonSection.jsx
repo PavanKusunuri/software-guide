@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import Shell from '../learn/Shell.jsx';
 import { Sec, Bullets, Table, Followups, Callout, Related, rich } from '../learn/parts.jsx';
-import { Quiz, Code } from '../playbook/Playbook.jsx';
+import { Quiz, Code } from '../playbook/kit.jsx';
 import { useNav } from '../nav/NavContext.jsx';
 import { WIDGETS } from './widgets.jsx';
 

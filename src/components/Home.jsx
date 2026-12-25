@@ -2,24 +2,9 @@ import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import Hero from './Hero.jsx';
 import { SECTIONS, CASE_IDS } from '../nav/routes.js';
-import { byKey, COUNTS, COUNT_LABEL } from '../nav/searchIndex.js';
+import { COUNTS, COUNT_LABEL, HOME_STEPS, PLAYBOOK } from 'virtual:site-summary';
 import { Link } from '../nav/NavContext.jsx';
-import { LESSONS } from '../playbook/content/index.js';
-
-const PATHS = [
-  { id: 'scale', icon: '🚀', title: 'Scale to a million users', level: 'Beginner', blurb: 'The classic journey from one server to a system that grows.',
-    steps: ['playbook:vertical-horizontal', 'playbook:load-balancer', 'playbook:redis-cache', 'playbook:queues', 'playbook:replication', 'playbook:sharding'] },
-  { id: 'data', icon: '🗄️', title: 'Databases & transactions', level: 'Intermediate', blurb: 'Keep data correct and fast while many users change it at once.',
-    steps: ['playbook:indexes', 'playbook:acid', 'playbook:isolation-levels', 'playbook:locking', 'playbook:wal', 'playbook:mvcc'] },
-  { id: 'reliable', icon: '🛡️', title: 'Build it to survive', level: 'Intermediate', blurb: 'Timeouts, retries, breakers and chaos: stay up when parts fail.',
-    steps: ['playbook:timeouts-retries', 'playbook:circuit-breaker', 'playbook:bulkheads', 'playbook:idempotency', 'playbook:graceful-degradation', 'playbook:chaos'] },
-  { id: 'code', icon: '🧩', title: 'Write cleaner code', level: 'Beginner', blurb: 'Patterns and principles that make code easy to change and test.',
-    steps: ['playbook:solid', 'playbook:dependency-injection', 'patterns:strategy', 'patterns:observer', 'patterns:decorator', 'patterns:factory-method'] },
-  { id: 'secure', icon: '🔐', title: 'Secure your app', level: 'Beginner', blurb: 'The attacks that matter most, and the habits that stop them.',
-    steps: ['security:owasp-top-10', 'security:sql-injection', 'security:xss', 'security:password-hashing', 'security:jwt-security', 'security:secrets-management'] },
-  { id: 'aws', icon: '☁️', title: 'AWS from zero', level: 'Beginner', blurb: 'Why each core service exists, one animated story at a time.',
-    steps: ['aws:iam', 'aws:vpc', 'aws:ec2', 'aws:s3', 'aws:rds', 'aws:lambda'] },
-];
+import { PATHS } from './paths.js';
 
 const STEPS = [
   { icon: '🎮', t: 'Play', d: 'Every topic starts with a simulator. Move a slider, press a button, watch it break.' },
@@ -32,13 +17,13 @@ const readDone = () => { try { return JSON.parse(localStorage.getItem('scalelab.
 function Progress() {
   const done = useMemo(readDone, []);
   if (!done.length) return null;
-  const next = LESSONS.find((l) => !done.includes(l.id));
-  const pct = Math.round((done.length / LESSONS.length) * 100);
+  const next = PLAYBOOK.find((l) => !done.includes(l.id));
+  const pct = Math.round((done.length / PLAYBOOK.length) * 100);
   return (
     <motion.section className="hm-progress" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} aria-label="Your progress">
       <div>
         <b>Welcome back 👋</b>
-        <p>You’ve passed <strong>{done.length}</strong> of {LESSONS.length} Playbook quick-checks.</p>
+        <p>You’ve passed <strong>{done.length}</strong> of {PLAYBOOK.length} Playbook quick-checks.</p>
         <div className="hm-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>
       </div>
       {next && <Link ep="playbook" item={next.id} className="btn primary">Continue: {next.title} →</Link>}
@@ -113,7 +98,7 @@ export default function Home() {
           <div className="hm-head"><span className="eyebrow">🗺️ Guided paths</span><h2 id="hm-paths-h">Not sure where to start? Follow a path</h2><p>Six steps each, in a sensible order, hand-picked from across the whole site.</p></div>
           <div className="hm-paths">
             {PATHS.map((p) => {
-              const steps = p.steps.map((k) => byKey[k]).filter(Boolean);
+              const steps = p.steps.map((k) => HOME_STEPS[k]);
               return (
                 <motion.article key={p.id} className="hm-path" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}>
                   <header><span aria-hidden="true">{p.icon}</span><div><h4>{p.title}</h4><em>{p.level} · {steps.length} steps</em></div></header>

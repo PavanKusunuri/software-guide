@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { SECTIONS, GROUPS } from './routes.js';
-import { search, byKey, COUNT_LABEL } from './searchIndex.js';
+import { COUNT_LABEL } from 'virtual:site-summary';
+import { search, byKey } from './searchIndex.js';
 import { useNav } from './NavContext.jsx';
 
 const POPULAR = ['playbook:load-balancer', 'playbook:redis-cache', 'playbook:transactions', 'patterns:strategy', 'security:sql-injection', 'node:callstack', 'aws:lambda', 'arch:microservices'];

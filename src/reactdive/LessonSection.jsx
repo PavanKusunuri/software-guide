@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
+import { rich, Quiz, Code } from '../playbook/kit.jsx';
 import { getParam, replaceItem } from '../nav/routes.js';
 import { Link } from '../nav/NavContext.jsx';
 import '../playbook/playbook.css';

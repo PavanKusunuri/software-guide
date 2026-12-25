@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Shell from '../learn/Shell.jsx';
 import { Sec, Prose, Bullets, Table, Followups, Callout, Related, rich } from '../learn/parts.jsx';
-import { Quiz } from '../playbook/Playbook.jsx';
+import { Quiz } from '../playbook/kit.jsx';
 import { useNav } from '../nav/NavContext.jsx';
 import { PROBLEMS, PROBLEM_GROUPS } from './content.js';
 
