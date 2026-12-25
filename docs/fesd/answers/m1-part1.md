@@ -190,7 +190,7 @@ Status: drafted. Sources were fetched and checked on 2026-12-20/21. Lines marked
 **Likely follow-ups.**
 1. *What does the web.dev article define?* It defines the critical rendering path as "the work between receiving HTML, CSS, and JavaScript and turning them into pixels." Source: [web.dev, Critical Rendering Path](https://web.dev/articles/critical-rendering-path).
 2. *Why is CSS render-blocking?* The web.dev subpage says CSS is render-blocking by default, because "the render tree needs both the DOM and the CSSOM." Source: [web.dev, Render-blocking CSS](https://web.dev/articles/critical-rendering-path/render-blocking-css).
-3. *Is JavaScript render-blocking too?* NEEDS SOURCE. The page I fetched did not say this, so I have not written an answer for it. Check the subpage "Adding Interactivity with JavaScript" before using it.
+3. *Is JavaScript render-blocking too?* Yes, indirectly. web.dev says: "By default, JavaScript execution is "parser blocking": when the browser encounters a script in the document it must pause DOM construction, hand over control to the JavaScript runtime, and let the script execute before proceeding with DOM construction." While the DOM is on hold, nothing after the script can be drawn. Use `defer` or `async` so the parser can continue. Source: [web.dev, Adding interactivity with JavaScript](https://web.dev/articles/critical-rendering-path/adding-interactivity-with-javascript).
 
 ---
 

@@ -82,8 +82,10 @@ Gaps are listed in Source gaps.
 - Gain: it fits existing tests. README: “It integrates with your existing functional/acceptance automated tests.”
 - Cost: it misses things. GDS: “No tool will be able to pick up every accessibility barrier on a website. So just because a tool hasn't picked up any accessibility issues on a website, doesn't mean those issues don't exist.”
 - Cost: jest-axe cannot check colour contrast in jsdom. Its README: “Color contrast checks do not work in JSDOM so are turned off in jest-axe.”
-- The coverage figure is disputed. The topic text says "roughly 30–40%". axe-core's README says “you can find **on average 57% of WCAG issues automatically**” and Deque's study says 57 percent of issues by volume. Deque notes the older belief: “the widely-accepted belief that automated accessibility testing only provides 20-30 percent of coverage”. NEEDS SOURCE for the "30–40%" figure itself. State the range and how it is measured, and do not quote a single number as fact.
-- NEEDS SOURCE: that focus order specifically is missed by automation. GDS lists other missed barriers (italics on long text, empty table cells, links identified by colour alone), not focus order.
+- Cost: automated checks find only part of the problems, and the share is disputed. axe-core's README says “you can find **on average 57% of WCAG issues automatically**”, while Deque mentions an older belief of 20 to 30 percent. In an interview, say how the number was measured.
+- NEEDS SOURCE for the "30–40%" figure in the topic text.
+- Cost: some barriers need a person. GDS lists italics on long text, empty table cells and links identified by colour alone.
+- NEEDS SOURCE: that focus order specifically is missed by automation.
 
 **Likely follow-ups.**
 1. *How much does automated testing actually find?* axe-core README: “With axe-core, you can find on average 57% of WCAG issues automatically.” Deque's press release explains the measure: “Measuring the total volume of issues detected by severity and impact is a more meaningful and accurate metric.” Sources: [axe-core README](https://raw.githubusercontent.com/dequelabs/axe-core/develop/README.md) and [Deque, study press release](https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues/).
@@ -110,7 +112,8 @@ Gaps are listed in Source gaps.
 **Trade-offs.**
 - Gain: later versions are backwards compatible. W3C: “Content that meets WCAG 2.2 also meets WCAG 2.1 and WCAG 2.0.”
 - Cost of aiming for AAA everywhere. W3C: “It is not recommended that Level AAA conformance be required as a general policy for entire sites because it is not possible to satisfy all Level AAA success criteria for some content.”
-- The legal baseline is not one number. The US Department of Justice page for state and local governments says: “complying with WCAG 2.1 Level AA is required under the rule.” Section508.gov says the 508 refresh was harmonized with “WCAG 2.0”. The W3C says for the European Accessibility Act: “The 2026 version of EN 301 549 uses WCAG 2.2.” So the topic text's "WCAG 2.2 AA is the usual legal and procurement baseline (ADA, EAA, Section 508)" is only partly supported. NEEDS SOURCE for the claim as worded, and for any procurement baseline.
+- Cost: the legal baseline is not one number. The US Department of Justice page for state and local governments says: “complying with WCAG 2.1 Level AA is required under the rule.” Section508.gov says the 508 refresh was harmonized with “WCAG 2.0”. The W3C says for the European Accessibility Act: “The 2026 version of EN 301 549 uses WCAG 2.2.”
+- NEEDS SOURCE for "WCAG 2.2 AA is the usual legal and procurement baseline (ADA, EAA, Section 508)" as worded in the topic text.
 
 **Likely follow-ups.**
 1. *What are POUR and the levels?* W3C overview: “The WCAG 2.2 has 13 guidelines. The guidelines are organized under 4 principles: perceivable, operable, understandable, and robust.” Source: [W3C WAI, WCAG 2 Overview](https://www.w3.org/WAI/standards-guidelines/wcag/).
@@ -166,7 +169,8 @@ Gaps are listed in Source gaps.
 - Gain: the browser mirrors a lot. W3C: with `dir` on the html element, “Paragraphs and other blocks will be right-aligned.” and “Table columns will progress from right-to-left, and their contents will be right-aligned.”
 - Cost: you must retire physical properties. MDN: logical properties are “direction-relative equivalents to their corresponding physical properties.”, so existing `left` and `right` rules need to change.
 - Cost: icons need individual decisions. A developer's blog (not a primary source) says: “Symmetrical icons don't need to be flipped between LTR and RTL layouts.” and “For some icons, though, it's important to flip their direction in RTL layouts, so that they can be clearly understood by the user.”
-- NEEDS SOURCE: that logos are not mirrored. No opened page says it. The same blog says playback icons “represent the direction of the tape being played, not the direction of the time”, which supports leaving media controls unflipped.
+- Cost: not every icon should flip. The same blog says playback icons “represent the direction of the tape being played, not the direction of the time”, so media controls stay as they are.
+- NEEDS SOURCE: that logos are not mirrored. No opened page says it.
 
 **Likely follow-ups.**
 1. *How do I declare direction?* MDN's dir page: “ltr, which sets a left-to-right base direction; rtl, which sets a right-to-left base direction; auto, which lets the user agent determine the base direction from the text”. It also says: “The auto value should be used for data with an unknown directionality, like data coming from user input or external data.” Source: [MDN, dir global attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir).
@@ -226,7 +230,7 @@ Gaps are listed in Source gaps.
 - Gain: translators control the forms. The ICU guide: “The translation system and the translator together need to add “one”, “few” etc. if and as necessary per target language.”
 - Cost: more work for translators and tools, and a message with a plural inside it needs full sentences. ICU: “If possible, use complex arguments as the outermost structure of a message, and write full sentences in their sub-messages.”
 - Cost: the categories are not the old grammar categories. CLDR: “The CLDR plural categories do not necessarily match the traditional grammatical categories.”
-- The topic text says Russian has 3 forms. The CLDR chart lists Russian cardinals as one, few, many, and also other, which is used for fractions like 1.5 (sample text in the chart: “из 1,5 книги за 1,5 дня”). For whole numbers that is three forms, so the statement holds for integers only. State it that way.
+- Cost: the number of forms differs by language. The CLDR chart lists one, few, many and other for Russian. Whole numbers use the first three; “other” is for fractions such as 1.5.
 - NEEDS SOURCE: that `count === 1 ? ... : ...` is wrong in general. The sources show why it fails for languages with more forms, but none calls the pattern a mistake in those words.
 
 **Likely follow-ups.**
@@ -257,7 +261,8 @@ Gaps are listed in Source gaps.
 - Cost: automatic redirects. Google: “Avoid automatically redirecting users from one language version of a site to a different language version of a site.”
 - Cost: header-based detection is unreliable. MDN: “It's best for site designers to avoid using language detection via this header as it can lead to a poor user experience.”
 - NEEDS SOURCE: the order "URL, then cookie, then Accept-Language" as a standard rule. MDN and Next.js support the URL and header parts; no opened page gives the full order.
-- NEEDS SOURCE: "persist the choice" through a cookie. MDN says the server “should never override an explicit user language choice”, but names no storage method.
+- Cost: the user's own choice must win and be remembered. MDN says the server “should never override an explicit user language choice”.
+- NEEDS SOURCE: "persist the choice" through a cookie. MDN names no storage method.
 - NEEDS SOURCE: that path prefixes are better "for SEO". Google lists subdirectories as one option and does not rank them above others.
 
 **Likely follow-ups.**

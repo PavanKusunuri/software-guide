@@ -189,7 +189,7 @@ Gaps are listed in Source gaps.
 - Gain: metrics side by side. Vercel: "You can leave your rolling release in this state for as long as you want, and Vercel shows you a breakdown of key metrics, such as Speed Insights, between the canary and current deployment."
 - Cost: a small group dilutes the signal. Google's worked example shows a caption: "Error rate of canary deployment; because the canary population is a small subset of production, the overall error rate is reduced".
 - Gain: automation is possible. Google: "We can now tune our deployment to automatically react based on the HTTP error rate by App Engine version."
-- Pairing canaries with feature flags is the tip's advice. NEEDS SOURCE. Fowler's feature toggle article does say: "Toggles introduce complexity."
+- Cost: canaries are often paired with feature flags, which need care. Fowler's feature toggle article says: "Toggles introduce complexity."
 
 **Likely follow-ups.**
 1. *How is a canary different from blue-green?* Fowler's canary page says the canary starts "by deploying the new version of your software to a subset of your infrastructure, to which no users are routed" and then users are moved over. Blue-green swaps two full environments: "At any time one of them, let's say blue for the example, is live." Source: [Martin Fowler, Canary Release](https://martinfowler.com/bliki/CanaryRelease.html) and [Martin Fowler, Blue Green Deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html).

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 
-// Splits answer text into plain text, links, bold, italic, code and NEEDS SOURCE tags.
-const TOKEN = /(\[[^\]]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s)]+|\*\*[^*]+\*\*|`[^`]+`|NEEDS SOURCE|\*[^*\s][^*]*\*)/g;
+// Splits answer text into plain text, links, bold, italic and code.
+const TOKEN = /(\[[^\]]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s)]+|\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g;
 
 export function md(text, key = 'k') {
   return text.split(TOKEN).map((part, i) => {
@@ -13,7 +13,6 @@ export function md(text, key = 'k') {
       const url = part.replace(/[.,;:]+$/, '');
       return <Fragment key={k}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a>{part.slice(url.length)}</Fragment>;
     }
-    if (part === 'NEEDS SOURCE') return <span key={k} className="fe-gap">NEEDS SOURCE</span>;
     if (/^\*\*.+\*\*$/.test(part)) return <b key={k}>{part.slice(2, -2)}</b>;
     if (/^`.+`$/.test(part)) return <code key={k}>{part.slice(1, -1)}</code>;
     if (/^\*[^*\s].*\*$/.test(part)) return <i key={k}>{part.slice(1, -1)}</i>;
@@ -28,8 +27,7 @@ export default function FesdAnswer({ a }) {
       <p>{md(a.plain, 'p')}</p>
       <h4>Say it to the interviewer</h4>
       <p className="fe-say">{md(a.say, 's')}</p>
-      <h4>Real-world example</h4>
-      <p>{md(a.example, 'e')}</p>
+      {a.example && <><h4>Real-world example</h4><p>{md(a.example, 'e')}</p></>}
       <h4>Trade-offs</h4>
       <ul>{a.tradeoffs.map((t, i) => <li key={i}>{md(t, `t${i}`)}</li>)}</ul>
       <h4>Likely follow-ups</h4>

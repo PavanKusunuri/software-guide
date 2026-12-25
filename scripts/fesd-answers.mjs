@@ -1,9 +1,11 @@
 // Builds src/frontend/answers.js from the FESD answer files in docs/fesd/answers.
 // Usage: node scripts/fesd-answers.mjs
+// The docs keep research notes (NEEDS SOURCE and similar). fesd-public.mjs removes them, so visitors never see them.
 // Each answer file has topic blocks: "## N. Title", then bold part labels.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { publicBullets, publicExample, publicSource, publicText } from './fesd-public.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MODULE_BY_FILE = {
@@ -60,12 +62,13 @@ function parseFile(name) {
       .filter((l) => /^\d+\. /.test(l))
       .map((l) => {
         const body = l.replace(/^\d+\. /, '');
-        const q = body.match(/^\*(.+?)\*\s*(.*)$/);
-        return q ? { q: q[1].trim(), text: q[2].trim() } : { q: '', text: body.trim() };
+        const q = body.match(/^\*(.+?)\*\s+(.*)$/);
+        return q ? { q: q[1].trim(), text: publicText(q[2].trim()) } : { q: '', text: publicText(body.trim()) };
       });
     let sources = t.sources
       .filter((l) => /^- /.test(l))
-      .map((l) => l.replace(/^- /, '').trim());
+      .map((l) => publicSource(l.replace(/^- /, '').trim()))
+      .filter(Boolean);
     if (!sources.length) {
       // Module 1 files keep one sources section per file, so take the links each topic cites.
       const text = [joinText(t.plain), joinText(t.say), joinText(t.example), t.tradeoffs.join(' '), t.followups.join(' ')].join(' ');
@@ -76,10 +79,10 @@ function parseFile(name) {
     }
     out[t.n] = {
       title: t.title,
-      plain: joinText(t.plain),
-      say: joinText(t.say),
-      example: joinText(t.example),
-      tradeoffs: t.tradeoffs.some((l) => /^- /.test(l)) ? bullets(t.tradeoffs) : [joinText(t.tradeoffs)].filter(Boolean),
+      plain: publicText(joinText(t.plain)),
+      say: publicText(joinText(t.say)),
+      example: publicExample(joinText(t.example)),
+      tradeoffs: publicBullets(t.tradeoffs.some((l) => /^- /.test(l)) ? bullets(t.tradeoffs) : [joinText(t.tradeoffs)].filter(Boolean)),
       followups,
       sources,
     };

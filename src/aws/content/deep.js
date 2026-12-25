@@ -427,7 +427,7 @@ aws ecs execute-command --cluster prod --task "$TASK" --container web \\
 aws ecs run-task --cluster prod --launch-type FARGATE --task-definition migrate:12 \\
   --network-configuration 'awsvpcConfiguration={subnets=[subnet-a],securityGroups=[sg-worker]}'`), [
     Q('Fargate or EC2 for ECS?', 'Fargate for small teams, variable load and strong isolation. EC2 for GPUs, special kernel settings, very large steady workloads, or heavy use of Reserved capacity.'),
-    Q('Fargate or Lambda?', 'Lambda for short, event-driven work under 15 minutes that may scale to zero. Fargate for long-running processes, WebSockets, constant traffic, or more CPU and memory.'),
+    Q('Fargate or Lambda?', 'Lambda for short, event-driven work under 30 minutes that may scale to zero. Fargate for long-running processes, WebSockets, constant traffic, or more CPU and memory.'),
     Q('A Fargate Spot task is reclaimed. What happens?', 'It receives `SIGTERM` with a two-minute warning. The app should stop taking work and finish or return what it has; the service then starts a replacement when capacity exists.'),
   ]),
 

@@ -212,7 +212,8 @@ Gaps are listed in Source gaps.
 - Cost: MFA locks some users out. OWASP's MFA sheet: "Requiring MFA may prevent some users from accessing the application."
 - Cost: lockout can be turned into a denial of service. OWASP: "When designing an account lockout system, care must be taken to prevent it from being used to cause a denial of service by locking out other users' accounts."
 - Cost: browser events cannot end a session. OWASP: "Browser close events cannot reliably enforce logout."
-- NEEDS SOURCE: the tip's advice to use a proven provider or library. OWASP's authentication sheet says: "Use OIDC for authentication/SSO; use OAuth for authorization to APIs." That names the protocols but does not recommend a provider.
+- Cost: pick the right protocol. OWASP says: "Use OIDC for authentication/SSO; use OAuth for authorization to APIs."
+- NEEDS SOURCE: the tip's advice to use a proven provider or library.
 - NEEDS SOURCE: details of social login flows beyond the OIDC sentence above, including account linking.
 
 **Likely follow-ups.**
@@ -250,12 +251,13 @@ Gaps are listed in Source gaps.
 **Likely follow-ups.**
 1. *What is the difference between an idle and an absolute timeout?* OWASP gives ranges: "Common idle timeouts ranges are 2-5 minutes for high-value applications and 15-30 minutes for low risk applications." and "If the application is intended to be used by an office worker for a full day, an appropriate absolute timeout range could be between 4 and 8 hours." On upper bounds from NIST, OWASP says: "AAL2: the overall reauthentication timeout SHOULD be no more than 24 hours, and the inactivity timeout SHOULD be no more than 1 hour." Source: [OWASP, Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
 2. *How do I warn a user before the session ends?* WCAG 2.2.1 lists this option for a time limit: "The user is warned before time expires and given at least 20 seconds to extend the time limit with a simple action". OWASP describes client logout: "JavaScript code can be used by the web application in all (or critical) pages to automatically logout client sessions after the idle timeout expires, for example, by redirecting the user to the logout page". Sources: [W3C, Understanding Success Criterion 2.2.1: Timing Adjustable](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html) and [OWASP, Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
-3. *How can one tab tell the other tabs something?* MDN: "It allows communication between different documents (in different windows, tabs, frames or iframes) of the same origin." Sending: "BroadcastChannel.postMessage() Sends the message, of any type of object, to each BroadcastChannel object listening to the same channel." Using it for logout is NEEDS SOURCE. Source: [MDN, BroadcastChannel](https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel).
+3. *How can one tab tell the other tabs something?* With a `BroadcastChannel`. MDN says the API "can be used to detect user actions in other tabs within a same origin, like when the user logs in or out." When one tab logs out, it posts a message, and the other tabs clear their state and show the login page. Source: [MDN, Broadcast Channel API](https://developer.mozilla.org/en-US/docs/Web/API/Broadcast_Channel_API).
 
 **Sources**
 - https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html (opened; title "Session Management - OWASP Cheat Sheet Series")
 - https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html (opened; title "Understanding Success Criterion 2.2.1: Timing Adjustable | WAI | W3C")
 - https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel (opened; title "BroadcastChannel - Web APIs | MDN")
+- https://developer.mozilla.org/en-US/docs/Web/API/Broadcast_Channel_API (opened; title "Broadcast Channel API - Web APIs | MDN")
 
 ---
 

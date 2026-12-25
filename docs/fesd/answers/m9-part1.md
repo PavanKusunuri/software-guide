@@ -24,7 +24,8 @@ Gaps are listed in Source gaps.
 - Gain: errors can be tied to a deploy. Sentry says that with release information you can "Determine issues and regressions introduced in a new release".
 - Cost: an error boundary does not see everything. The React docs say: "Error boundaries do not catch errors for: Event handlers (learn more) Server side rendering Errors thrown in the error boundary itself (rather than its children) Asynchronous code (e.g. setTimeout or requestAnimationFrame callbacks)".
 - Cost: some promise rejections are hidden from the page. MDN: "Because this event can leak data, Promise rejections that originate from a cross-origin script won't fire this event."
-- The tip's advice to include an anonymised user is only partly covered. Sentry says: "If you do not wish to use the default PII behavior, you can also choose to identify users in a more controlled manner, using our user identity context." No opened page says to anonymise the identifier. NEEDS SOURCE.
+- Cost: error reports can carry personal data. Sentry says: "If you do not wish to use the default PII behavior, you can also choose to identify users in a more controlled manner, using our user identity context."
+- NEEDS SOURCE: the advice to include an anonymised user. No opened page says to anonymise the identifier.
 
 **Likely follow-ups.**
 1. *Why do I need both an error handler and an unhandledrejection handler?* MDN says the error event is "only generated for script errors thrown synchronously, such as during initial loading or within event handlers." A rejected promise with no handler goes elsewhere: "If a promise was rejected (including an uncaught throw within an async function) and no rejection handlers were attached, an unhandledrejection event is fired instead." Source: [MDN, Window error event](https://developer.mozilla.org/en-US/docs/Web/API/Window/error_event) and [MDN, Window unhandledrejection event](https://developer.mozilla.org/en-US/docs/Web/API/Window/unhandledrejection_event).
@@ -89,10 +90,10 @@ Gaps are listed in Source gaps.
 - Gain: one ID joins browser and backend. W3C: "Traces that are collected by different tracing vendors cannot be correlated as there is no shared unique identifier." That is the problem a shared header solves.
 - Cost: a beacon is small. MDN: "The total size of queued data is limited to 64 KiB (65,536 bytes)."
 - Cost: logs can leak data. OWASP: "The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted: Application source code Session identification values".
-- Correction to the tip: it says to use sendBeacon on unload. web.dev says: "This can be problematic, however, since both the beforeunload and unload events are not reliable (especially on mobile) and their use is not recommended (since they can prevent a page from being eligible for the Back-Forward Cache)." The sources point to visibilitychange instead.
+- Cost: logs sent on unload can be lost. web.dev says: "both the beforeunload and unload events are not reliable (especially on mobile)". Send them on `visibilitychange` instead.
 - Sampling noisy logs is NEEDS SOURCE. No opened page covers it.
 - Sending logs in batches is NEEDS SOURCE. No opened page describes batching.
-- OpenTelemetry's logs page has a status table, and the row for JavaScript reads "Development" (not stable) at the time it was opened.
+- Cost: OpenTelemetry logs for JavaScript are still marked "Development" (not stable) in its status table, as of December 2026.
 
 **Likely follow-ups.**
 1. *Why sendBeacon instead of a normal request when the page closes?* MDN says: "In this situation the browser may be about to unload the page, and in that case the browser may choose not to send asynchronous XMLHttpRequest requests." When you need more control, MDN says: "For use cases that need the ability to send requests with methods other than POST, or to change any request properties, or that need access to the server response, instead use the fetch() method with keepalive set to true." Source: [MDN, Navigator sendBeacon](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon).
@@ -154,7 +155,8 @@ Gaps are listed in Source gaps.
 - Cost: privacy risk if masking is wrong. Sentry: "Before enabling Session Replay in production, verify your masking configuration to ensure no sensitive data is captured."
 - Gain: sensible defaults exist. Sentry: the SDK will "block all media elements (img, svg, video, object, picture, embed, map, audio) on the client, before it is sent to the server." Individual elements can be excluded: "It's also possible to add the following CSS classes to specific DOM elements to prevent recording their contents: sentry-block, sentry-ignore, and sentry-mask."
 - Cost: guidance for inputs. OWASP says to treat form fields carefully: "Mask their values or exclude the fields when recording session replays".
-- Consent: OWASP's logging guidance lists "Information a user has opted out of collection, or not consented to" among things that should not be recorded. That page is about logs. Whether a given replay product needs consent in a given country is NEEDS SOURCE.
+- Cost: consent. OWASP's logging guidance lists "Information a user has opted out of collection, or not consented to" among things that should not be recorded.
+- NEEDS SOURCE: whether a given replay product needs consent in a given country.
 - The performance cost of recording the page is NEEDS SOURCE. No opened page measures it.
 - Sentry's setup page gives default sample rates: 0.1 for ordinary sessions and 1 for sessions that contain an error. These are Sentry's defaults, not a rule.
 
@@ -309,7 +311,8 @@ Gaps are listed in Source gaps.
 - Gain: the network can be mocked without patching fetch. MSW: "MSW uses the Service Worker API to intercept actual production requests on the network level."
 - Cost: a simulated environment is not a real browser. Testing Library: "We are making some trade-offs here because we're using a computer and often a simulated browser environment".
 - Cost: a render test proves little. Storybook: "A render test is a simple version of an interaction test that only tests the ability of a component to render successfully in a given state."
-- The advice to avoid testing internals is covered by the Testing Library principle that utilities "should not encourage dealing with component instances." The cost of maintaining mock handlers is NEEDS SOURCE.
+- Gain: tests that avoid internals survive refactoring. The Testing Library principle is that utilities "should not encourage dealing with component instances."
+- The cost of maintaining mock handlers is NEEDS SOURCE.
 
 **Likely follow-ups.**
 1. *Which query should I use first?* Testing Library says: "With this in mind, we recommend this order of priority: Queries Accessible to Everyone Queries that reflect the experience of visual/mouse users as well as those that use assistive technology." It also says getByRole "should be your top preference for just about everything." Source: [Testing Library, About Queries](https://testing-library.com/docs/queries/about).

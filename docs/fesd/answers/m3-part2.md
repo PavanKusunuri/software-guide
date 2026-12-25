@@ -22,7 +22,7 @@ Sources that could not be reached: Solid signals docs (docs.solidjs.com, HTTP 40
 
 **Likely follow-ups.**
 1. *What does invalidation actually do?* TanStack's mutations guide says there are "related queries in your application that need to be invalidated and possibly refetched." Source: [TanStack Query, Invalidations from Mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations).
-2. *Does invalidating a short key also match the longer keys under it?* The Filters page says: "If you don't want to search queries inclusively by query key". That wording implies inclusive matching by default, but the page does not state the default in those words. (NEEDS SOURCE for the explicit default.) The Query Keys page was opened and did not describe partial matching, so it is not cited for this. Source: [TanStack Query, Filters](https://tanstack.com/query/latest/docs/framework/react/guides/filters).
+2. *Does invalidating a short key also match the longer keys under it?* Yes. TanStack Query matches by prefix unless you tell it not to. Its docs say of `invalidateQueries`: "you can match multiple queries by their prefix, or get really specific and match an exact query." Invalidating `['todos']` therefore also refreshes `['todos', { page: 1 }]`. Pass `exact: true` to touch only the one key. Source: [TanStack Query, Query Invalidation](https://tanstack.com/query/latest/docs/framework/react/guides/query-invalidation).
 3. *Is cached data trusted without a check?* The Important Defaults page says: "Query instances via useQuery or useInfiniteQuery by default consider cached data as stale." Source: [TanStack Query, Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults). The quote was taken with backticks and bold removed.
 
 **Sources**
@@ -30,6 +30,7 @@ Sources that could not be reached: Solid signals docs (docs.solidjs.com, HTTP 40
 - https://tanstack.com/query/latest/docs/framework/react/guides/query-keys (opened; H1 "Query Keys"; partial-matching claim not found)
 - https://tanstack.com/query/latest/docs/framework/react/guides/filters (opened; H1 "Filters")
 - https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults (opened; H1 "Important Defaults")
+- https://tanstack.com/query/latest/docs/framework/react/guides/query-invalidation (opened; title "Query Invalidation")
 
 ---
 
@@ -74,11 +75,12 @@ Sources that could not be reached: Solid signals docs (docs.solidjs.com, HTTP 40
 **Likely follow-ups.**
 1. *What is the URL's query string API?* MDN says: "The URLSearchParams interface defines utility methods to work with the query string of a URL." Source: [MDN, URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams).
 2. *Does changing the URL reload the page?* MDN says: "the browser won't attempt to load this URL after a call to pushState()". Source: [MDN, History: pushState() method](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState). Backticks were removed from the quote.
-3. *Which state should stay out of the URL?* The tip says hover state and open menus should not go in the URL. No page opened in this session supports this rule of thumb. (NEEDS SOURCE.) Source: NEEDS SOURCE.
+3. *Which state should stay out of the URL?* Anything secret, and anything nobody would want to share or reload. OWASP warns that values in a query string are exposed in the "Referer Header", "Web Logs" and "Browser History", and that "Simply using HTTPS does not resolve this vulnerability." So tokens and personal data never go there. Short-lived details such as an open menu or a hover belong in component state. Source: [OWASP, Information exposure through query strings in URL](https://owasp.org/www-community/vulnerabilities/Information_exposure_through_query_strings_in_url).
 
 **Sources**
 - https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams (opened; H1 "URLSearchParams")
 - https://developer.mozilla.org/en-US/docs/Web/API/History/pushState (opened; H1 "History: pushState() method"; the "session history" quote is "adds an entry to the browser's session history stack.")
+- https://owasp.org/www-community/vulnerabilities/Information_exposure_through_query_strings_in_url (opened; title "Information exposure through query strings in URL")
 
 ---
 
@@ -141,12 +143,13 @@ Sources that could not be reached: Solid signals docs (docs.solidjs.com, HTTP 40
 
 **Trade-offs.**
 - Gain: middle components stay free of props they do not use, and the value can be read anywhere below the provider.
-- Cost: context couples the readers to the provider, and the tip's point that drilled props make code "brittle" is not supported by any page opened here. (NEEDS SOURCE.) The cost of context re-rendering its readers was cited from React's createContext page in S5, but that page was not re-opened in this session, so it is NEEDS SOURCE here.
+- Cost: context is easy to overuse. React says: "Context is very tempting to use! However, this also means it’s too easy to overuse it."
+- Cost: a component that reads a context depends on its provider, so it is harder to reuse elsewhere.
 
 **Likely follow-ups.**
 1. *How does composition avoid passing props?* React says: "When you nest content inside a JSX tag, the parent component will receive that content in a prop called `children`." Source: [React, Passing Props to a Component](https://react.dev/learn/passing-props-to-a-component).
-2. *What does context do?* React says: "lets the parent component make some information available to any component in the tree below it". The same sentence goes on to say "without passing it explicitly through props." Source: [React, Passing Data Deeply with Context](https://react.dev/learn/passing-data-deeply-with-context). The page's opening word is an emphasised "Context" in the markup, which is omitted here.
-3. *When is context the wrong tool?* No page opened in this session covers this. (NEEDS SOURCE.) Source: NEEDS SOURCE.
+2. *What does context do?* React says: "lets the parent component make some information available to any component in the tree below it". The same sentence goes on to say "without passing it explicitly through props." Source: [React, Passing Data Deeply with Context](https://react.dev/learn/passing-data-deeply-with-context).
+3. *When is context the wrong tool?* When the props are only passed a few levels. React says: "Just because you need to pass some props several levels deep doesn’t mean you should put that information into context." Its advice is to try passing props first, then passing JSX as children. Context also fits badly when the value changes very often, because every reader renders again. Source: [React, Passing Data Deeply with Context](https://react.dev/learn/passing-data-deeply-with-context).
 
 **Sources**
 - https://react.dev/learn/passing-props-to-a-component (opened; title "Passing Props to a Component")

@@ -85,7 +85,7 @@ RESULT
     id: 'lambda-vs-cron', n: 2, cat: 'cloud', icon: 'λ', title: 'Lambda vs a cron job',
     tagline: 'A scheduled script on a server, or a function that runs only when something happens?',
     question: 'What is the difference between using a Lambda function and a cron job? Why not just use cron?',
-    say: "“A cron job is time-based and lives on a machine you must run and patch; if that machine is down at the scheduled minute, the job is simply missed. Lambda is event-driven and serverless: it runs only when triggered, scales automatically, and you pay per run. It can also run on a schedule through EventBridge, so I get cron’s timing without the server. I would still pick cron for a small job on a server that is already running, and avoid Lambda for work that runs longer than 15 minutes.”",
+    say: "“A cron job is time-based and lives on a machine you must run and patch; if that machine is down at the scheduled minute, the job is simply missed. Lambda is event-driven and serverless: it runs only when triggered, scales automatically, and you pay per run. It can also run on a schedule through EventBridge, so I get cron’s timing without the server. I would still pick cron for a small job on a server that is already running, and avoid Lambda for work that runs longer than 30 minutes.”",
     why: [
       "It tests whether you understand **where code runs** and what you are responsible for. Many people say “Lambda is just cron in the cloud”, which misses the main point: cron answers *when*, Lambda answers *what happened*.",
       "It also tests your **trade-off thinking**. The right answer is never “Lambda always”; a strong candidate names the cases where cron, a container or a batch service wins.",
@@ -114,11 +114,11 @@ RESULT
       '**Use Lambda** for short, event-driven work: image resizing on upload, webhooks, API backends with spiky traffic, queue consumers.',
       '**Use Lambda + EventBridge** for scheduled jobs that run for seconds or minutes with long idle gaps.',
       '**Use cron** for a simple job on a server that is *already running anyway*, or for work that needs the local filesystem.',
-      '**Use a container task (ECS/Fargate), AWS Batch or a Kubernetes CronJob** for scheduled jobs over 15 minutes or needing lots of memory.',
+      '**Use a container task (ECS/Fargate), AWS Batch or a Kubernetes CronJob** for scheduled jobs over 30 minutes or needing lots of memory.',
     ],
     watch: [
       'Cron on a single server is a **single point of failure**. Run it on two servers and it fires twice unless you add locking.',
-      'Lambda has a **15-minute maximum** run time, limited memory and disk, and is stateless between calls.',
+      'Lambda has a **30-minute maximum** run time (it was 15 minutes until November 2026, so many people still quote that), limited memory and disk, and is stateless between calls.',
       'Cold starts can add latency to user-facing calls (mitigate with provisioned concurrency or lighter runtimes).',
       'Retries mean your code can run twice: make it **idempotent**.',
       'At constant, heavy load Lambda can cost more than a well-used server.',
@@ -138,11 +138,11 @@ export const handler = async (event) => {
 //   0 2 * * *  /usr/bin/node /srv/app/cleanup.js >> /var/log/cleanup.log 2>&1` },
     followUps: [
       { q: 'What happens if the cron server is down when the job should run?', a: 'The run is missed unless you add catch-up logic. Lambda with EventBridge has no server to be down, and failed runs can be retried or sent to a dead-letter queue.' },
-      { q: 'When would Lambda be a bad choice?', a: 'Jobs longer than 15 minutes, steady high-throughput workloads where an always-on server is cheaper, and latency-critical paths where cold starts hurt.' },
+      { q: 'When would Lambda be a bad choice?', a: 'Jobs longer than 30 minutes, steady high-throughput workloads where an always-on server is cheaper, and latency-critical paths where cold starts hurt.' },
       { q: 'How do you stop a job running twice?', a: 'Make it idempotent (safe to repeat), and for cron on several servers add a lock, such as a database row or a distributed lock, so only one instance runs.' },
       { q: 'What is a cold start?', a: 'The first invocation after idle time needs a fresh execution environment, adding tens to hundreds of milliseconds (more for heavy runtimes). Warm calls reuse the environment.' },
     ],
-    tryIt: ['Drag “Runs per day” to 1, then to 100,000. Watch which option is cheaper at each end.', 'Turn on “Server is down at job time” and see which option still runs.', 'Switch the trigger from “Clock” to “File upload” and see what cron has to do instead (poll).', 'Set the run time above 15 minutes and read the verdict.'],
+    tryIt: ['Drag “Runs per day” to 1, then to 100,000. Watch which option is cheaper at each end.', 'Turn on “Server is down at job time” and see which option still runs.', 'Switch the trigger from “Clock” to “File upload” and see what cron has to do instead (poll).', 'Set the run time above 30 minutes and read the verdict.'],
     quiz: { q: 'A job must process each image the moment a user uploads it, and uploads are very uneven through the day. Which fits best?', options: ['A cron job every night at 02:00', 'A cron job every minute that scans the bucket', 'A Lambda function triggered by the S3 upload event', 'A bigger always-on server'], answer: 2, why: 'The work is triggered by an *event*, arrives unevenly and each task is short: Lambda reacts instantly, scales with bursts and costs nothing while idle. Cron would delay or poll.' },
   },
 

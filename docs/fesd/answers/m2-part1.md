@@ -37,7 +37,7 @@ The thresholds used in the topic tip are supported by the threshold article's pr
 
 **Plain explanation.** Largest Contentful Paint is the time when the largest image, text block or video in the viewport is rendered. It is usually the hero image or the main headline.
 
-**Say it to the interviewer.** "LCP is about when the main content appears. I find the LCP element first, then raise its priority with `fetchpriority="high"` and preload it when the browser finds it late. I don't lazy-load it. (NEEDS SOURCE for the lazy-loading rule.)"
+**Say it to the interviewer.** "LCP is about when the main content appears. I find the LCP element first, then raise its priority with `fetchpriority="high"` and preload it when the browser finds it late. I don't lazy-load it."
 
 **Real-world example.** No public example verified yet.
 
@@ -48,12 +48,13 @@ The thresholds used in the topic tip are supported by the threshold article's pr
 **Likely follow-ups.**
 1. *What counts as the LCP element?* web.dev says: "LCP reports the render time of the largest image, text block, or video visible in the viewport, relative to when the user first navigated to the page." Source: [web.dev, Largest Contentful Paint (LCP)](https://web.dev/articles/lcp).
 2. *Why raise the priority of an image?* web.dev says: "By tagging important images in markup using `fetchpriority="high"`, they can start at "High" immediately and load much faster." The page also calls it "a hint, not a directive." Source: [web.dev, Fetch Priority API](https://web.dev/articles/fetch-priority).
-3. *Should the LCP image be lazy-loaded?* The fetch-priority page says: "Lazy-load below-the-fold content so the browser can use the available bandwidth for more critical above-the-fold resources." That supports lazy-loading only below the fold. The explicit rule "never lazy-load the LCP image" is NEEDS SOURCE. The LCP article does not mention lazy loading.
+3. *Should the LCP image be lazy-loaded?* No. web.dev is direct about it: "Never lazy-load your LCP image, as that will always lead to unnecessary resource load delay, and will have a negative impact on LCP." The browser would wait for layout before it starts the download. Lazy-load only images below the fold. Source: [web.dev, Optimize LCP](https://web.dev/articles/optimize-lcp).
 
 **Sources**
 - https://web.dev/articles/lcp (opened)
 - https://web.dev/articles/fetch-priority (opened)
 - https://web.dev/articles/preload-critical-assets (opened)
+- https://web.dev/articles/optimize-lcp (opened; title "Optimize Largest Contentful Paint")
 
 ---
 
@@ -121,13 +122,14 @@ For the definition of a shift, MDN says: "A layout shift happens when any elemen
 
 **Likely follow-ups.**
 1. *What is included in TTFB?* MDN says: "This time includes DNS lookup and establishing the connection using a TCP handshake and TLS handshake," if the request is made over HTTPS. Source: [MDN, Time to first byte (glossary)](https://developer.mozilla.org/en-US/docs/Glossary/Time_to_first_byte). web.dev lists the same phases, including "Request, up until the point at which the first byte of the response has arrived." Source: [web.dev, Time to First Byte (TTFB)](https://web.dev/articles/ttfb).
-2. *Does a CDN lower TTFB?* NEEDS SOURCE. None of the three pages opened for this topic mention a CDN in connection with TTFB.
-3. *Does caching help?* web.dev's HTTP cache article says: "The browser's HTTP Cache is your first line of defense." This supports fewer network requests. The link to a lower TTFB or less server work is NEEDS SOURCE. Source: [web.dev, HTTP caching](https://web.dev/articles/http-cache). The article was read verbatim for the first part of the page; the rest was summarised by the extractor and not used.
+2. *Does a CDN lower TTFB?* Yes. web.dev explains that CDNs solve "the problem of user proximity from your origin server by using a distributed network of servers that cache resources on servers that are physically closer to your users." The gain is small if every request still has to travel to the origin, as with personal pages. Source: [web.dev, Optimize TTFB](https://web.dev/articles/optimize-ttfb).
+3. *Does caching help?* Yes, even for a short time. web.dev says that on busy sites a short cache time helps, "since only the first visitor during that time experiences the fully latency back to the origin server, while all other visitors can reuse the cached resource from the edge server." Remember that a cached test page can hide a slow backend. Source: [web.dev, Optimize TTFB](https://web.dev/articles/optimize-ttfb).
 
 **Sources**
 - https://web.dev/articles/ttfb (opened)
 - https://developer.mozilla.org/en-US/docs/Glossary/Time_to_first_byte (opened)
 - https://web.dev/articles/http-cache (opened)
+- https://web.dev/articles/optimize-ttfb (opened; title "Optimize Time to First Byte")
 
 ---
 
@@ -168,7 +170,7 @@ For the definition of a shift, MDN says: "A layout shift happens when any elemen
 
 **Likely follow-ups.**
 1. *What does tree shaking depend on?* web.dev says: "Tree shaking addresses this by taking advantage of how static `import` statements pull in specific parts of ES6 modules." Source: [web.dev, Reduce JavaScript payloads with tree shaking](https://web.dev/articles/reduce-javascript-payloads-with-tree-shaking).
-2. *What is `sideEffects`?* The same article says: "a hint can be used to specify that a package and its dependencies are free of side effects." The webpack documentation could not be opened (see Source gaps), so the webpack-specific detail is not used here.
+2. *What is `sideEffects`?* It is a hint in `package.json`. The same article says: "a hint can be used to specify that a package and its dependencies are free of side effects." The bundler can then drop files whose exports nobody uses.
 3. *Why does importing a whole module cost more?* The article compares importing "everything from the "array-utils" module" with importing only the parts needed. In its example, "the main bundle shrinks by about 60%" after switching to named imports and enabling tree shaking. Source: [web.dev, Reduce JavaScript payloads with tree shaking](https://web.dev/articles/reduce-javascript-payloads-with-tree-shaking).
 
 **Sources**
@@ -180,7 +182,7 @@ For the definition of a shift, MDN says: "A layout shift happens when any elemen
 
 **Plain explanation.** Lazy loading delays loading images, iframes and components until they are needed. For images and iframes the browser handles it with `loading="lazy"`. For components and routes you use `React.lazy` or dynamic `import()`.
 
-**Say it to the interviewer.** "For images below the fold I use `loading="lazy"`, with the size set so the layout does not jump. I don't lazy-load images that are visible on first load. (NEEDS SOURCE for the explicit rule.)"
+**Say it to the interviewer.** "For images below the fold I use `loading="lazy"`, with the size set so the layout does not jump. I don't lazy-load images that are visible on first load."
 
 **Real-world example.** No public example verified yet.
 
@@ -190,7 +192,7 @@ For the definition of a shift, MDN says: "A layout shift happens when any elemen
 
 **Likely follow-ups.**
 1. *What does `loading="lazy"` do?* MDN says it defers "loading the image until it reaches a calculated distance from the viewport, as defined by the browser." Source: [MDN, img element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img).
-2. *Should visible images be lazy?* MDN says: "lazy-loaded images are not considered even if they are located within the visual viewport upon initial page load." This implies that lazy-loading visible images does not help, but the explicit advice "do not lazy-load above-the-fold images" is NEEDS SOURCE. Source: [MDN, img element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img).
+2. *Should visible images be lazy?* No. web.dev lists "images that are likely to be in-viewport when the page loads, especially LCP images" among those that should not be lazy, and says of the LCP image: "Never lazy-load your LCP image". Source: [web.dev, Browser-level image lazy loading](https://web.dev/articles/browser-level-image-lazy-loading) and [web.dev, Optimize LCP](https://web.dev/articles/optimize-lcp).
 3. *How do I avoid the layout shift?* Reserve the space. See the CLS quote in topic 4, and [web.dev, Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls).
 
 **Sources**

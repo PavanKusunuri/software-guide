@@ -93,7 +93,7 @@ The tip's "15–20%" gain of Brotli over gzip is NEEDS SOURCE. The Brotli projec
 
 ## 14. Debounce and Throttle
 
-**Plain explanation.** Debounce waits until the user stops for a set time, then runs the function once. It suits search-as-you-type. Throttle runs the function at most once per time window. It suits scroll and resize events. (NEEDS SOURCE: the lodash documentation page could not be reached, so these two definitions are not backed by a source here.)
+**Plain explanation.** Debounce waits until the user stops for a set time, then runs the function once. It suits search-as-you-type. Throttle runs the function at most once per time window. It suits scroll and resize events. MDN puts the difference like this: "throttling enforces limits on continuous operations, while debouncing waits for invocations to stop for a specific time to consolidate many noisy invocations into one single invocation." Source: [MDN, Debounce](https://developer.mozilla.org/en-US/docs/Glossary/Debounce).
 
 **Say it to the interviewer.** "For search-as-you-type I debounce, so I send one request after the user pauses, not one per keystroke. For scroll and resize I throttle, or I avoid the scroll handler and use IntersectionObserver. I also mark scroll listeners as passive, so scrolling does not wait for my code."
 

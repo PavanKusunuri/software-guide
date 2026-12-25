@@ -237,7 +237,7 @@ Sources that could not be reached: none. Every URL in this session returned HTTP
 
 **Likely follow-ups.**
 1. *What does `Retry-After` tell the client?* MDN says: "The HTTP Retry-After response header indicates how long the user agent should wait before making a follow-up request." Source: [MDN, Retry-After header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After).
-2. *Which requests are safe to repeat?* MDN's methods table is described as "categorization in terms of safety, cacheability, and idempotency". MDN describes POST as "often causing a change in state or side effects on the server". The page does not define idempotent, so the definition is NEEDS SOURCE. Source: [MDN, HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods).
+2. *Which requests are safe to repeat?* Requests that are idempotent: sending them twice has the same intended effect as sending them once. MDN says: "All safe methods are idempotent, as well as PUT and DELETE. The POST and PATCH methods are not guaranteed to be idempotent." It adds: "A client can safely retry a request that uses an idempotent method". Source: [MDN, Idempotent](https://developer.mozilla.org/en-US/docs/Glossary/Idempotent).
 3. *How many retries does Google's SRE guidance allow?* The page says: "First, we implement a per-request retry budget of up to three attempts." Source: [Google SRE, Handling Overload](https://sre.google/sre-book/handling-overload/).
 
 **Sources**
@@ -246,6 +246,7 @@ Sources that could not be reached: none. Every URL in this session returned HTTP
 - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods (opened; title "HTTP request methods - HTTP | MDN"; the idempotent definition is not on this page)
 - https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/ (opened; title "Exponential Backoff and Jitter | AWS Architecture Blog"; the article body was not retrieved, so nothing is quoted)
 - https://sre.google/sre-book/handling-overload/ (opened; title "Google SRE: Load Balancing with Client Side Throttling"; H1 "Handling Overload"; the term "exponential backoff" is not on this page)
+- https://developer.mozilla.org/en-US/docs/Glossary/Idempotent (opened; title "Idempotent - Glossary | MDN")
 
 ---
 
@@ -265,7 +266,7 @@ Sources that could not be reached: none. Every URL in this session returned HTTP
 **Likely follow-ups.**
 1. *What counts as the same request?* SWR says: "dedupe requests with the same key in this time span in milliseconds". Source: [SWR, API](https://swr.vercel.app/docs/api).
 2. *How long does a dedupe window last?* SWR gives the default as "dedupingInterval = 2000", in milliseconds. Source: [SWR, API](https://swr.vercel.app/docs/api).
-3. *Does Apollo dedupe by default?* Apollo says: "If false, Apollo Client sends every created query to the server, even if a completely identical query". The default value is not in the verbatim part, so it is NEEDS SOURCE. Source: [Apollo Client, ApolloClient](https://www.apollographql.com/docs/react/api/core/ApolloClient).
+3. *Does Apollo dedupe by default?* Yes, unless you turn it off with the `queryDeduplication` option. Apollo says: "If false, Apollo Client sends every created query to the server, even if a completely identical query (identical in terms of query string, variable values, and operationName) is already in flight." Source: [Apollo Client, ApolloClient](https://www.apollographql.com/docs/react/api/core/ApolloClient).
 
 **Sources**
 - https://swr.vercel.app/docs/api (opened; title "API"; no H1 on the page; the dedupingInterval line is quoted with code formatting and the list bullet removed)

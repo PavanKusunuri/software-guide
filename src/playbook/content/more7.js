@@ -26,7 +26,7 @@ export const MORE7 = [
   catalog-db: { image: postgres:16 }
   pay-db:     { image: postgres:16 }
   cart-cache: { image: redis:7 }` },
-    real: 'Amazon and Netflix famously moved from monoliths to hundreds of services; Shopify, Basecamp and Segment later publicised retreating to a modular monolith (or consolidating) when the overhead outweighed the benefit.',
+    real: 'Amazon and Netflix famously moved from monoliths to hundreds of services; Segment later merged more than 140 services back into one when the overhead outweighed the benefit, and Shopify chose a modular monolith instead of microservices.',
     quiz: { q: 'Which is the clearest sign you have a “distributed monolith”?', options: ['Services share a database and must be deployed together', 'Services are written in different languages', 'Services send each other events through a broker'], answer: 0, why: 'Shared data and lock-step deploys mean services are not independent, so you pay microservice costs without the benefits.', notes: ['', 'That is allowed, and often a sign that they are independent.', 'Events usually reduce coupling between services.'] },
   },
   {

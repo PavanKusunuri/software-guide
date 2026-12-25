@@ -2,6 +2,8 @@
 
 Status key: ⬜ not started · 🟨 in progress · ✅ done
 
+What visitors see: `scripts/fesd-public.mjs` removes these notes when it builds `src/frontend/answers.js`. The notes stay in this folder until a source is found.
+
 | Session | Module | Topics (number: name) | Status | NEEDS SOURCE lines |
 |---|---|---|---|---|
 | S1 | 1 Rendering | 1–10: CSR vs SSR → Critical Rendering Path | ✅ | 11 |

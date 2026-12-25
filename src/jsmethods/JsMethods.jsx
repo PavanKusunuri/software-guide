@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ARRAY_METHODS, STRING_METHODS } from './methods.js';
+import { getParam, replaceItem } from '../nav/routes.js';
 import './jsmethods.css';
 
 const GROUPS = {
@@ -71,10 +72,10 @@ function Stage({ method, kind }) {
 }
 
 export default function JsMethods() {
-  // deep link: ?ep=jsmethods&t=array-map  or  t=string-split
+  // deep link: /jsmethods/array-map (or the old ?ep=jsmethods&t=string-split)
   const start = (() => {
     try {
-      const [k, ...rest] = (new URLSearchParams(location.search).get('t') || '').split('-');
+      const [k, ...rest] = (getParam('t') || '').split('-');
       const list = GROUPS[k]?.list;
       return list ? { kind: k, id: list.find((m) => m.id === rest.join('-'))?.id || list[0].id } : { kind: 'array', id: ARRAY_METHODS[0].id };
     } catch { return { kind: 'array', id: ARRAY_METHODS[0].id }; }
@@ -84,7 +85,8 @@ export default function JsMethods() {
   const g = GROUPS[kind];
   const method = g.list.find((m) => m.id === id) || g.list[0];
 
-  const pickKind = (k) => { setKind(k); setId(GROUPS[k].list[0].id); };
+  const pick = (k, m) => { setKind(k); setId(m); replaceItem('jsmethods', `${k}-${m}`); };
+  const pickKind = (k) => pick(k, GROUPS[k].list[0].id);
 
   return (
     <section className="section jm">
@@ -102,7 +104,7 @@ export default function JsMethods() {
 
       <div className="jm-chips">
         {g.list.map((m) => (
-          <button key={m.id} className={m.id === method.id ? 'on' : ''} onClick={() => setId(m.id)}>{m.name}</button>
+          <button key={m.id} className={m.id === method.id ? 'on' : ''} onClick={() => pick(kind, m.id)}>{m.name}</button>
         ))}
       </div>
 

@@ -2,7 +2,7 @@ export default {
   security: {
     'owasp-top-10': [
       ['A user changes /invoice/101 to /invoice/102 and sees someone else\'s invoice. Which category is this?', ['Injection', 'Broken access control', 'Cryptographic failure', 'Security misconfiguration'], 1, 'The server did not check that the invoice belongs to the caller (an IDOR).'],
-      ['Why does OWASP list "vulnerable and outdated components"?', ['Old code is slower', 'Known CVEs in dependencies are easy for attackers to exploit', 'Licences expire', 'Updates break TLS'], 1, 'Attackers scan for published vulnerabilities in common libraries.'],
+      ['Why do vulnerable, outdated dependencies count as an OWASP Top 10 risk (software supply chain failures)?', ['Old code is slower', 'Known CVEs in dependencies are easy for attackers to exploit', 'Licences expire', 'Updates break TLS'], 1, 'Attackers scan for published vulnerabilities in common libraries.'],
     ],
     'sql-injection': [
       ['Which is the correct fix for string-built SQL?', ['Escape quotes by hand', 'Use parameterised queries / prepared statements', 'Hide the error messages', 'Use a longer password'], 1, 'Parameters are sent separately from the SQL text, so input cannot change the query structure.'],

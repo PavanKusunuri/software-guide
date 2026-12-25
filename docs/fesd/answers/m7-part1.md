@@ -107,8 +107,8 @@ Gaps are listed in Source gaps at the end.
 - Cost: the wildcard cannot be used with credentials. MDN: "Attempting to use the wildcard with credentials results in an error."
 - Cost: when the server echoes a specific origin, caches must vary on it. MDN: "the response should also include a Vary response header with the value Origin".
 - Cost: the script cannot see why a request failed. MDN: "CORS failures result in errors but for security reasons, specifics about the error are not available to JavaScript."
-- CORS does not replace server-side authorization. NEEDS SOURCE: the tip says so, but the pages we opened do not state it in these words.
-- Never reflect an Origin with credentials. NEEDS SOURCE: the tip gives this rule, and no opened page states it.
+- Cost: CORS does not replace server-side authorization. It only controls what a browser lets a page read. (NEEDS SOURCE for the wording.)
+- Cost: never echo back any Origin while allowing credentials, because every site could then read private responses. (NEEDS SOURCE: no page states this rule in these words.)
 
 **Likely follow-ups.**
 1. *What is a preflight?* MDN: "Unlike simple requests, for preflighted requests the browser first sends an HTTP request using the OPTIONS method to the resource on the other origin, in order to determine if the actual request is safe to send." Source: [MDN, Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS).
@@ -134,7 +134,7 @@ Gaps are listed in Source gaps at the end.
 - Gain: frame-ancestors is precise. MDN: "With this directive, you can control exactly which other documents are allowed to embed yours."
 - Cost: X-Frame-Options is coarse. MDN: "This header is less fine-grained: it just enables you to disable embedding entirely, or allow it only for same-origin documents."
 - Partial help from cookies. MDN: "As an additional partial mitigation, sites should set the SameSite cookie attribute for session cookies to Lax or Strict."
-- Re-authentication for sensitive actions stops a decoy click from completing. NEEDS SOURCE: the tip gives this advice, but no opened page states it.
+- Gain: asking for the password again before a sensitive action stops a decoy click from completing it. (NEEDS SOURCE: advice from the topic tip.)
 
 **Likely follow-ups.**
 1. *Should I use frame-ancestors or X-Frame-Options?* MDN: "The frame-ancestors directive is a replacement for X-Frame-Options." Source: [MDN, Clickjacking](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Clickjacking).
@@ -161,7 +161,7 @@ Gaps are listed in Source gaps at the end.
 - Cost: HttpOnly does not stop script from making requests as the user. MDN: "Note that a cookie that has been created with HttpOnly will still be sent with JavaScript-initiated requests, for example, when calling XMLHttpRequest.send() or fetch()."
 - Cost: a broad Domain attribute widens exposure. MDN: "Setting the domain makes the cookie available to that domain and all its subdomains."
 - Cost: a strict SameSite value stops cookies on cross-site navigations as well. MDN: "Send the cookie only for requests originating from the same site that set the cookie."
-- Short session life and rotation. NEEDS SOURCE: the tip gives this advice, and the pages we opened do not state it.
+- Cost: short sessions and rotation limit the damage of a stolen cookie, but users log in more often. (NEEDS SOURCE: advice from the topic tip.)
 
 **Likely follow-ups.**
 1. *Does HttpOnly stop a script from using the session?* MDN: "Note that a cookie that has been created with HttpOnly will still be sent with JavaScript-initiated requests, for example, when calling XMLHttpRequest.send() or fetch()." Source: [MDN, Set-Cookie header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie).
@@ -187,7 +187,7 @@ Gaps are listed in Source gaps at the end.
 - Cost: localStorage is the easiest place for script to read. The draft says Local Storage is "easier to access from malicious JavaScript" than a Web Worker.
 - Cost: no frontend mechanism stops a running attacker. The draft: "There are no practical security mechanisms for frontend applications that counter this attack scenario."
 - Cost: a BFF is one more server to run. NEEDS SOURCE: the tip names this cost, and the draft does not discuss operating cost.
-- Keeping tokens only in memory, with silent refresh. NEEDS SOURCE: the tip gives this option, and the pages we opened do not describe it.
+- Cost: keeping tokens only in memory is safer than localStorage, but a reload loses them, so you need a silent refresh. (NEEDS SOURCE: option from the topic tip.)
 
 **Likely follow-ups.**
 1. *Why is a BFF safer than a token in the browser?* The draft: "The BFF manages OAuth access and refresh tokens in the context of a cookie-based session, avoiding the direct exposure of any tokens to the browser-based application." Source: [IETF draft, OAuth 2.0 for Browser-Based Applications](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps).
@@ -211,7 +211,7 @@ Gaps are listed in Source gaps at the end.
 - Gain: a stolen code cannot be used. RFC 7636 describes the attack that PKCE blocks, quoted above.
 - Cost: S256 needs server support for the best protection. RFC 7636: "Clients are permitted to use "plain" only if they cannot support "S256" for some technical reason and know via out-of-band configuration that the server supports "plain"."
 - Cost: rotation and short lifetimes do not stop an attacker who runs code in the app. The draft: "Short access token lifetimes and refresh token rotation are ineffective, since the attacker has a fresh, independent set of tokens."
-- Validating state and using exact redirect URIs. NEEDS SOURCE: the tip gives this advice, and the pages we opened do not discuss the state parameter or redirect URI matching.
+- Cost: you must also check `state` and register exact redirect URIs. (NEEDS SOURCE: advice from the topic tip.)
 
 **Likely follow-ups.**
 1. *Why is S256 better than plain?* RFC 7636: "The plain transformation is for compatibility with existing deployments and for constrained environments that can't use the S256". Source: [RFC 7636, Proof Key for Code Exchange](https://www.rfc-editor.org/rfc/rfc7636).
@@ -237,8 +237,8 @@ Gaps are listed in Source gaps at the end.
 - Cost: signing does not encrypt the claims. The RFC says the claims may be "digitally signed or integrity protected with a Message Authentication Code (MAC) and/or encrypted", so encryption is a separate choice.
 - Cost: the library must pin the algorithms. RFC 8725: "Libraries MUST enable the caller to specify a supported set of algorithms and MUST NOT use any other algorithms when performing cryptographic operations."
 - Cost: revoking a token before it expires is hard. NEEDS SOURCE: the tip names a revocation story, and no opened page covers it.
-- Short token lifetime limits what a stolen token can do. NEEDS SOURCE: the tip gives this advice, and the RFC 8725 text we opened does not discuss lifetimes.
-- The client can read the claims. NEEDS SOURCE: the tip says so, and the RFC text we opened does not state it for the client.
+- Gain: a short lifetime limits what a stolen token can do. (NEEDS SOURCE: advice from the topic tip.)
+- Cost: anyone who holds a signed token can read its claims, so put no secrets in it. (NEEDS SOURCE: advice from the topic tip.)
 
 **Likely follow-ups.**
 1. *Why must the server check the audience?* RFC 8725: "the relying party or application MUST validate the audience value, and if the audience value is not present or not associated with the recipient, it MUST reject the JWT." Source: [RFC 8725, JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725).

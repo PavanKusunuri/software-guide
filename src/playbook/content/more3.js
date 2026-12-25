@@ -145,7 +145,7 @@ const ok = await client.if('config/owner', 'Create', '==', 0)
     tagline: 'The handful of mistakes behind most real-world breaches.',
     problem: "A search box, a profile page and an image-fetch feature. Each one looks harmless — and each is a classic way for attackers to read your database, hijack sessions or reach your internal network.",
     idea: [
-      "The **OWASP Top 10** ranks the most common web risks. The recurring ones: **Injection** (untrusted input becomes code: SQL, shell), **Broken access control** (changing `/orders/17` to `/orders/18` shows someone else's data — an **IDOR**), **Cryptographic failures** (plaintext, weak hashes), **Security misconfiguration**, **Vulnerable dependencies**, **Authentication failures** and **SSRF** (the server is tricked into fetching internal URLs such as cloud metadata).",
+      "The **OWASP Top 10** ranks the most common web risks. The recurring ones: **Injection** (untrusted input becomes code: SQL, shell), **Broken access control** (changing `/orders/17` to `/orders/18` shows someone else's data — an **IDOR**), **Cryptographic failures** (plaintext, weak hashes), **Security misconfiguration**, **Software supply chain failures** (vulnerable or tampered dependencies) and **Authentication failures**. **SSRF** (the server is tricked into fetching internal URLs such as cloud metadata) had its own entry in 2021; the 2025 edition counts it as broken access control.",
       "Defences are mostly discipline. Use **parameterised queries**, never string concatenation. Check **authorisation on every request on the server**, per object, not just login. **Escape output** (and set a CSP) to stop XSS; use **SameSite cookies** and CSRF tokens. Hash passwords with **argon2/bcrypt**. Allow-list outbound URLs. Keep dependencies patched and secrets out of code.",
       "Think in layers (**defence in depth**): validate input, enforce least privilege, log and alert on anomalies, and assume one layer will fail. Security is a property of the whole system, so add automated scanning (SAST, dependency audit) to CI (lesson 27).",
     ],
@@ -169,7 +169,7 @@ const ok = await client.if('config/owner', 'Create', '==', 0)
   if (!rows.length) return res.sendStatus(404);          // same answer for "missing" and "not yours"
   res.json(rows[0]);
 });` },
-    real: 'Injection and broken access control top the OWASP list year after year; the 2019 Capital One breach was an SSRF reaching cloud metadata credentials.',
+    real: 'Broken access control is number one in both the 2021 and 2025 OWASP lists, while injection has slipped from first (2017) to third and then fifth; the 2019 Capital One breach was an SSRF reaching cloud metadata credentials.',
     quiz: { q: 'What is the most reliable defence against SQL injection?', options: ['Parameterised queries', 'Escaping quote characters in every input', 'Strict validation in the browser'], answer: 0, why: 'Parameters are sent separately from the SQL text, so input can never change the query structure.', notes: ['', 'Easy to miss one place, and numeric fields can be attacked without any quotes.', 'An attacker can skip the browser and send the request directly.'] },
   },
   {

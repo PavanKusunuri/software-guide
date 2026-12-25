@@ -154,7 +154,7 @@ await db.query('INSERT INTO orders (user_id, total) VALUES ($1, $2)', [order.use
 
 // Better: a consistent-hash ring, or let the database (Vitess, Citus,
 // Cassandra, DynamoDB) own the placement.` },
-    real: 'Instagram sharded Postgres by user; Discord, Pinterest and Slack have all written about sharding MySQL; Cassandra and DynamoDB are sharded by design.',
+    real: 'Instagram sharded Postgres by user; Pinterest and Slack have both written about sharding MySQL; Discord spreads messages over ScyllaDB nodes by channel; Cassandra and DynamoDB are sharded by design.',
     quiz: { q: 'With shard = hash(id) % N, you grow from 4 to 5 shards. Roughly what fraction of keys must move?', options: ['About 80%', 'About 20%', 'About 50%'], answer: 0, why: 'A key stays only if hash % 4 equals hash % 5, which is true for about 1 in 5 keys. So ~80% relocate — the reason consistent hashing exists.', notes: ['', 'That is close to what consistent hashing achieves. Plain modulo moves far more.', 'Only about 1 key in 5 has the same remainder for both 4 and 5, so far more than half move.'] },
   },
   {

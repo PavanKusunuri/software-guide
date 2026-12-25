@@ -31,8 +31,8 @@ export const SERVERLESS = [
       { t: 'Concurrency', d: 'How many copies run at once. The default limit is 1,000 per Region; new accounts start lower.' },
     ],
     use: ['Event-driven work, APIs, automation, file processing.', 'Spiky or occasional workloads.'],
-    watch: ['One invocation can run for at most 30 minutes.', 'A "cold start" adds delay when a new copy is created.', 'Do not keep state in the function; use a database or S3.', 'Many copies can overwhelm a SQL database; consider RDS Proxy.'],
-    quiz: { q: 'Which workload fits Lambda best?', options: ['A short task that runs on each file upload', 'A video export that takes 40 minutes', 'A game server that holds connections open for hours'], answer: 0, why: 'Short, event-driven work is the sweet spot.', notes: ['', 'A normal function invocation stops at 15 minutes. Use a container or batch job.', 'Functions are short-lived. Use containers or servers.'] },
+    watch: ['One invocation can run for at most 30 minutes (it was 15 until November 2026).', 'A "cold start" adds delay when a new copy is created.', 'Do not keep state in the function; use a database or S3.', 'Many copies can overwhelm a SQL database; consider RDS Proxy.'],
+    quiz: { q: 'Which workload fits Lambda best?', options: ['A short task that runs on each file upload', 'A video export that takes 40 minutes', 'A game server that holds connections open for hours'], answer: 0, why: 'Short, event-driven work is the sweet spot.', notes: ['', 'A normal function invocation stops at 30 minutes. Use a container or batch job.', 'Functions are short-lived. Use containers or servers.'] },
     docs: docs('lambda/latest/dg/welcome.html'),
   },
   {

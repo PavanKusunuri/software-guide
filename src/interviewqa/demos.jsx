@@ -79,12 +79,12 @@ export function LambdaCronDemo() {
   const runs = Math.round(10 ** e);
   const perMonth = runs * 30;
   const cost = lambdaCost(perMonth, sec, mb);
-  const tooLong = sec > 900;
+  const tooLong = sec > 1800;
   const cheaper = cost < SERVER_MONTH ? 'Lambda' : 'Server';
   const slots = Array.from({ length: 12 }, (_, i) => i);
   const downSlots = down ? [4, 5, 6] : [];
   const items = [
-    { ok: !tooLong, t: tooLong ? 'Over Lambda’s 15-minute limit: use ECS/Fargate, Batch or a Kubernetes CronJob.' : 'Fits inside Lambda’s 15-minute limit.' },
+    { ok: !tooLong, t: tooLong ? 'Over Lambda’s 30-minute limit: use ECS/Fargate, Batch or a Kubernetes CronJob.' : 'Fits inside Lambda’s 30-minute limit.' },
     { ok: !down, t: down ? 'Cron misses the runs while the server is down; the schedule has no server to lose in Lambda.' : 'Server is up, so cron runs on time.' },
     { ok: trig === 'clock', t: trig === 'clock' ? 'Time-based work is what cron was made for.' : 'A file upload is an event: cron has to poll every minute (delay, wasted runs); Lambda reacts instantly.' },
   ];
@@ -99,15 +99,15 @@ export function LambdaCronDemo() {
           </div>
           <div className="qa-lane">
             <b>λ Lambda + EventBridge</b>
-            <div className="qa-ticks">{slots.map((i) => <i key={i} className={tooLong ? 'miss' : 'ok'} title={tooLong ? 'timed out at 15 min' : 'ran'} />)}</div>
-            <small>{tooLong ? 'Red = each run is stopped at 15 minutes.' : 'No server to be down; failed runs can be retried.'}</small>
+            <div className="qa-ticks">{slots.map((i) => <i key={i} className={tooLong ? 'miss' : 'ok'} title={tooLong ? 'timed out at 30 min' : 'ran'} />)}</div>
+            <small>{tooLong ? 'Red = each run is stopped at 30 minutes.' : 'No server to be down; failed runs can be retried.'}</small>
           </div>
         </div>
         <ul className="qa-points">{items.map((x, i) => <li key={i} className={x.ok ? 'ok' : 'bad'}><span>{x.ok ? '✔' : '✘'}</span>{x.t}</li>)}</ul>
       </>}
       controls={<>
         <Slider label="Runs per day" value={e} onChange={setE} min={0} max={5} step={0.25} fmt={() => runs.toLocaleString('en-US')} hint="Slide from once a day up to 100,000 a day" />
-        <Slider label="Seconds per run" value={sec} onChange={setSec} min={1} max={1200} step={1} fmt={(x) => `${x}s`} hint="Lambda stops at 900s (15 min)" />
+        <Slider label="Seconds per run" value={sec} onChange={setSec} min={1} max={2400} step={1} fmt={(x) => `${x}s`} hint="Lambda stops at 1800s (30 min)" />
         <Seg label="Lambda memory" value={mb} onChange={setMb} options={[128, 512, 1024, 2048].map((m) => ({ v: m, l: `${m} MB` }))} />
         <Seg label="What starts the work?" value={trig} onChange={setTrig} options={[{ v: 'clock', l: '⏰ Clock' }, { v: 'upload', l: '📤 File upload' }]} />
         <Check label="Server is down at job time" checked={down} onChange={setDown} />

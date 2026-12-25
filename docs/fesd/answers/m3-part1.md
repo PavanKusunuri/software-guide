@@ -95,7 +95,7 @@ Real-world examples: one verified example, Duolingo's mobile app, is used for to
 **Likely follow-ups.**
 1. *Does Zustand need a provider?* The README says: "Use the hook anywhere, no providers are needed." Source: [Zustand on GitHub](https://github.com/pmndrs/zustand).
 2. *Why does selecting state matter?* The README says: "Select your state and the component will re-render on changes." Source: [Zustand on GitHub](https://github.com/pmndrs/zustand). Selecting only the value a component reads keeps unrelated updates from reaching it.
-3. *What do Redux users get in the way of devtools?* The Redux getting-started page lists the DevTools as part of configureStore: "enables use of the Redux DevTools Extension." Source: [Redux, Getting Started](https://redux.js.org/toolkit/introduction/getting-started). This is the comparison point for the tip's "devtools" mention. The Zustand middleware for devtools is NEEDS SOURCE.
+3. *What do Redux users get in the way of devtools?* The Redux getting-started page lists the DevTools as part of configureStore: "enables use of the Redux DevTools Extension." Source: [Redux, Getting Started](https://redux.js.org/toolkit/introduction/getting-started).
 
 **Sources**
 - https://github.com/pmndrs/zustand (opened; title "GitHub - pmndrs/zustand: Bear necessities for state management in React")
@@ -142,7 +142,7 @@ Real-world examples: one verified example, Duolingo's mobile app, is used for to
 **Likely follow-ups.**
 1. *Why must keys be arrays?* The Query Keys page says: "Query keys have to be an Array at the top level." Source: [TanStack Query, Query Keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys).
 2. *Is data fresh by default?* The Important Defaults page says: "Query instances via useQuery or useInfiniteQuery by default consider cached data as stale." Source: [TanStack Query, Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults).
-3. *Is prefetchQuery still the way to prefetch?* The Prefetching page says: "These tips replace the use of the now deprecated prefetchQuery and ensureQueryData methods." Source: [TanStack Query, Prefetching](https://tanstack.com/query/latest/docs/framework/react/guides/prefetching). The tip's `prefetchQuery` advice is therefore out of date and should not be used in new code.
+3. *Is prefetchQuery still the way to prefetch?* The Prefetching page says: "These tips replace the use of the now deprecated prefetchQuery and ensureQueryData methods." Source: [TanStack Query, Prefetching](https://tanstack.com/query/latest/docs/framework/react/guides/prefetching). So avoid `prefetchQuery` in new code.
 
 **Sources**
 - https://tanstack.com/query/latest/docs/framework/react/guides/query-keys (opened; H1 "Query Keys")

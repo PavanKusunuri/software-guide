@@ -20,7 +20,7 @@ Status: drafted. Sources were fetched on 2026-12-21. Pages were read with `curl`
 **Likely follow-ups.**
 1. *What counts as a reflow?* MDN defines it as: "Reflow is any subsequent size and position determination of any part of the page or the entire document." Source: [MDN, How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work).
 2. *Why can an image cause a reflow after it loads?* MDN explains: "Since we didn't declare the image dimensions, there will be a reflow once the dimensions are known." Declaring width and height up front avoids that second layout. Same source.
-3. *How do I keep the layout cost low during animation?* MDN says that "everything occurring on the main thread, including calculating styles and reflow and paint, must take the browser less than 16" milliseconds to keep scrolling and animation smooth. Same source. The rest of the advice in the topic tip (for example, which properties to avoid) is covered by the next topics.
+3. *How do I keep the layout cost low during animation?* MDN says that "everything occurring on the main thread, including calculating styles and reflow and paint, must take the browser less than 16" milliseconds to keep scrolling and animation smooth. Same source. The next topics cover which properties to avoid.
 
 ---
 
@@ -58,7 +58,7 @@ Status: drafted. Sources were fetched on 2026-12-21. Pages were read with `curl`
 **Likely follow-ups.**
 1. *How does React decide whether to keep state?* The React docs say: "React keeps track of which state belongs to which component based on their place in the UI tree." Source: [React, Preserving and Resetting State](https://react.dev/learn/preserving-and-resetting-state).
 2. *What else affects it?* The same page lists "How keys and types affect whether the state is preserved" as a topic it covers. Same source.
-3. *What exactly happens when a key changes?* NEEDS SOURCE. The page covers this, but the sentence that states the remount behaviour has not been quoted yet. The legacy React reconciliation page was not reachable from this environment (blocked by the network proxy), so it was not used.
+3. *What exactly happens when a key changes?* React throws the old component away and builds a new one. The React docs say of a component that gets a different key that it "will be recreated from scratch, including any state in the tree below it. React will also re-create the DOM elements instead of reusing them." That is useful for resetting a form, and wasteful when a key changes by accident, for example with `Math.random()`. Source: [React, Preserving and Resetting State](https://react.dev/learn/preserving-and-resetting-state).
 
 ---
 
@@ -77,7 +77,7 @@ Status: drafted. Sources were fetched on 2026-12-21. Pages were read with `curl`
 **Likely follow-ups.**
 1. *Why do reads after writes cost so much?* web.dev explains: "you should always batch your style reads and do them first (where the browser can use the previous frame's layout values) and then do any writes." Source: [web.dev, Avoid large, complex layouts and layout thrashing](https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing).
 2. *What is a reflow in this context?* A layout recalculation. See topic 11 and [MDN, How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work), which says "Subsequent recalculations of layout are called reflows."
-3. *Is there a tool that handles this for me?* The topic tip names FastDOM and ResizeObserver. NEEDS SOURCE. Neither library was fetched in this session.
+3. *Is there a tool that handles this for me?* Yes. FastDOM is a small library that groups the work for you. Its README says it "Eliminates layout thrashing by batching DOM read/write operations". To find the problem first, use the Forced Reflow insight in Chrome DevTools. The basic rule from web.dev still applies: "always batch your style reads and do them first". Source: [FastDOM on GitHub](https://github.com/wilsonpage/fastdom) and [web.dev, Avoid large, complex layouts and layout thrashing](https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing).
 
 ---
 
@@ -96,7 +96,7 @@ Status: drafted. Sources were fetched on 2026-12-21. Pages were read with `curl`
 **Likely follow-ups.**
 1. *What creates a layer?* MDN says some elements get their own layer, including "any element which has the CSS properties of opacity, a 3D transform, will-change, and a few others." Source: [MDN, How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work). It also says that "Promoting content into layers on the GPU (instead of the main thread on the CPU) improves paint and repaint performance."
 2. *What does `will-change` cost?* MDN says: "Excessive use of will-change will result in excessive memory use and will cause more complex rendering to occur as the browser attempts to prepare for the possible change." Source: [MDN, will-change](https://developer.mozilla.org/en-US/docs/Web/CSS/will-change).
-3. *Which properties are compositor-only?* web.dev's article on this topic was reached, but the sentence that lists `transform` and `opacity` was not found in the text this session. NEEDS SOURCE. Source to check: [web.dev, Stick to compositor-only properties and manage layer count](https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count).
+3. *Which properties are compositor-only?* Two: `transform` and `opacity`. web.dev says: "Today there are only two properties for which that is true - transforms and opacity". It adds that the element "should be on its own compositor layer." Source: [web.dev, Stick to compositor-only properties and manage layer count](https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count).
 
 ---
 
@@ -153,7 +153,7 @@ Status: drafted. Sources were fetched on 2026-12-21. Pages were read with `curl`
 **Likely follow-ups.**
 1. *Can Google index JavaScript content?* Google's guide says the page "may stay on this queue for a few seconds, but it can take longer than that." This is the delay that makes JavaScript-only content less reliable. Source: [Google Search Central, JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics).
 2. *What if I cannot set the canonical URL in HTML?* The same guide says: "If you can't set the canonical URL in the HTML, then you can use JavaScript to set the canonical URL and leave it out of the original HTML." Same source. Setting it in the HTML is the safer choice.
-3. *Which bots cannot run JavaScript?* The guide says "not all bots can run JavaScript." It does not list them. NEEDS SOURCE for a specific list.
+3. *Which bots cannot run JavaScript?* Google only says that "not all bots can run JavaScript." A study of crawler traffic published by Vercel in December 2024 gives names: "none of the major AI crawlers currently render JavaScript", including those of OpenAI and Anthropic. It found that Googlebot and AppleBot do render it. If a page must be readable everywhere, put its content in the HTML. Source: [Google, JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) and [Vercel, The rise of the AI crawler](https://vercel.com/blog/the-rise-of-the-ai-crawler).
 
 ---
 
@@ -191,7 +191,7 @@ Status: drafted. Sources were fetched on 2026-12-21. Pages were read with `curl`
 **Likely follow-ups.**
 1. *When is server rendering better than static?* web.dev says it is reasonable "to consider server-side rendering or static rendering over a full rehydration." Source: [web.dev, Rendering on the web](https://web.dev/articles/rendering-on-the-web).
 2. *What does web.dev say about server-side rendering speed?* It says: "Server-side rendering generally produces a fast FCP." Same source.
-3. *How do I choose between SSR and static for a page?* web.dev's article defines both strategies, but the decision rule in the topic tip is our judgement, not a sourced claim. NEEDS SOURCE for a sourced decision rule.
+3. *How do I choose between SSR and static for a page?* The Next.js docs give one question to ask: "Can I prerender this page ahead of a user's request?" They continue: "If the answer is yes, then you should choose Static Generation." If the content changes on every request or depends on who is asking, use SSR, or a static page that loads the changing part in the browser. Source: [Next.js, Static Site Generation](https://nextjs.org/docs/pages/building-your-application/rendering/static-site-generation).
 
 ---
 

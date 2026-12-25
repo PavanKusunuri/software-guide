@@ -14,7 +14,7 @@ Pages that could not be used: web.dev/articles/app-shell returned HTTP 404, so t
 
 **Plain explanation.** Offline first means the app is built for a network that may be missing. It reads and writes data on the device and syncs with the server when it can. The Ink & Switch essay calls this local-first software, "since it prioritizes the use of local storage (the disk built into your computer) and local networks (such as your home WiFi) over servers in remote datacenters". The reason is the device itself: "Personal mobile devices move through areas of varying network availability". The Offline First community puts the problem the same way: "We live in a disconnected & battery powered world".
 
-**Say it to the interviewer.** "The screen reads from the local store, so typing and tapping never wait on the network. Writes land in the local store first, and a background sync sends them to the server and brings back what other devices changed. The hard parts are conflicts when two devices change the same record, and migrating the local data format when the app updates. NEEDS SOURCE: the migration claim is from the topic tip, not from an opened page."
+**Say it to the interviewer.** "The screen reads from the local store, so typing and tapping never wait on the network. Writes land in the local store first, and a background sync sends them to the server and brings back what other devices changed. The hard parts are conflicts when two devices change the same record, and migrating the local data format when the app updates." (NEEDS SOURCE: the migration claim is from the topic tip, not from an opened page.)
 
 **Real-world example.** Google Docs offline mode, as described in Google's Help Center. The page is titled "Work on Google Docs, Sheets, & Slides offline", and it says "You must be connected to the internet" before offline access is turned on. The page describes the feature only. It does not explain how sync works, so this example shows that the product works offline, not how it is built.
 
@@ -78,17 +78,18 @@ Pages that could not be used: web.dev/articles/app-shell returned HTTP 404, so t
 - Gain: the listed files work offline from the start. The MDN guide quoted above describes this for pages, styles, scripts and images.
 - Cost: install downloads every file on the list. This follows from the MDN quote, which says the service worker can "fetch the resources from the server" at install, so a long list makes install slower.
 - Cost: the list should stay small to limit install size. NEEDS SOURCE: this is advice from the topic tip; no allowed page states it.
-- Cost: the order in which Workbox routes are registered matters. NEEDS SOURCE: the only page that states it is on a host that the source rules exclude.
+- Cost: the order in which Workbox routes are registered matters, because the first match wins.
 - The topic tip says to use a build manifest. NEEDS SOURCE: no allowed page says how the build creates the list.
 
 **Likely follow-ups.**
 1. *What does precaching do?* MDN says: "When the service worker is installed, it can fetch the resources from the server for the pages it controls (including pages, styles, scripts, and images, for example) and add them to a local cache." Source: [MDN, Offline and background operation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation).
 2. *What is Workbox?* Its README calls it "a collection of JavaScript libraries" for Progressive Web Apps. Source: [Workbox README](https://raw.githubusercontent.com/GoogleChrome/workbox/master/README.md).
-3. *Does the order of route registration matter in Workbox?* NEEDS SOURCE. The page that states it is on a host that the source rules exclude, so no answer is given here.
+3. *Does the order of route registration matter in Workbox?* Yes. The first match wins. The comment in the Workbox router source says: "If a request matches multiple routes, the earliest registered route will be used to respond to the request." So register precise routes before broad ones. Source: [Workbox, Router.ts on GitHub](https://github.com/GoogleChrome/workbox/blob/v7/packages/workbox-routing/src/Router.ts).
 
 **Sources**
 - https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation (opened)
 - https://raw.githubusercontent.com/GoogleChrome/workbox/master/README.md (opened; the Workbox README)
+- https://github.com/GoogleChrome/workbox/blob/v7/packages/workbox-routing/src/Router.ts (opened; the class comment)
 
 ---
 
@@ -122,7 +123,7 @@ Pages that could not be used: web.dev/articles/app-shell returned HTTP 404, so t
 
 **Plain explanation.** A cache key decides when two requests can share a stored response. For HTTP caches, the URL is the main part of the key, and the Vary header adds request headers to it. MDN says: "Most often, this is used to create a cache key when content negotiation is in use." It also says: "Including a Vary header ensures that responses are separately cached based on the headers listed in the Vary field". Vary "describes the parts of the request message (aside from the method and URL) that influenced the content of the response it occurs in".
 
-**Say it to the interviewer.** "The key includes everything that changes the response, such as language or the signed-in user, and it leaves out parameters that do not change the content. The Vary header must match on every response for a URL, because MDN says: 'The same Vary header value should be used on all responses for a given URL'. Responses that are personal must not go in a shared cache. NEEDS SOURCE: the shared-cache rule is from the topic tip; the opened MDN page only defines the two cache types."
+**Say it to the interviewer.** "The key includes everything that changes the response, such as language or the signed-in user, and it leaves out parameters that do not change the content. The Vary header must match on every response for a URL, because MDN says: 'The same Vary header value should be used on all responses for a given URL'. Responses that are personal must not go in a shared cache." (NEEDS SOURCE: the shared-cache rule is from the topic tip; the opened MDN page only defines the two cache types.)
 
 **Real-world example.** No public example verified yet.
 
@@ -148,7 +149,7 @@ Pages that could not be used: web.dev/articles/app-shell returned HTTP 404, so t
 
 **Plain explanation.** Versioning gives each deploy its own file names or cache name, so old and new code never share a name. The service worker lifecycle keeps one version in control at a time. The web.dev lesson says: "This state is called "waiting", and it's how the browser ensures that only one version of your service worker is running at a time". The new version "delays activating until the existing service worker is no longer controlling clients".
 
-**Say it to the interviewer.** "Each build gives its files new hashed names, so a deploy never overwrites a file an open tab is using. The new service worker waits until the old one stops controlling pages, then activates. On activate, I delete old caches. I keep the previous build's files for a while, because a tab that is still open may request them after the deploy. NEEDS SOURCE: the last point is from the topic tip, not from an opened page."
+**Say it to the interviewer.** "Each build gives its files new hashed names, so a deploy never overwrites a file an open tab is using. The new service worker waits until the old one stops controlling pages, then activates. On activate, I delete old caches. I keep the previous build's files for a while, because a tab that is still open may request them after the deploy." (NEEDS SOURCE: the last point is from the topic tip, not from an opened page.)
 
 **Real-world example.** No public example verified yet.
 
@@ -208,7 +209,7 @@ Pages that could not be used: web.dev/articles/app-shell returned HTTP 404, so t
 - Cost: the cursor must be stored durably, or the client must start over. NEEDS SOURCE: this is reasoning from the design; no opened page says what happens when the token is lost.
 - Cost: retries need safe writes. RFC 9110 defines idempotent methods as quoted above, but whether a given write is idempotent depends on the API. The idempotency-key design is NEEDS SOURCE.
 - Cost: uploads are batched to cut round trips. NEEDS SOURCE: this is from the topic tip, not an opened page.
-- Pull on start and on focus. NEEDS SOURCE: this timing comes from the topic tip.
+- Gain: pulling on start and on focus keeps the data fresh without constant polling. (NEEDS SOURCE: this timing comes from the topic tip.)
 
 **Likely follow-ups.**
 1. *What is a page token?* The Drive guide says: "To request the page token for the current state of the account". Source: [Google Drive API, Retrieve changes](https://developers.google.com/workspace/drive/api/guides/manage-changes).
@@ -225,7 +226,7 @@ Pages that could not be used: web.dev/articles/app-shell returned HTTP 404, so t
 
 **Plain explanation.** A conflict happens when the same data is changed in two places. Figma's engineering post explains the family of answers: "In distributed computing, a conflict-free replicated data type (CRDT) is a data structure that is replicated across multiple computers in a network". Figma says its approach is "inspired by something called CRDTs". Its own rule is simpler: "Figma's multiplayer servers keep track of the latest value that any client has sent for a given property on a given object". Two edits to different properties do not conflict: "two clients changing unrelated properties on the same object won't conflict".
 
-**Say it to the interviewer.** "I choose the strategy by what the data means. Last-write-wins is fine for a simple setting. For shared text, I need a merge, such as a CRDT. For money, I ask the user to choose. Figma keeps the conflict window small by treating each property as its own value, so two people editing different fields never clash. NEEDS SOURCE: the choice by data type is from the topic tip, not from an opened page."
+**Say it to the interviewer.** "I choose the strategy by what the data means. Last-write-wins is fine for a simple setting. For shared text, I need a merge, such as a CRDT. For money, I ask the user to choose. Figma keeps the conflict window small by treating each property as its own value, so two people editing different fields never clash." (NEEDS SOURCE: the choice by data type is from the topic tip, not from an opened page.)
 
 **Real-world example.** Figma's multiplayer system, described in Figma's engineering blog post. The post says its servers keep "the latest value that any client has sent for a given property on a given object", and that "a conflict happens when two clients change the same property on the same object, in which case the document will just end up with the last value that was sent to the server". This is Figma's own description of its product, so it is a company claim, not an independent test.
 
@@ -252,7 +253,7 @@ Pages that could not be used: web.dev/articles/app-shell returned HTTP 404, so t
 
 **Plain explanation.** Web Push lets a service worker receive a message from a server when the site is closed. MDN: "For an app to receive push messages, it has to have an active service worker". The subscription "includes all the information that the application needs to send a push message". The server identifies itself to the push service with VAPID: "An application server can use the Voluntary Application Server Identification (VAPID) method described in this document to voluntarily identify itself to a push service".
 
-**Say it to the interviewer.** "I ask for permission after the user does something that makes the benefit clear, never on page load. Every notification must be useful and time-sensitive, and the user is offered an easy way to opt out. When the browser reports that a subscription has changed, my server refreshes or removes it. NEEDS SOURCE: the VAPID key setup is from the topic tip, and no opened page states the key requirement."
+**Say it to the interviewer.** "I ask for permission after the user does something that makes the benefit clear, never on page load. Every notification must be useful and time-sensitive, and the user is offered an easy way to opt out. When the browser reports that a subscription has changed, my server refreshes or removes it." (NEEDS SOURCE: the VAPID key setup is from the topic tip, and no opened page states the key requirement.)
 
 **Real-world example.** No public example verified yet.
 

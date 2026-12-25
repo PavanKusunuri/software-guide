@@ -55,5 +55,4 @@
 .fe-ans code { font-size: 14px; }
 .fe-ans .fe-say { font-style: italic; border-left: 3px solid var(--cc, #7aa2ff); padding-left: 12px; }
 .fe-ans .fe-src { font-size: 14px; color: var(--muted); }
-.fe-ans .fe-gap { background: #ffc85733; color: #ffc857; border-radius: 4px; padding: 0 5px; font-weight: 700; font-size: 13px; }
 .fe-topics .fe-ans li { background: none; border: 0; border-radius: 0; overflow: visible; padding: 0; }

@@ -130,8 +130,9 @@ Gaps and corrections to the topic tip are listed in Source gaps.
 - Gain: a simple API that keeps data across visits. MDN quote above (no expiration time).
 - Cost: calls block the page. MDN: "the operations are performed synchronously, blocking the execution of other JavaScript code until the operation is completed".
 - Cost: MDN points larger data to asynchronous storage: "Asynchronous alternatives, such as IndexedDB, may be more suitable for scenarios where performance is a concern or when dealing with larger datasets."
-- Cost: security. OWASP: "A single Cross Site Scripting can be used to steal all the data in these objects, so again it's recommended not to store sensitive information in local storage." OWASP also says it is "appropriate to use local storage where access to the data is not assuming authentication or authorization", which fits the tip's small preferences.
-- NEEDS SOURCE: the tip gives "~5 MB". MDN's quotas page says "Browsers can store up to 5 MiB of local storage, and 5 MiB of session storage per origin", but the same paragraph also says Web Storage "is limited to 10 MiB of data maximum on all browsers". The two figures conflict, so the exact limit is NEEDS SOURCE.
+- Cost: security. OWASP: "A single Cross Site Scripting can be used to steal all the data in these objects, so again it's recommended not to store sensitive information in local storage." OWASP also says it is "appropriate to use local storage where access to the data is not assuming authentication or authorization".
+- Cost: space is small. MDN says: "Browsers can store up to 5 MiB of local storage, and 5 MiB of session storage per origin".
+- NEEDS SOURCE: the same MDN paragraph also says Web Storage "is limited to 10 MiB of data maximum on all browsers", so the exact limit is open.
 
 **Likely follow-ups.**
 1. *Is localStorage shared between tabs?* MDN: "For localStorage, the storage space is shared between all tabs with the same origin." Source: [MDN, Using the Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API).
@@ -188,7 +189,8 @@ Gaps and corrections to the topic tip are listed in Source gaps.
 - Cost: a user can see data up to the stale limit. RFC 5861: "up to the indicated number of seconds."
 - Cost: the refresh does not help the current request. GPT: "a revalidation request will be made in the background to populate the cache with a fresh value for future use."
 - Cost: after the stale window ends, the next request waits. MDN: "If no request happened during that period, the cache became stale and the next request will revalidate normally."
-- NEEDS SOURCE: the tip's advice that this is "the best default for non-critical data" and must not be used for checkout or balances is not in an opened page. JD.ID's case study is a related choice: "JD.ID uses this strategy for the shopping cart and settlement page because those pages require very high data accuracy."
+- Cost: users can see old data for a moment, so do not use it where the number must be right. JD.ID used a different strategy for its cart and settlement pages "because those pages require very high data accuracy."
+- NEEDS SOURCE: the tip's advice that this is "the best default for non-critical data".
 
 **Likely follow-ups.**
 1. *What does stale-while-revalidate do?* RFC 5861: "allows a cache to immediately return a stale response while it revalidates it in the background, thereby hiding latency (both in the network and on the server) from clients." Source: [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861.html).
@@ -261,7 +263,7 @@ Gaps and corrections to the topic tip are listed in Source gaps.
 
 ## 10. PWA Basics
 
-**Plain explanation.** A PWA is a web app that the browser can install. MDN: "For a web app to be a PWA it must be installable, and for it to be installable it must include a manifest." Chrome's install criteria (web.dev) require HTTPS and a manifest with icons: "Be served over HTTPS." and "icons - must include a 192px and a 512px icon". The tip lists a service worker as part of a PWA, but MDN says it is not needed for installability: "While not a requirement for a PWA to be installable, many PWAs use service workers to provide an offline experience." So the manifest and HTTPS make the app installable, and a service worker supplies offline support.
+**Plain explanation.** A PWA is a web app that the browser can install. MDN: "For a web app to be a PWA it must be installable, and for it to be installable it must include a manifest." Chrome's install criteria (web.dev) require HTTPS and a manifest with icons: "Be served over HTTPS." and "icons - must include a 192px and a 512px icon". A service worker is common but not required. MDN: "While not a requirement for a PWA to be installable, many PWAs use service workers to provide an offline experience." So the manifest and HTTPS make the app installable, and a service worker supplies offline support.
 
 **Say it to the interviewer.** "A PWA is an installable web app. Chrome needs HTTPS, a manifest with a name, start URL, display mode and 192px and 512px icons, and enough user engagement before it shows the install prompt. Offline support is a separate feature, which a service worker provides, along with an offline page for when the network is missing."
 
@@ -272,7 +274,7 @@ Gaps and corrections to the topic tip are listed in Source gaps.
 - Gain: the JD.ID case study reports a higher conversion rate for installed users (see the real-world example).
 - Cost: installation needs HTTPS and a manifest. web.dev: "Be served over HTTPS."
 - Cost: the install prompt waits for engagement. web.dev: "The user needs to have spent at least 30 seconds viewing the page, at any time."
-- Correction to the tip: the criteria require 192px and 512px icons, not icons "for all sizes".
+- Cost: you need the right icons. The criteria ask for a 192px and a 512px icon, not one for every size.
 - NEEDS SOURCE: the tip says to test with Lighthouse. The Lighthouse overview page opened does not describe PWA checks.
 
 **Likely follow-ups.**

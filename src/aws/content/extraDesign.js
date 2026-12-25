@@ -102,7 +102,7 @@ CMD ["node", "dist/server.js"]   # exec form, so SIGTERM reaches Node
       '**The central pattern** is a fast synchronous part (validate, save, reply) and an asynchronous part (everything else). Between them sits a queue or an event bus that absorbs spikes and failures.',
       '**Every handler must be idempotent.** SQS standard queues, SNS, EventBridge and asynchronous Lambda deliver *at least once*, so duplicates will come. Record the event id with a conditional write and skip the ones already seen.',
       '**Publish reliably.** Saving to the database and then sending an event are two steps, and a crash between them loses the event. Using DynamoDB Streams, or an outbox table, makes the event follow from the saved data itself.',
-      '**Know the limits.** Lambda runs for at most 15 minutes. API Gateway waits about 29 seconds by default. A traffic spike can open a thousand database connections, so use DynamoDB, RDS Proxy or a reserved concurrency limit. Cold starts add from under 100 ms to over a second.',
+      '**Know the limits.** Lambda runs for at most 30 minutes (15 before November 2026). API Gateway waits about 29 seconds by default. A traffic spike can open a thousand database connections, so use DynamoDB, RDS Proxy or a reserved concurrency limit. Cold starts add from under 100 ms to over a second.',
       '**When not to use it:** steady high load (containers become cheaper), long computations, very strict latency, or software that needs a permanent process.',
     ],
     code: { title: 'The same design in AWS SAM', lang: 'yaml', src: `Transform: AWS::Serverless-2016-10-31

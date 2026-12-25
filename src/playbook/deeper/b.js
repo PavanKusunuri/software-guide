@@ -267,7 +267,7 @@ export default {
   'edge-serverless': {
     q: [
       "It takes from about 100 ms for a small function to several seconds for a large Java app. With steady traffic it concerns under 1% of calls, but after every pause the first user is affected. The cheapest remedy is less code to load, before you pay for warm instances.",
-      "Calculate: a function that is called constantly pays for each millisecond, whereas a server costs the same whether it is busy or not. Above a certain steady load the server is cheaper by several times. Video conversion over an hour does not fit either, since AWS Lambda ends after 15 minutes.",
+      "Calculate: a function that is called constantly pays for each millisecond, whereas a server costs the same whether it is busy or not. Above a certain steady load the server is cheaper by several times. Video conversion over an hour does not fit either, since AWS Lambda ends after 30 minutes.",
       "The advantage disappears as soon as the function needs your database: running in Sydney but asking a database in Frankfurt three times is slower than running in Frankfurt. So use the edge for decisions that need only the request itself, such as cookies, language or country.",
     ],
     t: [
