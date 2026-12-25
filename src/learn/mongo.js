@@ -3,7 +3,7 @@ const P = (id, label, kind) => ({ id, label, kind });
 
 export const MONGO_TRACK = {
   id: 'mongo', icon: '🍃', name: 'MongoDB',
-  headline: 'MongoDB, from documents to shards: 36 concepts, 16 lessons',
+  headline: 'MongoDB, from documents to shards, 17 lessons',
   intro: 'MongoDB interviews test whether you can model data for your queries, read an explain plan, build an aggregation pipeline and reason about replicas and shards. Run a real pipeline, race a collection scan against an index, and kill a primary to watch an election.',
   cats: {
     model: { id: 'model', label: 'Data modelling', icon: '📄', color: '#3ddc84', blurb: 'Documents, BSON, schema design, CRUD and validation.' },

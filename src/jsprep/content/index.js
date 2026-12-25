@@ -3,6 +3,7 @@ import { FUNC } from './func.js';
 import { ASYNC } from './async.js';
 import { WEB } from './web.js';
 import { MACHINE } from './machine.js';
+import { MACHINE2 } from './machine2.js';
 import { PUZZLES } from './puzzles.js';
 import { CHEAT } from './cheat.js';
 
@@ -14,7 +15,7 @@ export const JCATS = {
   machine: { id: 'machine', label: '5 · Machine coding', icon: '🛠️', color: '#f5c542', blurb: 'Polyfills and utilities you are asked to write live, each with tests.' },
 };
 
-export const LESSONS = [...CORE, ...FUNC, ...ASYNC, ...WEB, ...MACHINE].map((l, i) => ({ ...l, n: i + 1 }));
+export const LESSONS = [...CORE, ...FUNC, ...ASYNC, ...WEB, ...MACHINE, ...MACHINE2].map((l, i) => ({ ...l, n: i + 1 }));
 export const BY_ID = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
 
 /* Practice pages that live beside the lessons */

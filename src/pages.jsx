@@ -33,6 +33,7 @@ export const PAGES = {
   career: lessons('career'),
   foundations: lessons('foundations'),
 
+  'dev-css': track(() => import('./learn/tracks/css.js')),
   'dev-js': track(() => import('./learn/tracks/js.js')),
   'dev-ts': track(() => import('./learn/tracks/ts.js')),
   'dev-react': track(() => import('./learn/tracks/react.js')),

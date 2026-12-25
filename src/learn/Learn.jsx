@@ -4,11 +4,13 @@ import { rich, Quiz, Code } from '../playbook/kit.jsx';
 import Sim from './Sim.jsx';
 import { LABS as BASE_LABS } from './labs.jsx';
 import { LABS_MORE } from './labs2.jsx';
+import { CSS_LABS } from './labs3.jsx';
 import '../playbook/playbook.css';
 import { getParam, replaceItem } from '../nav/routes.js';
 import './fund.css';
+import './labs3.css';
 
-const LABS = { ...BASE_LABS, ...LABS_MORE };
+const LABS = { ...BASE_LABS, ...LABS_MORE, ...CSS_LABS };
 const pad = (n) => String(n).padStart(2, '0');
 
 function Lesson({ track, lesson, done, onPass, go }) {

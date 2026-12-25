@@ -3,6 +3,7 @@ import { CS_OS, CS_NET } from './cs1.js';
 import { CS_DB, CS_CONC, CS_API } from './cs2.js';
 import { FRONTEND } from './frontend.js';
 import { CAREER, FOUNDATIONS } from './misc.js';
+import { AGILE } from './agile.js';
 import DEEPER_CS from './deeperCs.js';
 import DEEPER_FRONTEND from './deeperFrontend.js';
 import { FRONTEND_EXTRA, CS_EXTRA } from './extra.js';
@@ -45,10 +46,10 @@ export const DEFS = {
     lessons: deepen(FRONTEND_ALL, DEEPER_FRONTEND),
   },
   career: {
-    id: 'career', param: 't', eyebrow: '🎯 Career', heading: '{n} lessons on resumes, loops, offers and study strategy',
-    intro: 'Make your projects defensible, understand each round, negotiate calmly and study in a way that sticks.',
+    id: 'career', param: 't', eyebrow: '🎯 Career', heading: '{n} lessons on resumes, loops, offers, study strategy and Agile',
+    intro: 'Make your projects defensible, understand each round, explain how your team works, negotiate calmly and study in a way that sticks.',
     groups: [{ id: 'prep', label: 'Before and after the interview', icon: '🎯', color: '#46d18c', blurb: 'The non-technical parts that decide outcomes.' }],
-    lessons: CAREER,
+    lessons: [...CAREER, ...AGILE],
   },
   foundations: {
     id: 'foundations', param: 't', eyebrow: '🧱 Data & infrastructure foundations', heading: '{n} building blocks for design interviews',

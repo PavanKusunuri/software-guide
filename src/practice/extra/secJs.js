@@ -82,6 +82,18 @@ export default {
     ],
   },
   jsprep: {
+    'machine-sort': [
+      ['What does [10, 9, 1].sort() return?', ['[1, 9, 10]', '[1, 10, 9]', '[10, 9, 1]', 'A TypeError'], 1, 'Without a comparator the values are compared as strings, and "10" comes before "9".'],
+      ['How long does merging two sorted arrays with n and m elements take?', ['O(n × m)', 'O(n + m)', 'O(log(n + m))', 'O((n + m)²)'], 1, 'Two pointers touch each element once.'],
+    ],
+    'machine-matrix': [
+      ['const g = Array(3).fill([]); g[0].push(1). What is g?', ['[[1], [], []]', '[[1], [1], [1]]', '[1, [], []]', 'A TypeError'], 1, 'fill puts the same array in all three places.'],
+      ['How do you rotate a matrix by 90 degrees clockwise?', ['Reverse every row', 'Transpose it, then reverse every row', 'Transpose it twice', 'Sort every column'], 1, 'The transpose swaps rows and columns, the reversal gives the direction.'],
+    ],
+    'machine-bfs-dfs': [
+      ['Which one finds a shortest path in an unweighted graph?', ['DFS', 'BFS', 'Both always', 'Neither'], 1, 'BFS visits in rings, so it first reaches a node by a shortest path.'],
+      ['Which data structure turns the same loop from BFS into DFS?', ['A heap', 'A stack in place of the queue', 'A linked list', 'A sorted array'], 1, 'Last in, first out follows one path to its end.'],
+    ],
     types: [
       ['What does typeof null return?', ['"null"', '"object"', '"undefined"', '"number"'], 1, 'A historical quirk; check with value === null.'],
       ['Which are primitive types?', ['Object, Array', 'string, number, boolean, null, undefined, symbol, bigint', 'Function only', 'Map, Set'], 1, 'Everything else is an object.'],

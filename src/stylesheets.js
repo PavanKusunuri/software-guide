@@ -15,6 +15,7 @@ import './playbook/demos/extra.css';
 import './playbook/playbook.css';
 import './learn/learn.css';
 import './learn/fund.css';
+import './learn/labs3.css';
 import './aws/aws.css';
 import './arch/arch.css';
 import './systems/systems.css';

@@ -35,7 +35,7 @@ function Progress() {
 const A = (href, icon, name, blurb) => ({ href, icon, name, blurb, atlas: true });
 const TRACKS = [
   { id: 'interview', icon: '🧭', title: 'Interview prep', blurb: 'Plan, practise and answer well.', items: ['interview', 'realtime', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
-  { id: 'react', icon: '⚛️', title: 'React & frontend', blurb: 'Hooks, rendering, state and frontend design.', items: ['react', A('/react-atlas/', '⚛️', 'React Interview Atlas', '10 labs, 41 flip cards'), 'frontend'] },
+  { id: 'react', icon: '⚛️', title: 'React & frontend', blurb: 'HTML and CSS, hooks, rendering, state and frontend design.', items: ['dev-css', 'react', A('/react-atlas/', '⚛️', 'React Interview Atlas', '10 labs, 41 flip cards'), 'frontend'] },
   { id: 'js', icon: '🟨', title: 'JavaScript', blurb: 'The language, step by step, then the interview questions.', items: ['js', 'jsprep', 'jslab', 'jsmethods', 'jsall', 'jses'] },
   { id: 'node', icon: '🟢', title: 'Node.js', blurb: 'Event loop, streams, middleware, scaling.', items: ['node', 'nodelab', A('/node-atlas/', '🟢', 'Node.js Interview Atlas', '7 labs, 36 flip cards')] },
   { id: 'python', icon: '🐍', title: 'Python & backend', blurb: 'One page per technology.', items: ['devstack', 'python', 'pymethods', 'pytypes', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },

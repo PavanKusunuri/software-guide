@@ -260,4 +260,196 @@ const prices = await Promise.all(ids.map((id) => limit(() =>
     ],
     quiz: { q: 'Event-loop delay is about 1 ms, but responses take 2 seconds. Where do you look first?', options: ['Rewrite loops in the handler', 'Database queries, pools and downstream calls', 'Add worker threads', 'Increase the heap size'], answer: 1, why: 'The thread is free, so JavaScript is not the bottleneck. The time is spent waiting for I/O.' },
   },
+  {
+    id: 'package-json', after: 'events-modules', cat: 'core', icon: '📋', title: 'package.json, Dependencies & nodemon',
+    tagline: 'What gets installed, which version, and what must never reach production.',
+    covers: ['package.json', 'dependencies vs devDependencies', 'Semantic Versioning', 'nodemon'],
+    definition: '**package.json** describes a Node project: its name, scripts and packages. `dependencies` are needed to **run** the app, `devDependencies` only to **build or test** it. The **lockfile** records the exact version of every installed package. **nodemon** is a development tool that restarts Node when a file changes.',
+    realWorld: { title: 'the build that failed on Monday', text: 'Nobody had touched the code since Friday, and yet the deployment broke. The pipeline ran `npm install` without a committed lockfile. On Sunday a package had published a faulty minor version, and `^4.2.0` accepted it. After committing `package-lock.json` and switching to `npm ci`, every build installs exactly what was tested.' },
+    problem: 'Your server runs on your laptop but crashes in production with "Cannot find module \'express\'". The package is in `package.json`. How is that possible?',
+    sim: { sims: [
+      { label: 'dependencies vs dev',
+        code: "{\n  \"scripts\": {\n    \"dev\": \"nodemon server.js\",\n    \"start\": \"node server.js\"\n  },\n  \"dependencies\": { \"express\": \"^5.1.0\" },\n  \"devDependencies\": { \"nodemon\": \"^3.1.0\", \"vitest\": \"^2.1.0\" }\n}",
+        panels: [P('dev', 'Laptop: npm install', 'list'), P('prod', 'Server: npm ci --omit=dev', 'list')],
+        steps: [
+          { l: 6, say: '`npm install express` writes to `dependencies`: the running app imports it.', set: { dev: ['express'], prod: [] } },
+          { l: 7, say: '`npm install -D nodemon` writes to `devDependencies`: only developers need it.', set: { dev: ['express', 'nodemon', 'vitest'] } },
+          { l: [6, 7], say: 'In production we leave out the second group. The image is smaller and there is less code that could contain a security hole.', set: { prod: ['!express', '~nodemon', '~vitest'] } },
+          { l: 4, say: 'So `npm start` must use plain `node`. If it called `nodemon`, it would fail here.', set: { prod: ['express', '!node server.js ✓'] } },
+          { say: 'And the crash from the question? Somebody installed Express with `-D`. On the laptop you do not notice.', set: { dev: ['express (dev!)', 'nodemon', 'vitest'], prod: ['!Cannot find module \'express\''] } },
+        ] },
+      { label: 'Versions',
+        code: "\"express\": \"^5.1.0\"   // >=5.1.0 <6.0.0\n\"express\": \"~5.1.0\"   // >=5.1.0 <5.2.0\n\"express\": \"5.1.0\"    // exactly this one\n\n// MAJOR . MINOR . PATCH\n//   5   .   1   .   0",
+        panels: [P('pub', 'Published', 'list'), P('ok', 'Accepted', 'list')],
+        steps: [
+          { l: [5, 6], say: '**Major**: something breaks. **Minor**: new features. **Patch**: only fixes. At least, that is the promise.', set: { pub: ['5.1.0', '5.1.4', '5.2.0', '6.0.0'], ok: [] } },
+          { l: 1, say: 'The caret `^` accepts new minor and patch versions. It is the default.', set: { ok: ['5.1.0', '5.1.4', '!5.2.0'] } },
+          { l: 2, say: 'The tilde `~` accepts only patches.', set: { ok: ['5.1.0', '!5.1.4'] } },
+          { l: 3, say: 'Without a sign, only this version. The packages used *by* Express still have ranges of their own, so this alone does not make builds repeatable.', set: { ok: ['!5.1.0'] } },
+          { say: 'The **lockfile** does. `npm ci` installs exactly what it says and fails if it does not match `package.json`.', set: { ok: ['!package-lock.json decides'] } },
+        ] },
+      { label: 'nodemon',
+        code: "$ npx nodemon server.js\n[nodemon] watching path(s): *.*\n[nodemon] starting `node server.js`\n[nodemon] restarting due to changes...\n[nodemon] starting `node server.js`",
+        panels: [P('proc', 'Process', 'list'), P('mem', 'Memory', 'list')],
+        steps: [
+          { l: 3, say: 'Node reads your files once, at start. nodemon starts Node as a child process and watches the folder.', set: { proc: ['node (pid 101)'], mem: ['sessions: 3'] } },
+          { say: 'You save `server.js`.', set: { proc: ['node (pid 101)', '!server.js changed'] } },
+          { l: 4, say: 'nodemon stops the old process. Everything in memory is lost.', set: { proc: ['~node (pid 101) stopped'], mem: [] } },
+          { l: 5, say: 'A new process runs the new code. This is a **restart**, not hot reloading as in React.', set: { proc: ['!node (pid 102)'], mem: ['sessions: 0'] } },
+          { say: 'Modern Node can do it alone: `node --watch server.js`. In production you use neither, but a process manager or an orchestrator.', set: { proc: ['node --watch server.js'] } },
+        ] },
+    ] },
+    idea: [
+      'A quick test for each package: "does the running app `import` it?" Yes: `dependencies`. Is it only for building, testing, linting or types? `devDependencies`.',
+      '**peerDependencies** are for libraries: "I work with React 19, but the app must bring it." This prevents two copies of React. **optionalDependencies** may fail to install without stopping everything.',
+      '**npm install vs npm ci**: `install` may update the lockfile. `ci` deletes `node_modules` and installs exactly the lockfile. Use `ci` in pipelines and Docker images.',
+      '**Scripts** are the front door of a project: `npm run dev`, `npm test`, `npm run build`. Tools inside `node_modules/.bin` can be used there without installing them globally.',
+      'Other fields worth knowing: `"type": "module"` turns on ES modules, `"engines"` names the supported Node versions, `"exports"` decides which files of a library can be imported, and `"private": true` prevents publishing by accident.',
+    ],
+    remember: ['Imported at run time → dependencies.', 'Commit the lockfile, use `npm ci`.', '`^` minor, `~` patch.', 'nodemon is for development only.'],
+    pitfalls: ['`npm start` that calls nodemon.', 'Deleting the lockfile to "fix" a conflict: you silently update everything.', 'Installing tools globally: it works on your machine only.', 'Building **after** `--omit=dev`: the bundler is missing. Build first, then remove the dev packages.'],
+    code: { title: 'package.json and a Docker build that uses it well', lang: 'bash', src: `# package.json (excerpt)
+# {
+#   "name": "orders-api", "private": true, "type": "module",
+#   "engines": { "node": ">=22" },
+#   "scripts": {
+#     "dev":   "node --watch --env-file=.env src/server.js",   (or: nodemon src/server.js)
+#     "start": "node src/server.js",
+#     "test":  "vitest run"
+#   },
+#   "dependencies":    { "express": "^5.1.0" },
+#   "devDependencies": { "nodemon": "^3.1.0", "vitest": "^2.1.0" }
+# }
+
+npm install express            # → dependencies
+npm install -D nodemon         # → devDependencies
+npm outdated                   # what could be updated?
+npm ls react                   # who brought this package in?
+npm explain lodash             # the same question, more detail
+npm audit --omit=dev           # known holes that really reach production
+
+# Dockerfile
+# FROM node:22-alpine
+# WORKDIR /app
+# COPY package*.json ./
+# RUN npm ci --omit=dev        (cached until the lockfile changes)
+# COPY src ./src
+# USER node
+# CMD ["node", "src/server.js"]` },
+    interview: [
+      { q: 'What is the difference between dependencies and devDependencies?', a: '`dependencies` are needed when the app runs, such as Express. `devDependencies` are needed only while developing, building or testing, such as nodemon, ESLint or a test runner. `npm ci --omit=dev` leaves them out in production.' },
+      { q: 'What is nodemon?', a: 'A command-line tool that watches the project files and restarts the Node process when one changes, so you do not have to stop and start it by hand. It belongs in `devDependencies`. Newer Node versions have `node --watch` built in.' },
+      { q: 'Why do we need package-lock.json?', a: '`package.json` contains ranges such as `^5.1.0`. The lockfile records the exact version and checksum of every package, including indirect ones, so that all developers and the pipeline install the same code.' },
+      { q: 'How do you deploy a Node API and a React app?', a: 'React is built into static files and served from a CDN, or by Nginx. The Node API runs as a process, usually in a container, behind HTTPS and a load balancer, with environment variables, health checks and logs. A pipeline tests, builds and deploys both.' },
+    ],
+    quiz: { q: 'Where does TypeScript belong if the server runs the compiled JavaScript?', options: ['dependencies', 'devDependencies', 'peerDependencies', 'It must be installed globally'], answer: 1, why: 'The compiler is needed only for the build. The running server imports the finished JavaScript.', notes: ['It would work, but it adds many megabytes that production never uses.', '', 'That is for libraries that expect the app to provide a package.', 'Then the version differs from machine to machine.'] },
+  },
+
+  {
+    id: 'express-sqlite', after: 'rest-api', cat: 'web', icon: '🗃️', title: 'Build It: Express + SQLite CRUD API',
+    tagline: 'The live-coding task: store records, read them back, change them, and get the details right.',
+    covers: ['Express CRUD', 'SQLite', 'Prepared Statements', 'Status Codes'],
+    definition: 'A **CRUD API** offers create, read, update and delete over HTTP. **SQLite** is a complete SQL database in a single file, used as a library inside your process, with no server to install. That makes it perfect for a live-coding task, for tests and for small apps.',
+    realWorld: { title: 'forty minutes, shared screen', text: '"Build a notes API that saves to a database, and show the data again." Most candidates finish the four routes. The difference lies in the last ten minutes: does an empty title return 400 or crash? Does an unknown id return 404 or an empty 200? Is the SQL built by joining strings? A smaller solution with these three points scores higher.' },
+    problem: 'You have an empty folder and one hour. In which order do you work, so that something runs after ten minutes and the end result still looks professional?',
+    sim: { sims: [
+      { label: 'POST /notes',
+        code: "app.post('/notes', readNote, (req, res) => {\n  const { lastInsertRowid } = insert.run(req.note);\n  res.status(201)\n    .location(`/notes/${lastInsertRowid}`)\n    .json(one.get(lastInsertRowid));\n});",
+        panels: [P('req', 'Request', 'list'), P('db', 'notes.db', 'list'), P('res', 'Response', 'list')],
+        steps: [
+          { l: 1, say: '`express.json()` has already parsed the body. The middleware `readNote` checks it.', set: { req: ['POST /notes', '{ "title": "Milk" }'], db: [], res: [] } },
+          { l: 1, say: 'If the title is missing, it answers 400 and the handler **never runs**.', set: { req: ['POST /notes', '{ "title": "Milk" }  ✓ valid'] } },
+          { l: 2, say: 'The prepared statement stores the row and returns its new id.', set: { db: ['!1 · Milk'] } },
+          { l: 3, say: '**201 Created**, not 200.', set: { res: ['!201 Created'] } },
+          { l: [4, 5], say: 'The `Location` header names the new address, and the body shows the saved row, including values set by the database.', set: { db: ['1 · Milk'], res: ['201 Created', '!Location: /notes/1', '!{ id: 1, title: "Milk", created_at: … }'] } },
+        ] },
+      { label: 'Injection attempt',
+        code: "// ✗ never\ndb.exec(`INSERT INTO notes (title) VALUES ('${title}')`);\n\n// ✓ prepared statement\ndb.prepare('INSERT INTO notes (title) VALUES (?)').run(title);",
+        panels: [P('in', 'title', 'list'), P('sql', 'What SQLite sees', 'list'), P('db', 'Tables', 'list')],
+        steps: [
+          { l: 2, say: 'A user sends a strange title.', set: { in: ["x'); DROP TABLE notes;--"], sql: [], db: ['notes'] } },
+          { l: 2, say: 'Joined as text, the title ends the string and becomes **part of the command**.', set: { sql: ["INSERT … VALUES ('x');", '!DROP TABLE notes;'], db: ['~notes (gone)'] } },
+          { l: 5, say: 'With a placeholder, the command is fixed first. The value is sent separately and stays a value.', set: { sql: ['INSERT … VALUES (?)', '!? = "x\'); DROP TABLE notes;--"'], db: ['notes'] } },
+          { l: 5, say: 'The odd title is saved as harmless text. A prepared statement is also faster when it is used again.', set: { db: ["!notes: 1 row"] } },
+        ] },
+    ] },
+    idea: [
+      'A good order: **1.** `GET /health` runs. **2.** Table and `POST`. **3.** `GET` list and `GET` by id. **4.** `PUT` and `DELETE`. **5.** Validation, 404 and the error handler. **6.** Say what you would add with more time: tests, login, paging by key.',
+      '**Status codes**: 200 read or changed, 201 created, 204 deleted without a body, 400 invalid input, 404 unknown id, 500 your mistake. `run()` returns `changes`. If it is 0, the id did not exist, and one query is enough to find out.',
+      '`better-sqlite3` is **synchronous**. That sounds wrong in Node, but small queries on a local file take microseconds. Slow reports would block the event loop, so move those to a worker thread. Newer Node versions also ship `node:sqlite`, with a very similar interface.',
+      'Leave out the `app.listen` call when the file is imported. Then tests can start the app on a free port with an in-memory database (`:memory:`).',
+      '**When not SQLite?** When several servers have to write to the same data. The file lives on one machine, and only one writer can work at a time. Then choose Postgres or MySQL. The routes stay the same, only the queries become `await pool.query(…)`.',
+    ],
+    remember: ['Validate, then store, then answer.', 'Placeholders, never string joining.', '`changes === 0` means 404.', 'Error handler last, with four parameters.'],
+    pitfalls: ['Forgetting `express.json()`: `req.body` is `undefined`.', 'Returning 200 with `null` for an unknown id.', 'Sending `err.message` to the user: it can reveal table names.', 'Storing the database file inside a container without a volume: the data is gone after the next deployment.'],
+    code: { title: 'app.js, complete and runnable', lang: 'js', src: `// npm init -y && npm i express better-sqlite3 && npm i -D nodemon && npx nodemon app.js
+const express = require('express');
+const Database = require('better-sqlite3');
+
+const db = new Database(process.env.DB_FILE || 'notes.db');
+db.pragma('journal_mode = WAL');
+db.exec(\`CREATE TABLE IF NOT EXISTS notes (
+  id         INTEGER PRIMARY KEY,
+  title      TEXT NOT NULL,
+  body       TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)\`);
+
+const q = {                                             // prepared once, used for every request
+  list:   db.prepare('SELECT * FROM notes ORDER BY id DESC LIMIT ? OFFSET ?'),
+  one:    db.prepare('SELECT * FROM notes WHERE id = ?'),
+  insert: db.prepare('INSERT INTO notes (title, body) VALUES (@title, @body)'),
+  update: db.prepare('UPDATE notes SET title = @title, body = @body WHERE id = @id'),
+  remove: db.prepare('DELETE FROM notes WHERE id = ?'),
+};
+
+const app = express();
+app.use(express.json({ limit: '100kb' }));
+
+const readNote = (req, res, next) => {
+  const { title, body = '' } = req.body ?? {};
+  if (typeof title !== 'string' || !title.trim() || typeof body !== 'string') {
+    return res.status(400).json({ error: 'title is required' });
+  }
+  req.note = { title: title.trim(), body };
+  next();
+};
+const notFound = (res) => res.status(404).json({ error: 'not found' });
+
+app.get('/notes', (req, res) => {
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  res.json(q.list.all(20, (page - 1) * 20));
+});
+app.get('/notes/:id', (req, res) => {
+  const note = q.one.get(req.params.id);
+  return note ? res.json(note) : notFound(res);
+});
+app.post('/notes', readNote, (req, res) => {
+  const { lastInsertRowid } = q.insert.run(req.note);
+  res.status(201).location(\`/notes/\${lastInsertRowid}\`).json(q.one.get(lastInsertRowid));
+});
+app.put('/notes/:id', readNote, (req, res) => {
+  const { changes } = q.update.run({ ...req.note, id: req.params.id });
+  return changes ? res.json(q.one.get(req.params.id)) : notFound(res);
+});
+app.delete('/notes/:id', (req, res) => {
+  return q.remove.run(req.params.id).changes ? res.sendStatus(204) : notFound(res);
+});
+
+app.use((err, req, res, _next) => {                     // last, and with four parameters
+  if (err.status === 400) return res.status(400).json({ error: 'invalid JSON' });
+  console.error(err);
+  res.status(500).json({ error: 'internal error' });
+});
+
+module.exports = app;
+if (require.main === module) app.listen(3000, () => console.log('http://localhost:3000'));` },
+    interview: [
+      { q: 'Build a Node server with Express that stores and returns records. Walk me through it.', a: 'Create the app, add `express.json()`, open the database and create the table. Then the routes: POST validates and returns 201, GET returns a list or one row, PUT and DELETE return 404 for unknown ids. An error handler comes last. All SQL uses placeholders.' },
+      { q: 'Which middlewares do you use in Express?', a: '`express.json()` for bodies, `helmet` for security headers, `cors`, a rate limiter, a logger such as `pino-http`, authentication, validation, and an error handler with four parameters at the end. The order matters, because each request passes through them from top to bottom.' },
+      { q: 'How would you store images in this backend?', a: 'Not in the database row. Receive the file as a stream with `multer` or `busboy`, check size and type, save it to object storage such as S3, and store only the key and metadata in the table. For large files, let the browser upload directly with a presigned URL.' },
+      { q: 'How do you optimise a slow backend endpoint?', a: 'Measure first: is the time spent in the database, in another service or in JavaScript? Usually it is the database: add an index, remove N+1 queries, return fewer columns and use paging. Then cache, run independent calls in parallel, and move slow work to a queue.' },
+    ],
+    quiz: { q: '`DELETE /notes/99` runs, and `run()` returns `{ changes: 0 }`. What should the API answer?', options: ['200 with an empty body', '404 Not Found', '500 Internal Server Error', '201 Created'], answer: 1, why: 'No row was changed, so note 99 does not exist. 404 tells the client this clearly.', notes: ['It hides the fact that nothing was deleted.', '', 'Nothing broke on the server. The id was wrong.', 'That is for new records.'] },
+  },
 ];

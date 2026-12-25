@@ -1,9 +1,9 @@
-/* JavaScript track: 19 lessons covering the 28 concepts in the "Master JavaScript" list. */
+/* JavaScript track: 19 lessons covering the 28 concepts in the "Master JavaScript" list, plus deep dives in more/js.js. */
 const P = (id, label, kind) => ({ id, label, kind });
 
 export const JS_TRACK = {
   id: 'js', icon: '🟨', name: 'JavaScript',
-  headline: 'JavaScript, from the engine up: 28 concepts, 19 lessons',
+  headline: 'JavaScript, from the engine up, 21 lessons',
   intro: 'Interviewers do not ask you to memorise syntax. They ask what the engine is doing: where does `this` point, why did that log run last, why is memory growing? Each lesson lets you step through the engine one instruction at a time.',
   cats: {
     engine: { id: 'engine', label: 'How the engine runs code', icon: '⚙️', color: '#f5c542', blurb: 'Execution contexts, the call stack, hoisting, scope and closures.' },

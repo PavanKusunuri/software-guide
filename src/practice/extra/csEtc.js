@@ -174,6 +174,10 @@ export default {
     ],
   },
   career: {
+    'agile-scrum': [
+      ['Who orders the product backlog in Scrum?', ['The Scrum Master', 'The developers', 'The Product Owner', 'The line manager'], 2, 'The Product Owner decides what is most valuable. The developers decide how much fits into a sprint.'],
+      ['Which project suits Waterfall best?', ['A new consumer app with unknown demand', 'A fixed-scope project with legal requirements and expensive late changes', 'A web shop with weekly experiments', 'A support team with daily requests'], 1, 'Waterfall works when requirements are stable. The others need quick feedback or a continuous flow.'],
+    ],
     'resume-deep-dive': [
       ['Best way to describe a project on a resume?', ['List technologies', 'Action plus measurable result, e.g. cut p95 latency from 800ms to 200ms', 'Responsibilities only', 'Adjectives'], 1, 'Be ready to defend every line.'],
       ['Interviewers pick a project to probe because…', ['Boredom', 'It reveals depth, trade-offs and your real contribution', 'Rules', 'Time'], 1, 'Know the why behind decisions.'],

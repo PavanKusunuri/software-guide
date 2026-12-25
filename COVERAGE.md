@@ -321,3 +321,15 @@ Of the 62 topics that failed before, 43 are the whole AWS list: 16 had no lesson
 | Cost Optimization | Cost optimization (`cost-optimization`) | 8 | yes |
 | Security Best Practices | Security best practices (`security-best-practices`) | 8 |  |
 | IaC (CFN / CDK / Terraform) | CloudFormation, CDK & Terraform (`iac`) | 10 |  |
+
+## Second check: a real list of about 190 interview questions (2026-12-25)
+
+A list of questions asked in real interviews was compared with the lessons by hand. Most were covered. These lessons were added for the rest (Dev Fundamentals: 144 to 163 lessons):
+
+- **HTML & CSS (new track, 10):** box model, position & z-index, selectors & specificity, flexbox vs grid, responsive design, HTML5, `img` vs `picture`, SVG vs canvas, Sass, shadow DOM vs virtual DOM. Six labs in `src/learn/labs3.jsx`.
+- **React (+4):** class components & lifecycle, Redux flow with `connect` and Redux Persist, Thunk vs Saga, React Router.
+- **JavaScript (+2):** Axios vs Fetch, bundlers and webpack from scratch.
+- **Node.js (+2):** `package.json`, dependency types and nodemon, Express + SQLite.
+- **MongoDB (+1):** `find` vs `findOne`, sorting and date ranges.
+- **JS Interviews (+3):** merge two sorted arrays and a `sort` polyfill, 2D arrays, BFS vs DFS.
+- **Career (+1):** Agile, Scrum, Kanban, Waterfall and ticket tools.
