@@ -39,6 +39,7 @@ import './nodelab/nodelab.css';
 import './practice/practice.css';
 import './site/site.css';
 import './lessons/labs.css';
+import './library/library.css';
 import './jsmethods/jsmethods.css';
 import './node/flow/flow.css';
 import './node/node.css';

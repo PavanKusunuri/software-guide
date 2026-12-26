@@ -23,6 +23,7 @@ export const PAGES = {
   feqa: page(() => import('./feqa/FeQa.jsx')),
   practice: page(() => import('./practice/Practice.jsx')),
   problems: page(() => import('./problems/Problems.jsx')),
+  library: page(() => import('./library/Library.jsx')),
   lld: page(() => import('./lld/Lld.jsx')),
   progress: page(() => import('./site/Progress.jsx')),
   cheatsheet: page(() => import('./site/CheatSheet.jsx')),

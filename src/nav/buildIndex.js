@@ -12,6 +12,7 @@ import { SYSTEMS } from '../systems/content.js';
 import { CORE as JS_CORE, ES as JS_ES } from '../js/content/index.js';
 import { LESSONS as JSP_LESSONS, JCATS as JSP_CATS } from '../jsprep/content/index.js';
 import { PROBLEMS } from '../problems/content.js';
+import { LIBRARY } from '../library/content.js';
 import { PROBLEMS as LLD } from '../lld/content.js';
 import { DEFS as LDEFS } from '../lessons/defs.js';
 import { SQL_LESSONS, SQL_CATS } from '../sqlcourse/content.js';
@@ -66,6 +67,7 @@ SYSTEMS.forEach((s) => add('systems', s.id, `${s.name}: ${s.topic}`, s.tagline, 
 Object.values(LDEFS).forEach((d) => d.lessons.forEach((l, i) => add(d.id, l.id, l.title, l.tagline, l.icon, [l.intro, l.terms?.map((t) => t[0])], `${SECTIONS[d.id].short} · ${String(i + 1).padStart(2, '0')}`)));
 LLD.forEach((p) => add('lld', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Machine coding · ${String(p.n).padStart(2, '0')}`));
 PROBLEMS.forEach((p) => add('problems', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Design problem · ${String(p.n).padStart(2, '0')}`));
+LIBRARY.forEach((x) => add('library', x.id, x.title, x.tagline, x.icon, [x.by, x.year, x.year ? 'paper history' : 'reading list links'], 'Library'));
 ['ready', 'drill', 'cards', 'explain', 'flaw', 'mock', 'canvas'].forEach((t, i) => add('practice', t, ['Readiness score', 'Question drill', 'Flashcards (spaced repetition)', 'Explain it', 'Spot the flaw', 'Timed mock interview', 'Architecture canvas'][i], 'Practice hub', '🏋️', ['practice', 'quiz', 'mock', 'flashcards'], 'Practice'));
 ['cheatsheet', 'progress', 'about'].forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['print pdf revision sync export backup import'], 'Site'));
 CASE_IDS.forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['case study'], 'Case study'));
@@ -78,6 +80,7 @@ export const COUNTS = {
   arch: ARCHS.length,
   systems: SYSTEMS.length,
   problems: PROBLEMS.length,
+  library: LIBRARY.length,
   lld: LLD.length,
   ...Object.fromEntries(Object.values(LDEFS).map((d) => [d.id, d.lessons.length])),
   patterns: PATTERNS.length,
@@ -109,6 +112,7 @@ export const COUNT_LABEL = {
   arch: `${COUNTS.arch} styles`,
   systems: `${COUNTS.systems} systems`,
   problems: `${COUNTS.problems} problems`,
+  library: `${COUNTS.library} pages`,
   lld: `${COUNTS.lld} coding problems`,
   behavioral: `${COUNTS.behavioral} lessons`,
   cs: `${COUNTS.cs} lessons`,

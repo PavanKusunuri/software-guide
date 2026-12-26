@@ -16,6 +16,13 @@
 - Added with it: GraphQL `graphql-shop-schema` and `graphql-apollo-client`, TypeScript `js-to-ts`, Behavioural `explain-non-technical` and `unrealistic-expectations`.
 - Checks: `src/__tests__/reactbuild.test.js` (lesson shape and the pure logic).
 
+## System-design comparison (December 2026)
+- Seven public collections compared topic by topic: **`SYSTEM-DESIGN-COVERAGE.md`** (190 topics: 112 already here, 12 extended, 66 added, 0 open).
+- That file is generated. Edit `scripts/system-design-topics.mjs`, then run `node scripts/audit-system-design.mjs`; a test fails if it is out of date or a page is missing.
+- Done: [x] 13 Playbook lessons (119-131) · [x] 20 Design Problems (`src/problems/data8-11.js`, now 49) · [x] 5 Machine Coding problems (`src/lld/dataD.js`, now 26) · [x] 13 table sheets (`src/interview/cheatTables.js`, shown after the 11 card sheets) · [x] Library (`src/library/`, section `library`, param `b`: 19 landmark systems, articles, blogs, books).
+- Library links were requested on 2026-12-26. 99 of the 208 articles are on sites that refuse automated requests; they are marked "not checked".
+- Practice questions for new problems: `src/practice/extra/designLld2.js` (2 each; it also has those the 7 "surge" problems lacked).
+
 ## State
 - Branch: `main` only. Lessons done: **131** (n=1..131). Next lesson number: **132**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
@@ -175,7 +182,7 @@ Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Str
 Shipped interactive case labs: Incident Lab (`src/incidents`, 19 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
 
 ## Batch log
-- 119-131 + 17 Design Problems (30-46) + 5 Machine Coding problems · claude/zen-edison-nyajmv · gaps found by comparing seven public system-design collections with this guide (see `SYSTEM-DESIGN-COVERAGE.md`) · `gaps.test.js` holds the simulators to the lessons' claims, `designProblems.test.js` checks every design problem and runs every machine-coding solution · lint, tests, build + prerender, browser at 1280 and 390 px ok
+- 119-131 + 20 Design Problems (30-49) + 5 Machine Coding problems + 13 table sheets + Library section · claude/zen-edison-nyajmv · gaps found by comparing seven public system-design collections with this guide (see `SYSTEM-DESIGN-COVERAGE.md`) · `gaps.test.js` holds the simulators to the lessons' claims, `designProblems.test.js` checks every design problem and runs every machine-coding solution · lint, tests, build + prerender, browser at 1280 and 390 px ok
 - 111 · a feature branch · one comparison lesson: REST, GraphQL, gRPC, webhooks, SSE, WebSockets, WebRTC and when to use each · lint, tests, build ok, demo smoke-tested
 - 104-110 · main · gap-fill from a 59-topic audit: EXPLAIN ANALYZE, FK/unique constraints, partitioning, reverse proxy, workers & scheduling, webhook verification, webhook retries (other topics already existed as 87-103) · build ok, demos smoke-tested
 - 41-50 · main · transactions, consistent hashing, Raft, SLOs, OWASP, stampede, migrations, feed fan-out, outbox, backpressure · build ok, demos smoke-tested

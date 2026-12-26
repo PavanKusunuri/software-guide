@@ -87,6 +87,7 @@ export const SHEETS = [
       { name: 'Range-based', tag: 'Contiguous key ranges', pick: ['Range scans (dates, alphabetical)'], avoid: ['Monotonic keys like timestamps or auto-increment'], watch: ['Hot shard on the newest range'] },
       { name: 'Hash-based', tag: 'Even distribution', pick: ['Point lookups and even load'], avoid: ['Range queries across shards'], watch: ['Resharding moves a lot of data (use consistent hashing)'] },
       { name: 'Directory / lookup', tag: 'A map decides', pick: ['Flexible placement, moving tenants individually'], avoid: ['You cannot afford a lookup hop or a single point of failure'], watch: ['The directory must be highly available and cached'] },
+      { name: 'By function (federation)', tag: 'One database per area: users, orders, products', pick: ['A first step before real sharding; teams with separate areas'], avoid: ['One table alone is too large', 'Most queries join several areas'], watch: ['Joins and transactions across areas move into your code'] },
       { name: 'Geographic', tag: 'By region', pick: ['Data residency and low latency per region'], avoid: ['Users who move often or cross-region queries'], watch: ['Uneven regional load'] },
     ], learn: [['playbook', 'sharding', 'Sharding'], ['playbook', 'consistent-hashing', 'Consistent hashing']] },
 
@@ -95,6 +96,7 @@ export const SHEETS = [
     options: [
       { name: 'Monolith (modular)', tag: 'One deployable', pick: ['Small and mid-size teams, early product, simple operations'], avoid: ['Many teams blocked on each other, parts need very different scaling'], watch: ['Keep module boundaries clean or it becomes a ball of mud'] },
       { name: 'Microservices', tag: 'Independent services', pick: ['Large orgs, independent deploys and scaling per part'], avoid: ['Small team, unclear domain boundaries'], watch: ['Network failures, distributed transactions, observability, versioning'] },
+      { name: 'SOA with a service bus (ESB)', tag: 'The older relative', pick: ['Connecting many existing systems of a large company'], avoid: ['New products: the central bus becomes a bottleneck that every team waits for'], watch: ['Business rules collect in the bus; microservices keep them in the services and the pipes simple'] },
       { name: 'Serverless (functions)', tag: 'Pay per use', pick: ['Spiky or low-volume event-driven work'], avoid: ['Steady high load (can cost more), latency-critical paths with cold starts'], watch: ['Time limits, cold starts, vendor lock-in'] },
     ], learn: [['playbook', 'microservices', 'Microservices'], ['arch', 'microservices', 'Microservices style'], ['arch', 'serverless', 'Serverless style']] },
 ];
