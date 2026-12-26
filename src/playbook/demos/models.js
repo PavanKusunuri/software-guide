@@ -219,3 +219,111 @@ export function merkleCompare(bad, n = 16) {
   const walk = (lo, size) => { count += 1; const diff = bad.some((b) => b >= lo && b < lo + size); visited.push([lo, size, diff]); if (diff && size > 1) { walk(lo, size / 2); walk(lo + size / 2, size / 2); } };
   walk(0, n); return { count, visited };
 }
+
+/* 69: one step = one second. Users give up after 10 s. */
+export function overload({ rate, cap, limit, seconds = 60, calm = 0 }) {
+  let q = 0; const out = [];
+  for (let t = 0; t < seconds; t += 1) {
+    const inn = calm && t >= calm ? 800 : rate; const room = limit ? Math.max(0, limit + cap - q) : Infinity;
+    const take = Math.min(inn, room); q += take; const done = Math.min(q, cap); const wait = q / cap; q -= done;
+    out.push({ t, wait, q, good: wait <= 10 ? done : 0, dropped: inn - take });
+  }
+  return out;
+}
+/* 71: events per minute with late arrivals. True count is 10 per window. */
+export function lateEvents(late, seed = 4) { const R = rng(seed); return Array.from({ length: 80 }, (_, i) => { const ev = (i / 80) * 480 + R() * 5; return { ev, at: ev + (R() * 100 < late ? 20 + R() * 100 : R() * 4) }; }); }
+export function windows(evs, { by, wait, fix }) {
+  const W = Array.from({ length: 8 }, () => ({ n: 0, truth: 0, dropped: 0, fixed: 0 }));
+  evs.forEach((e) => { const k = Math.min(7, Math.floor(e.ev / 60)); W[k].truth += 1; if (by === 'proc') { const p = Math.floor(e.at / 60); if (p < 8) W[p].n += 1; return; } const closes = (k + 1) * 60 + wait; if (e.at <= closes) W[k].n += 1; else if (fix) W[k].fixed += 1; else W[k].dropped += 1; });
+  return W;
+}
+/* 72 */
+export const TEXTS = { even: ['the cat sat on the mat', 'a dog and a cat ran', 'the mat and the dog'], skew: ['go go go go stop go', 'go go go go go go', 'go stop go go go wait'] };
+export function mapReduce(kind, combine, reducers = 3) {
+  const maps = TEXTS[kind].map((l) => { const p = l.split(' ').map((w) => [w, 1]); if (!combine) return p; const c = {}; p.forEach(([w]) => { c[w] = (c[w] || 0) + 1; }); return Object.entries(c); });
+  const red = Array.from({ length: reducers }, () => ({})); let load = Array(reducers).fill(0);
+  maps.flat().forEach(([w, n]) => { const r = hash32(w) % reducers; red[r][w] = (red[r][w] || 0) + n; load[r] += 1; });
+  return { maps, red, load, sent: maps.flat().length };
+}
+/* 73 */
+export function hllNew(p = 10) { return { p, m: new Uint8Array(1 << p) }; }
+export function hllAdd(h, x) { const v = hash32(x); const i = v >>> (32 - h.p); const rest = (v << h.p) >>> 0; const z = rest ? Math.clz32(rest) + 1 : 32 - h.p + 1; if (z > h.m[i]) h.m[i] = z; }
+export function hllCount(h) { const m = h.m.length; let sum = 0; let zero = 0; h.m.forEach((r) => { sum += 2 ** -r; if (!r) zero += 1; }); const e = ((0.7213 / (1 + 1.079 / m)) * m * m) / sum; return e <= 2.5 * m && zero ? m * Math.log(m / zero) : e; }
+export function songPlays(n = 20000, seed = 8) { const R = rng(seed); return Array.from({ length: n }, () => { const k = Math.floor(500 * R() ** 4); return `song ${k + 1}`; }); }
+export function countMin(items, width, rows = 4) { const t = Array.from({ length: rows }, () => new Uint32Array(width)); items.forEach((x) => { for (let r = 0; r < rows; r += 1) t[r][hash32(`${r}|${x}`) % width] += 1; }); return (x) => Math.min(...t.map((row, r) => row[hash32(`${r}|${x}`) % width])); }
+/* 75 */
+export const replay = (evs) => evs.reduce((b, e) => b + e.d, 0);
+
+/* 76 — days until one feature is live. Invented numbers, but the shape is the point. */
+export function featureDays(style, teams) {
+  const [work, wait] = { mono: [3, 0.9], modular: [3.4, 0.4], micro: [5.5, 0.05], distributed: [5.5, 1] }[style];
+  return { work, wait: wait * (teams - 1), total: work + wait * (teams - 1) };
+}
+
+/* 78 — place each pod on the living machine with the most free CPU */
+export function placePods(n, cpu, alive, cap = 4) {
+  const nodes = alive.map((up) => ({ up, used: 0, pods: [] })); let pending = 0;
+  for (let i = 0; i < n; i += 1) { const c = nodes.filter((x) => x.up && x.used + cpu <= cap + 1e-9).sort((a, b) => a.used - b.used)[0]; if (c) { c.used += cpu; c.pods.push(i + 1); } else pending += 1; }
+  return { nodes, pending };
+}
+
+/* 80 — author groups: [followers, number of authors, posts per day]. Popular people post more often. */
+export const AUTHORS = [[100, 900000, 0.1], [1000, 90000, 0.3], [10000, 9000, 0.6], [100000, 900, 2], [1000000, 90, 8], [10000000, 5, 20]];
+export function feedCost({ mode, limit, active = 0.2, opens = 5 }) {
+  let writes = 0; let reads = 0; let burst = 1;
+  AUTHORS.forEach(([f, n, posts]) => { const push = mode === 'push' || (mode === 'hybrid' && f < limit); if (push) { writes += f * n * posts; burst = Math.max(burst, f); } else { writes += n * posts; reads += f * n * active * opens; } });
+  return { writes, reads, total: writes + reads, burst };
+}
+
+/* 82 — a one-layer neighbour graph, searched greedily with a list of "width" candidates */
+const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+export function vecPoints(n = 400, seed = 21) { const R = rng(seed); const c = Array.from({ length: 9 }, () => [10 + R() * 80, 10 + R() * 80]); return Array.from({ length: n }, (_, i) => { const [x, y] = c[i % 9]; return i % 4 === 0 ? [R() * 100, R() * 100] : [clamp(x + (R() + R() - 1) * 14, 1, 99), clamp(y + (R() + R() - 1) * 14, 1, 99)]; }); }
+export function vecGraph(pts, m = 5, seed = 5) {
+  const R = rng(seed); const g = pts.map(() => new Set());
+  pts.forEach((p, i) => { pts.map((q, j) => [d2(p, q), j]).filter(([, j]) => j !== i).sort((a, b) => a[0] - b[0]).slice(0, m).forEach(([, j]) => { g[i].add(j); g[j].add(i); }); });
+  for (let i = 0; i < pts.length; i += 12) { const j = Math.floor(R() * pts.length); if (j !== i) { g[i].add(j); g[j].add(i); } }
+  return g.map((s) => [...s]);
+}
+export const vecExact = (pts, q, k) => pts.map((p, i) => [d2(p, q), i]).sort((a, b) => a[0] - b[0]).slice(0, k).map((x) => x[1]);
+export function vecSearch(pts, g, q, k, width, start = 0) {
+  const seen = new Set([start]); const first = [d2(pts[start], q), start]; let cand = [first]; let best = [first]; const path = [];
+  while (cand.length) {
+    cand.sort((a, b) => a[0] - b[0]); const [d, i] = cand.shift(); if (best.length >= width && d > best[best.length - 1][0]) break; path.push(i);
+    g[i].forEach((j) => { if (seen.has(j)) return; seen.add(j); const e = [d2(pts[j], q), j]; if (best.length < width || e[0] < best[best.length - 1][0]) { cand.push(e); best.push(e); best.sort((a, b) => a[0] - b[0]); best = best.slice(0, width); } });
+  }
+  return { found: best.slice(0, k).map((x) => x[1]), compared: seen.size, path };
+}
+
+/* 83 — word overlap instead of real embeddings, but otherwise the real steps */
+export const DOCS = [
+  { title: 'Returns', text: ['You can return headphones within 30 days.', 'This only applies while the seal is unbroken.', 'Refunds arrive after 5 days.'] },
+  { title: 'Shipping', text: ['Return parcels are free inside Europe.', 'Shipping takes 3 days.', 'We do not deliver to post boxes.'] },
+  { title: 'Warranty', text: ['Every device has a warranty of 2 years.', 'Batteries are covered for 6 months.', 'Keep your invoice.'] },
+];
+const STOP = new Set('a an the to is are do does you your i my we can of for in it how long with after and'.split(' '));
+const words = (t) => t.toLowerCase().match(/[a-z0-9]+/g).filter((w) => !STOP.has(w)).map((w) => w.replace(/ies$/, 'y').replace(/s$/, ''));
+export const chunksOf = (size) => DOCS.flatMap((d) => (size === 'tiny' ? d.text.map((t) => ({ title: d.title, text: t })) : [{ title: d.title, text: d.text.join(' ') }]));
+export function retrieve(q, size, k = 2) { const a = new Set(words(q)); return chunksOf(size).map((c) => { const b = words(`${size === 'tiny' ? '' : c.title} ${c.text}`); return { ...c, score: b.filter((w) => a.has(w)).length / Math.sqrt(b.length) }; }).sort((x, y) => y.score - x.score).slice(0, k).filter((c) => c.score > 0); }
+
+/* 84 — every request needs `len` steps in one of `slots` places */
+export function llmRun({ mode, slots, scale = 1, n = 24, seed = 6 }) {
+  const R = rng(seed); const len = Array.from({ length: n }, () => Math.round((R() < 0.25 ? 30 + R() * 30 : 4 + R() * 12) * scale)); const free = Array(mode === 'one' ? 1 : slots).fill(0); const jobs = [];
+  if (mode === 'static') { let t = 0; for (let i = 0; i < n; i += slots) { const g = len.slice(i, i + slots); g.forEach((l, k) => jobs.push({ i: i + k, slot: k, from: t, to: t + l })); t += Math.max(...g); } } else len.forEach((l, i) => { const s = free.indexOf(Math.min(...free)); jobs.push({ i, slot: s, from: free[s], to: free[s] + l }); free[s] += l; });
+  const steps = Math.max(...jobs.map((j) => j.to)); const tokens = len.reduce((a, b) => a + b, 0);
+  return { jobs, steps, tokens, use: tokens / (steps * slots), wait: jobs.reduce((a, j) => a + j.from, 0) / n };
+}
+/* Largest number of requests that fit: weights take 16 GB, each token of the cache 0.2 MB */
+export const kvFit = ({ gb = 24, weights = 16, prompt = 2000, answer = 500, mbPerToken = 0.2 }) => Math.floor(((gb - weights) * 1000) / ((prompt + answer) * mbPerToken));
+
+/* 85 — how many of the true top 10 survive a rough first step, and what a user is shown over time */
+export function funnel(keep, n = 20000, seed = 9) {
+  const R = rng(seed); const items = Array.from({ length: n }, () => { const v = R() + R() + R(); return { v, rough: v + (R() - 0.5) * 0.5 }; });
+  const top = new Set([...items].sort((a, b) => b.v - a.v).slice(0, 10)); if (!keep) return 1;
+  return [...items].sort((a, b) => b.rough - a.rough).slice(0, keep).filter((x) => top.has(x)).length / 10;
+}
+export const TOPICS = [['⚽ Football', 0.35], ['🍳 Cooking', 0.45], ['🎸 Music', 0.3], ['🚀 Space', 0.8], ['🐶 Animals', 0.5], ['📈 Money', 0.15]];
+export function explore({ rounds, eps, seed = 2 }) {
+  const R = rng(seed); const shown = TOPICS.map(() => 0); const liked = TOPICS.map(() => 0); let hits = 0; const hist = []; shown[0] = 1; liked[0] = 1; // the first video was football, and they liked it
+  for (let i = 0; i < rounds; i += 1) { const est = TOPICS.map((_, k) => (shown[k] ? liked[k] / shown[k] : 0)); const k = R() < eps ? Math.floor(R() * TOPICS.length) : est.indexOf(Math.max(...est)); const ok = R() < TOPICS[k][1]; shown[k] += 1; if (ok) { liked[k] += 1; hits += 1; } hist.push(hits / (i + 1)); }
+  return { shown, liked, rate: hits / rounds, hist };
+}

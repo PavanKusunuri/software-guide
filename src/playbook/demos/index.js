@@ -10,6 +10,9 @@ import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, Fl
 import * as F from './foundations.jsx';
 import * as S from './storage.jsx';
 import * as D from './distributed.jsx';
+import * as T from './streaming.jsx';
+import * as A from './architecture.jsx';
+import * as I from './ai.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -78,4 +81,23 @@ export const DEMOS = {
   'unique-ids': D.IdDemo,
   crdt: D.CrdtDemo,
   merkle: D.MerkleDemo,
+  'kafka-log': T.KafkaDemo,
+  'delivery-semantics': T.DeliveryDemo,
+  backpressure: T.BackpressureDemo,
+  'outbox-cdc': T.OutboxDemo,
+  'stream-processing': T.StreamDemo,
+  mapreduce: T.MapReduceDemo,
+  sketches: T.SketchDemo,
+  olap: T.OlapDemo,
+  'event-sourcing': T.EventSourcingDemo,
+  'monolith-microservices': A.MonolithDemo,
+  'service-discovery': A.DiscoveryDemo,
+  containers: A.ContainersDemo,
+  'multi-tenancy': A.TenancyDemo,
+  'feed-fanout': A.FeedDemo,
+  'job-scheduler': A.SchedulerDemo,
+  'vector-search': I.VectorDemo,
+  rag: I.RagDemo,
+  'llm-serving': I.LlmDemo,
+  recommender: I.RecommenderDemo,
 };
