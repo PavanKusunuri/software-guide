@@ -7,6 +7,9 @@ import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
 import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
 import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
+import * as F from './foundations.jsx';
+import * as S from './storage.jsx';
+import * as D from './distributed.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -49,4 +52,30 @@ export const DEMOS = {
   'oauth-jwt': AuthDemo,
   chaos: ChaosDemo,
   finops: CostDemo,
+  estimation: F.EstimationDemo,
+  latency: F.LatencyDemo,
+  'availability-math': F.AvailabilityDemo,
+  slo: F.SloDemo,
+  'tcp-udp-http': F.HttpDemo,
+  proxies: F.ProxyDemo,
+  'api-styles': F.ApiStyleDemo,
+  'sql-nosql': S.PickDbDemo,
+  normalization: S.NormalizeDemo,
+  isolation: S.IsolationDemo,
+  'storage-engines': S.LsmDemo,
+  'cache-policies': S.CachePolicyDemo,
+  'consistent-hashing': S.RingDemo,
+  'geo-index': S.GeoDemo,
+  'storage-types': S.StorageDemo,
+  'online-migrations': S.MigrationDemo,
+  'consistency-models': D.ConsistencyDemo,
+  quorum: D.QuorumDemo,
+  'logical-clocks': D.ClocksDemo,
+  gossip: D.GossipDemo,
+  raft: D.RaftDemo,
+  'distributed-locks': D.LockDemo,
+  'two-phase-commit': D.TwoPcDemo,
+  'unique-ids': D.IdDemo,
+  crdt: D.CrdtDemo,
+  merkle: D.MerkleDemo,
 };
