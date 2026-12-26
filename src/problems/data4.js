@@ -82,6 +82,7 @@ export const BATCH4 = [
     ],
     mistakes: ['One in-memory timer per job in one process', 'No story for a scheduler crash or duplicate fire', 'Running the job inside the scheduler', 'Forgetting a misfire policy'],
     followups: [
+      { q: 'A job has several steps that depend on each other. What changes?', hint: 'That is workflow orchestration. Model the steps as a directed graph, save the state after each step, start a step only when the ones before it succeeded, retry per step and be able to resume after a crash. Airflow does this for data pipelines; Temporal and AWS Step Functions for application processes.' },
       { q: 'How do you support job dependencies (B after A)?', hint: 'Model a DAG: store dependencies, mark B runnable only when all parents succeeded, usually by a controller reacting to completion events.' },
       { q: 'How do you scale the polling?', hint: 'More shards and more scheduler nodes; poll only a small near-future window; use a time-bucketed index or in-memory timing wheel.' },
       { q: 'How would you do delayed one-off jobs at huge scale?', hint: 'Time-bucketed storage (one partition per minute) and a worker that loads the next bucket; or a delay queue feature in the broker.' },

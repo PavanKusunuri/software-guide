@@ -61,6 +61,7 @@ export const TABLE_SHEETS = [
       ['Promise', 'All or nothing', 'All or nothing', 'All, or undone afterwards'],
       ['Others see half-finished work', 'No', 'No', 'Yes'],
       ['While someone fails', 'Rollback', 'Everybody waits with locks', 'Later steps go on or are undone'],
+      ['Can the waiting be avoided?', 'Nothing to wait for', 'Partly: three-phase commit adds a “pre-commit” round, but it is unsafe if the network splits, so it is rarely used', 'Yes, no locks are held across services'],
       ['Effort', 'Small', 'Needs support everywhere', 'Write an “undo” for each step'],
     ],
     picks: [
@@ -97,6 +98,7 @@ export const TABLE_SHEETS = [
       ['Used by', 'Everyone', 'Usually one machine', 'Many machines'],
       ['Price', 'Lowest', 'High', 'Highest'],
       ['Examples', 'S3, GCS, R2', 'EBS, Persistent Disk', 'EFS, NFS'],
+      ['Older words', 'Object store', 'SAN: blocks over a storage network', 'NAS: a file server on the network'],
     ],
     picks: [
       ['Pictures, videos, backups, data lake', 'Object'],
@@ -239,4 +241,56 @@ export const TABLE_SHEETS = [
     ],
     trap: '“Multi-cloud” to avoid dependence usually means twice the work and only what both can do. Names also change, so check them.',
     learn: [['aws', 'cloud-fundamentals', 'Cloud fundamentals'], ['playbook', 'sql-vs-nosql', 'SQL vs NoSQL: choosing a store']] },
+
+  { id: 'index-types', icon: '🗂️', title: 'Which index structure?', intro: 'A B-tree unless you know why not. It is what CREATE INDEX gives you.',
+    cols: ['B-tree', 'LSM tree', 'Hash', 'Inverted'],
+    rows: [
+      ['Good at', 'Exact and range reads, sorting', 'Very many writes', 'Exact matches only', 'Finding words inside text'],
+      ['Writes', 'Update pages in place', 'Append, then merge later (compaction)', 'In place', 'Heavier: one entry per word'],
+      ['Reads', 'Few, predictable page reads', 'May check several files; Bloom filters help', 'Fastest for one key', 'Fast for search'],
+      ['Used by', 'PostgreSQL, MySQL', 'Cassandra, RocksDB', 'In-memory stores', 'Elasticsearch, Lucene'],
+    ],
+    picks: [
+      ['Ordinary application queries', 'B-tree'],
+      ['Events, logs, metrics written all the time', 'LSM tree'],
+      ['Search box over text', 'Inverted index'],
+    ],
+    trap: 'Also know the words dense and sparse: a dense index has an entry for every row, a sparse one only for every block of sorted rows, so it is smaller but needs a short scan.',
+    learn: [['playbook', 'indexes', 'Indexes'], ['playbook', 'wal', 'Write-ahead log'], ['playbook', 'search', 'Search & the inverted index']] },
+
+  { id: 'consistency', icon: '🔁', title: 'How fresh must a read be?', intro: 'Ask what goes wrong if someone sees an old value. Choose per operation, not once for the whole system.',
+    cols: ['Strong', 'Read your own writes', 'Eventual', 'Weak'],
+    rows: [
+      ['Promise', 'Every read sees the latest write', 'You see your own changes; others may lag', 'All copies agree after a while', 'No promise; a value may never arrive'],
+      ['Cost', 'Waiting for other copies; may refuse during a network split', 'Routing your reads to the right copy', 'Little', 'Least'],
+      ['Feels like', 'A single machine', 'Normal for the person who wrote', 'Counts that catch up', 'A dropped frame in a call'],
+      ['Examples', 'Bank balance, last seat', 'Editing your profile', 'Likes, DNS', 'Live video, game positions'],
+    ],
+    picks: [
+      ['Money or stock', 'Strong'],
+      ['A person editing their own things', 'Read your own writes'],
+      ['Counters and feeds', 'Eventual'],
+    ],
+    trap: 'Saying “eventual consistency” without saying how long “eventual” is, and what the user sees meanwhile.',
+    learn: [['playbook', 'eventual-consistency', 'Eventual consistency'], ['playbook', 'quorum', 'Quorum'], ['playbook', 'cap-theorem', 'CAP theorem']] },
+
+  { id: 'queue-features', icon: '📬', title: 'Message queue features, by name', intro: 'Ask which of these you need before choosing a product.',
+    cols: ['What it does', 'When you need it'],
+    rows: [
+      ['Work queue (task queue)', 'Each message goes to one worker', 'Background jobs'],
+      ['Publish-subscribe', 'Each subscriber gets a copy', 'Several services react to one event'],
+      ['Filtering', 'A subscriber receives only matching messages', 'Only orders above an amount, only one country'],
+      ['FIFO with groups', 'Order is kept inside a group, such as one customer', 'Account changes'],
+      ['Delayed delivery', 'The message appears later', 'Retry in 5 minutes, reminders'],
+      ['At-least-once', 'May arrive twice, so consumers must be safe to repeat', 'Almost always'],
+      ['Dead-letter queue', 'Messages that keep failing are set aside', 'One bad message must not block the rest'],
+      ['Replay', 'Read old messages again (logs such as Kafka)', 'Rebuild a view after a bug'],
+    ],
+    picks: [
+      ['Simple jobs in a cloud', 'A managed queue such as SQS'],
+      ['Flexible routing and filtering', 'RabbitMQ'],
+      ['Many readers and replay', 'Kafka'],
+    ],
+    trap: 'Expecting exactly-once delivery to the outside world. Make the consumer idempotent instead.',
+    learn: [['playbook', 'queues', 'Message queues'], ['playbook', 'dead-letter-queue', 'Dead-letter queue'], ['playbook', 'delivery-semantics', 'Delivery semantics']] },
 ];

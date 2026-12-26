@@ -1,7 +1,7 @@
 # Playbook Tracker (single source of truth)
 
 > Read THIS file first. Do not scan `src/` to find out what exists.
-> Update it in the same commit as any lesson change. Last updated: 2026-12-26 (lesson 131).
+> Update it in the same commit as any lesson change. Last updated: 2026-12-26 (lesson 137).
 
 ## JavaScript coding rounds (`jsprep`) — added 2026-12-26
 
@@ -17,14 +17,15 @@
 - Checks: `src/__tests__/reactbuild.test.js` (lesson shape and the pure logic).
 
 ## System-design comparison (December 2026)
-- Seven public collections compared topic by topic: **`SYSTEM-DESIGN-COVERAGE.md`** (190 topics: 112 already here, 12 extended, 66 added, 0 open).
+- Seven public collections compared topic by topic: **`SYSTEM-DESIGN-COVERAGE.md`** (207 topics: 104 already here, 23 extended, 80 added, 0 open).
 - That file is generated. Edit `scripts/system-design-topics.mjs`, then run `node scripts/audit-system-design.mjs`; a test fails if it is out of date or a page is missing.
 - Done: [x] 13 Playbook lessons (119-131) · [x] 20 Design Problems (`src/problems/data8-11.js`, now 49) · [x] 5 Machine Coding problems (`src/lld/dataD.js`, now 26) · [x] 13 table sheets (`src/interview/cheatTables.js`, shown after the 11 card sheets) · [x] Library (`src/library/`, section `library`, param `b`: 19 landmark systems, articles, blogs, books).
+- Second pass (same day): every row was checked against the **text** of the linked page, not only the list. Added 6 lessons (132-137), 12 Design Problems (`data12.js`, `data13.js`, now 61: chat, payments, CDN, ad serving, live comments, whiteboard, API gateway, logs, LLM gateway, model evaluation, GPU scheduler, code completion), 3 table sheets (now 16), a Paxos page in the Library (now 20 systems), and fuller text where a topic was only mentioned. A row must point to a page that teaches the topic, not one that names it.
 - Library links were requested on 2026-12-26. 99 of the 208 articles are on sites that refuse automated requests; they are marked "not checked".
-- Practice questions for new problems: `src/practice/extra/designLld2.js` (2 each; it also has those the 7 "surge" problems lacked).
+- Practice questions for new problems: `src/practice/extra/designLld2.js` (2 each; it also has those the 7 "surge" problems lacked) and `designLld3.js` for problems 50-61.
 
 ## State
-- Branch: `main` only. Lessons done: **131** (n=1..131). Next lesson number: **132**.
+- Branch: `main` only. Lessons done: **137** (n=1..137). Next lesson number: **138**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
 - Quizzes: the shared `Quiz` (`playbook/Playbook.jsx`) shuffles options. All Playbook, AWS, Security and Git & CI/CD quizzes have believable wrong options plus `notes` explaining each; new ones must too. `src/__tests__/quiz.test.js` checks the format.
 
@@ -47,6 +48,7 @@
 | 111 | apiStyles.js | apiStyles.jsx |
 | 112-118 | optimization.js | see `demos/index.js` |
 | 119-131 | gaps.js (follow-ups in `followups6.js`, longer answers in `deeper/e.js`) | gaps1-3.jsx, pure logic in gapModels.js |
+| 132-137 | gaps2.js (`followups7.js`, `deeper/f.js`, questions in `practice/extra/playbookD.js`) | gaps4.jsx, pure logic in gapModels2.js |
 
 Animated sequence-diagram player used by the newest demos: `src/playbook/seq.jsx` (`<SeqPlayer actors frames />`, play/pause/step, per-actor state cards; CSS `.pq-*` in `playbook.css`). `demos/anim.jsx` holds animated replacements (registered in `demos/index.js`, they override the older static demos) for two-phase-commit, locking, race-conditions, cache-stampede, delivery-semantics and consistent-hashing; the old numeric simulations are kept below the animation as an `extra`. `demos/anim2.jsx` does the same for 12 more (wal, mvcc, isolation-levels, acid, deadlocks, event-sourcing, outbox-cdc, n-plus-one, pub-sub, eventual-consistency, cap-theorem, tracing). Follow-up questions for 99-103: `src/playbook/followups4.js`.
 
@@ -173,6 +175,12 @@ Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), 
 | 129 | vector-search | architecture | Vector search & HNSW | done |
 | 130 | llm-serving | architecture | Serving LLMs: batching & the KV cache | done |
 | 131 | recommendations | architecture | Recommendation systems | done |
+| 132 | latency-throughput | scale | Performance, scalability, latency & throughput | done |
+| 133 | ip-addresses | architecture | IP addresses, ports & subnets | done |
+| 134 | containers-vms | architecture | Virtual machines, containers & functions | done |
+| 135 | failure-detection | reliability | Heartbeats & failure detection | done |
+| 136 | materialized-views | database | Materialised views & precomputed results | done |
+| 137 | distributed-training | architecture | Training on many machines | done |
 
 ## Backlog (pick next batch from here, 10 at a time; mirror in `NEXT_UP`)
 Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & partitioning · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Workflow engines
@@ -182,6 +190,7 @@ Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Str
 Shipped interactive case labs: Incident Lab (`src/incidents`, 19 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
 
 ## Batch log
+- 132-137 + Design Problems 50-61 + 3 table sheets + Paxos page · main · second, stricter pass of the system-design comparison · lint, tests, build + prerender, browser check
 - 119-131 + 20 Design Problems (30-49) + 5 Machine Coding problems + 13 table sheets + Library section · claude/zen-edison-nyajmv · gaps found by comparing seven public system-design collections with this guide (see `SYSTEM-DESIGN-COVERAGE.md`) · `gaps.test.js` holds the simulators to the lessons' claims, `designProblems.test.js` checks every design problem and runs every machine-coding solution · lint, tests, build + prerender, browser at 1280 and 390 px ok
 - 111 · a feature branch · one comparison lesson: REST, GraphQL, gRPC, webhooks, SSE, WebSockets, WebRTC and when to use each · lint, tests, build ok, demo smoke-tested
 - 104-110 · main · gap-fill from a 59-topic audit: EXPLAIN ANALYZE, FK/unique constraints, partitioning, reverse proxy, workers & scheduling, webhook verification, webhook retries (other topics already existed as 87-103) · build ok, demos smoke-tested

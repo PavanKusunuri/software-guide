@@ -92,6 +92,7 @@ export const BATCH1 = [
     ],
     mistakes: ['Using an auto-increment ID directly as the code (guessable, hard to shard)', 'Updating a click counter in the same row on every redirect', 'Choosing 301 and then promising analytics', 'Skipping expiry and abuse handling'],
     followups: [
+      { q: 'What changes for a Pastebin (storing texts, not links)?', hint: 'The object is larger. Keep metadata (key, owner, expiry, size) in the database and the text in object storage, served through a CDN. Limit the size, delete expired texts with a lifecycle rule or a job, and add abuse checks, because people paste secrets and malware.' },
       { q: 'How would you support custom aliases without collisions?', hint: 'Conditional insert on the alias key; return 409 if it exists. Reserve a namespace so custom aliases cannot collide with generated codes (for example a different length or prefix).' },
       { q: 'How do you prevent people enumerating all links?', hint: 'Do not expose sequential IDs: shuffle the counter bits or use random codes, and rate-limit lookups per IP.' },
       { q: 'How would you do click analytics at 100K clicks per second?', hint: 'Publish click events to a partitioned log, aggregate in micro-batches into per-link per-minute counters, and serve stats from the aggregates.' },

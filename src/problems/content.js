@@ -9,6 +9,8 @@ import { BATCH8 } from './data8.js';
 import { BATCH9 } from './data9.js';
 import { BATCH10 } from './data10.js';
 import { BATCH11 } from './data11.js';
+import { BATCH12 } from './data12.js';
+import { BATCH13 } from './data13.js';
 
 export const PROBLEM_GROUPS = [
   { id: 'apps', label: 'Product systems', icon: '📱', color: '#4cc9f0', blurb: 'The classic "design X" questions: links, feeds, search, files and documents.' },
@@ -18,6 +20,6 @@ export const PROBLEM_GROUPS = [
   { id: 'surge', label: 'Traffic surges & booking', icon: '🔥', color: '#ffd166', blurb: 'Tatkal rushes, sale-day crashes, live scores and seat inventory: what breaks when everyone arrives at once.' },
 ];
 
-const ALL = [...BATCH1, ...BATCH2, ...BATCH3, ...BATCH4, ...BATCH5, ...BATCH6, ...BATCH7, ...BATCH8, ...BATCH9, ...BATCH10, ...BATCH11];
+const ALL = [...BATCH1, ...BATCH2, ...BATCH3, ...BATCH4, ...BATCH5, ...BATCH6, ...BATCH7, ...BATCH8, ...BATCH9, ...BATCH10, ...BATCH11, ...BATCH12, ...BATCH13];
 export const PROBLEMS = ALL.map((p, i) => ({ ...p, n: i + 1 }));
 export const BY_ID = Object.fromEntries(PROBLEMS.map((p) => [p.id, p]));

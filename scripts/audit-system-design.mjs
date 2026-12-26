@@ -45,7 +45,7 @@ const md = `# System-design coverage
 
 **${total - missing.length} of ${total} topics covered.** ${counts.had} were already here, ${counts.extended} were extended and ${counts.added} were added in December 2026: ${n('playbook')} Playbook lessons, ${n('problems')} design problems, ${n('lld')} machine-coding problems, ${n('sheet')} trade-off sheets and the Library (${INDEX.filter((i) => i.ep === 'library').length} pages).
 
-The status compares with the guide as it was on 26 December 2026. "Covered" means that there is a page about it; it does not mean that every article linked in a collection was read.
+The status compares with the guide as it was before the comparison. "Covered" means that there is a page that teaches it, checked twice: first against the list of topics, then row by row against the text of the linked pages. It does not mean that every article linked in a collection was read.
 
 ## Sources
 
