@@ -148,7 +148,7 @@ export function PaginationDemo() {
       stage={
         <>
           <h4 className="pb-h4">① What does deep paging cost?</h4>
-          <pre className="pb-code sql">{`-- OFFSET: DB reads and throws away ${fmtN(offset)} rows first
+          <pre className="pb-code sqlcode">{`-- OFFSET: DB reads and throws away ${fmtN(offset)} rows first
 SELECT * FROM posts ORDER BY id DESC
 LIMIT ${size} OFFSET ${fmtN(offset)};
 

@@ -3,18 +3,18 @@ import { Demo, Seg, Check, Btn, Stat } from '../playbook/ui.jsx';
 import { CodeBox, Verdict } from './sx.jsx';
 import { escapeHtml, sha256 } from './util.js';
 
-/* ───────────────────────── 01 · OWASP Top 10 ───────────────────────── */
+/* ───────────────────────── 01 · OWASP Top 10 (2025) ───────────────────────── */
 const OWASP = [
   { id: 'A01', name: 'Broken Access Control', ctl: 'Server-side authorisation on every endpoint', atk: 'Changes /invoice/1001 to /invoice/1002 and reads another customer’s data' },
-  { id: 'A02', name: 'Cryptographic Failures', ctl: 'HTTPS + strong encryption at rest', atk: 'Sniffs traffic and reads the unencrypted database backup' },
-  { id: 'A03', name: 'Injection', ctl: 'Parameterised queries + output encoding', atk: 'Types a quote and boolean logic into the login form' },
-  { id: 'A04', name: 'Insecure Design', ctl: 'Threat modelling before building', atk: 'Reuses a one-time coupon 10,000 times — the flow never limited it' },
-  { id: 'A05', name: 'Security Misconfiguration', ctl: 'Hardened defaults, no debug in production', atk: 'Logs in to /admin with admin / admin' },
-  { id: 'A06', name: 'Vulnerable & Outdated Components', ctl: 'Dependency scanning and patching', atk: 'Fires a public exploit at an unpatched library' },
-  { id: 'A07', name: 'Identification & Auth Failures', ctl: 'MFA, rate limits, slow password hashing', atk: 'Credential-stuffs leaked passwords against /login' },
-  { id: 'A08', name: 'Software & Data Integrity Failures', ctl: 'Locked, signed dependencies and builds', atk: 'Slips a tampered package into the build pipeline' },
-  { id: 'A09', name: 'Logging & Monitoring Failures', ctl: 'Central logs with alerts', atk: 'Attacks for weeks — nobody notices' },
-  { id: 'A10', name: 'Server-Side Request Forgery', ctl: 'Allow-list of outbound URLs', atk: 'Makes the server fetch the cloud metadata endpoint' },
+  { id: 'A02', name: 'Security Misconfiguration', ctl: 'Hardened defaults, no debug in production', atk: 'Logs in to /admin with admin / admin' },
+  { id: 'A03', name: 'Software Supply Chain Failures', ctl: 'Dependency scanning and patching', atk: 'Fires a public exploit at an unpatched library' },
+  { id: 'A04', name: 'Cryptographic Failures', ctl: 'HTTPS + strong encryption at rest', atk: 'Sniffs traffic and reads the unencrypted database backup' },
+  { id: 'A05', name: 'Injection', ctl: 'Parameterised queries + output encoding', atk: 'Types a quote and boolean logic into the login form' },
+  { id: 'A06', name: 'Insecure Design', ctl: 'Threat modelling before building', atk: 'Reuses a one-time coupon 10,000 times — the flow never limited it' },
+  { id: 'A07', name: 'Authentication Failures', ctl: 'MFA, rate limits, slow password hashing', atk: 'Credential-stuffs leaked passwords against /login' },
+  { id: 'A08', name: 'Software or Data Integrity Failures', ctl: 'Signed updates and verified data', atk: 'Sends a tampered update that the app accepts without checking its signature' },
+  { id: 'A09', name: 'Logging & Alerting Failures', ctl: 'Central logs with alerts', atk: 'Attacks for weeks — nobody notices' },
+  { id: 'A10', name: 'Mishandling of Exceptional Conditions', ctl: 'Errors handled, and access denied when a check fails', atk: 'Makes the permission check crash, and the app lets the request through' },
 ];
 
 export function OwaspDemo() {
@@ -46,7 +46,7 @@ export function OwaspDemo() {
       controls={<>
         <h4 className="pb-h4">Quick presets</h4>
         <Btn small onClick={() => preset([])}>Nothing handled</Btn>
-        <Btn small onClick={() => preset(['A03', 'A05', 'A06'])}>Three quick wins</Btn>
+        <Btn small onClick={() => preset(['A02', 'A03', 'A05'])}>Three quick wins</Btn>
         <Btn small onClick={() => preset(OWASP.map((o) => o.id))}>Everything covered</Btn>
       </>}
       stats={<>

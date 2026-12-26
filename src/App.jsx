@@ -1,97 +1,86 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import Hero from './components/Hero.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Home from './components/Home.jsx';
+import Footer from './components/Footer.jsx';
+import Navbar from './nav/Navbar.jsx';
+import SectionBar from './nav/SectionBar.jsx';
+import { NavContext } from './nav/NavContext.jsx';
+import { hrefFor, readRoute, canonicalise } from './nav/routes.js';
+import { applyMeta } from './nav/meta.js';
+import { PAGES, preloadPage } from './pages.jsx';
+import { reloadOnce } from './nav/lazyPage.jsx';
+import './nav/nav.css';
 
-/* Each section is its own file, loaded when it is opened */
-const VIEWS = {
-  playbook: lazy(() => import('./playbook/Playbook.jsx')),
-  interview: lazy(() => import('./interview/Interview.jsx')),
-  arch: lazy(() => import('./arch/Architectures.jsx')),
-  aws: lazy(() => import('./aws/AwsGuide.jsx')),
-  patterns: lazy(() => import('./patterns/DesignPatterns.jsx')),
-  security: lazy(() => import('./security/Security.jsx')),
-  library: lazy(() => import('./library/Library.jsx')),
-  netflix: lazy(() => import('./NetflixLab.jsx')),
-  whatsapp: lazy(() => import('./whatsapp/Lab.jsx')),
-  phonepe: lazy(() => import('./phonepe/Lab.jsx')),
-  booking: lazy(() => import('./booking/Lab.jsx')),
-  uber: lazy(() => import('./uber/Lab.jsx')),
-  youtube: lazy(() => import('./youtube/Lab.jsx')),
-  instagram: lazy(() => import('./instagram/Lab.jsx')),
-};
+const loadSearch = () => import('./nav/SearchPalette.jsx');
 
-const MENU = [
-  { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '85 lessons, each with a simulator' },
-  { id: 'interview', icon: '🎯', name: 'Interview Prep', tag: '43 design questions · method · flashcards' },
-  { id: 'arch', icon: '🏗️', name: 'Architectures', tag: '10 styles, animated · with real examples' },
-  { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', tag: '30 services · animated “why do we need it?”' },
-  { id: 'patterns', icon: '🧩', name: 'Design Patterns', tag: '32 patterns · classic GoF + modern, with code' },
-  { id: 'security', icon: '🔐', name: 'Cyber Security', tag: '20 lessons · attacks, crypto, identity, defence' },
-  { id: 'library', icon: '📚', name: 'Library', tag: '19 landmark systems · articles · books' },
-  { id: 'cases', icon: '🏛️', name: 'Case Studies', tag: 'Netflix, WhatsApp, PhonePe, Uber, YouTube & more' },
-];
-const CASES = [
-  { id: 'netflix', icon: '🎬', name: 'Netflix', tag: 'Streaming at scale' },
-  { id: 'whatsapp', icon: '💬', name: 'WhatsApp', tag: 'Messaging at scale' },
-  { id: 'phonepe', icon: '💸', name: 'PhonePe', tag: 'UPI payments at scale' },
-  { id: 'booking', icon: '🎟️', name: 'Ticket Booking', tag: 'BookMyShow / redBus style' },
-  { id: 'uber', icon: '🚕', name: 'Uber', tag: 'Ride hailing, break it yourself' },
-  { id: 'youtube', icon: '▶️', name: 'YouTube', tag: 'Video platform, break it yourself' },
-  { id: 'instagram', icon: '📸', name: 'Instagram', tag: 'Photo feeds, break it yourself' },
-];
-const ALL = Object.keys(VIEWS);
-const readEp = () => { try { const p = new URLSearchParams(location.search).get('ep'); return ALL.includes(p) ? p : 'playbook'; } catch { return 'playbook'; } };
+const toTop = () => { try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); } };
 
 export default function App() {
-  /* visit changes when a link leads to another place, so that the section reads the address again */
-  const [{ ep, visit }, setPlace] = useState(() => ({ ep: readEp(), visit: 0 }));
-  useEffect(() => {
-    const read = () => setPlace((p) => ({ ep: readEp(), visit: p.visit + 1 }));
-    let timer;
-    /* The browser tries to keep the visible text in place while a page changes. During a jump that would drag us away from the target. */
-    const hold = () => { const s = document.documentElement.style; s.overflowAnchor = 'none'; clearTimeout(timer); timer = setTimeout(() => { s.overflowAnchor = ''; }, 1500); };
-    const go = () => { hold(); document.getElementById('episodes')?.scrollIntoView({ behavior: 'instant' }); read(); };
-    window.addEventListener('scalelab:go', go); window.addEventListener('popstate', read);
-    return () => { clearTimeout(timer); window.removeEventListener('scalelab:go', go); window.removeEventListener('popstate', read); };
-  }, []);
-  const pick = (id) => {
-    try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
-    setPlace((p) => ({ ep: id, visit: p.visit + 1 }));
-  };
+  const [route, setRoute] = useState(readRoute);
+  const [nonce, setNonce] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [Search, setSearch] = useState(null);
+  const cur = useRef(route);
+  cur.current = route;
 
-  const View = VIEWS[ep];
-  const isCase = CASES.some((c) => c.id === ep);
-  const group = isCase ? 'cases' : ep;
-  const pickGroup = (g) => pick(g === 'cases' ? (isCase ? ep : 'netflix') : g);
+  /* Navigate to a section (and optionally a specific item inside it), keeping browser history usable. */
+  const go = useCallback((ep, item = null) => {
+    const here = cur.current;
+    if (!item && ep === here.ep) { toTop(); return; }
+    try { history.pushState(null, '', hrefFor(ep, item)); } catch { /* ignore */ }
+    setRoute({ ep, item });
+    setNonce((n) => n + 1);
+    if (!item) toTop();
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => { setRoute(readRoute()); setNonce((n) => n + 1); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  /* Ctrl/⌘+K or "/" opens search. */
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setSearchOpen((o) => !o); }
+      else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); setSearchOpen(true); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  /* The search box and its index download the first time search opens. */
+  useEffect(() => {
+    if (!searchOpen || Search) return;
+    loadSearch().then((m) => setSearch(() => m.default), () => { if (!reloadOnce()) setSearchOpen(false); });
+  }, [searchOpen, Search]);
+
+  useEffect(() => { canonicalise(); }, []);
+  /* Read the URL, not `route`: a section may already have replaced it with its first lesson. */
+  useEffect(() => { const r = readRoute(); applyMeta(r.ep, r.item); }, [route.ep, route.item]);
+  useEffect(() => {
+    const sync = () => { const r = readRoute(); applyMeta(r.ep, r.item); };
+    window.addEventListener('sl:url', sync);
+    return () => window.removeEventListener('sl:url', sync);
+  }, []);
+
+  const ctx = useMemo(() => ({ go, openSearch: () => setSearchOpen(true), preload: preloadPage }), [go]);
+  const Page = PAGES[route.ep];
 
   return (
-    <div className="app">
-      <Hero onStart={() => document.getElementById('episodes')?.scrollIntoView({ behavior: 'smooth' })} />
-
-      <div id="episodes" className="menu">
-        <nav className="episodes" aria-label="Sections">
-          {MENU.map((e) => (
-            <button key={e.id} className={`episode ${group === e.id ? 'on' : ''}`} onClick={() => pickGroup(e.id)} title={e.tag} aria-current={group === e.id}>
-              {group === e.id && <motion.span layoutId="ep-pill" className="ep-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-              <span className="ep-icon">{e.icon}</span>
-              <span className="ep-text"><b>{e.name}</b></span>
-            </button>
-          ))}
-        </nav>
-        {group === 'cases' && (
-          <nav className="subnav" aria-label="Case studies">
-            {CASES.map((c) => (
-              <button key={c.id} className={ep === c.id ? 'on' : ''} onClick={() => pick(c.id)}>{c.icon} {c.name}<small>{c.tag}</small></button>
-            ))}
-          </nav>
-        )}
+    <NavContext.Provider value={ctx}>
+      <div className="app">
+        <ThemeToggle />
+        <a className="skip" href="#main">Skip to content</a>
+        <Navbar ep={route.ep} openSearch={ctx.openSearch} />
+        <SectionBar ep={route.ep} />
+        <main id="main">
+          {Page ? <Page key={`${route.ep}:${route.item || ''}:${nonce}`} /> : <Home key="home" />}
+        </main>
+        <Footer />
+        {searchOpen && (Search ? <Search open onClose={() => setSearchOpen(false)} /> : <div className="sp-back"><div className="sp" role="status"><p className="sp-empty page-wait-msg">Loading search…</p></div></div>)}
       </div>
-
-      <Suspense fallback={<div className="loading" role="status">Loading…</div>}><View key={`${ep}-${visit}`} /></Suspense>
-
-      <footer className="footer">
-        ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Instagram, Meta, PhonePe, NPCI, BookMyShow, redBus, Uber, YouTube, Google or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
-      </footer>
-    </div>
+    </NavContext.Provider>
   );
 }

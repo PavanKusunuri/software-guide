@@ -1,7 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { clamp } from './util.js';
-
-export { clamp, sum, pick, rng } from './util.js';
 
 /* ---------- hooks & helpers ---------- */
 export function useTick(fn, ms, on = true) {
@@ -12,6 +9,20 @@ export function useTick(fn, ms, on = true) {
     const id = setInterval(() => ref.current(), ms);
     return () => clearInterval(id);
   }, [ms, on]);
+}
+
+export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+export const sum = (a) => a.reduce((x, y) => x + y, 0);
+export const pick = (arr, r = Math.random()) => arr[Math.floor(r * arr.length) % arr.length];
+
+export function rng(seed = 1) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 export const fmtN = (n) => {
@@ -55,10 +66,10 @@ export function Seg({ label, value, onChange, options }) {
   );
 }
 
-export function Check({ label, checked, onChange, hint }) {
+export function Check({ label, checked, onChange, hint, disabled }) {
   return (
-    <label className="pb-check">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <label className="pb-check" style={disabled ? { opacity: 0.45 } : undefined}>
+      <input type="checkbox" disabled={disabled} checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span className="pb-box" />
       <span>{label}{hint && <small>{hint}</small>}</span>
     </label>

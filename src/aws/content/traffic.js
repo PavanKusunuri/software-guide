@@ -32,7 +32,7 @@ export const TRAFFIC = [
     ],
     use: ['Hosting DNS for your domains; you can also register domains.', 'Failover or latency-based routing across Regions.'],
     watch: ['DNS answers are cached for the TTL, so changes are not instant.', 'Failover only works when health checks are set up.'],
-    quiz: { q: 'What does Route 53 do when a browser looks up your domain?', options: ['Carries all the web traffic', 'Answers with an address the browser should connect to', 'Encrypts the page', 'Runs your code'], answer: 1, why: 'DNS only answers the question; the browser then connects to the returned address itself.' },
+    quiz: { q: 'What does Route 53 do when a browser looks up your domain?', options: ['Answers with the address to connect to', 'Forwards the request to the nearest server', 'Terminates TLS and passes the request on'], answer: 0, why: 'DNS only answers the question; the browser then connects to the returned address itself.', notes: ['', 'DNS never sees the request. It can return a nearby address, and the browser connects.', 'A load balancer or CloudFront does that.'] },
     docs: docs('Route53/latest/DeveloperGuide/Welcome.html'),
   },
   {
@@ -65,7 +65,7 @@ export const TRAFFIC = [
     ],
     use: ['Images, video, scripts and websites with a wide audience.', 'A front layer in front of your origin, with HTTPS and WAF.'],
     watch: ['Users may see old files; version your file names or invalidate.', 'Use origin access control so an S3 bucket stays private.', 'A custom-domain certificate for CloudFront must be in ACM in `us-east-1`.'],
-    quiz: { q: 'The second visitor in a city requests the same image. What usually happens?', options: ['It is fetched from the origin again', 'The nearby edge serves its cached copy', 'The request fails', 'Route 53 sends the image'], answer: 1, why: 'While the copy is still fresh, the edge answers without going back to the origin.' },
+    quiz: { q: 'The second visitor in a city requests the same image. What usually happens?', options: ['A nearby edge location serves its copy', 'The edge asks the origin for the image again', 'The first visitor’s browser cache is reused'], answer: 0, why: 'While the copy is still fresh, the edge answers without going back to the origin.', notes: ['', 'Only when the copy has expired or was never cached there.', 'A browser cache belongs to one person. The edge cache is shared.'] },
     docs: docs('AmazonCloudFront/latest/DeveloperGuide/Introduction.html'),
   },
   {
@@ -99,7 +99,7 @@ export const TRAFFIC = [
     ],
     use: ['HTTPS on a load balancer, CloudFront or API Gateway.', 'Private certificates for internal services (with AWS Private CA).'],
     watch: ['Keep the validation DNS record, or renewal stops.', 'Email-validated certificates need a person to approve renewal.', 'The certificate must be in the right Region: `us-east-1` for CloudFront, the load balancer’s Region for an ALB.', 'Exportable public certificates, for use elsewhere, cost extra.'],
-    quiz: { q: 'Which choice lets ACM renew a certificate with no manual work?', options: ['Email validation', 'DNS validation, leaving the record in place', 'Copying the certificate to a laptop', 'Setting a calendar reminder'], answer: 1, why: 'ACM can re-check the DNS record on its own and issue the renewal.' },
+    quiz: { q: 'Which choice lets ACM renew a certificate with no manual work?', options: ['DNS validation, leaving the record in place', 'Email validation, using an admin address', 'Importing a certificate from another provider'], answer: 0, why: 'ACM can re-check the DNS record on its own and issue the renewal.', notes: ['', 'Someone must click a link in an email for each renewal.', 'ACM does not renew imported certificates.'] },
     docs: docs('acm/latest/userguide/acm-overview.html'),
   },
   {
@@ -133,7 +133,7 @@ export const TRAFFIC = [
     ],
     use: ['HTTP and HTTPS applications with more than one target.', 'Sending different paths or domains to different services.'],
     watch: ['An ALB needs subnets in at least two Availability Zones.', 'For raw TCP or UDP use a Network Load Balancer instead.', 'It is billed while it exists, even with little traffic.'],
-    quiz: { q: 'One server behind an ALB fails its health check. What happens?', options: ['The site goes down', 'The ALB sends requests only to healthy targets', 'The ALB repairs the server code', 'Users must change the address'], answer: 1, why: 'Health checks take bad targets out of rotation until they pass again.' },
+    quiz: { q: 'One server behind an ALB fails its health check. What happens?', options: ['Requests go only to the healthy targets', 'The ALB restarts the failed server', 'Requests to that server are queued until it recovers'], answer: 0, why: 'Health checks take bad targets out of rotation until they pass again.', notes: ['', 'It only stops sending traffic. An Auto Scaling group can replace the server.', 'They are sent to other targets, not held.'] },
     docs: docs('elasticloadbalancing/latest/application/introduction.html'),
   },
   {
@@ -168,7 +168,7 @@ export const TRAFFIC = [
     ],
     use: ['Traffic that varies by hour or season.', 'Self-healing, even for a fixed number of servers.'],
     watch: ['New servers take time to boot; scale before you are full.', 'Servers should be stateless: keep sessions and files elsewhere.', 'Set a sensible maximum so a spike cannot create a surprise bill.'],
-    quiz: { q: 'What should be true of servers in an Auto Scaling group?', options: ['They store unique user files locally', 'Any of them can be removed or replaced without losing data', 'They never restart', 'There is always exactly one'], answer: 1, why: 'The group freely creates and destroys instances, so state must live outside them.' },
+    quiz: { q: 'What should be true of servers in an Auto Scaling group?', options: ['Any of them can be removed without losing data', 'They all run in one Availability Zone', 'Each keeps its users’ sessions in memory'], answer: 0, why: 'The group freely creates and destroys instances, so state must live outside them.', notes: ['', 'Spread them across zones, so losing one does not take everything down.', 'Those users would be logged out each time the group scales in.'] },
     docs: docs('autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html'),
   },
 ];

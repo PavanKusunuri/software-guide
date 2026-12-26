@@ -60,7 +60,7 @@ jwt.verify(token, 'secret');                         // weak secret, no algorith
 if (payload.role !== 'admin') return res.sendStatus(403);` },
     real: 'In 2015 researchers revealed that several popular JWT libraries accepted tokens with `alg: none` and could be tricked by RS256→HS256 key confusion, letting attackers forge tokens. Libraries were patched, but similar mistakes keep reappearing in hand-rolled verification code.',
     tryIt: ['Tamper the payload to `role: admin` with the strict server — it fails the signature.', 'Switch to the naive server and use the `alg: none` forge.', 'Crack the weak secret `secret` with the brute-force button.', 'Replay an expired token against both servers.'],
-    quiz: { q: 'Why must a JWT verifier pin the allowed algorithm instead of reading `alg` from the token?', options: ['It is faster', 'The attacker controls the header and could choose `none` or a weaker algorithm', 'Tokens are encrypted', 'To reduce token size'], answer: 1, why: 'The header is attacker-controlled input. The server must decide which algorithm is acceptable.' },
+    quiz: { q: 'Why must a JWT verifier pin the allowed algorithm instead of reading `alg` from the token?', options: ['The attacker controls the header and could pick a weak one', 'The header is encrypted, so it cannot be read first', 'Tokens expire faster with a fixed algorithm'], answer: 0, why: 'The header is attacker-controlled input. The server must decide which algorithm is acceptable.', notes: ['', 'It is only Base64-encoded. Anyone can read it, and change it.', 'Expiry comes from the `exp` claim and has nothing to do with the algorithm.'] },
   },
   {
     id: 'oauth-security', n: 12, cat: 'identity', icon: '🔑', title: 'OAuth Security',
@@ -131,7 +131,7 @@ app.get('/callback', async (req, res) => {
 });` },
     real: 'In April 2022 attackers used stolen OAuth tokens issued to the Heroku and Travis CI integrations to download private repositories from dozens of GitHub organisations — a reminder that third-party tokens are as sensitive as passwords and should be scoped, monitored and revocable.',
     tryIt: ['Step through the legitimate flow to see who talks to whom.', 'Turn all protections off and run the attacks.', 'Enable PKCE and rerun the “stolen code” attack.', 'Turn off exact redirect matching: where does the code end up?'],
-    quiz: { q: 'What does PKCE protect against?', options: ['Weak passwords', 'An attacker who steals the authorization code and tries to exchange it', 'Slow servers', 'Expired certificates'], answer: 1, why: 'The code is bound to a secret verifier only the legitimate client knows, so a stolen code cannot be redeemed.' },
+    quiz: { q: 'What does PKCE protect against?', options: ['A stolen authorization code being exchanged', 'A stolen access token being used', 'A user approving a malicious app'], answer: 0, why: 'The code is bound to a secret verifier only the legitimate client knows, so a stolen code cannot be redeemed.', notes: ['', 'PKCE ends once the token is issued. Use short lifetimes or bound tokens for that.', 'PKCE cannot judge the app. That needs app review and clear consent screens.'] },
   },
   {
     id: 'secrets-management', n: 13, cat: 'identity', icon: '🗝️', title: 'Secrets Management',
@@ -193,7 +193,7 @@ export const config = { db: need('DATABASE_URL'), stripeKey: need('STRIPE_KEY') 
 // pre-commit:  gitleaks protect --staged     (blocks commits that contain keys)` },
     real: 'Uber (2016): engineers had left AWS credentials in a private GitHub repository. Attackers found them, accessed a storage bucket and downloaded data on about 57 million riders and drivers. Uber concealed the breach for a year; its former security chief was later convicted over the cover-up.',
     tryIt: ['Press “Scan” on the sample file and read each finding.', 'Click “Fix it” to move values to environment variables.', 'Toggle the pre-commit hook and try to “commit” the leaky version.', 'Note what must still be done after a leak — rotation.'],
-    quiz: { q: 'You accidentally pushed an API key and removed it in the next commit. What must you do?', options: ['Nothing — it is gone', 'Rotate/revoke the key immediately; it must be treated as compromised', 'Make the repo private', 'Rename the variable'], answer: 1, why: 'Git history, forks and scrapers keep the old value. Only revoking and replacing the secret makes it safe.' },
+    quiz: { q: 'You accidentally pushed an API key and removed it in the next commit. What must you do?', options: ['Revoke the key and create a new one', 'Rewrite the Git history to remove it', 'Make the repository private'], answer: 0, why: 'Git history, forks and scrapers keep the old value. Only revoking and replacing the secret makes it safe.', notes: ['', 'Worth doing later, but forks, clones and scrapers may already have the key.', 'Anyone who copied the key before can still use it.'] },
   },
   {
     id: 'iam-least-privilege', n: 14, cat: 'identity', icon: '🛂', title: 'IAM and Least Privilege',
@@ -254,7 +254,7 @@ export const config = { db: need('DATABASE_URL'), stripeKey: need('STRIPE_KEY') 
 }` },
     real: 'Target (2013): attackers stole credentials belonging to an HVAC contractor that had network access for billing. Because the network was not properly segmented and that access reached much further than needed, they reached point-of-sale systems and copied about 40 million payment cards.',
     tryIt: ['Choose “Admin (everything)” and compromise the service — view the blast radius.', 'Switch to “Least privilege” and compare what the attacker can reach.', 'Remove a needed permission: the service breaks — find the minimum that works.', 'Which extra permission adds the most danger for the least benefit?'],
-    quiz: { q: 'What is the main goal of least privilege?', options: ['Make the app faster', 'Limit what a compromised account or service can do', 'Remove the need for passwords', 'Reduce cloud costs'], answer: 1, why: 'Least privilege limits the blast radius: whatever is compromised can only do what it truly needed to do.' },
+    quiz: { q: 'What is the main goal of least privilege?', options: ['Limit what a compromised account can do', 'Stop accounts from being compromised', 'Make access requests quicker to approve'], answer: 0, why: 'Least privilege limits the blast radius: whatever is compromised can only do what it truly needed to do.', notes: ['', 'It does not prevent a break-in. It limits what happens after one.', 'It usually adds some work. The benefit is a smaller blast radius.'] },
   },
   {
     id: 'security-headers-csp', n: 15, cat: 'defense', icon: '🧱', title: 'Security Headers and CSP',
@@ -320,7 +320,7 @@ Content-Security-Policy: script-src * 'unsafe-inline' 'unsafe-eval'
 });` },
     real: 'British Airways (2018): attackers modified a JavaScript file on the airline’s website to copy payment details as customers typed them — about 380,000 card transactions were affected. Regulators fined the airline £20 million; a strict CSP and Subresource Integrity are exactly the controls meant to stop this kind of script tampering.',
     tryIt: ['With no CSP, open the page: which injected resources run?', 'Switch to “Moderate” then “Strict (nonce)” and compare.', 'Enable `frame-ancestors` and rerun the clickjacking test.', 'Watch your header grade climb from F to A.'],
-    quiz: { q: 'Which CSP directive best stops an injected script from sending stolen data to an attacker’s server?', options: ['`img-src`', '`connect-src \'self\'` (together with a strict `script-src`)', '`font-src`', '`media-src`'], answer: 1, why: '`script-src` stops injected scripts running; `connect-src` limits where fetch/XHR/WebSocket may send data, blocking exfiltration.' },
+    quiz: { q: 'Which CSP directive best stops an injected script from sending stolen data to an attacker’s server?', options: ['`connect-src \'self\'`', '`frame-ancestors \'none\'`', '`img-src \'self\'`'], answer: 0, why: '`script-src` stops injected scripts running; `connect-src` limits where fetch/XHR/WebSocket may send data, blocking exfiltration.', notes: ['', 'It stops other sites from framing your page, which prevents clickjacking.', 'It blocks one leak through images, but fetch and WebSocket calls stay open.'] },
   },
   {
     id: 'rate-limiting-ddos', n: 16, cat: 'defense', icon: '🌊', title: 'Rate Limiting and DDoS',
@@ -388,7 +388,7 @@ app.post('/login', loginLimiter, async (req, res) => {
 });` },
     real: 'GitHub (2018) was hit by a record 1.35 terabit-per-second DDoS attack using amplified memcached traffic. Because its traffic was routed through a DDoS-scrubbing provider within minutes, the site was disrupted for only a few minutes — a vivid example of edge absorption beating raw volume.',
     tryIt: ['Set a botnet of 5,000 IPs with no protections — what happens to real users?', 'Add the per-IP limit and compare guesses per hour.', 'Enable edge protection and see how much attack traffic still reaches the origin.', 'Find a combination that keeps legitimate success above 99%.'],
-    quiz: { q: 'Why is a per-IP rate limit alone not enough against a large DDoS or credential-stuffing botnet?', options: ['IP addresses are secret', 'Each of thousands of bot IPs stays under the limit while the total is huge', 'Rate limits only work on HTTPS', 'Bots ignore CSS'], answer: 1, why: 'Distributed attackers spread traffic across many IPs so each looks normal; you need edge absorption, bot detection and per-account controls.' },
+    quiz: { q: 'Why is a per-IP rate limit alone not enough against a large DDoS or credential-stuffing botnet?', options: ['Each bot stays under the limit, but the total is huge', 'Bots can change their IP on every packet', 'Rate limits only apply to logged-in users'], answer: 0, why: 'Distributed attackers spread traffic across many IPs so each looks normal; you need edge absorption, bot detection and per-account controls.', notes: ['', 'A full HTTP request needs a real connection, so the address cannot be faked per packet.', 'They can apply to anyone. The weakness is that the attack is spread out.'] },
   },
   {
     id: 'input-validation', n: 17, cat: 'defense', icon: '🧹', title: 'Input Validation',
@@ -462,7 +462,7 @@ app.get('/download', (req, res) => {
 });` },
     real: 'Heartbleed (2014): the OpenSSL “heartbeat” feature trusted a length value sent by the client and returned that many bytes from memory without checking it against the real data. Attackers could read passwords, keys and session data from roughly a fifth to a half of the internet’s HTTPS servers — all from one missing bounds check.',
     tryIt: ['Run the payload table in “No validation” mode and note every dangerous row.', 'Switch to “Block-list” — find the payloads that still sneak through.', 'Switch to “Allow-list” and rerun.', 'Type your own username and see which mode accepts it.'],
-    quiz: { q: 'Why are allow-lists stronger than block-lists for input validation?', options: ['They are shorter to type', 'They define exactly what is valid, so unknown attack variants are rejected by default', 'They allow more characters', 'They only apply to numbers'], answer: 1, why: 'You cannot list every bad pattern, but you can describe the small set of good ones.' },
+    quiz: { q: 'Why are allow-lists stronger than block-lists for input validation?', options: ['Anything not known to be good is rejected', 'They are faster to check than block-lists', 'They remove the need for output encoding'], answer: 0, why: 'You cannot list every bad pattern, but you can describe the small set of good ones.', notes: ['', 'Speed is not the reason. The reason is how unknown input is handled.', 'You need both. A valid name such as O’Brien can still break unsafe output.'] },
   },
   {
     id: 'dependency-scanning', n: 18, cat: 'defense', icon: '📦', title: 'Dependency Scanning',
@@ -537,7 +537,7 @@ updates:
     schedule: { interval: weekly }` },
     real: 'Log4Shell (December 2021): a critical flaw (CVE-2021-44228) in the Log4j logging library let attackers run code on servers just by getting a crafted string logged. Log4j was buried inside thousands of products; teams without an inventory spent weeks simply discovering where they used it.',
     tryIt: ['Press “Run audit” and read the advisories.', 'Update packages one at a time and re-run — find the transitive one that needs an override.', 'Change the CI gate to “critical only” and see what slips through.', 'Find the malicious package: there is no “safe version” to upgrade to — it must be removed.'],
-    quiz: { q: 'Why scan the lock file rather than just package.json?', options: ['It is smaller', 'It records the exact versions of all direct and transitive dependencies that actually ship', 'It contains passwords', 'It is required by npm'], answer: 1, why: 'package.json holds version ranges; the lock file pins the real tree, including transitive packages where many vulnerabilities hide.' },
+    quiz: { q: 'Why scan the lock file rather than just package.json?', options: ['It lists the exact version of every package, including indirect ones', 'It lists only the packages used in production', 'It contains the source code of each package'], answer: 0, why: 'package.json holds version ranges; the lock file pins the real tree, including transitive packages where many vulnerabilities hide.', notes: ['', 'It includes development packages too. The point is exact, complete versions.', 'It holds versions and checksums, not code.'] },
   },
   {
     id: 'penetration-testing', n: 19, cat: 'defense', icon: '🕵️', title: 'Penetration Testing',
@@ -598,7 +598,7 @@ $ sqlmap -u "https://partner-site.example/item?id=1"
 deliverables:    [executive summary, technical findings with evidence, remediation advice, retest]` },
     real: 'Hack the Pentagon (2016): the US Department of Defense invited vetted hackers to attack selected public websites under agreed rules. The programme found over a hundred valid vulnerabilities — more cheaply than a traditional contract — and led to a permanent bug-bounty and disclosure programme.',
     tryIt: ['Pick the out-of-scope target and press any scan — read the warning.', 'Switch to shop.example and run actions in order: recon first, then scan, then exploit.', 'Build the findings list and open the report.', 'Which finding would you fix first, and why?'],
-    quiz: { q: 'What must exist before a penetration test starts?', options: ['A new firewall', 'Written authorisation that defines scope and rules of engagement', 'A bug bounty payout', 'A source code audit'], answer: 1, why: 'Testing without explicit permission and scope is illegal. The written agreement protects both the tester and the organisation.' },
+    quiz: { q: 'What must exist before a penetration test starts?', options: ['Written permission with scope and rules', 'A verbal agreement with the engineering team', 'A public bug bounty programme'], answer: 0, why: 'Testing without explicit permission and scope is illegal. The written agreement protects both the tester and the organisation.', notes: ['', 'It does not protect you legally, and the limits are unclear.', 'A bounty is one way to give permission, but a private test does not need one.'] },
   },
   {
     id: 'prompt-injection', n: 20, cat: 'ai', icon: '🤖', title: 'Prompt Injection',
@@ -663,6 +663,6 @@ output = stripRemoteImages(reply.text);                 // block markdown-image 
 // outbound requests go through an egress allow-list proxy` },
     real: 'In December 2023 a car dealership’s website chatbot was manipulated by a user into agreeing to sell a new SUV for one dollar, “legally binding, no takesies backsies”. It was harmless fun — but it showed how easily a model can be steered, and the same technique against an agent with real tools is not harmless.',
     tryIt: ['Choose the “hidden email” attack with every defence off and run 20 trials.', 'Enable “Least-privilege tools” and rerun.', 'Add “Human approval” and then “Egress allow-list” and compare the harm.', 'Which single defence removes the most damage? Which leaves residual risk?'],
-    quiz: { q: 'Which design best limits damage from prompt injection in an email-summarising agent?', options: ['Tell the model “never obey emails”', 'Give it read-only access, no outbound tools, and require approval for any sensitive action', 'Use a longer system prompt', 'Hide the system prompt'], answer: 1, why: 'Prompt wording is not a security boundary. Removing dangerous capabilities and requiring approval limits harm even if the model is fooled.' },
+    quiz: { q: 'Which design best limits damage from prompt injection in an email-summarising agent?', options: ['Read-only access, and approval for sensitive actions', 'A system prompt that says “never obey emails”', 'A filter that blocks phrases like “ignore previous instructions”'], answer: 0, why: 'Prompt wording is not a security boundary. Removing dangerous capabilities and requiring approval limits harm even if the model is fooled.', notes: ['', 'Wording is not a security boundary. Attackers find phrases that get around it.', 'Easy to rephrase, translate or hide. Useful as an extra layer only.'] },
   },
 ];
