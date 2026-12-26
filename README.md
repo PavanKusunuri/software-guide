@@ -12,7 +12,7 @@ Open the home page: **Pick a technology** groups everything by what you want to 
 | Node.js | Node.js Interview Labs `/nodelab` (execution order, blocking and Workers, streams, rate limiting, caching), `/node-atlas/` (7 labs, 36 flip cards), plus the Node.js Visual Guide at `/node` |
 | AWS | `/aws-atlas/` (11 labs, 43 flip cards), plus the AWS Visual Guide at `/aws` |
 | DynamoDB | `/dynamodb-atlas/` (8 labs, 35 flip cards) |
-| JavaScript | JavaScript Interview Labs `/jslab` (real code running: this, closures, equality, copying, Promise combinators, debounce), JavaScript Deep Dive `/js`, JavaScript Interviews `/jsprep`, Array & String Methods `/jsmethods` |
+| JavaScript | JavaScript Interview Labs `/jslab` (real code running: this, closures, equality, copying, Promise combinators, debounce), JavaScript Deep Dive `/js`, JavaScript Interviews `/jsprep` (49 lessons including live-coding utilities and coding problems, output puzzles, question bank), Array & String Methods `/jsmethods` |
 | Senior situational questions | Real-Time Questions `/realtime` (58 questions: production down, tech choices, live scores, secure APIs, your project; timed mock mode) |
 | Frontend scenario questions | Frontend Scenario Questions `/feqa` (15 questions asked in 2026: 100k rows, memory leaks, migrations, A/B tests, real-time updates; an animated simulator and five follow-ups each) |
 | Real interview questions | Interview Q&A `/qa` (project walkthrough, Lambda vs cron, Context, Redux, event loop, closures, promises, useEffect, unique characters) |

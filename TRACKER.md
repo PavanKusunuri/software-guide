@@ -3,6 +3,13 @@
 > Read THIS file first. Do not scan `src/` to find out what exists.
 > Update it in the same commit as any lesson change. Last updated: 2026-12-22 (lesson 111).
 
+## JavaScript coding rounds (`jsprep`) — added 2026-12-26
+
+- 7 new lessons, 49 in total: strings/arrays, bitwise, and a sixth group "Coding problems" in `src/jsprep/content/dsa.js` (sliding window, heaps, intervals, graphs, DP).
+- Fixed: the `deepEqual` sample now handles cycles, Dates, Maps and Sets.
+- Check outputs with `node scripts/verify-jsprep.mjs` (93 checks).
+- Not covered from the screenshots: the Java/JVM questions.
+
 ## React Machine Coding (`reactbuild` section) — added 2026-12-25
 - 15 lessons in `src/reactbuild/` (content.js, demos.jsx, logic.js, vanillaTodo.js, rb.css), same lesson shape as React Deep Dive and rendered by `reactdive/LessonSection.jsx`.
 - Covers the frontend machine-coding round: search multi-select, tag input, multi-step form, API data table, six requests with one failing, Kanban rollback, file explorer, toasts, virtual DOM diff, four React bugs, JSX/events/default props, 10,000-seat map with expiring holds, live cursors, changing a Button used by 12 apps, plain-DOM to-do.

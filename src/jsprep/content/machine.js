@@ -304,7 +304,7 @@ init!
     ask: "Task: \"Deep clone an object\" (handle cycles, Date, Map, Set), then \"deep equal\", lodash-style `get`, and flattening nested keys.",
     idea: [
       "**deepClone:** primitives return as-is; keep a `WeakMap` of already-cloned objects to **handle cycles**; special-case `Date`, `RegExp`, `Map`, `Set`; for arrays/objects recurse over keys, preserving the prototype with `Object.create(Object.getPrototypeOf(v))`. (Or just use `structuredClone` and say so first!)",
-      "**deepEqual:** `Object.is` fast path, then compare prototypes, key counts, and recurse. Mention what you skip (Dates, Maps, cycles).",
+      "**deepEqual:** `Object.is` fast path, then compare prototypes, key counts, and recurse. **Key order does not matter**, because each key of `a` is looked up in `b`. For **cycles**, remember which pairs are already being compared. Say what you treat as identity only (here `Set` members and `Map` keys).",
       "**get(obj, 'a.b.0.c', default):** split the path and walk with optional chaining; return the default only for `undefined`. **flatten object:** recurse building `'a.b.c'` keys.",
     ],
     codes: [{
@@ -334,14 +334,26 @@ src.self = src;
 const c = deepClone(src);
 console.log(c !== src, c.self === c, c.arr[1] !== src.arr[1], c.d instanceof Date, c.m.get('k').z, c.re.flags);
 
-function isEqual(a, b) {
+function isEqual(a, b, seen = new Map()) {
   if (Object.is(a, b)) return true;
   if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
   if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  if (a instanceof Date) return Object.is(a.getTime(), b.getTime());
+  if (a instanceof RegExp) return String(a) === String(b);
+  // cycles: a pair we are already comparing further up counts as equal; the rest of the walk decides
+  if (!seen.has(a)) seen.set(a, new Set());
+  if (seen.get(a).has(b)) return true;
+  seen.get(a).add(b);
+  if (a instanceof Map) return a.size === b.size && [...a].every(([k, v]) => b.has(k) && isEqual(v, b.get(k), seen));
+  if (a instanceof Set) return a.size === b.size && [...a].every((v) => b.has(v));
   const ka = Object.keys(a), kb = Object.keys(b);
-  return ka.length === kb.length && ka.every((k) => Object.hasOwn(b, k) && isEqual(a[k], b[k]));
+  return ka.length === kb.length && ka.every((k) => Object.hasOwn(b, k) && isEqual(a[k], b[k], seen));
 }
 console.log(isEqual({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] }), isEqual({ a: 1 }, { a: 1, b: undefined }), isEqual(NaN, NaN));
+const x = { name: 'a' }, y = { name: 'a' };
+x.self = x; y.self = y;
+console.log(isEqual(x, y), isEqual({ a: 1, b: 2 }, { b: 2, a: 1 }));       // cycles, key order
+console.log(isEqual(new Date(0), new Date(1)), isEqual(new Map([['k', [1]]]), new Map([['k', [1]]])));
 
 const get = (o, path, def) => {
   const r = path.split('.').reduce((x, k) => x?.[k], o);
@@ -354,11 +366,14 @@ const flatten = (o, p = '') => Object.entries(o).reduce((acc, [k, v]) =>
 console.log(flatten({ a: 1, b: { c: 2, d: { e: 3 } } }));`,
       out: `true true true true 1 g
 true false true
+true true
+false true
 3 dflt
 { a: 1, 'b.c': 2, 'b.d.e': 3 }` }],
     traps: ["Without the `seen` map a circular structure overflows the stack.", "Cloning class instances with `{...v}` loses their prototype/methods.", "Functions are copied by reference in any clone; `structuredClone` throws on them."],
     qa: [
       { q: 'How do you handle circular references in deep clone?', a: "Keep a `WeakMap` from original to clone; when you meet an object you've already seen, return its clone instead of recursing." },
+      { q: 'How does deep equal avoid looping forever on circular objects?', a: "Keep a `Map` from each object in `a` to the objects of `b` it is being compared with. Meeting the same pair again returns `true`: if anything else differs, the walk still finds it and returns `false`." },
       { q: 'Why not JSON.parse(JSON.stringify())?', a: "It drops `undefined`, functions and symbols, stringifies Dates, loses Maps/Sets, and throws on cycles." },
     ],
     related: ['references', 'objects'],

@@ -73,14 +73,14 @@ function Lesson({ l, go }) {
       <section className="pbl-callout"><b>🎤 What interviewers are after</b><p>{rich(l.ask)}</p></section>
 
       <section className="pbl-sec">
-        <h3><span>💡</span> {l.cat === 'machine' ? 'The approach' : 'The idea'}</h3>
+        <h3><span>💡</span> {l.cat === 'machine' || l.cat === 'dsa' ? 'The approach' : 'The idea'}</h3>
         <div className="pbl-prose">{l.idea.map((t, i) => <p key={i}>{rich(t)}</p>)}</div>
       </section>
 
       {Demo && <section className="pbl-sec"><h3><span>🎮</span> Try it</h3><Demo /></section>}
 
       <section className="pbl-sec">
-        <h3><span>⌨️</span> {l.cat === 'machine' ? 'Solution & tests' : 'Code'}</h3>
+        <h3><span>⌨️</span> {l.cat === 'machine' || l.cat === 'dsa' ? 'Solution & tests' : 'Code'}</h3>
         <div className="jp-codes">{l.codes.map((c, i) => <Code key={i} code={c} />)}</div>
       </section>
 
@@ -218,7 +218,7 @@ export default function JsPrep() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🟨 JavaScript Interview Prep</span>
           <h2>{LESSONS.length} lessons, {PUZZLES.length} output puzzles and {QBANK.length} questions for full-stack JavaScript interviews</h2>
-          <p>From <b>closures and the event loop</b> to <b>CORS, Node streams and live-coding utilities</b>. Each lesson says what interviewers are after, explains the idea, gives <b>runnable code</b>, lists the traps and ends with the questions you will actually be asked. Every code sample and answer is verified against a real JavaScript engine.</p>
+          <p>From <b>closures and the event loop</b> to <b>CORS, Node streams, live-coding utilities and coding problems</b>. Each lesson says what interviewers are after, explains the idea, gives <b>runnable code</b>, lists the traps and ends with the questions you will actually be asked. Every code sample and answer is verified against a real JavaScript engine.</p>
         </motion.div>
 
         <div className="dp-intro">
@@ -228,6 +228,7 @@ export default function JsPrep() {
               <li><b>Concept round:</b> closures, <code>this</code>, prototypes, the event loop, promises.</li>
               <li><b>Output prediction:</b> "what does this print?" with hoisting, timers and promises.</li>
               <li><b>Machine coding:</b> write debounce, <code>Promise.all</code>, deep clone, LRU on the spot.</li>
+              <li><b>Coding problems:</b> strings, sliding window, heaps, intervals, graphs, dynamic programming.</li>
               <li><b>Full-stack:</b> CORS, storage and auth, rendering performance, Node concurrency.</li>
             </ul>
           </div>
@@ -251,7 +252,7 @@ export default function JsPrep() {
             </div>
           ))}
           <div className="pb-cat" style={{ '--cc': '#ff5d8f' }}>
-            <h3>🎯 6 · Practice</h3>
+            <h3>🎯 7 · Practice</h3>
             <p>Test yourself, then revise.</p>
             <ul>{PRACTICE.map((p) => <li key={p.id}><button className={p.id === id ? 'on' : ''} onClick={() => go(p.id)}><span>{p.icon}</span>{p.title}</button></li>)}</ul>
           </div>
@@ -267,7 +268,7 @@ export default function JsPrep() {
             </div>
           ))}
           <div style={{ '--cc': '#ff5d8f' }}>
-            <small>🎯 6 · Practice</small>
+            <small>🎯 7 · Practice</small>
             {PRACTICE.map((p) => <button key={p.id} className={p.id === id ? 'on' : ''} onClick={() => go(p.id)}><span>{p.icon}</span><b>{p.title}</b></button>)}
           </div>
         </aside>

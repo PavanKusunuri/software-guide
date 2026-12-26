@@ -120,6 +120,153 @@ console.log(g.flat().reduce((a, b) => a + b, 0));`,
     related: ['references', 'array-methods'],
   },
   {
+    id: 'machine-strings', cat: 'machine', icon: '🔠', title: 'String & array problems: count, group, pair, rotate',
+    tagline: 'Most of them fall to one tool: a Map that remembers what you have already seen.',
+    ask: "Tasks such as \"first character that appears once\", \"group the anagrams\", \"can this note be built from these letters?\", \"two numbers that add up to a target\" and \"rotate an array by k\". They test whether you reach for a `Map` instead of a loop inside a loop.",
+    idea: [
+      "**Count first, then answer.** For uniqueness and \"can I build this word\", one pass fills a `Map` of counts and a second pass reads it. That is **O(n)** instead of O(n²).",
+      "**Find a key that makes equal things identical.** All anagrams have the same sorted letters, so that string is the group key. For two-sum, the key you look up is `target - n`, the partner you still need.",
+      "**Say the edge cases:** empty input, no answer, repeated values, extra spaces, and `k` that is negative or larger than the array. `for...of` and `[...s]` walk by code point, so an emoji is not cut in half.",
+    ],
+    codes: [{
+      title: 'Solutions + tests', src: `const counts = (items) => {
+  const m = new Map();
+  for (const x of items) m.set(x, (m.get(x) ?? 0) + 1);
+  return m;
+};
+
+const firstUnique = (s) => {
+  const c = counts(s);
+  return [...s].find((ch) => c.get(ch) === 1) ?? null;
+};
+
+const groupAnagrams = (words) => {
+  const groups = new Map();
+  for (const w of words) {
+    const key = [...w].sort().join('');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(w);
+  }
+  return [...groups.values()];
+};
+
+const reverseWords = (s) => s.trim().split(/\\s+/).reverse().join(' ');
+
+// can the note be cut out of these letters, using each letter once?
+const canBuild = (note, letters) => {
+  const left = counts(letters);
+  for (const ch of note) {
+    if (!left.get(ch)) return false;
+    left.set(ch, left.get(ch) - 1);
+  }
+  return true;
+};
+
+// the first word in the list that the note's letters can spell
+const findWordInNote = (note, words) => words.find((w) => canBuild(w, note)) ?? null;
+
+const twoSum = (nums, target) => {
+  const seen = new Map();                       // value -> index
+  for (let i = 0; i < nums.length; i++) {
+    if (seen.has(target - nums[i])) return [seen.get(target - nums[i]), i];
+    seen.set(nums[i], i);
+  }
+  return null;
+};
+
+const rotate = (a, k) => {
+  if (!a.length) return [];
+  const n = ((k % a.length) + a.length) % a.length;   // negative and large k
+  return [...a.slice(-n), ...a.slice(0, -n)];
+};
+
+console.log(firstUnique('swiss'), firstUnique('aabb'));
+console.log(groupAnagrams(['eat', 'tea', 'tan', 'ate', 'nat', 'bat']));
+console.log(reverseWords('  the sky   is blue '));
+console.log(canBuild('aab', 'baa'), canBuild('aa', 'ab'));
+console.log(findWordInNote('ctay', ['dog', 'baby', 'cat']), findWordInNote('tabx', ['cat']));
+console.log(twoSum([2, 7, 11, 15], 9), twoSum([3, 3], 6), twoSum([1], 2));
+console.log(rotate([1, 2, 3, 4, 5], 2), rotate([1, 2, 3], -1), rotate([1, 2, 3], 3));`,
+      out: `w null
+[ [ 'eat', 'tea', 'ate' ], [ 'tan', 'nat' ], [ 'bat' ] ]
+blue is sky the
+true false
+cat null
+[ 0, 1 ] [ 0, 1 ] null
+[ 4, 5, 1, 2, 3 ] [ 2, 3, 1 ] [ 1, 2, 3 ]` }],
+    traps: ["`indexOf` or `includes` inside a loop is a hidden second loop.", "Storing the value before checking for its partner pairs a number with itself.", "A plain object as a counter has inherited keys such as `constructor`; use a `Map`."],
+    qa: [
+      { q: 'What is the complexity of group anagrams?', a: "For n words of length k, sorting each word makes it **O(n · k log k)**. A key built from 26 letter counts makes it O(n · k)." },
+      { q: 'How would two-sum change if the array were sorted?', a: "Use two pointers, one at each end: move the left one up when the sum is too small and the right one down when it is too big. O(n) time and no extra memory." },
+      { q: 'Why is a Map better than an object for counting?', a: "Any value can be a key, it has a `size`, it keeps insertion order for all keys and it has no inherited properties that collide with your data." },
+    ],
+    related: ['array-methods', 'machine-utils', 'collections'],
+  },
+  {
+    id: 'machine-bits', cat: 'machine', icon: '🔟', title: 'Bitwise & binary problems',
+    tagline: 'Six operators, three tricks and one trap: JavaScript does bit work in 32 bits.',
+    ask: "Tasks such as \"is this a power of two?\", \"count the 1 bits\", \"find the number that appears once\", \"store permissions as flags\" and \"add two binary strings\".",
+    idea: [
+      "`&` keeps bits set in both, `|` in either, `^` in exactly one, `~` flips them all. `<<` shifts left, `>>` shifts right keeping the sign, and `>>>` shifts right filling with zeros.",
+      "Three tricks solve most questions. `n & 1` tests odd. `n & (n - 1)` **clears the lowest set bit**, so it is zero only for a power of two. `x ^ x` is `0` and `x ^ 0` is `x`, so pairs cancel out.",
+      "Bit operators convert their operands to **32-bit integers**. Large numbers are silently cut, so use `BigInt` beyond that. `n.toString(2)` and `parseInt(s, 2)` convert between number and binary text.",
+    ],
+    codes: [
+      { title: 'Operators and the common questions', src: `const toBinary = (n) => (n >>> 0).toString(2);
+console.log(toBinary(10), parseInt('1010', 2), toBinary(-1).length);
+console.log(5 & 3, 5 | 3, 5 ^ 3, ~5, 1 << 4, -16 >> 2, -16 >>> 28);
+
+const isOdd = (n) => (n & 1) === 1;
+const isPowerOfTwo = (n) => n > 0 && (n & (n - 1)) === 0;
+const countBits = (n) => {
+  let count = 0;
+  for (let x = n >>> 0; x; count++) x = (x & (x - 1)) >>> 0;   // drop one bit per turn
+  return count;
+};
+console.log(isOdd(7), isOdd(-3), isPowerOfTwo(64), isPowerOfTwo(0), countBits(255), countBits(-1));
+
+// every value appears twice except one: pairs cancel out
+const single = (a) => a.reduce((x, n) => x ^ n, 0);
+// one number from 0..length is missing
+const missing = (a) => a.reduce((x, n, i) => x ^ n ^ (i + 1), 0);
+console.log(single([4, 1, 2, 1, 2]), missing([3, 0, 1]));`,
+      out: `1010 10 32
+1 7 6 -6 16 -4 15
+true true true false 8 32
+4 2` },
+      { title: 'Flags, adding binary strings and the 32-bit trap', src: `const READ = 1, WRITE = 2, DELETE = 4;
+let role = READ | WRITE;
+console.log(Boolean(role & WRITE), Boolean(role & DELETE));
+role |= DELETE;          // grant
+role &= ~WRITE;          // revoke
+console.log(role, role.toString(2));
+
+// works for strings far longer than a number can hold
+function addBinary(a, b) {
+  let i = a.length - 1, j = b.length - 1, carry = 0, out = '';
+  while (i >= 0 || j >= 0 || carry) {
+    const sum = carry + (i >= 0 ? Number(a[i--]) : 0) + (j >= 0 ? Number(b[j--]) : 0);
+    out = (sum % 2) + out;
+    carry = sum > 1 ? 1 : 0;
+  }
+  return out || '0';
+}
+console.log(addBinary('1011', '111'), addBinary('0', '0'));
+
+console.log((2 ** 32) | 0, (2 ** 31) | 0, 1n << 40n);`,
+      out: `true false
+5 101
+10010 0
+0 -2147483648 1099511627776n` }],
+    traps: ["`n & 1 === 1` is read as `n & (1 === 1)`: put brackets around the bit operation.", "`x | 0` is not a safe way to round: it breaks above about 2.1 billion.", "`~n` is `-n - 1`, not the positive opposite."],
+    qa: [
+      { q: 'How do you check whether a number is a power of two?', a: "`n > 0 && (n & (n - 1)) === 0`. A power of two has exactly one bit set, and subtracting one clears it and sets all the bits below." },
+      { q: 'What is the difference between >> and >>>?', a: "`>>` copies the sign bit, so a negative number stays negative. `>>>` fills with zeros, so the result is always zero or positive." },
+      { q: 'Where are bit flags used in real code?', a: "File permissions, feature flags packed into one integer and protocol headers. React also uses them internally to mark the kind of work a node needs. In ordinary app code a `Set` or separate booleans are often clearer." },
+    ],
+    related: ['types', 'coercion', 'machine-utils'],
+  },
+  {
     id: 'machine-bfs-dfs', cat: 'machine', icon: '🌲', title: 'BFS vs DFS',
     tagline: 'The same loop. A queue goes wide, a stack goes deep.',
     ask: "Task: \"Explain BFS and DFS\" or \"walk through this tree or graph\". In a frontend interview it often appears as the DOM, a menu tree, nested comments or a grid of cells.",
