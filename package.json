@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "node scripts/check.mjs && node scripts/tracker.mjs --check",
+    "tracker": "node scripts/tracker.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.11.17",

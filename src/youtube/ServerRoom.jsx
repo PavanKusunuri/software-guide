@@ -111,7 +111,7 @@ function Impact({ cfg, env, sim }) {
 
   return (
     <>
-      <div className="bk-scroll yt-scroll">
+      <div className="yt-scroll">
         <table className="yt-table yt-impact">
           <thead><tr><th>What users feel</th><th>All healthy</th><th>Right now</th></tr></thead>
           <tbody>

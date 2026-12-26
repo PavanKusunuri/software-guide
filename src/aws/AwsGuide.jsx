@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AWS_CATS, TOPICS, BIG_PICTURE } from './content/index.js';
 import Player from './Scene.jsx';
-import { Quiz, rich } from '../playbook/Playbook.jsx';
+import { Quiz, rich } from '../playbook/text.jsx';
 import '../playbook/playbook.css';
 import './aws.css';
 

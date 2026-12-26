@@ -1,18 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { rich, Quiz, Code } from './text.jsx';
+import { UsedIn } from '../Refs.jsx';
 import { LESSONS, CATS, NEXT_UP } from './content/index.js';
 import { DEMOS } from './demos/index.js';
 import './playbook.css';
-
-/* tiny inline formatter: **bold**, `code`, *italic* */
-export function rich(text) {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g).map((p, i) => {
-    if (p.startsWith('**')) return <strong key={i}>{rich(p.slice(2, -2))}</strong>;
-    if (p.startsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>;
-    if (p.startsWith('*') && p.length > 2) return <em key={i}>{rich(p.slice(1, -1))}</em>;
-    return p;
-  });
-}
 
 const KEY = 'scalelab.playbook.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -25,50 +17,6 @@ function readTopic() {
     if (!t) return LESSONS[0].id;
     return (LESSONS.find((l) => l.id === t || String(l.n) === t) || LESSONS[0]).id;
   } catch { return LESSONS[0].id; }
-}
-
-export function Quiz({ lesson, onPass, passed }) {
-  const [tried, setTried] = useState([]);
-  const q = lesson.quiz;
-  const solved = tried.includes(q.answer);
-  const last = tried[tried.length - 1];
-  const choose = (i) => {
-    if (solved || tried.includes(i)) return;
-    setTried((t) => [...t, i]);
-    if (i === q.answer) onPass(lesson.id);
-  };
-  return (
-    <div className="pbl-quiz">
-      <p className="pbl-q">{rich(q.q)}</p>
-      <div className="pbl-opts">
-        {q.options.map((o, i) => {
-          const state = tried.includes(i) ? (i === q.answer ? 'right' : 'wrong') : '';
-          return <button key={i} className={`pbl-opt ${state}`} onClick={() => choose(i)} disabled={solved && i !== q.answer}><span>{'ABCD'[i]}</span><i className="pbl-opt-t">{rich(o)}</i></button>;
-        })}
-      </div>
-      <AnimatePresence mode="wait">
-        {last != null && (
-          <motion.p key={tried.length} className={`pbl-why ${solved ? 'ok' : 'bad'}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-            {solved ? <>✅ <b>Correct.</b> {rich(q.why)}</> : '❌ Not quite — have another go.'}
-          </motion.p>
-        )}
-      </AnimatePresence>
-      {passed && last == null && <p className="pbl-why ok">✅ You answered this one before — feel free to try again.</p>}
-    </div>
-  );
-}
-
-export function Code({ code }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(code.src); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* ignore */ }
-  };
-  return (
-    <div className="pbl-code">
-      <div className="pbl-code-head"><span>{code.title}</span><em>{code.lang}</em><button onClick={copy}>{copied ? '✓ copied' : 'Copy'}</button></div>
-      <pre><code>{code.src}</code></pre>
-    </div>
-  );
 }
 
 function Lesson({ lesson, done, onPass, go }) {
@@ -131,6 +79,8 @@ function Lesson({ lesson, done, onPass, go }) {
         <h3><span>🧠</span> Quick check</h3>
         <Quiz key={lesson.id} lesson={lesson} passed={done.includes(lesson.id)} onPass={onPass} />
       </section>
+
+      <UsedIn of={`playbook:${lesson.id}`} />
 
       <nav className="pbl-nav">
         {prev ? <button onClick={() => go(prev.id)}><small>← Previous</small><b>{pad(prev.n)} · {prev.title}</b></button> : <span />}
