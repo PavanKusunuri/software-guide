@@ -41,7 +41,7 @@ const TRACKS = [
   { id: 'python', icon: '🐍', title: 'Python & backend', blurb: 'One page per technology.', items: ['devstack', 'python', 'pymethods', 'pytypes', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
   { id: 'cloud', icon: '☁️', title: 'Cloud & DevOps', blurb: 'Run it, ship it, secure it.', items: ['aws', A('/aws-atlas/', '☁️', 'AWS Interview Atlas', '11 labs, 43 flip cards'), 'docker', 'cicd', 'gitcicd', 'security'] },
   { id: 'data', icon: '🗄️', title: 'Databases', blurb: 'SQL by running it, and DynamoDB design.', items: ['sql', 'sqlcourse', A('/dynamodb-atlas/', '⚡', 'DynamoDB Interview Atlas', '8 labs, 35 flip cards')] },
-  { id: 'design', icon: '🏛️', title: 'System design & core CS', blurb: 'Scale systems and write clean code.', items: ['problems', 'playbook', 'foundations', 'arch', 'systems', 'patterns', 'oop', 'lld', 'cs'] },
+  { id: 'design', icon: '🏛️', title: 'System design & core CS', blurb: 'Scale systems and write clean code.', items: ['problems', 'playbook', 'foundations', 'arch', 'systems', 'library', 'patterns', 'oop', 'lld', 'cs'] },
 ];
 
 function TrackRow({ it }) {

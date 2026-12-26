@@ -8,7 +8,7 @@
   ['Python & backend',[['/devstack','🗺️','All backend topics'],['/python','🐍','Python'],['/django','🎸','Django'],['/drf','🧰','Django REST Framework'],['/fastapi','⚡','FastAPI'],['/pytest','🧪','Testing with pytest'],['/restapi','🧭','REST API Design'],['/graphql','🕸️','GraphQL']]],
   ['Cloud & DevOps',[['/aws','☁️','AWS Visual Guide'],['/aws-atlas/index.html','☁️','AWS Atlas'],['/docker','🐳','Docker'],['/cicd','🔁','CI/CD & Deployment'],['/gitcicd','🌿','Git & CI/CD'],['/security','🔐','Cyber Security']]],
   ['Databases',[['/sql','🗄️','SQL Lab'],['/sqlcourse','🗃️','SQL Course'],['/dynamodb-atlas/index.html','⚡','DynamoDB Atlas']]],
-  ['System design',[['/problems','🧩','Design Problems'],['/playbook','📘','Scaling Playbook'],['/arch','🏗️','Architectures'],['/systems','🌍','System Designs'],['/patterns','🧱','Design Patterns'],['/lld','⌨️','Machine Coding'],['/netflix','🎬','Case Studies']]]];
+  ['System design',[['/problems','🧩','Design Problems'],['/playbook','📘','Scaling Playbook'],['/arch','🏗️','Architectures'],['/systems','🌍','System Designs'],['/library','🏛️','Library'],['/patterns','🧱','Design Patterns'],['/lld','⌨️','Machine Coding'],['/netflix','🎬','Case Studies']]]];
  const bar=document.createElement('header');bar.className='sitebar';
  const back=document.createElement('button');back.className='sb-back';back.textContent='← Back';
  back.onclick=()=>{try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return}}catch(e){}location.href='/'};

@@ -17,7 +17,7 @@ Open the home page: **Pick a technology** groups everything by what you want to 
 | Frontend scenario questions | Frontend Scenario Questions `/feqa` (15 questions asked in 2026: 100k rows, memory leaks, migrations, A/B tests, real-time updates; an animated simulator and five follow-ups each) |
 | Real interview questions | Interview Q&A `/qa` (project walkthrough, Lambda vs cron, Context, Redux, event loop, closures, promises, useEffect, unique characters) |
 | A study plan | Interview Prep `/interview` |
-| System design | Scaling Playbook `/playbook`, Design Problems `/problems`, System Designs `/systems` |
+| System design | Scaling Playbook `/playbook`, Design Problems `/problems` (49 full walkthroughs), System Designs `/systems`, Library `/library` (19 landmark systems and a checked reading list). Topic coverage: `SYSTEM-DESIGN-COVERAGE.md` |
 
 There is no Python Atlas. Python & backend has one page per technology: `/python`, `/django`, `/drf`, `/fastapi`, `/pytest`, `/restapi`, `/graphql`, `/docker`, `/cicd`. `/devstack` lists them all.
 

@@ -1,4 +1,4 @@
-/* Extra questions for the design problems in data5-10.js and the machine-coding problems in lld/dataD.js:
+/* Extra questions for the design problems in data5-11.js and the machine-coding problems in lld/dataD.js:
    id -> [[question, options, index of the answer, why]]. */
 export default {
   problems: {
@@ -93,6 +93,18 @@ export default {
     'llm-chat': [
       ['Why send the next message of a chat to the same GPU server?', ['For better answers', 'The calculated beginning of the chat is still in its KV cache', 'Because of the login', 'To save bandwidth'], 1, 'The history then does not have to be processed again, and the first word appears sooner.'],
       ['Which transport fits an answer that appears word by word?', ['Asking every second', 'Server-sent events', 'E-mail', 'UDP broadcast'], 1, 'Text flows in one direction over normal HTTP, and reconnecting is part of the standard.'],
+    ],
+    'ai-agent-platform': [
+      ['Why is every step of an agent saved before the next one starts?', ['For the bill only', 'After a crash another worker can continue at this point', 'To train the model', 'To make steps faster'], 1, 'Tasks run for minutes or hours. Without saved steps, each release or crash would start them from zero.'],
+      ['Where should the API key for the ticket system be?', ['In the instructions for the model', 'In the tool gateway, outside the sandbox', 'In a file in the sandbox', 'In the task description'], 1, 'What the model or its sandbox can see can leak. The gateway adds the key only when it forwards an allowed call.'],
+    ],
+    'serverless-platform': [
+      ['116,000 calls per second take 100 ms each. How many run at the same time?', ['116', 'About 11,600', '116,000', '1.16 million'], 1, 'Little’s law: rate × duration = 116,000 × 0.1 s.'],
+      ['Why should a function tolerate getting the same event twice?', ['The platform bills twice', 'Events are delivered at least once, so repeats happen after errors', 'Functions always run in pairs', 'Because of cold starts'], 1, 'If the answer of a call gets lost, the platform cannot know whether it worked, and calls again.'],
+    ],
+    calendar: [
+      ['A series is changed “for this and all following dates”. What happens in the data?', ['All old rows are deleted', 'The old series ends before this date and a new one begins', 'Each date becomes a row', 'The zone changes'], 1, 'The past stays as it was, and the future gets its own rule.'],
+      ['Millions of reminders are due at 9:00. How do you send them on time?', ['One very fast worker', 'Divide the minute into many parts that workers read in parallel', 'Send them at 9:30', 'Only remind some people'], 1, 'With 1,000 parts per minute, hundreds of workers can share the wave.'],
     ],
     'enterprise-rag': [
       ['Answers are bad. What do you check first?', ['The wording of the instructions', 'Whether the right piece was found at all', 'The font of the page', 'The size of the model'], 1, 'Without the right piece no model can answer. Most errors happen in the search.'],

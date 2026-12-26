@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
 import { PROBLEMS, PROBLEM_GROUPS } from '../problems/content.js';
 import { PROBLEMS as LLD, GROUPS as LLD_GROUPS } from '../lld/content.js';
@@ -5,6 +6,11 @@ import { INDEX } from 'virtual:site-index';
 import { SECTIONS } from '../nav/routes.js';
 import { PALETTE } from '../practice/canvasData.js';
 import { getBank } from '../practice/bank.js';
+import { LIBRARY } from '../library/content.js';
+import { ARTICLES } from '../library/articles.js';
+import { BLOGS, BOOKS } from '../library/lists.js';
+import { SHEETS } from '../interview/cheats.js';
+import { TABLE_SHEETS } from '../interview/cheatTables.js';
 
 const KEYS = new Set(INDEX.map((i) => i.key));
 const dead = (links) => links.filter(([ep, id]) => !SECTIONS[ep] || (id && !KEYS.has(`${ep}:${id}`))).map((l) => l.join(':'));
@@ -43,3 +49,22 @@ describe('machine-coding problems', () => {
     expect(getBank().mcq.filter((q) => q.ep === 'lld' && q.id === id).length).toBeGreaterThanOrEqual(3);
   }, 10000);
 });
+
+describe('library and decision sheets', () => {
+  it('library links lead somewhere', () => {
+    expect(dead([...LIBRARY, ...ARTICLES].flatMap((x) => x.links || []))).toEqual([]);
+    const urls = [...ARTICLES.flatMap((a) => a.items.map((i) => i[2])), ...BLOGS.flatMap((g) => g.items.map((i) => i[1])), ...BOOKS.flatMap((g) => g.items.map((i) => i[2]))];
+    expect(urls.filter((u) => !/^https?:\/\/[^\s]+$/.test(u))).toEqual([]);
+    expect(new Set(urls).size).toBe(urls.length);
+  });
+  it('every sheet has a unique id, full rows and live links', () => {
+    const all = [...SHEETS, ...TABLE_SHEETS];
+    expect(new Set(all.map((s) => s.id)).size).toBe(all.length);
+    expect(dead(all.flatMap((s) => s.learn))).toEqual([]);
+    for (const s of TABLE_SHEETS) for (const r of s.rows) expect(r).toHaveLength(s.cols.length + 1);
+  });
+});
+
+it('SYSTEM-DESIGN-COVERAGE.md is up to date and every topic in it has a page', () => {
+  expect(execFileSync('node', ['scripts/audit-system-design.mjs', '--check'], { encoding: 'utf8' })).toContain(' 0 missing');
+}, 20000);
