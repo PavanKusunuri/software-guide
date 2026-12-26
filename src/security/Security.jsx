@@ -120,7 +120,7 @@ export default function Security() {
   const lesson = SEC_LESSONS.find((l) => l.id === id);
   const groups = useMemo(() => Object.values(SEC_CATS).map((c) => ({ ...c, items: SEC_LESSONS.filter((l) => l.cat === c.id) })), []);
 
-  useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('sec-lesson-top')?.scrollIntoView(); }, []);
+  useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('sec-lesson-top')?.scrollIntoView({ behavior: 'instant' }); }, []);
 
   return (
     <>

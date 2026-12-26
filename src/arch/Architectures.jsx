@@ -104,7 +104,7 @@ export default function Architectures() {
   }, []);
 
   useEffect(() => {
-    try { if (new URLSearchParams(location.search).get('a')) document.getElementById('arch-top')?.scrollIntoView(); } catch { /* ignore */ }
+    try { if (new URLSearchParams(location.search).get('a')) document.getElementById('arch-top')?.scrollIntoView({ behavior: 'instant' }); } catch { /* ignore */ }
   }, []);
 
   return (

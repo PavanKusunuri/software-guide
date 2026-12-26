@@ -91,7 +91,7 @@ export default function AwsGuide() {
   const pass = useCallback((tid) => setDone((d) => { if (d.includes(tid)) return d; const n = [...d, tid]; save(n); return n; }), []);
   const topic = TOPICS.find((t) => t.id === id);
 
-  useEffect(() => { if (fromUrl()) document.getElementById('aws-topic')?.scrollIntoView(); }, []);
+  useEffect(() => { if (fromUrl()) document.getElementById('aws-topic')?.scrollIntoView({ behavior: 'instant' }); }, []);
 
   return (
     <>

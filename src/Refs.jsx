@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import './refs.css';
 
 /* The titles of all sections are loaded only when links are shown */
+let loaded = null;
 function useRefs() {
-  const [m, setM] = useState(null);
-  useEffect(() => { let on = true; import('./refs.js').then((x) => on && setM(x)); return () => { on = false; }; }, []);
+  const [m, setM] = useState(loaded);
+  useEffect(() => { let on = true; if (!loaded) import('./refs.js').then((x) => { loaded = x; if (on) setM(x); }); return () => { on = false; }; }, []);
   return m;
 }
 

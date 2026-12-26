@@ -130,6 +130,7 @@
 .ig-flow span { display: inline-flex; gap: 6px; align-items: center; }
 .ig-flow i { font-style: normal; color: var(--muted); }
 .ig-flow b { font-size: 12.5px; padding: 5px 10px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); }
+.ig-flow.bad { color: #ff7d89; }
 .ig-flow.bad b { border-color: rgba(255, 59, 78, 0.45); background: rgba(255, 59, 78, 0.08); }
 .ig-flow.good b { border-color: rgba(46, 204, 113, 0.45); background: rgba(46, 204, 113, 0.08); }
 

@@ -262,7 +262,7 @@ function Flashcards() {
 export default function Interview() {
   const [at, setAt] = useState(readUrl);
   const go = useCallback((tab, id = null) => { setAt({ tab, id }); writeUrl(tab, id); toTop(id ? 'iv-top' : 'iv-tabs'); }, []);
-  useEffect(() => { if (at.id) document.getElementById('iv-top')?.scrollIntoView(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (at.id) document.getElementById('iv-top')?.scrollIntoView({ behavior: 'instant' }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section id="interview" className="section">
       <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>

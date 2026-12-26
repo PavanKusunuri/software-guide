@@ -157,7 +157,7 @@ export function HttpDemo() {
         <Slider label="Packets lost" value={loss} min={0} max={10} step={0.5} onChange={setL} fmt={(v) => `${v}%`} />
         <Btn small onClick={() => setSeed(seed + 1)} disabled={!loss}>Lose other packets</Btn>
       </>}
-      stats={['h1', 'h2', 'h3'].map((k) => <Stat key={k} label={{ h1: 'HTTP/1.1', h2: 'HTTP/2', h3: 'HTTP/3' }[k]} value={fmtMs(avg(all[k]))} sub={`average file · all done ${fmtMs(Math.max(...all[k]))}`} tone={k === proto ? 'ok' : ''} />)}
+      stats={['h1', 'h2', 'h3'].map((k) => <Stat key={k} label={{ h1: 'HTTP/1.1', h2: 'HTTP/2', h3: 'HTTP/3' }[k]} value={fmtMs(Math.max(...all[k]))} sub={`until all files are there · average file ${fmtMs(avg(all[k]))}`} tone={Math.max(...all[k]) === Math.min(...Object.values(all).map((d) => Math.max(...d))) ? 'ok' : ''} />)}
       note="Simplified model: two packets per file, a sending window that doubles every round trip, and one extra round trip to resend a lost packet. Real networks are messier, but the ranking is typical."
     />
   );

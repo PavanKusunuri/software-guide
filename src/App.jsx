@@ -47,8 +47,12 @@ export default function App() {
   const [{ ep, visit }, setPlace] = useState(() => ({ ep: readEp(), visit: 0 }));
   useEffect(() => {
     const read = () => setPlace((p) => ({ ep: readEp(), visit: p.visit + 1 }));
-    window.addEventListener('scalelab:go', read); window.addEventListener('popstate', read);
-    return () => { window.removeEventListener('scalelab:go', read); window.removeEventListener('popstate', read); };
+    let timer;
+    /* The browser tries to keep the visible text in place while a page changes. During a jump that would drag us away from the target. */
+    const hold = () => { const s = document.documentElement.style; s.overflowAnchor = 'none'; clearTimeout(timer); timer = setTimeout(() => { s.overflowAnchor = ''; }, 1500); };
+    const go = () => { hold(); document.getElementById('episodes')?.scrollIntoView({ behavior: 'instant' }); read(); };
+    window.addEventListener('scalelab:go', go); window.addEventListener('popstate', read);
+    return () => { clearTimeout(timer); window.removeEventListener('scalelab:go', go); window.removeEventListener('popstate', read); };
   }, []);
   const pick = (id) => {
     try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
@@ -67,10 +71,10 @@ export default function App() {
       <div id="episodes" className="menu">
         <nav className="episodes" aria-label="Sections">
           {MENU.map((e) => (
-            <button key={e.id} className={`episode ${group === e.id ? 'on' : ''}`} onClick={() => pickGroup(e.id)} aria-current={group === e.id}>
+            <button key={e.id} className={`episode ${group === e.id ? 'on' : ''}`} onClick={() => pickGroup(e.id)} title={e.tag} aria-current={group === e.id}>
               {group === e.id && <motion.span layoutId="ep-pill" className="ep-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
               <span className="ep-icon">{e.icon}</span>
-              <span className="ep-text"><b>{e.name}</b><small>{e.tag}</small></span>
+              <span className="ep-text"><b>{e.name}</b></span>
             </button>
           ))}
         </nav>

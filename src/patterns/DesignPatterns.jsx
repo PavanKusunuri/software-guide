@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PATTERNS, BY_ID, PCATS, PRINCIPLES, FINDER, ANTI } from './index.js';
 import '../playbook/playbook.css';
@@ -112,6 +112,8 @@ export default function DesignPatterns() {
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('pattern-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
+
+  useEffect(() => { if (new URLSearchParams(location.search).get('p')) document.getElementById('pattern-top')?.scrollIntoView({ behavior: 'instant' }); }, []);
 
   const groups = useMemo(() => {
     const t = q.trim().toLowerCase();

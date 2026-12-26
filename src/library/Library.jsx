@@ -81,7 +81,7 @@ export default function Library() {
     try { const u = new URL(location.href); u.search = ''; u.searchParams.set('ep', 'library'); u.searchParams.set('tab', tab); if (id) u.searchParams.set('id', id); history.replaceState(null, '', u); } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById(id ? 'iv-top' : 'iv-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
-  useEffect(() => { if (at.id) document.getElementById('iv-top')?.scrollIntoView(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (at.id) document.getElementById('iv-top')?.scrollIntoView({ behavior: 'instant' }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section id="library" className="section">
       <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>

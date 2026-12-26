@@ -323,7 +323,7 @@ export function funnel(keep, n = 20000, seed = 9) {
 }
 export const TOPICS = [['⚽ Football', 0.35], ['🍳 Cooking', 0.45], ['🎸 Music', 0.3], ['🚀 Space', 0.8], ['🐶 Animals', 0.5], ['📈 Money', 0.15]];
 export function explore({ rounds, eps, seed = 2 }) {
-  const R = rng(seed); const shown = TOPICS.map(() => 0); const liked = TOPICS.map(() => 0); let hits = 0; const hist = []; shown[0] = 1; liked[0] = 1; // the first video was football, and they liked it
-  for (let i = 0; i < rounds; i += 1) { const est = TOPICS.map((_, k) => (shown[k] ? liked[k] / shown[k] : 0)); const k = R() < eps ? Math.floor(R() * TOPICS.length) : est.indexOf(Math.max(...est)); const ok = R() < TOPICS[k][1]; shown[k] += 1; if (ok) { liked[k] += 1; hits += 1; } hist.push(hits / (i + 1)); }
+  const R = rng(seed); const shown = TOPICS.map(() => 0); const liked = TOPICS.map(() => 0); let hits = 1; const hist = [1]; shown[0] = 1; liked[0] = 1; // the first video was football, and they liked it
+  for (let i = 1; i < rounds; i += 1) { const est = TOPICS.map((_, k) => (shown[k] ? liked[k] / shown[k] : 0)); const k = R() < eps ? Math.floor(R() * TOPICS.length) : est.indexOf(Math.max(...est)); const ok = R() < TOPICS[k][1]; shown[k] += 1; if (ok) { liked[k] += 1; hits += 1; } hist.push(hits / (i + 1)); }
   return { shown, liked, rate: hits / rounds, hist };
 }

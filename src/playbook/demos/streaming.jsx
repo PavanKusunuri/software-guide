@@ -139,7 +139,7 @@ export function MapReduceDemo() {
   return (
     <Demo
       stage={<>
-        <div className="pb-stages">{['1 Split', '2 Map', '3 Shuffle', '4 Reduce'].map((x, i) => <span key={x} className={i <= step ? 'lit' : 'off'}>{x}</span>)}</div>
+        <div className="pb-stages">{['1 Split', '2 Map', '3 Shuffle', '4 Reduce'].map((x, i) => <span key={x} className={i <= step ? 'lit' : ''}>{x}</span>)}</div>
         <div className="pb-servers three">{r.maps.map((m, i) => <div key={i} className={`pb-server ${dead && i === 1 ? 'dead' : ''}`}><b>Mapper {i + 1}{dead && i === 1 ? ' 💥' : ''}</b><small className="pb-dim">“{M.TEXTS[kind][i]}”</small>{step >= 1 && !(dead && i === 1) && <div className="pb-row tight">{pills(m, i)}</div>}</div>)}</div>
         {dead && <p className="pb-flag warn">Mapper 2 died. Only its piece of the text is given to another machine; mappers 1 and 3 keep their results. <Btn small onClick={() => setD(false)}>Run its piece elsewhere</Btn></p>}
         {step >= 2 && !dead && <p className="pb-hintline">The colour shows which reducer receives the word. <b>{r.sent}</b> pairs cross the network.</p>}

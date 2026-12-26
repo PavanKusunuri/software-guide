@@ -107,7 +107,7 @@ export default function Playbook() {
   const lesson = LESSONS.find((l) => l.id === id);
   const groups = useMemo(() => Object.values(CATS).map((c) => ({ ...c, items: LESSONS.filter((l) => l.cat === c.id) })), []);
 
-  useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('lesson-top')?.scrollIntoView(); }, []);
+  useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('lesson-top')?.scrollIntoView({ behavior: 'instant' }); }, []);
 
   return (
     <>

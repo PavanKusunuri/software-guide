@@ -46,9 +46,9 @@ export function DiscoveryDemo() {
   return (
     <Demo
       stage={<>
-        <div className="pb-cap" style={{ alignItems: 'stretch' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))', gap: 12 }}>
           <div className="pb-card slim"><b>📇 {mode === 'reg' ? 'Registry' : 'Configuration file'}</b>{list.map((e) => <small key={e.ip} style={{ display: 'block', color: e.left ? '#f5c542' : undefined }}>payments → {e.ip}{e.left ? ` (silent ${e.left.toFixed(1)} s)` : ''}</small>)}{!list.length && <small>empty</small>}</div>
-          <div className="pb-card slim"><b>💳 Real instances</b>{inst.map((i) => <div key={i.n} className="pb-row tight"><small style={{ minWidth: 110, color: i.up ? '#3ddc84' : '#ff3b4e' }}>{i.up ? '●' : '✕'} {i.up ? i.ip : 'down'}</small><Btn small onClick={() => move(i)}>{i.up ? 'Move' : 'Restart'}</Btn><Btn small tone="danger" disabled={!i.up} onClick={() => crash(i)}>Crash</Btn></div>)}</div>
+          <div className="pb-card slim"><b>💳 Real instances</b>{inst.map((i) => <div key={i.n} className="pb-row tight"><small style={{ flex: '1 0 86px', color: i.up ? '#3ddc84' : '#ff3b4e' }}>{i.up ? '●' : '✕'} {i.up ? i.ip : 'down'}</small><Btn small onClick={() => move(i)}>{i.up ? 'Move' : 'Restart'}</Btn><Btn small tone="danger" disabled={!i.up} onClick={() => crash(i)}>Crash</Btn></div>)}</div>
         </div>
         <p className="pb-dim small">The last 40 calls:</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, minHeight: 26 }}>{calls.map((ok, i) => <i key={i} title={ok ? 'answered' : 'failed'} style={{ width: 11, height: 11, borderRadius: 3, background: ok ? '#3ddc84' : '#ff3b4e' }} />)}</div>
