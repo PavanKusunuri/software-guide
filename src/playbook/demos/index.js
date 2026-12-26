@@ -24,8 +24,11 @@ import { LatencyDemo, ParallelDemo, CompressionDemo, HttpCacheDemo, NodeLoopDemo
 import { LatencyDemo as TailDemo, AvailabilityDemo, CachePolicyDemo, StorageDemo } from './gaps1.jsx';
 import { QuorumDemo, MerkleDemo, DiscoveryDemo, MonolithDemo } from './gaps2.jsx';
 import { StreamDemo, MapReduceDemo, VectorDemo, LlmDemo, RecommenderDemo } from './gaps3.jsx';
+import { SpeedDemo, IpDemo, RuntimeDemo, HeartbeatDemo, ViewDemo, TrainingDemo } from './gaps4.jsx';
 
 export const DEMOS = {
+  'latency-throughput': SpeedDemo, 'ip-addresses': IpDemo, 'containers-vms': RuntimeDemo, 'failure-detection': HeartbeatDemo,
+  'materialized-views': ViewDemo, 'distributed-training': TrainingDemo,
   'tail-latency': TailDemo, 'availability-math': AvailabilityDemo, 'cache-policies': CachePolicyDemo, 'storage-types': StorageDemo,
   quorum: QuorumDemo, 'merkle-trees': MerkleDemo, 'service-discovery': DiscoveryDemo, 'strangler-fig': MonolithDemo,
   'stream-windows': StreamDemo, mapreduce: MapReduceDemo, 'vector-search': VectorDemo, 'llm-serving': LlmDemo, recommendations: RecommenderDemo,

@@ -5,19 +5,23 @@ import { GAPS } from '../playbook/content/gaps.js';
 import { LESSONS } from '../playbook/content/index.js';
 import { DEMOS } from '../playbook/demos/index.js';
 import XC from '../practice/extra/playbookC.js';
+import * as M2 from '../playbook/demos/gapModels2.js';
+import { GAPS2 } from '../playbook/content/gaps2.js';
+import XD from '../practice/extra/playbookD.js';
 
 describe('gap lessons', () => {
   it('have a demo, follow-ups, notes and extra questions, and unique ids and numbers', () => {
     expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
     expect(new Set(LESSONS.map((l) => l.n)).size).toBe(LESSONS.length);
-    for (const g of GAPS) {
+    for (const g of [...GAPS, ...GAPS2]) {
       const l = LESSONS.find((x) => x.id === g.id);
       expect(DEMOS[g.id], g.id).toBeTruthy();
       expect(l.followups.length, g.id).toBe(3);
       expect(l.followups.every((f) => f.more), g.id).toBe(true);
       expect(l.quiz.notes.map((n) => n === '').indexOf(true), g.id).toBe(l.quiz.answer);
-      expect(XC[g.id]?.length, g.id).toBe(2);
-      for (const [q, o, a, why] of XC[g.id]) { expect(q && why && o.length === 4 && o[a], g.id).toBeTruthy(); }
+      const extra = XC[g.id] || XD[g.id];
+      expect(extra?.length, g.id).toBe(2);
+      for (const [q, o, a, why] of extra) { expect(q && why && o.length === 4 && o[a], g.id).toBeTruthy(); }
     }
   });
 });
@@ -99,5 +103,38 @@ describe('simulators do what the lessons say', () => {
     const a = M.explore({ rounds: 200, eps: 0 }); const b = M.explore({ rounds: 200, eps: 0.1 });
     expect(a.shown.filter(Boolean).length).toBe(1); expect(b.shown.indexOf(Math.max(...b.shown))).toBe(3); expect(b.rate).toBeGreaterThan(a.rate);
     expect(M.funnel(400)).toBeGreaterThanOrEqual(0.9);
+  });
+});
+
+describe('second batch: simulators do what the lessons say', () => {
+  it('queue: latency is flat at low load, huge near capacity, and Little’s law holds', () => {
+    const low = M2.queueModel(20, 20, 100); const high = M2.queueModel(199, 20, 100);
+    expect(low.latency).toBeCloseTo(100, 0);
+    expect(high.latency).toBeGreaterThan(400);
+    expect(high.inProgress).toBeCloseTo(199 * high.latency / 1000, 6);
+    expect(M2.queueModel(200, 20, 100).latency).toBe(Infinity);
+  });
+  it('addresses: sizes, private ranges and the smallest prefix', () => {
+    expect(M2.subnetSize(26)).toBe(64);
+    expect(M2.isPrivate('172.20.4.1')).toBe(true);
+    expect(M2.isPrivate('172.40.1.1')).toBe(false);
+    expect(M2.prefixFor(500)).toBe(23);
+  });
+  it('runtimes: containers fit more, and the advantage shrinks as the app grows', () => {
+    const gain = (mb) => M2.fitCount('container', mb) / M2.fitCount('vm', mb);
+    expect(gain(100)).toBeGreaterThan(gain(4000));
+    expect(gain(100)).toBeGreaterThan(1);
+  });
+  it('heartbeats: a longer timeout gives fewer false alarms and slower detection', () => {
+    const at = (timeout) => M2.detector({ interval: 1, timeout, jitter: 1, pause: 4 });
+    expect(at(1.5).falseAlarms).toBeGreaterThan(at(4).falseAlarms);
+    expect(at(10).falseAlarms).toBe(0);
+    expect(at(10).detect).toBeGreaterThan(at(2).detect);
+  });
+  it('views and training', () => {
+    const c = { reads: 500, writes: 1000, rows: 2e6, everyMin: 10 };
+    expect(M2.viewCost('refresh', c).work).toBeLessThan(M2.viewCost('none', c).work);
+    expect(M2.trainStep(8, 800, 10).speedup).toBeLessThan(8);
+    expect(M2.trainStep(16, 800, 10).efficiency).toBeLessThan(M2.trainStep(2, 800, 10).efficiency);
   });
 });

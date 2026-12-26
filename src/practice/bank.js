@@ -23,12 +23,14 @@ export const SECTIONS = {
 import XA from './extra/playbookA.js';
 import XB from './extra/playbookB.js';
 import XC from './extra/playbookC.js';
+import XD from './extra/playbookD.js';
+import XDL3 from './extra/designLld3.js';
 import XSJ from './extra/secJs.js';
 import XDL from './extra/designLld.js';
 import XDL2 from './extra/designLld2.js';
 import XCS from './extra/csEtc.js';
 
-const EXTRA = { playbook: { ...XA, ...XB, ...XC }, ...XSJ, problems: { ...XDL.problems, ...XDL2.problems }, lld: { ...XDL.lld, ...XDL2.lld }, ...XCS };
+const EXTRA = { playbook: { ...XA, ...XB, ...XC, ...XD }, ...XSJ, problems: { ...XDL.problems, ...XDL2.problems, ...XDL3 }, lld: { ...XDL.lld, ...XDL2.lld }, ...XCS };
 /* Deterministic shuffle so correct answers are not always in the same slot, and keys stay stable. */
 const seeded = (str) => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; }; };
 function extraMcq(ep, l) {

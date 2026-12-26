@@ -42,6 +42,7 @@ export const SHEETS = [
       { name: 'Cache-aside (lazy loading)', tag: 'App manages the cache', pick: ['Read-heavy data; the default choice', 'The system must keep working if the cache is down'], avoid: ['Stale data is unacceptable and writes are frequent'], watch: ['First request is a miss', 'Race: stale value written back after an update'] },
       { name: 'Read-through', tag: 'Cache loads for you', pick: ['A library or proxy hides the loading logic'], avoid: ['You need custom load logic per call site'], watch: ['Cache becomes a hard dependency'] },
       { name: 'Write-through', tag: 'Write cache and DB together', pick: ['Reads must see fresh data', 'Read-after-write is common'], avoid: ['Write-heavy data that is rarely read'], watch: ['Slower writes', 'Caches data that may never be read'] },
+      { name: 'Refresh-ahead', tag: 'Renew before it expires', pick: ['Popular keys where a miss is slow', 'Traffic you can predict'], avoid: ['Many keys that are rarely read again'], watch: ['Wasted reloads of data nobody asks for'] },
       { name: 'Write-back (write-behind)', tag: 'Write cache, flush later', pick: ['Very high write rates that can be batched', 'Counters and non-critical data'], avoid: ['Anything where data loss is unacceptable'], watch: ['Cache crash before flush loses writes'] },
     ], learn: [['playbook', 'redis-cache', 'Redis cache'], ['playbook', 'cache-stampede', 'Cache stampede']] },
 
