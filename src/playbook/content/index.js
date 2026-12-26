@@ -13,20 +13,23 @@ import { MORE8 } from './more8.js';
 import { MORE9 } from './more9.js';
 import { EXTRA } from './extra.js';
 import { API_STYLES } from './apiStyles.js';
+import { GAPS } from './gaps.js';
 import { FU1 } from '../followups1.js';
 import { FU2 } from '../followups2.js';
 import { FU3 } from '../followups3.js';
 import { FU4 } from '../followups4.js';
 import { FU5 } from '../followups5.js';
+import { FU6 } from '../followups6.js';
 import DEEP_A from '../deeper/a.js';
 import DEEP_B from '../deeper/b.js';
 import DEEP_C from '../deeper/c.js';
 import DEEP_D from '../deeper/d.js';
+import DEEP_E from '../deeper/e.js';
 
-const FOLLOWUPS = { ...FU1, ...FU2, ...FU3, ...FU4, ...FU5 };
+const FOLLOWUPS = { ...FU1, ...FU2, ...FU3, ...FU4, ...FU5, ...FU6 };
 
 /* Longer explanation (`more`) for each follow-up answer (q) and term (t), by lesson id. */
-export const DEEPER = { ...DEEP_A, ...DEEP_B, ...DEEP_C, ...DEEP_D };
+export const DEEPER = { ...DEEP_A, ...DEEP_B, ...DEEP_C, ...DEEP_D, ...DEEP_E };
 
 export const CATS = {
   optimization: {
@@ -55,6 +58,7 @@ export const LESSONS = [
   ...MORE9,
   ...EXTRA,
   ...API_STYLES,
+  ...GAPS,
   ...OPTIMIZATION.map((l) => ({ ...l, cat: 'optimization' })),
 ].map((l) => ({
   ...l,

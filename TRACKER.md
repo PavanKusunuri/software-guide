@@ -1,7 +1,7 @@
 # Playbook Tracker (single source of truth)
 
 > Read THIS file first. Do not scan `src/` to find out what exists.
-> Update it in the same commit as any lesson change. Last updated: 2026-12-22 (lesson 111).
+> Update it in the same commit as any lesson change. Last updated: 2026-12-26 (lesson 131).
 
 ## JavaScript coding rounds (`jsprep`) — added 2026-12-26
 
@@ -17,7 +17,7 @@
 - Checks: `src/__tests__/reactbuild.test.js` (lesson shape and the pure logic).
 
 ## State
-- Branch: `main` only. Lessons done: **111** (n=1..111). Next lesson number: **112**.
+- Branch: `main` only. Lessons done: **131** (n=1..131). Next lesson number: **132**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
 - Quizzes: the shared `Quiz` (`playbook/Playbook.jsx`) shuffles options. All Playbook, AWS, Security and Git & CI/CD quizzes have believable wrong options plus `notes` explaining each; new ones must too. `src/__tests__/quiz.test.js` checks the format.
 
@@ -38,6 +38,8 @@
 | 99-103 | more9.js | more10.jsx |
 | 104-110 | extra.js | extra.jsx (+ xkit.jsx, extra.css) |
 | 111 | apiStyles.js | apiStyles.jsx |
+| 112-118 | optimization.js | see `demos/index.js` |
+| 119-131 | gaps.js (follow-ups in `followups6.js`, longer answers in `deeper/e.js`) | gaps1-3.jsx, pure logic in gapModels.js |
 
 Animated sequence-diagram player used by the newest demos: `src/playbook/seq.jsx` (`<SeqPlayer actors frames />`, play/pause/step, per-actor state cards; CSS `.pq-*` in `playbook.css`). `demos/anim.jsx` holds animated replacements (registered in `demos/index.js`, they override the older static demos) for two-phase-commit, locking, race-conditions, cache-stampede, delivery-semantics and consistent-hashing; the old numeric simulations are kept below the animation as an `extra`. `demos/anim2.jsx` does the same for 12 more (wal, mvcc, isolation-levels, acid, deadlocks, event-sourcing, outbox-cdc, n-plus-one, pub-sub, eventual-consistency, cap-theorem, tracing). Follow-up questions for 99-103: `src/playbook/followups4.js`.
 
@@ -150,15 +152,30 @@ Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), 
 | 109 | webhook-verification | architecture | Webhook verification (HMAC, replay) | done |
 | 110 | webhook-retries | architecture | Webhook delivery & retries | done |
 | 111 | api-styles | architecture | API communication styles | done |
+| 112-118 | api-latency, parallel-async, compression, http-caching, node-performance, django-performance, fastapi-performance | optimization | faster backend APIs | done |
+| 119 | tail-latency | scale | Tail latency & hedged requests | done |
+| 120 | availability-math | reliability | Availability maths: series & parallel | done |
+| 121 | quorum | database | Quorums: N, W and R | done |
+| 122 | merkle-trees | database | Checksums & Merkle trees | done |
+| 123 | cache-policies | scale | Cache write policies & eviction | done |
+| 124 | storage-types | database | Block, file & object storage, RAID & erasure coding | done |
+| 125 | stream-windows | architecture | Stream windows, late events & watermarks | done |
+| 126 | mapreduce | architecture | MapReduce, Spark & data skew | done |
+| 127 | service-discovery | architecture | Service discovery & registries | done |
+| 128 | strangler-fig | architecture | Modular monolith & the strangler fig | done |
+| 129 | vector-search | architecture | Vector search & HNSW | done |
+| 130 | llm-serving | architecture | Serving LLMs: batching & the KV cache | done |
+| 131 | recommendations | architecture | Recommendation systems | done |
 
 ## Backlog (pick next batch from here, 10 at a time; mirror in `NEXT_UP`)
-Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & partitioning · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Service discovery · Distributed file systems · Workflow engines
+Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & partitioning · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Workflow engines
 
 Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Stripe, Dropbox, Ticketmaster.
 
 Shipped interactive case labs: Incident Lab (`src/incidents`, 19 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
 
 ## Batch log
+- 119-131 + 17 Design Problems (30-46) + 5 Machine Coding problems · claude/zen-edison-nyajmv · gaps found by comparing seven public system-design collections with this guide (see `SYSTEM-DESIGN-COVERAGE.md`) · `gaps.test.js` holds the simulators to the lessons' claims, `designProblems.test.js` checks every design problem and runs every machine-coding solution · lint, tests, build + prerender, browser at 1280 and 390 px ok
 - 111 · a feature branch · one comparison lesson: REST, GraphQL, gRPC, webhooks, SSE, WebSockets, WebRTC and when to use each · lint, tests, build ok, demo smoke-tested
 - 104-110 · main · gap-fill from a 59-topic audit: EXPLAIN ANALYZE, FK/unique constraints, partitioning, reverse proxy, workers & scheduling, webhook verification, webhook retries (other topics already existed as 87-103) · build ok, demos smoke-tested
 - 41-50 · main · transactions, consistent hashing, Raft, SLOs, OWASP, stampede, migrations, feed fan-out, outbox, backpressure · build ok, demos smoke-tested

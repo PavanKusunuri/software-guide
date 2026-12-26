@@ -21,8 +21,14 @@ import { ExplainDemo, ConstraintDemo, PartitionDemo, ProxyDemo, SchedulerDemo, W
 import { ApiStylesDemo } from './apiStyles.jsx';
 
 import { LatencyDemo, ParallelDemo, CompressionDemo, HttpCacheDemo, NodeLoopDemo, DjangoDemo, FastApiDemo } from './opt.jsx';
+import { LatencyDemo as TailDemo, AvailabilityDemo, CachePolicyDemo, StorageDemo } from './gaps1.jsx';
+import { QuorumDemo, MerkleDemo, DiscoveryDemo, MonolithDemo } from './gaps2.jsx';
+import { StreamDemo, MapReduceDemo, VectorDemo, LlmDemo, RecommenderDemo } from './gaps3.jsx';
 
 export const DEMOS = {
+  'tail-latency': TailDemo, 'availability-math': AvailabilityDemo, 'cache-policies': CachePolicyDemo, 'storage-types': StorageDemo,
+  quorum: QuorumDemo, 'merkle-trees': MerkleDemo, 'service-discovery': DiscoveryDemo, 'strangler-fig': MonolithDemo,
+  'stream-windows': StreamDemo, mapreduce: MapReduceDemo, 'vector-search': VectorDemo, 'llm-serving': LlmDemo, recommendations: RecommenderDemo,
   'query-optimization': ExplainDemo, constraints: ConstraintDemo, partitioning: PartitionDemo, 'reverse-proxy': ProxyDemo, 'workers-scheduling': SchedulerDemo, 'webhook-verification': WebhookVerifyDemo, 'webhook-retries': WebhookRetryDemo,
   'vertical-horizontal': VerticalHorizontal,
   'load-balancer': LoadBalancerDemo,
