@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Demo, Seg, Check, Btn, Stat } from '../playbook/ui.jsx';
 import { CodeBox, Verdict } from './sx.jsx';
 import { escapeHtml, sha256 } from './util.js';
+import { Siege } from './sims/Siege.jsx';
 
 /* ───────────────────────── 01 · OWASP Top 10 ───────────────────────── */
 const OWASP = [
@@ -28,7 +29,8 @@ export function OwaspDemo() {
   return (
     <Demo
       stage={<>
-        <p className="pb-hintline">Click a tile to <b>enable that control</b>. Red = still exposed, green = defended.</p>
+        <p className="pb-hintline">Attacks never stop coming. Click a gate or a tile to <b>switch on that defence</b>. Red = still open, green = defended.</p>
+        <Siege gates={OWASP} on={on} toggle={toggle} />
         <div className="sx-tiles">
           {OWASP.map((o) => (
             <button key={o.id} className={`sx-tile ${on[o.id] ? 'ok' : 'bad'}`} onClick={() => toggle(o.id)} aria-pressed={!!on[o.id]}>

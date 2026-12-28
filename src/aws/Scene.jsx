@@ -26,7 +26,7 @@ const turnZone = (z) => {
   return { ...z, x, y, w: Math.min((z.h / 120) * 160, TALL.w - x - 1), h: Math.min((z.w / 210) * 146 + 8, TALL.h - y - 1) };
 };
 
-function useNarrow() {
+export function useNarrow() {
   const query = '(max-width: 720px)';
   const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
