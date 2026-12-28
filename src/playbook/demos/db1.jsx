@@ -54,7 +54,7 @@ export function IndexDemo() {
       stage={
         <>
           <Seg label="Pick a query" value={qid} onChange={setQid} options={QS.map((x) => ({ v: x.id, l: x.l }))} />
-          <pre className="pb-code sql">{q.sql}</pre>
+          <pre className="pb-code sqlcode">{q.sql}</pre>
           <div className="pb-idxgrid-wrap">
             <div className="pb-idxgrid" aria-label="table rows">
               {Array.from({ length: CELLS }, (_, i) => {

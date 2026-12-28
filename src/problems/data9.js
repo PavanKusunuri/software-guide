@@ -1,0 +1,621 @@
+/* Design problems, batch 9: search, maps, mail, communities and games. Numbers are teaching estimates; state your own assumptions in an interview. */
+export const BATCH9 = [
+  {
+    id: 'web-search', cat: 'ai', icon: '🔎', title: 'Web search engine (Google-style)', tagline: 'Find the ten best pages among fifty billion in less than half a second.',
+    freq: 'Common', level: 'Senior', minutes: 45,
+    prompt: 'Design the search part of a web search engine. The crawler already delivers pages. Build an index, answer queries with the ten best results and a short extract for each, and show fresh news within minutes.',
+    req: {
+      functional: ['Search for one or more words and get sorted results', 'Show title, address and a short extract with the words marked', 'New and changed pages appear: news within minutes, others within days', 'Pages of results; correction of typing mistakes'],
+      nonfunctional: ['99% of the searches in under 500 ms', 'Always an answer, even if some machines are down', 'Good results are the product', 'Survives ten times the traffic for a single topic'],
+      out: ['The crawler (its own question)', 'Advertising', 'Personal results', 'Answers written by a language model'],
+    },
+    estimate: {
+      assume: ['5 billion searches per day, peak 2× the average', '50 billion pages with 10 KB of text each', 'The index needs about 30% of the text size', 'One index server holds 100 GB in memory'],
+      rows: [
+        ['Searches', '~58K/s average, ~116K/s peak', '5B ÷ 86,400'],
+        ['Text', '500 TB', '50B × 10 KB'],
+        ['Index', '~150 TB', '500 TB × 30%'],
+        ['Parts (shards)', '~1,500', '150 TB ÷ 100 GB'],
+        ['Work without a cache', '~87M shard queries/s average', '58K × 1,500'],
+        ['Cache hits', 'perhaps 30 to 50%', 'many people search for the same things'],
+      ],
+      takeaway: 'Each search touches **1,500 machines**. That dictates everything: a result cache saves real money, one slow machine must not hold up the answer, and most pages have to be thrown out **before** the expensive ranking.',
+    },
+    api: [
+      { m: 'GET', p: '/search?q=waterproof+jacket&page=1&lang=en', d: 'Returns results with title, address and extract, plus a corrected spelling if useful.' },
+      { m: 'RPC', p: 'shard.search(terms, filters, k)', d: 'Internal: each shard returns the ids and scores of its best k pages before a deadline.' },
+      { m: 'EVENT', p: 'page-crawled', d: '`{ url, hash, storedAt }` from the crawler: something is new or has changed.' },
+    ],
+    data: [
+      { name: 'pages', store: 'Wide-column store / object storage', fields: 'page_id, url, title, text, links, fetched_at', why: 'Source for the index and for the extracts.' },
+      { name: 'inverted index', store: 'Compressed files in the memory of the shards', fields: 'word → sorted list of [page_id, positions, weight]', why: 'From “pages with words” to “words with pages”: the search reads a few lists and no texts.' },
+      { name: 'page signals', store: 'Next to the index', fields: 'page_id → quality, language, date, spam score', why: 'Values that do not depend on the query are calculated once.' },
+      { name: 'result cache', store: 'Distributed cache', fields: 'normalised query + language → first results (minutes)', why: 'Saves thousands of requests per hit.' },
+    ],
+    arch: {
+      intro: 'Two separate worlds. **Building**: batch jobs turn pages into index files. **Searching**: a coordinator asks all shards at the same time, merges their best results and lets a strong model sort only the top few hundred. A small second index holds the newest pages.',
+      tiers: [
+        { n: 'Front', nodes: [['user', 'Browser'], ['fe', 'Search front end'], ['cache', 'Result cache']] },
+        { n: 'Query', nodes: [['qu', 'Query analysis', 'spelling, synonyms'], ['co', 'Coordinator'], ['rank', 'Ranking model'], ['snip', 'Extract service']] },
+        { n: 'Index', nodes: [['shard', 'Main index', '1,500 shards × copies'], ['fresh', 'Fresh index', 'last days']] },
+        { n: 'Building', nodes: [['crawl', 'Crawler'], ['pages', 'Page store'], ['batch', 'Index builder', 'batch'], ['live', 'Quick indexer', 'stream']] },
+      ],
+      paths: [
+        { name: 'Answer a search', steps: [
+          { nodes: ['user', 'fe', 'cache'], text: 'The query is normalised (small letters, order of filters). A cached answer ends the work here.' },
+          { nodes: ['fe', 'qu', 'co'], text: 'Spelling is corrected, synonyms are added, the language is detected.' },
+          { nodes: ['co', 'shard', 'fresh'], text: '**Scatter**: all shards search their part at once and return their best 100 with quick scores.' },
+          { nodes: ['co', 'rank'], text: '**Gather**: the lists are merged. A strong model with many signals sorts the best few hundred.' },
+          { nodes: ['co', 'snip', 'user'], text: 'Only for the ten results shown, the text is loaded and an extract is cut.' },
+        ] },
+        { name: 'Build the main index', steps: [
+          { nodes: ['crawl', 'pages', 'batch'], text: 'A batch job splits texts into words, removes copies of the same page and calculates page quality from links.' },
+          { nodes: ['batch', 'shard'], text: 'It writes finished index files. Shards load them and switch over, one copy after the other.' },
+        ] },
+        { name: 'Fresh pages', steps: [
+          { nodes: ['crawl', 'live', 'fresh'], text: 'News pages go through a stream into a small index, which is searched together with the large one.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Splitting the index', body: ['By page or by word?'], options: [
+        ['By page: each shard is a small search engine for its pages', 'Work is spread evenly; adding pages is simple; a lost shard only costs some results', 'Each search asks every shard'],
+        ['By word: each shard has the lists of some words', 'A search asks only a few shards', 'Popular words overload one machine; long lists travel over the network'],
+      ], pick: 'By **page**. Lists are intersected locally and only small results travel. All large engines do it this way.' },
+      { t: 'Finding candidates quickly', body: ['For “waterproof jacket” the shard walks through two sorted lists and keeps the pages in both. Skip marks jump over parts that cannot match. If the lists are ordered by quality, the shard may stop early, because the rest cannot reach the top any more.', 'A simple score such as **BM25** (rare words count more, long texts count less) plus page quality is enough for this first round.'] },
+      { t: 'The slowest shard', body: ['With 1,500 calls one is always slow (lesson 119). So: a deadline of about 200 ms for the shards, a **second request** to another copy when the first is late, and an answer without the missing shards if necessary. Missing 1 of 1,500 shards costs less than one result in a thousand, and nobody notices.'] },
+      { t: 'What makes a page good?', body: ['**PageRank**: a page is important if important pages link to it. Think of a person who clicks links at random: how often do they arrive here? It is calculated in several rounds over the link graph as a batch job.', 'Today it is one of very many signals. The final order comes from models that learn from judged examples and clicks. Each change is tried in an A/B test.'] },
+      { t: 'Fresh results', body: ['Building 150 TB again takes days. News cannot wait, so a **small index** takes new pages at once, similar to an LSM tree: a small part that changes and a large one that does not. Both are searched, results are merged, and the small one is regularly absorbed. Queries that suddenly become frequent get more weight on fresh pages.'] },
+    ],
+    failures: [
+      ['A shard copy fails', 'Part of the index cannot be reached there', 'Several copies of each shard; otherwise answer without this part'],
+      ['A new index is broken', 'Bad results everywhere', 'Test with known queries, release copy by copy, keep the old files'],
+      ['Everyone searches for the same event', 'Ten times the load', 'Result cache with a short lifetime; combine equal requests that run at the same time'],
+      ['Spam pages rise to the top', 'Trust is lost', 'Spam signals, limits per site, and people who check samples'],
+    ],
+    tradeoffs: [
+      ['Split by page', 'Split by word', 'Even load and small answers, at the price of asking all shards'],
+      ['Answer without the slowest', 'Wait for all', 'A quick answer that is 99.9% complete is better'],
+      ['Two rounds of ranking', 'One strong model for all', 'The strong model is far too slow for thousands of pages per search'],
+      ['Batch plus fresh index', 'One index updated all the time', 'The large part stays compact and quick'],
+    ],
+    evolve: [
+      ['Start', 'Elasticsearch or PostgreSQL full-text search on one machine: enough for millions of pages.'],
+      ['Growth', 'Shards by page with copies, result cache, second ranking round.'],
+      ['Scale', 'Own index format, fresh index, regions, learned ranking, meaning-based search as an extra source of candidates.'],
+    ],
+    answer: [
+      'The core is an **inverted index**: for each word, a sorted list of the pages that contain it. 50 billion pages give about **150 TB** of index, so I split it **by page** into some 1,500 shards, each a small complete search engine held in memory, with several copies.',
+      'A coordinator **asks all shards at once**. Each intersects its lists, scores with BM25 and page quality and returns its best 100. I merge them and let an expensive model sort only the top few hundred. Extracts are made for the ten results shown. Because one of 1,500 calls is always slow, I use a deadline, a second request to another copy, and I answer without the missing part if needed.',
+      'Building is separate: batch jobs create the large index, and a **small fresh index** receives news within minutes. Both are searched together. A result cache handles the many repeated queries and protects us when everybody searches for the same event.',
+    ],
+    mistakes: ['Using LIKE on the page text', 'Splitting by word without thinking of popular words', 'Waiting for all shards', 'Running the best model on all matching pages', 'Forgetting the cache for repeated searches'],
+    followups: [
+      { q: 'Why can you not open page 1,000 of the results?', hint: 'Every shard would have to deliver its best 10,000 and the coordinator would sort 15 million. So the depth is limited. Nobody needs result 10,000.' },
+      { q: 'How do you add search by meaning?', hint: 'A second source of candidates: a vector index beside the word index. Merge both lists and let the ranking model decide. Exact words stay important for names and numbers.' },
+      { q: 'How do you correct typing mistakes?', hint: 'Learn from the logs: people type “jackt” and seconds later “jacket”. Compare the edit distance and how often each word is searched.' },
+      { q: 'How do you find pages that are nearly the same?', hint: 'Calculate a fingerprint such as SimHash, in which similar texts get similar values. Keep the best page of each group.' },
+    ],
+    quiz: { q: 'Why is a web index split by page and not by word?', options: ['Pages are smaller than words', 'Each shard can intersect lists locally and the load is spread evenly', 'It means that only one shard is asked', 'Words cannot be sorted'], answer: 1, why: 'Splitting by word would send long lists over the network and overload the machine with the most popular words.' },
+    canvas: { needs: [['cache', 'Results of repeated searches'], ['app', 'Front end, coordinator, ranking'], ['search', 'Inverted index'], ['shard', 'Index split by page'], ['replica', 'Copies of each shard'], ['batch', 'Building the main index'], ['blob', 'Page store']], good: ['client', 'dns', 'cdn', 'lb', 'gateway', 'stream', 'worker', 'queue', 'nosql', 'monitor', 'ratelimit'] },
+    related: [['playbook', 'search', 'Search & the inverted index'], ['playbook', 'search-ranking', 'Search ranking'], ['playbook', 'tail-latency', 'Tail latency'], ['problems', 'web-crawler', 'Design a web crawler'], ['problems', 'typeahead', 'Design typeahead'], ['playbook', 'mapreduce', 'MapReduce']],
+  },
+
+  {
+    id: 'maps-navigation', cat: 'apps', icon: '🗺️', title: 'Maps and navigation (Google Maps-style)', tagline: 'Draw the world smoothly, find the best way through it and know about the traffic jam ahead.',
+    freq: 'Common', level: 'SDE-2 to Senior', minutes: 45,
+    prompt: 'Design a map service. The app shows a map at every zoom level, calculates routes by car, bicycle or on foot, predicts the time of arrival with live traffic, and warns drivers when a better route appears.',
+    req: {
+      functional: ['Show the map at every zoom level, smooth when moving', 'Calculate a route with alternatives', 'Time of arrival with current traffic', 'Navigation: follow the position and suggest a new route'],
+      nonfunctional: ['Pieces of the map in under 100 ms', 'A route across a continent in under 1 s', 'Little mobile data and battery', 'Traffic not older than a few minutes', 'Positions of people must be protected'],
+      out: ['Search for places (see proximity search)', 'Street photos', 'How the map data is collected'],
+    },
+    estimate: {
+      assume: ['100M active users per day; each loads about 100 map pieces', '20M drivers navigate at the peak and report every 15 s in a bundle', 'Road network: about 1 billion crossings and ends of roads', 'A vector piece is about 20 KB'],
+      rows: [
+        ['Map pieces', '~116K/s average', '100M × 100 ÷ 86,400'],
+        ['Traffic of the map', '~2.3 GB/s average', '116K × 20 KB'],
+        ['Pieces at zoom level 18', '~69 billion', '4¹⁸, most of them empty sea'],
+        ['Position reports', '~1.3M/s', '20M ÷ 15 s'],
+        ['Points inside', '~20M/s', '15 points per bundle'],
+        ['Road graph', '~100 to 200 GB', '1B crossings, 2 to 3B roads, a few dozen bytes each'],
+      ],
+      takeaway: 'Three systems with different needs: the **map** is a CDN problem, the **route** is an algorithm problem, and **traffic** is a stream problem. Say this early, and then go deeper into the one the interviewer prefers.',
+    },
+    api: [
+      { m: 'GET', p: '/tiles/{version}/{z}/{x}/{y}', d: 'One piece of the map. Never changes for a version, so it can be cached for a long time.' },
+      { m: 'GET', p: '/v1/route?from=&to=&mode=car&depart=now', d: 'Up to three routes with line, distance, duration and instructions.' },
+      { m: 'POST', p: '/v1/positions', d: 'A bundle of points with time, speed and direction, under a random trip number.' },
+      { m: 'PUSH', p: 'route-update', d: 'To the active driver: “faster way found, saves 8 minutes”.' },
+    ],
+    data: [
+      { name: 'tiles', store: 'Object storage + CDN', fields: 'version/z/x/y → lines and areas', why: 'Made in advance. Vector pieces are small, can be rotated and coloured on the phone.' },
+      { name: 'road graph', store: 'Files, loaded into memory by region', fields: 'crossing → roads [to, length, class, rules]', why: 'Finding routes needs millions of quick lookups, impossible against a database.' },
+      { name: 'shortcuts', store: 'With the graph', fields: 'region → travel time between its border points', why: 'Prepared answers for the long part of a trip.' },
+      { name: 'road speeds', store: 'In memory, with history in a column store', fields: 'road, 5-minute step → speed', why: 'Live values now, usual values per weekday and hour for predictions.' },
+    ],
+    arch: {
+      intro: 'The map is cut into **square pieces, made in advance and delivered by the CDN**. Routes are calculated on servers that keep the **road graph with shortcuts** in memory. Reports from phones flow through a stream, become speeds per road and update the weights in the graph.',
+      tiers: [
+        { n: 'Clients', nodes: [['app', 'App', 'draws vector pieces']] },
+        { n: 'Edge', nodes: [['cdn', 'CDN', 'map pieces'], ['gw', 'API gateway']] },
+        { n: 'Services', nodes: [['route', 'Route service', 'graph in memory'], ['nav', 'Navigation service', 'active trips'], ['eta', 'Arrival time model']] },
+        { n: 'Traffic', nodes: [['bus', 'Position stream'], ['match', 'Map matching'], ['speed', 'Speeds per road']] },
+        { n: 'Data', nodes: [['blob', 'Tiles + graph files'], ['build', 'Map builder', 'batch'], ['hist', 'Speed history']] },
+      ],
+      paths: [
+        { name: 'Show the map', steps: [
+          { nodes: ['app', 'cdn'], text: 'From position and zoom the app calculates which pieces it needs, and loads those it does not have yet.' },
+          { nodes: ['cdn', 'blob'], text: 'Rare pieces come from storage once, and then stay at the CDN.' },
+        ] },
+        { name: 'Find a route', steps: [
+          { nodes: ['app', 'gw', 'route'], text: 'Start and end are attached to the nearest roads.' },
+          { nodes: ['route'], text: 'Search in detail near both ends and use **shortcuts** in between. Some milliseconds instead of minutes.' },
+          { nodes: ['route', 'speed', 'eta'], text: 'Each road gets its speed for the time at which the car will **arrive there**, not for now.' },
+        ] },
+        { name: 'Learn the traffic', steps: [
+          { nodes: ['app', 'bus', 'match'], text: 'Points are attached to the right road, using the whole trace.' },
+          { nodes: ['match', 'speed', 'hist'], text: 'Average speed per road over some minutes, only with enough different cars.' },
+          { nodes: ['speed', 'nav', 'app'], text: 'If a road becomes much slower, active trips that still have it ahead of them get a new suggestion.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Pieces of the map', body: ['Level 0 is the whole world in one square. Each level cuts every square into four, so position and zoom give the address `z/x/y` directly, without a search.'], options: [
+        ['Pictures (PNG)', 'Every device can show them', 'Large; text turns with the map; a set for each style and language'],
+        ['Vector pieces', 'About a fifth of the size; smooth zoom; rotation; night colours', 'The phone has to draw'],
+        ['Drawing on the server per request', 'Always fresh', 'Far too expensive at 116K/s'],
+      ], pick: 'Vector pieces, made in advance. When a road changes, only the affected pieces are built again and get a new version.' },
+      { t: 'Routes across a continent', body: ['Dijkstra from Lisbon to Warsaw would visit many millions of crossings. **A\\*** looks first in the direction of the goal and saves a part of that. The real gain comes from **preparing**: cut the graph into regions and calculate the times between the border points of each region in advance. The search then uses real streets only at the start and the end, and jumps from border to border in between.', 'Contraction hierarchies are a well-known relative of this idea: unimportant crossings are removed and replaced by shortcuts.'] },
+      { t: 'Shortcuts and changing traffic', body: ['A shortcut contains travel times, which change every few minutes. So the structure (which regions, which borders) stays, and only the **numbers** are calculated again, separately for each region and in parallel. This takes seconds and not hours. That is why regions are often better than pure contraction hierarchies in practice.'] },
+      { t: 'From points to roads', body: ['GPS is wrong by 5 to 50 metres. Is the car on the motorway or on the road beside it? One point cannot tell. **Map matching** looks at the whole trace and asks which sequence of roads explains it best (a hidden Markov model). A jump from one road to the other and back is unlikely, so it chooses the simple explanation.'] },
+      { t: 'Privacy', body: ['A trace shows where somebody lives and works. Use a random number per trip, cut off the first and last few hundred metres, use speeds only from roads with **several** drivers, and keep raw traces for a short time only. Mention this without being asked.'] },
+    ],
+    failures: [
+      ['The traffic stream is late', 'Times of arrival get worse', 'Use the usual speed for this weekday and hour'],
+      ['The phone has no network', 'No map, no new route', 'Store pieces and route on the phone in advance; it can calculate a simple route itself'],
+      ['A broken graph is released', 'Routes over roads that do not exist', 'Compare thousands of known routes before a release, go region by region, keep the old version'],
+      ['All drivers get the same detour', 'The detour jams', 'Offer different routes to different drivers and include the effect of one’s own suggestions'],
+    ],
+    tradeoffs: [
+      ['Prepared pieces', 'Drawing on request', 'Storage is cheap, calculating is not'],
+      ['Regions with borders', 'Contraction hierarchies', 'A little slower, but new traffic can be added in seconds'],
+      ['Reports in bundles every 15 s', 'Each point at once', 'Saves battery; traffic does not need seconds'],
+      ['Graph in memory', 'Graph database', 'Millions of steps per search need memory speed'],
+    ],
+    evolve: [
+      ['Start', 'Ready-made tiles from OpenStreetMap data and an open-source route server for one country.'],
+      ['Growth', 'Vector pieces on a CDN, regions with shortcuts, usual speeds per hour.'],
+      ['Scale', 'Live traffic from phones, learned times of arrival, offline maps, warnings for active drivers.'],
+    ],
+    answer: [
+      'I see **three systems**. The map itself is static: the world is cut into square vector pieces for each zoom level, made in advance and served from a **CDN**. The address follows from position and zoom, so no server needs to search.',
+      'Routes run on servers with the **road graph in memory**. Plain Dijkstra is too slow for long trips, so I prepare the travel times between the border points of regions. A search uses real streets near both ends and **shortcuts** in between. When traffic changes, I only calculate the numbers of the affected regions again.',
+      'Traffic comes from phones: about **1.3 million bundles per second** go into a stream, are matched to roads and become average speeds. They feed the graph and warn drivers whose remaining route uses a slow road. Without live data I use the usual speed for that hour. Traces are anonymous, without start and end.',
+    ],
+    mistakes: ['Drawing map pictures on request', 'Dijkstra over the whole continent', 'Sending each GPS point on its own', 'Using today’s speed for a road reached in three hours', 'Ignoring privacy'],
+    followups: [
+      { q: 'How do offline maps work?', hint: 'Download the vector pieces and the graph of a region, perhaps 200 MB. The phone calculates the route itself, with usual instead of live speeds.' },
+      { q: 'How do you find out which active trips are affected by a jam?', hint: 'Do not check all of them. Keep a list per region of trips that will still pass it, and check only those of the region with the jam.' },
+      { q: 'How do you notice a closed road?', hint: 'Suddenly nobody drives there although it is usually busy, and cars turn around in front of it. Together with reports from users and official data.' },
+      { q: 'How do you predict the time of arrival better?', hint: 'A model with usual speed, live speed, weather, events and the driver’s style. Measure the error by comparing with the real arrival of each trip.' },
+    ],
+    quiz: { q: 'What makes a route over 2,000 km quick to calculate?', options: ['A faster database for crossings', 'Prepared shortcuts between the borders of regions', 'Loading the map pieces first', 'Asking the phone for its position more often'], answer: 1, why: 'The long middle part uses prepared times, so only the streets near the start and the end are searched in detail.' },
+    canvas: { needs: [['cdn', 'Map pieces'], ['blob', 'Tiles and graph files'], ['app', 'Route and navigation services with the graph in memory'], ['stream', 'Position reports'], ['worker', 'Map matching and speeds'], ['batch', 'Building tiles and shortcuts']], good: ['client', 'gateway', 'lb', 'cache', 'geo', 'notify', 'ws', 'monitor', 'nosql', 'shard', 'ratelimit'] },
+    related: [['playbook', 'geospatial', 'Geospatial indexing'], ['playbook', 'cdn', 'CDN'], ['problems', 'proximity-search', 'Design proximity search'], ['problems', 'ride-hailing', 'Design ride hailing'], ['playbook', 'stream-windows', 'Stream windows']],
+  },
+
+  {
+    id: 'email-service', cat: 'apps', icon: '📧', title: 'Email service (Gmail-style)', tagline: 'Two hundred thousand mails per second, ten years of history and never a lost message.',
+    freq: 'Common', level: 'SDE-2 to Senior', minutes: 45,
+    prompt: 'Design an email service for hundreds of millions of people. It sends and receives mail to and from the rest of the world, stores everything for years, groups mails into conversations, filters spam and offers fast search over the own mailbox.',
+    req: {
+      functional: ['Send and receive mail with attachments', 'Conversations, labels, read and unread', 'Search in the own mailbox', 'Spam and virus filter', 'New mails appear at once on all devices'],
+      nonfunctional: ['A mail that was accepted is never lost', 'The inbox opens in under 200 ms', 'Works with every other mail server in the world', 'Data of one person is strictly separated from others'],
+      out: ['Calendar and contacts', 'Older protocols such as IMAP and POP3 (only mentioned)', 'Advertising'],
+    },
+    estimate: {
+      assume: ['500M users, each receives 40 and sends 10 mails per day', 'A mail is 50 KB; one in five has an attachment of 500 KB', 'Users open their mailbox 10 times per day', 'Equal attachments are stored once'],
+      rows: [
+        ['Mails received', '~230K/s average', '20B ÷ 86,400'],
+        ['Mail text per day', '~1 PB', '20B × 50 KB'],
+        ['Attachments per day', '~2 PB before removing copies', '4B × 500 KB'],
+        ['Per year', 'about 1 EB raw', '3 PB × 365'],
+        ['Mailbox views', '~58K/s', '5B ÷ 86,400'],
+        ['Index per user', '~10 to 30% of the text', 'only for the own mailbox'],
+      ],
+      takeaway: 'Writing beats reading, and storage grows by **petabytes per day**. But all questions concern **one mailbox**. So the user is the perfect key for splitting: no query ever has to touch two people.',
+    },
+    api: [
+      { m: 'SMTP', p: 'port 25', d: 'How other mail servers deliver to us and we to them. Accepting with `250 OK` is a promise not to lose the mail.' },
+      { m: 'GET', p: '/v1/threads?label=inbox&cursor=', d: 'A page of conversations with sender, subject and beginning of the text.' },
+      { m: 'GET', p: '/v1/threads/{id}', d: 'All mails of a conversation. Attachments as short-lived signed addresses.' },
+      { m: 'POST', p: '/v1/messages', d: 'Sends a mail. An `Idempotency-Key` prevents double sending.' },
+      { m: 'GET', p: '/v1/search?q=from:ann+invoice', d: 'Search in the own mailbox.' },
+    ],
+    data: [
+      { name: 'messages', store: 'Wide-column store, partition key = user', fields: 'user_id, message_id (sorted by time), thread_id, from, subject, preview, flags, body_key', why: 'All data of a mailbox lies together and is sorted by time.' },
+      { name: 'thread list', store: 'Same store', fields: 'user_id, label, last_activity → thread_id', why: 'Opens the inbox with one range read.' },
+      { name: 'bodies + attachments', store: 'Object storage, encrypted', fields: 'key → bytes', why: 'Large and unchangeable. Attachments inside one company are stored once.' },
+      { name: 'search index', store: 'Small index per user', fields: 'word → message ids', why: 'Millions of small indexes instead of a giant one; a search touches a single shard.' },
+      { name: 'outbox', store: 'Queue with waiting times', fields: 'message, target server, attempt, next_try', why: 'Foreign servers are often unavailable for hours.' },
+    ],
+    arch: {
+      intro: 'Incoming mail is **saved durably first**, and only then confirmed. After that a pipeline checks it for spam and viruses and puts it into the mailbox. Everything about a person lives on **one shard**. Outgoing mail waits in queues, one per target domain.',
+      tiers: [
+        { n: 'Outside', nodes: [['world', 'Other mail servers', 'SMTP'], ['app', 'Web + mobile']] },
+        { n: 'Edge', nodes: [['mx', 'SMTP receivers'], ['api', 'Mail API'], ['push', 'Live updates']] },
+        { n: 'Pipeline', nodes: [['q', 'Incoming queue'], ['spam', 'Spam + virus check'], ['deliver', 'Delivery worker'], ['out', 'Sender', 'queue per domain']] },
+        { n: 'Data', nodes: [['store', 'Mailboxes', 'sharded by user'], ['blob', 'Bodies + attachments'], ['idx', 'Search index', 'per user']] },
+      ],
+      paths: [
+        { name: 'Receive a mail', steps: [
+          { nodes: ['world', 'mx'], text: 'The foreign server connects. We check limits, the reputation of its address and whether the receiver exists.' },
+          { nodes: ['mx', 'blob', 'q'], text: 'The mail is saved and queued. **Only now** we answer `250 OK`.' },
+          { nodes: ['q', 'spam', 'deliver'], text: 'SPF, DKIM and DMARC show whether the sender is genuine. A model gives a spam score, attachments are scanned.' },
+          { nodes: ['deliver', 'store', 'idx'], text: 'The mail is added to its conversation, the label is set and the search index is updated.' },
+          { nodes: ['deliver', 'push', 'app'], text: 'Open devices are told that something is new and fetch it.' },
+        ] },
+        { name: 'Send a mail', steps: [
+          { nodes: ['app', 'api', 'store', 'out'], text: 'Saved in “Sent” and put into the outgoing queue. An “undo” simply waits ten seconds.' },
+          { nodes: ['out', 'world'], text: 'The MX entry in the DNS names the target server. If it is unavailable, try again after 5 minutes, 30 minutes, 2 hours, for up to several days.' },
+        ] },
+        { name: 'Open the inbox', steps: [
+          { nodes: ['app', 'api', 'store'], text: 'One range read on one shard brings the newest 50 conversations. Texts are loaded only when somebody opens them.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'How to store mailboxes', body: ['The unit of everything is the user.'], options: [
+        ['One file per mail on a server', 'Simple, the classic way', 'Bad for search and flags; the server is a single point of failure'],
+        ['Sharded SQL', 'Known tools, transactions per user', 'A lot of work at exabyte size'],
+        ['Wide-column store with the user as key', 'Mailbox lies together, sorted by time, grows by adding machines', 'No queries across users (nobody needs them)'],
+      ], pick: 'Wide-column store. Mail bodies and attachments go to object storage, so that the hot data stays small.' },
+      { t: 'Never lose a mail', body: ['SMTP has a clear moment of handing over: with `250 OK` the responsibility is ours. If we crash **before** it, the other server tries again. If we crash after it, the mail must already be on several disks. So save, copy, confirm, in this order.', 'It follows that mails can arrive twice. The `Message-ID` header helps to recognise them.'] },
+      { t: 'Spam', body: ['About half of all mail in the world is spam. Work in stages, cheap ones first: block known bad addresses at the connection, check **SPF** (may this server send for the domain?) and **DKIM** (is the signature valid?), then let a model judge text and links. Finally learn from the “spam” button.', 'A lost real mail is worse than spam in the inbox. So put doubtful mails into the spam folder and do not delete them.'] },
+      { t: 'Sending so that it arrives', body: ['Other servers judge **our** addresses in the same way. One hacked account that sends a million mails damages everybody. Limit mails per user, watch the rate of complaints, use separate addresses for newsletters, and warm up new addresses slowly.'] },
+      { t: 'Search in the own mailbox', body: ['A single index for all would be gigantic and dangerous: one error shows foreign mails. A **small index per user** on the same shard is quick, naturally separated and is loaded only when the person searches. The newest mails must appear at once, so the index is updated in the same pipeline.'] },
+    ],
+    failures: [
+      ['A mailbox shard fails', 'Some users cannot see their mail', 'Three copies with a quorum; another copy takes over'],
+      ['The spam check is slow', 'Mails arrive late', 'The queue takes the load; add workers; in an emergency use only the cheap checks'],
+      ['A foreign server is down for a day', 'Outgoing mails wait', 'Own queue per domain with growing pauses; message to the sender after some days'],
+      ['A mail to 100,000 receivers', 'A flood of deliveries', 'Store the body once, deliver references in the background, limit the size of lists'],
+    ],
+    tradeoffs: [
+      ['Split by user', 'Split by time or id', 'Each question concerns exactly one mailbox'],
+      ['Confirm after saving', 'Confirm at once', 'Some milliseconds more, but no lost mail'],
+      ['Index per user', 'One global index', 'Separation and simple deletion'],
+      ['Spam folder', 'Deleting spam', 'People can rescue a wrong decision'],
+    ],
+    evolve: [
+      ['Start', 'Postfix and Dovecot on one server with files, for some thousand people.'],
+      ['Growth', 'Metadata in a sharded database, bodies in object storage, spam pipeline with a queue.'],
+      ['Scale', 'Wide-column store in several regions, index per user, learned spam models, old mails on cheaper disks.'],
+    ],
+    answer: [
+      'All questions concern **one mailbox**, so I split everything by user. Metadata lies in a wide-column store, sorted by time, and opening the inbox is one range read. Bodies and attachments go to object storage; with about **3 PB per day** this keeps the hot data small.',
+      'Receiving is a promise: I save the mail durably and queue it, and only then answer `250 OK`. After that a pipeline checks SPF and DKIM, spam and viruses, adds the mail to its conversation, updates the search index and tells open devices. Mails that arrive twice are recognised by their Message-ID.',
+      'Sending uses a **queue per target domain** with growing pauses, because foreign servers are often down for hours. Search uses a small index per user on the same shard, which is quick and separates people safely. I also protect our reputation with limits per account.',
+    ],
+    mistakes: ['Confirming before the mail is saved', 'One global search index for all people', 'Attachments in the database', 'One outgoing queue for all domains, in which one dead server blocks everything', 'Forgetting that mail is an open, old protocol with foreign servers'],
+    followups: [
+      { q: 'How do you group mails into conversations?', hint: 'By the headers `In-Reply-To` and `References`. If they are missing, compare the subject without “Re:” and the people involved within some days.' },
+      { q: 'How do you make unread counts correct on all devices?', hint: 'The server owns the state. Devices send changes with an id, receive changes since their last position, and the count per label is updated in the same write as the flag.' },
+      { q: 'How do you delete a person’s data completely?', hint: 'Encrypt each mailbox with its own key. Destroying the key makes all copies and backups unreadable, and the bytes are removed later.' },
+      { q: 'How would you schedule a mail for tomorrow?', hint: 'Save it with a send time in a table that is sorted by time. A scheduler moves due mails to the outgoing queue, with a lease so that none is sent twice.' },
+    ],
+    quiz: { q: 'When may our server answer “250 OK” to a foreign mail server?', options: ['As soon as the connection is open', 'After the mail is stored durably', 'After the user has read the mail', 'After the spam check in the evening'], answer: 1, why: 'With this answer the other server deletes its copy. If ours is not safe yet, a crash would lose the mail for ever.' },
+    canvas: { needs: [['app', 'SMTP receivers and mail API'], ['queue', 'Incoming pipeline and outgoing mail per domain'], ['worker', 'Spam check, delivery, sending'], ['nosql', 'Mailboxes by user'], ['blob', 'Bodies and attachments'], ['shard', 'Split by user'], ['search', 'Small index per user']], good: ['client', 'dns', 'lb', 'gateway', 'ws', 'notify', 'cache', 'replica', 'ratelimit', 'monitor', 'sched'] },
+    related: [['playbook', 'queues', 'Message queues'], ['playbook', 'backoff-jitter', 'Backoff & jitter'], ['playbook', 'sharding', 'Sharding'], ['playbook', 'storage-types', 'Storage types'], ['problems', 'notification-system', 'Design notifications']],
+  },
+
+  {
+    id: 'discussion-forum', cat: 'apps', icon: '💬', title: 'Discussion forum (Reddit-style)', tagline: 'Votes, sorting by “hot” and comment trees with 50,000 replies.',
+    freq: 'Common', level: 'SDE-1 to Senior', minutes: 40,
+    prompt: 'Design a site with communities. People post links and texts, vote up or down and discuss in nested comments. Each community shows its posts sorted by hot, new and top. A home page mixes the communities a person has joined.',
+    req: {
+      functional: ['Create posts in communities', 'Vote up or down, change the vote', 'Nested comments, sorted by quality', 'Lists: hot, new, top of the day/week/year', 'A home page from the joined communities'],
+      nonfunctional: ['Lists load in under 200 ms', 'Votes may be a few seconds behind in the number', 'Much more reading than writing; most visitors are not logged in', 'Survives a post that the whole world is reading'],
+      out: ['Direct messages', 'Tools for moderators in detail', 'Advertising'],
+    },
+    estimate: {
+      assume: ['100M visitors per day, 30 pages each', '1M posts, 10M comments, 100M votes per day', 'Text of 1 KB per post or comment', 'Peak 3× the average'],
+      rows: [
+        ['Pages', '~35K/s average, ~105K/s peak', '3B ÷ 86,400'],
+        ['Votes', '~1.2K/s average', '100M ÷ 86,400'],
+        ['Comments', '~116/s', '10M ÷ 86,400'],
+        ['New text', '~11 GB per day', '11M × 1 KB'],
+        ['Reads per write', '~27', '3B ÷ 111M'],
+        ['One hot list', '~20 KB', '1,000 posts × id and score'],
+      ],
+      takeaway: 'Text is tiny and writes are modest. This is a **reading problem with clever sorting**: prepare the sorted lists, cache whole pages for visitors without an account, and be careful with the one giant comment tree.',
+    },
+    api: [
+      { m: 'GET', p: '/v1/c/{community}?sort=hot&cursor=', d: 'A page of posts. For visitors without an account it comes from the CDN.' },
+      { m: 'GET', p: '/v1/posts/{id}/comments?sort=best&limit=200', d: 'The best part of the tree, with “load more” markers.' },
+      { m: 'POST', p: '/v1/posts/{id}/comments', d: '`{ parentId, text }`' },
+      { m: 'PUT', p: '/v1/votes/{thingId}', d: '`{ value: 1 | 0 | -1 }`. Sets the vote, so repeating is harmless.' },
+    ],
+    data: [
+      { name: 'posts', store: 'Relational DB, sharded by community', fields: 'post_id, community_id, author_id, title, body, created_at, ups, downs', why: 'Lists are always asked for one community.' },
+      { name: 'comments', store: 'Relational or wide-column, sharded by post', fields: 'comment_id, post_id, parent_id, path, text, ups, downs', why: 'All comments of a post are loaded together.' },
+      { name: 'votes', store: 'Wide-column store', fields: '(thing_id, user_id) PK, value', why: 'One vote per person. Also answers “how did I vote here?”.' },
+      { name: 'lists', store: 'Redis sorted sets', fields: 'community:hot → [post_id, score] × 1,000', why: 'The page needs a finished order.' },
+    ],
+    arch: {
+      intro: 'Votes and posts are saved and sent to a queue. Workers calculate new scores and update **finished sorted lists** in Redis. Pages for visitors without an account are cached at the CDN for some seconds, which takes away most of the load.',
+      tiers: [
+        { n: 'Clients', nodes: [['user', 'Browser, app'], ['cdn', 'CDN', 'pages without login']] },
+        { n: 'Services', nodes: [['web', 'Page service'], ['vote', 'Vote service'], ['com', 'Comment service']] },
+        { n: 'Async', nodes: [['q', 'Queue'], ['score', 'Score workers'], ['mod', 'Spam check']] },
+        { n: 'Data', nodes: [['db', 'Posts + comments'], ['votes', 'Votes'], ['redis', 'Lists + object cache']] },
+      ],
+      paths: [
+        { name: 'Read a community', steps: [
+          { nodes: ['user', 'cdn'], text: 'No account: the CDN answers with a page that is at most 30 seconds old.' },
+          { nodes: ['user', 'web', 'redis'], text: 'With an account: take 25 ids from the sorted list and the posts from the object cache, and add the own votes.' },
+        ] },
+        { name: 'Vote', steps: [
+          { nodes: ['user', 'vote', 'votes'], text: 'The vote is **set**, not added. The difference to the old value (−2 to +2) becomes an event.' },
+          { nodes: ['vote', 'q', 'score'], text: 'Workers collect events for a second per post, so a hot post does not need thousands of updates.' },
+          { nodes: ['score', 'db', 'redis'], text: 'New numbers and the new place in the hot list are written.' },
+        ] },
+        { name: 'Read comments', steps: [
+          { nodes: ['user', 'com', 'redis', 'db'], text: 'Load the structure of the tree with ids and scores, choose the best 200, and load only their texts.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'What does “hot” mean?', body: ['A good list prefers posts that are liked **and** new. The formula Reddit once published adds the logarithm of the votes and the time of creation:', '`score = log10(max(1, |ups − downs|)) × sign + created_seconds / 45,000`', 'So ten times as many votes are worth as much as being 12.5 hours younger. The clever part: the time of creation is **fixed**, so the score of a post changes only when somebody votes. Nothing has to be recalculated as time passes.'] },
+      { t: 'Sorting comments fairly', body: ['Sorting by `ups − downs` favours early comments. Sorting by share puts a comment with one single vote (100%) at the top. The usual answer is the lower end of the **Wilson interval**: “with the votes so far, how good is this comment at least?”. 1 of 1 gives about 0.21, 90 of 100 gives about 0.83. More votes mean more certainty.'] },
+      { t: 'Storing the tree', body: ['How do you load nested comments quickly?'], options: [
+        ['Only parent_id', 'Easy to write', 'A query per level, or a recursive query'],
+        ['Path, such as 1/5/9', 'A part of the tree is one range read', 'Long keys at great depth'],
+        ['Closure table', 'All questions about ancestors are simple', 'Many extra rows per comment'],
+        ['All comments of the post, tree built in memory', 'One read; easy to sort in any way', 'Too much for giant posts'],
+      ], pick: 'Load ids, parents and scores of **all** comments of a post (some bytes each, cached) and build the tree in memory. Load the texts only for the 200 that are shown. For giant posts, prepare the structure in the background.' },
+      { t: 'The home page', body: ['The person joined 50 communities. Take the finished hot lists of these 50 and **merge** them when the page is opened. Fifty small reads from Redis take a few milliseconds. Writing each post into the lists of millions of members, as in a social network, would be a waste. For fairness, adjust the scores so that one giant community does not fill the whole page.'] },
+      { t: 'Cheating with votes', body: ['Somebody with 100 accounts wants to be on the front page. Count votes only after a check (age of the account, address, patterns such as always the same group) but **show the person their vote** as if it counted. Otherwise they learn what is noticed. Displayed numbers may be slightly blurred on purpose.'] },
+    ],
+    failures: [
+      ['A post is linked everywhere', 'Its page gets 100 times the load', 'CDN for visitors, object cache, equal requests combined into one'],
+      ['Redis loses the lists', 'No hot lists', 'Calculate them again from the posts of the last days; show “new” from the database meanwhile'],
+      ['The vote queue is behind', 'Numbers stand still', 'Votes are saved; workers catch up; the own vote is shown at once'],
+      ['A tree with 50,000 comments', 'Slow page', 'Only the best 200; load the rest on demand; prepared structure'],
+    ],
+    tradeoffs: [
+      ['Merge the home page when reading', 'Write to each member', 'Communities have millions of members, and people join only some dozens'],
+      ['Score with a fixed time part', 'Score that decays', 'No recalculation without votes'],
+      ['30-second pages for visitors', 'Always fresh', 'Takes most of the traffic off the servers'],
+      ['Votes behind by seconds', 'Exact at once', 'Collecting avoids a hot row'],
+    ],
+    evolve: [
+      ['Start', 'PostgreSQL, one server, hot list by a query with an index on the score.'],
+      ['Growth', 'Lists in Redis, CDN for visitors, votes over a queue.'],
+      ['Scale', 'Sharding by community and by post, prepared comment trees, learned home page.'],
+    ],
+    answer: [
+      'The site is read about **27 times more often than written**, and most visitors have no account. So pages for them come from the CDN and are at most 30 seconds old. For the others I prepare **sorted lists per community** in Redis and only add personal parts such as the own votes.',
+      'The hot score is the logarithm of the votes plus the **time of creation**. Because this part is fixed, a score changes only when somebody votes. Votes are stored as one row per person and thing, collected for a second in a queue, and then added to the post, so a hot post does not overload one row.',
+      'For comments I load the structure with ids and scores of the entire tree, choose the best 200 by the **Wilson score** and load only those texts. The home page merges the hot lists of the joined communities at reading time. That is cheaper than writing each post to millions of members.',
+    ],
+    mistakes: ['Calculating the hot order in SQL for each request', 'Recalculating all scores every minute', 'One query per comment level', 'Sorting comments by simple share of positive votes', 'Writing posts into the lists of all members'],
+    followups: [
+      { q: 'How do you build “top of the year”?', hint: 'The order hardly changes. A nightly job writes the list; the current day is added from the live list.' },
+      { q: 'How do you delete a comment that has replies?', hint: 'Keep the node with the text “deleted”, so that the tree stays whole. Remove author and text for real.' },
+      { q: 'How would you show new comments live?', hint: 'A connection only for people who have this post open; send “12 new comments” every few seconds instead of moving the page while they read.' },
+      { q: 'How do you find duplicate posts of the same link?', hint: 'Normalise the address (no tracking parameters, small letters in the host name), store its hash per community and warn when posting.' },
+    ],
+    quiz: { q: 'Why is a hot score with a fixed creation time practical?', options: ['It gives every post the same score', 'It only changes when somebody votes, so nothing must be recalculated as time passes', 'It needs no votes', 'It sorts comments as well'], answer: 1, why: 'New posts simply start with a higher number. Old ones sink because newer ones overtake them, not because their score falls.' },
+    canvas: { needs: [['cdn', 'Pages for visitors without an account'], ['app', 'Page, vote and comment services'], ['cache', 'Sorted lists and posts'], ['sqldb', 'Posts and comments'], ['queue', 'Votes and new posts'], ['worker', 'Calculates scores']], good: ['client', 'lb', 'gateway', 'nosql', 'shard', 'replica', 'search', 'notify', 'ratelimit', 'monitor', 'blob', 'batch', 'ws'] },
+    related: [['problems', 'news-feed', 'Design a news feed'], ['problems', 'like-counter', 'Design like counters'], ['playbook', 'feed-fanout', 'Feed fan-out'], ['playbook', 'pagination', 'Pagination'], ['playbook', 'cache-stampede', 'Cache stampede']],
+  },
+
+  {
+    id: 'social-graph', cat: 'apps', icon: '🕸️', title: 'Social graph and “how you are connected”', tagline: 'Friends, friends of friends, and the shortest chain between two strangers.',
+    freq: 'Common', level: 'SDE-2 to Senior', minutes: 40,
+    prompt: 'Design the service that stores who is connected with whom in a social network. It answers “are A and B friends?”, lists friends, counts common friends, suggests new ones and shows how two people are connected (1st, 2nd or 3rd degree).',
+    req: {
+      functional: ['Add and remove a connection or follow', 'List the friends of a person', 'Is A connected with B? Common friends?', 'Shortest chain between two people (up to 3 or 4 steps)', 'Suggest people you may know'],
+      nonfunctional: ['Simple questions in under 10 ms: other services ask them for each page', 'Chains in under 500 ms', 'A blocked person loses access at once', 'Reading far more often than writing'],
+      out: ['Profiles and posts', 'The feed', 'Login'],
+    },
+    estimate: {
+      assume: ['1 billion people with 200 connections on average', 'Each entry is stored in both directions, about 16 to 20 bytes', '100M active people per day, 50 graph questions per person and day', 'Famous people have up to 100M followers'],
+      rows: [
+        ['Stored entries', '200 billion', '1B × 200'],
+        ['Size', '~4 TB per copy', '200B × 20 bytes'],
+        ['Questions', '~58K/s average, much more at peak', '5B ÷ 86,400'],
+        ['Friends of friends', '~40,000 people', '200 × 200'],
+        ['Third step', '~8 million', '200³, with repetitions'],
+        ['From both ends, 2 steps each', '~80,000 people', '2 × 200²'],
+      ],
+      takeaway: 'The graph is only **4 TB**, so it fits into the memory of a few dozen machines. What explodes is the number of people per step. Searching **from both ends** turns a billion into about 80,000 for a chain of four steps.',
+    },
+    api: [
+      { m: 'PUT', p: '/v1/people/{a}/connections/{b}', d: 'Creates the connection in both directions. Repeating is harmless.' },
+      { m: 'GET', p: '/v1/people/{id}/connections?cursor=', d: 'Friends, page by page.' },
+      { m: 'POST', p: '/v1/connections:check', d: '`{ from, to: [ids] }` → which of these people are my friends? For a whole page at once.' },
+      { m: 'GET', p: '/v1/paths?from=&to=&max=3', d: 'The shortest chain, or “more than 3”.' },
+      { m: 'GET', p: '/v1/people/{id}/suggestions', d: 'Prepared list of people you may know.' },
+    ],
+    data: [
+      { name: 'edges', store: 'Sharded SQL or wide-column store', fields: '(from_id, type, to_id) PK, created_at', why: 'All friends of a person are on one shard, sorted by id. Written twice, once per direction.' },
+      { name: 'edge cache', store: 'Graph cache in memory, by from_id', fields: 'person → sorted list of ids, count', why: 'Answers almost all questions without the database.' },
+      { name: 'blocks', store: 'Same store, checked freshly', fields: '(from, blocked)', why: 'Must take effect at once, so never from an old copy.' },
+      { name: 'suggestions', store: 'Key-value store', fields: 'person → 100 ids with a reason', why: 'Calculated at night by a batch job.' },
+    ],
+    arch: {
+      intro: 'The truth lies in a simple edge table, **split by the first person**. In front of it is a cache that understands lists of friends. A path service searches from both ends. Suggestions are prepared in a batch job.',
+      tiers: [
+        { n: 'Callers', nodes: [['feed', 'Feed, profile, chat …']] },
+        { n: 'Services', nodes: [['graph', 'Graph service'], ['path', 'Path service'], ['sug', 'Suggestion service']] },
+        { n: 'Memory', nodes: [['cache', 'Graph cache', 'lists by person']] },
+        { n: 'Data', nodes: [['db', 'Edge store', 'sharded by from_id'], ['log', 'Change stream']] },
+        { n: 'Offline', nodes: [['batch', 'Batch job', 'common friends'], ['kv', 'Prepared suggestions']] },
+      ],
+      paths: [
+        { name: 'Connect two people', steps: [
+          { nodes: ['feed', 'graph', 'db'], text: 'Two rows, A→B and B→A, may be on different shards. The first is written together with a task for the second (outbox), so it follows even after a crash.' },
+          { nodes: ['db', 'log', 'cache'], text: 'The change stream corrects both lists in the cache.' },
+        ] },
+        { name: 'Is A connected with B?', steps: [
+          { nodes: ['feed', 'graph', 'cache'], text: 'Look for B in the sorted list of A: a binary search of a few steps. Many ids are checked in a single call.' },
+        ] },
+        { name: 'Shortest chain', steps: [
+          { nodes: ['feed', 'path', 'cache'], text: 'Load the friends of both. If the sets overlap, the chain has length 2. Otherwise extend the **smaller** side by one step and compare again.' },
+          { nodes: ['path', 'cache'], text: 'Lists of one step are requested per shard in one bundle, all shards in parallel.' },
+        ] },
+        { name: 'Suggestions', steps: [
+          { nodes: ['batch', 'kv', 'sug'], text: 'At night: count common friends for all friends of friends, add workplace and school, and store the best 100.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Which store?', body: ['Is this not the ideal case for a graph database?'], options: [
+        ['Edge table in SQL with a cache', 'Proven, easy to split, one step is one range read', 'Deep searches need own code'],
+        ['Graph database', 'Elegant queries for many steps', 'Hard to split over many machines; a step to another machine costs a network call'],
+        ['Everything in memory', 'Fastest', 'Needs a durable store behind it anyway'],
+      ], pick: 'Edge table plus graph cache. 99% of the questions are **one** step. Facebook’s TAO is built like this. A graph database is a good choice for millions of nodes, for example to find fraud.' },
+      { t: 'Searching from both ends', body: ['A simple search from A for a chain of four steps would touch 200⁴ = 1.6 billion people. From both ends each side needs only **two** steps: 2 × 40,000. The chain is found where both sets meet.', 'Always extend the smaller side, stop at a maximum depth, and skip accounts with millions of followers: being connected through a pop star says nothing.'] },
+      { t: 'Common friends', body: ['Two sorted lists of 200 ids can be compared in one pass, which takes microseconds. For famous people with 100 million followers, do not load the list. Go through the **short** list and check each id in the large one. For a rough number, prepared sketches are enough.'] },
+      { t: 'How to split the data', body: ['Friends of A are spread over all shards, so each second step asks many machines. One could place people from the same city together, which saves network calls, but makes splitting and moving much harder. Most companies use a **simple hash** of the person and keep the lists in memory instead.'] },
+      { t: 'Consistency where it matters', body: ['A friend who appears two seconds later is no problem. A **blocked** person who can still see a photo is one. So read blocks from the main copy or remove them from the cache in the same step. The person who makes a change should also see it at once: after a write, read from the main copy for some seconds.'] },
+    ],
+    failures: [
+      ['Only one of the two directions was written', 'A sees B, but B does not see A', 'Task in the same transaction (outbox) and a job that compares both directions'],
+      ['The cache of a shard is empty after a restart', 'A flood of reads on the database', 'Fill it slowly, limit parallel loads, combine equal requests'],
+      ['The list of a famous person', 'Megabytes per answer', 'Never load it completely; pages; a separate way for counts'],
+      ['A path search runs away', 'Hundreds of thousands of lookups', 'Limits for depth, number of people and time; otherwise answer “3+”'],
+    ],
+    tradeoffs: [
+      ['Each edge twice', 'Once with two indexes', 'Double space, but each question stays on one shard'],
+      ['Edge table with cache', 'Graph database', 'Simple steps dominate, and splitting is easy'],
+      ['Suggestions at night', 'Calculated live', '40,000 candidates per person are too many for a page view'],
+      ['Hash of the person', 'Splitting by region', 'Even load; simple moving'],
+    ],
+    evolve: [
+      ['Start', 'A table `connections(a, b)` with both directions in SQL. Chains with a recursive query.'],
+      ['Growth', 'Cache of lists, sharding by person, change stream.'],
+      ['Scale', 'Own graph cache per region, path service, nightly suggestions with a model.'],
+    ],
+    answer: [
+      'I store each connection **twice**, A→B and B→A, in an edge table split by the first person. Then all friends of a person are together, and “list friends” or “is B a friend?” is one lookup. 200 billion entries of 20 bytes are only about **4 TB**, so a cache in memory can hold practically everything.',
+      'For the chain between two people I search **from both ends** at the same time. Four steps from one side would mean more than a billion people; two steps from each side are about 80,000. I always extend the smaller side, limit the depth, and skip accounts with millions of followers.',
+      'Suggestions are prepared at night: friends of friends, sorted by the number of common friends and other signals. New connections may appear a little late, but **blocks take effect at once**. The two directions are kept in step with an outbox and a checking job.',
+    ],
+    mistakes: ['Choosing a graph database only because of the word “graph”', 'Searching from one side only', 'Storing each connection once and then asking all shards', 'Loading 100 million followers into memory', 'Treating blocks like any other cached data'],
+    followups: [
+      { q: 'Following instead of friendship: what changes?', hint: 'The edge has a direction. Store “A follows B” by A and “B is followed by A” by B. The second list can be giant, so split it into parts.' },
+      { q: 'How do you count followers of a star?', hint: 'A separate counter that collects changes (see like counters). Never count the rows.' },
+      { q: 'How do you improve the suggestions?', hint: 'Weight common friends: one who has 50 friends says more than one who has 5,000. Add school, workplace and place, learn from accepted suggestions, and let people hide some.' },
+      { q: 'How do you find groups of fake accounts?', hint: 'They are closely connected with each other and hardly with others. Community detection as a batch job on the graph, together with signals such as creation time.' },
+    ],
+    quiz: { q: 'Each person has 200 friends. Why search from both ends for a chain of four steps?', options: ['It finds a more accurate chain', 'About 80,000 people are visited instead of more than a billion', 'It works without a database', 'It only needs one server'], answer: 1, why: '200⁴ is 1.6 billion. Two steps from each side are 2 × 200² = 80,000.' },
+    canvas: { needs: [['app', 'Graph and path services'], ['cache', 'Lists of friends in memory'], ['sqldb', 'Edge table'], ['shard', 'Split by the first person'], ['stream', 'Changes for the cache and other services'], ['batch', 'Suggestions at night']], good: ['client', 'gateway', 'lb', 'nosql', 'replica', 'monitor', 'queue', 'worker', 'ratelimit'] },
+    related: [['playbook', 'graph-databases', 'Graph databases'], ['playbook', 'sharding', 'Sharding'], ['problems', 'news-feed', 'Design a news feed'], ['playbook', 'outbox-cdc', 'Outbox & CDC'], ['problems', 'like-counter', 'Design like counters']],
+  },
+
+  {
+    id: 'multiplayer-game', cat: 'money', icon: '🃏', title: 'Online card game or chess', tagline: 'Fair shuffling, one move at a time, and a player whose train enters a tunnel.',
+    freq: 'Occasional', level: 'SDE-1 to Senior', minutes: 40,
+    prompt: 'Design a platform on which people play turn-based games such as poker or chess against each other. The system finds opponents of similar strength, runs the game, prevents cheating, copes with lost connections and lets others watch.',
+    req: {
+      functional: ['Find an opponent or a table of similar strength', 'Play moves; everybody sees them at once', 'A clock per player', 'Come back after a lost connection', 'Watch games; history and ranking'],
+      nonfunctional: ['A move reaches the others in under 200 ms', 'The server alone decides what is allowed', 'No player can see hidden cards', 'A crash of a server must not end a game'],
+      out: ['Action games with 60 updates per second', 'Payment with real money (only mentioned)', 'Computer opponents'],
+    },
+    estimate: {
+      assume: ['1M players at the same time, 4 per table on average', 'A move every 5 seconds per table', 'A move is about 100 bytes, a game has 100 moves', 'A server handles 50,000 connections'],
+      rows: [
+        ['Tables', '250,000', '1M ÷ 4'],
+        ['Moves', '~50K/s', '250,000 ÷ 5'],
+        ['Messages to players', '~200K/s', '50K × 4'],
+        ['Memory for all tables', '~2.5 GB', '250,000 × 10 KB'],
+        ['Connection servers', '~20, plus spare ones', '1M ÷ 50,000'],
+        ['Log of moves', '~430 GB per day', '50K/s × 86,400 × 100 bytes'],
+      ],
+      takeaway: 'The numbers are friendly. The state of **all** games fits in the memory of a single machine. The difficult points are elsewhere: one clear owner for each table, secrecy, clocks and crashes.',
+    },
+    api: [
+      { m: 'POST', p: '/v1/matchmaking', d: '`{ game, stake or time control }`. The answer comes over the live connection: table and seat.' },
+      { m: 'WS', p: 'move', d: '`{ tableId, moveId, turn, action }`. `turn` prevents late moves, `moveId` prevents double ones.' },
+      { m: 'WS', p: 'state', d: 'From the server: the change, plus the time left. Contains **only what this player may see**.' },
+      { m: 'GET', p: '/v1/tables/{id}?since=42', d: 'After a lost connection: the current picture or the missed moves.' },
+    ],
+    data: [
+      { name: 'table state', store: 'Memory of the game server that owns the table', fields: 'players, cards, stakes, whose turn, clocks, version', why: 'One owner, one thread per table: no locks, no races.' },
+      { name: 'moves', store: 'Append-only log (stream or fast database)', fields: 'table_id, seq, player, action, at', why: 'Each game can be rebuilt from it, after a crash or in a dispute.' },
+      { name: 'table directory', store: 'Redis / coordination service with leases', fields: 'table_id → game server, lease until', why: 'Shows connections the way and guarantees a single owner.' },
+      { name: 'accounts, results', store: 'Relational DB', fields: 'user, rating, chips; games, results', why: 'Chips are like money: transactions and a ledger.' },
+    ],
+    arch: {
+      intro: 'Players hold a WebSocket to a connection server. Each table lives on **exactly one game server** that handles its moves one after the other, writes them to a log and sends every player their own view. If the server dies, another one takes the table over and replays the log.',
+      tiers: [
+        { n: 'Clients', nodes: [['p', 'Players'], ['v', 'Viewers']] },
+        { n: 'Edge', nodes: [['ws', 'Connection servers', 'WebSocket'], ['cdn', 'Viewer distribution']] },
+        { n: 'Game', nodes: [['mm', 'Matchmaking'], ['gs', 'Game server', 'owner of the table'], ['timer', 'Clocks', 'inside the game server']] },
+        { n: 'Data', nodes: [['dir', 'Table directory', 'leases'], ['log', 'Move log'], ['db', 'Accounts + results']] },
+      ],
+      paths: [
+        { name: 'Find a table', steps: [
+          { nodes: ['p', 'ws', 'mm'], text: 'The player waits in a list by strength. The search starts narrow and becomes wider every few seconds.' },
+          { nodes: ['mm', 'gs', 'dir'], text: 'A game server with free capacity creates the table and enters itself in the directory with a lease.' },
+        ] },
+        { name: 'Play a move', steps: [
+          { nodes: ['p', 'ws', 'gs'], text: 'The game server checks: is it this player’s turn, is the turn number right, is the move allowed?' },
+          { nodes: ['gs', 'log'], text: 'The move is **saved first**. Only then does it count.' },
+          { nodes: ['gs', 'ws', 'p'], text: 'Each player gets their own view. Hidden cards of others are not in the message.' },
+        ] },
+        { name: 'A server dies', steps: [
+          { nodes: ['dir', 'gs', 'log'], text: 'Its lease ends after some seconds. Another game server takes the table, replays the log and continues with the clocks.' },
+          { nodes: ['p', 'ws', 'gs'], text: 'Clients reconnect, say which move they saw last and get the rest.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Who decides?', body: ['Never trust the client. It sends **wishes** (“I play the queen”), and the server knows the rules. Hidden information stays on the server: if the opponent’s cards were in the message, somebody would read them out of the browser within a day, although the screen does not show them.'] },
+      { t: 'A fair shuffle', body: ['Use a **Fisher-Yates shuffle** with a cryptographic random generator. A normal random function has too little state: with 32 bits there are only four billion possible orders out of 52! ≈ 8 × 10⁶⁷, and in the 1990s researchers could predict a poker site’s cards that way.', 'For more trust, publish the hash of the shuffled deck before the game and the deck afterwards. Everybody can then check that nothing was changed in between.'] },
+      { t: 'One owner per table', body: ['How do you handle two moves at the same moment?'], options: [
+        ['Stateless servers and a lock in the database', 'Any server can answer', 'Lock and several reads for each move; clocks are difficult'],
+        ['One game server owns the table (actor)', 'Everything in order, in memory, simple code', 'You need a directory, leases and a takeover'],
+        ['Players talk to each other directly', 'No server costs', 'Cheating and connection problems'],
+      ], pick: 'One owner with a lease. The number of the lease is written with every move (fencing), so that an old owner that wakes up again cannot write any more.' },
+      { t: 'Clocks and bad connections', body: ['The clock runs on the **server**. The client only shows it. For blitz chess, subtract the measured travel time of the message, up to a limit. After a lost connection the player gets some extra time, but only a few times per game, so that nobody pulls the plug to think longer.'] },
+      { t: 'Viewers', body: ['A final with 500,000 viewers must not burden the game server. It sends each move once into a stream, and distribution servers pass it on. In card games viewers get everything **with a delay** of some minutes, otherwise a friend of a player could watch and tell them the cards.'] },
+    ],
+    failures: [
+      ['A game server crashes', 'Its tables stop for some seconds', 'Lease ends, another server replays the log, clocks are credited'],
+      ['Two servers believe they own a table', 'Two different games', 'Fencing number in the log; the older one is refused'],
+      ['A player loses the connection', 'The others wait', 'Short extra time, then an automatic move (check or fold)'],
+      ['Players work together', 'Unfair games', 'Do not seat friends together in ranked games; look for patterns afterwards'],
+    ],
+    tradeoffs: [
+      ['State in one server’s memory', 'State in the database', 'Quick and simple rules; needs a log and a takeover'],
+      ['Save, then confirm', 'Confirm, then save', 'Two milliseconds more, but no move disappears'],
+      ['WebSocket', 'Asking every second', 'Moves appear at once; far fewer requests'],
+      ['Wider search over time', 'Waiting for the perfect opponent', 'Nobody waits for minutes'],
+    ],
+    evolve: [
+      ['Start', 'One server, tables in memory, moves in PostgreSQL.'],
+      ['Growth', 'Several game servers, directory in Redis, reconnecting, ranking.'],
+      ['Scale', 'Game servers near the players in each region, viewer distribution, automatic detection of cheating.'],
+    ],
+    answer: [
+      'Each table is owned by **exactly one game server**. It keeps the state in memory, handles moves one after the other and checks the rules. So there are no locks and no races. All 250,000 tables together need only some gigabytes. A directory with **leases** tells which server owns which table.',
+      'Each move is written to a **log** before it counts. If a server dies, its lease ends, another one replays the log and the game continues. Clients reconnect and say which move they saw last. A turn number and a move id make repeated messages harmless.',
+      'The server never sends what a player may not see, shuffles with a **cryptographic generator** and runs the clocks. Matchmaking starts with similar strength and gets wider with time. Viewers get the game over a separate distribution, in card games with a delay. Chips are handled like money, with transactions and a ledger.',
+    ],
+    mistakes: ['Sending all cards to the client and hiding them there', 'A normal random function for shuffling', 'Letting the client run the clock', 'Keeping games only in memory without a log', 'Letting viewers load the game server'],
+    followups: [
+      { q: 'How does matchmaking work with ratings?', hint: 'Elo or Glicko gives each player a number. Keep waiting players sorted by it, take the nearest within a window, and widen the window every few seconds.' },
+      { q: 'What changes with real money?', hint: 'A double-entry ledger, identity checks, legal limits per country, complete logs for auditors, and stakes that are reserved before the hand starts.' },
+      { q: 'How do you release a new server version without ending games?', hint: 'Old servers take no new tables and finish the running ones, or hand them over: stop for a moment, pass on the lease, and the new server replays the log.' },
+      { q: 'How would a fast action game differ?', hint: 'UDP, 30 to 60 updates per second, no log per movement, prediction on the client and correction by the server, and servers very close to the players.' },
+    ],
+    quiz: { q: 'A web poker client hides the opponents’ cards on the screen, but the server sends them. What is the problem?', options: ['The messages get too large', 'Anybody can read them in the browser’s network view', 'The cards appear too late', 'The shuffle becomes unfair'], answer: 1, why: 'Everything that reaches the client is known to the player. Secrets must stay on the server.' },
+    canvas: { needs: [['ws', 'Live connections'], ['app', 'Game servers, each the owner of its tables'], ['coord', 'Table directory with leases'], ['stream', 'Move log and viewers'], ['sqldb', 'Accounts, chips, results']], good: ['client', 'lb', 'gateway', 'cache', 'lock', 'cdn', 'geo', 'monitor', 'notify', 'nosql', 'ratelimit', 'worker'] },
+    related: [['playbook', 'realtime', 'WebSockets & real-time'], ['playbook', 'leader-election', 'Leader election & leases'], ['playbook', 'distributed-locks', 'Distributed locks & fencing'], ['playbook', 'event-sourcing', 'Event sourcing'], ['problems', 'leaderboard', 'Design a leaderboard']],
+  },
+];

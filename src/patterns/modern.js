@@ -257,9 +257,10 @@ const OrderModel = {
   },
 };
 
-// VIEW: pure presentation
+// VIEW: pure presentation (escape anything a user could have typed)
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const orderView = ({ total, items }) =>
-  '<h1>Order</h1><ul>' + items.map((i) => '<li>' + i.name + ' x ' + i.qty + '</li>').join('') + '</ul><b>' + total.toFixed(2) + '</b>';
+  '<h1>Order</h1><ul>' + items.map((i) => '<li>' + esc(i.name) + ' x ' + i.qty + '</li>').join('') + '</ul><b>' + total.toFixed(2) + '</b>';
 
 // CONTROLLER: glue
 app.post('/orders/preview', async (req, res) => {

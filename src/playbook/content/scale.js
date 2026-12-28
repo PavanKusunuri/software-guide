@@ -31,7 +31,7 @@ resources:
   requests: { cpu: "2", memory: 4Gi }
   limits:   { cpu: "4", memory: 8Gi }` },
     real: 'Stack Overflow is well known for serving huge traffic from a small number of powerful servers, while Netflix runs thousands of small instances. Both are valid — the right answer depends on the workload.',
-    quiz: { q: 'Your stateless API is at 90% CPU on its single server. What is the main long-term weakness of “just buy a bigger machine”?', options: ['It requires rewriting the application', 'It is still a single point of failure and has a hard size ceiling', 'Bigger machines are always slower', 'Vertical scaling cannot be undone'], answer: 1, why: 'Scaling up is quick, but one box can still fail, and eventually there is no bigger box to buy. Scaling out removes both limits.' },
+    quiz: { q: 'Your stateless API is at 90% CPU on its single server. What is the main long-term weakness of “just buy a bigger machine”?', options: ['It is still one point of failure, with a size limit', 'The app must be rewritten to use more CPU cores', 'Sessions are lost each time a request arrives'], answer: 0, why: 'Scaling up is quick, but one box can still fail, and eventually there is no bigger box to buy. Scaling out removes both limits.', notes: ['', 'Usually it runs unchanged on a bigger machine. That is the appeal of scaling up.', 'One server keeps its own sessions fine. That problem appears when you scale out.'] },
   },
   {
     id: 'load-balancer', n: 2, icon: '🚦', title: 'Load balancer',
@@ -68,7 +68,7 @@ server {
     location / { proxy_pass http://api; }
 }` },
     real: 'Cloud providers sell this as a service: AWS ALB/NLB, Google Cloud Load Balancing, Azure Application Gateway. Software options include NGINX, HAProxy and Envoy.',
-    quiz: { q: 'Requests vary wildly in cost (some take 10 ms, some 5 s). Which algorithm copes best?', options: ['Round robin', 'Random', 'Least connections', 'Always the first server'], answer: 2, why: 'Least connections routes to whoever has the fewest in-flight requests, so slow requests do not pile onto one unlucky server.' },
+    quiz: { q: 'Requests vary wildly in cost (some take 10 ms, some 5 s). Which algorithm copes best?', options: ['Least connections', 'Round robin', 'IP hash'], answer: 0, why: 'Least connections routes to whoever has the fewest in-flight requests, so slow requests do not pile onto one unlucky server.', notes: ['', 'It gives each server the same number of requests, so one server can collect several slow ones.', 'It picks by client address and ignores load, so a busy client can overload one server.'] },
   },
   {
     id: 'multiple-servers', n: 3, icon: '🧱', title: 'Multiple servers (stateless design)',
@@ -104,7 +104,7 @@ app.use(session({
   cookie: { httpOnly: true, secure: true, maxAge: 24 * 3600 * 1000 },
 }));` },
     real: 'The “Twelve-Factor App” methodology (Heroku, 2011) made stateless processes a baseline rule for cloud apps, and Kubernetes assumes it: pods are disposable by design.',
-    quiz: { q: 'You use sticky sessions with sessions held in server memory. What is the biggest weakness?', options: ['Cookies stop working', 'If that server dies or is replaced, its users lose their sessions', 'HTTPS stops working', 'The load balancer cannot do health checks'], answer: 1, why: 'The state lives on one machine. Losing the machine loses the sessions — and your autoscaler or deploys will do exactly that regularly.' },
+    quiz: { q: 'You use sticky sessions with sessions held in server memory. What is the biggest weakness?', options: ['If that server dies, its users lose their sessions', 'Every request must read the session from the database', 'The load balancer can no longer run health checks'], answer: 0, why: 'The state lives on one machine. Losing the machine loses the sessions — and your autoscaler or deploys will do exactly that regularly.', notes: ['', 'That is the cost of a shared store. Sticky sessions avoid it by using local memory.', 'Health checks still work. The trouble is what is lost when a check fails.'] },
   },
   {
     id: 'auto-scaling', n: 4, icon: '📈', title: 'Auto scaling',
@@ -145,7 +145,7 @@ spec:
     scaleDown:
       stabilizationWindowSeconds: 300   # scale in slowly` },
     real: 'AWS Auto Scaling Groups, Google Managed Instance Groups and the Kubernetes HPA/KEDA all implement this loop. Streaming and ticketing platforms also pre-scale ahead of announced events.',
-    quiz: { q: 'A flash sale starts at exactly 12:00 and new instances take 3 minutes to become ready. What is the best approach?', options: ['Rely on CPU-based autoscaling alone', 'Scale out on a schedule before 12:00 and keep headroom', 'Set the maximum to 1', 'Disable health checks so instances join faster'], answer: 1, why: 'Reactive scaling always lags the traffic. For predictable events, add capacity ahead of time and let autoscaling handle the remainder.' },
+    quiz: { q: 'A flash sale starts at exactly 12:00 and new instances take 3 minutes to become ready. What is the best approach?', options: ['Scale out on a schedule before 12:00', 'Lower the CPU threshold so scaling starts sooner', 'Shorten the cooldown between scaling steps'], answer: 0, why: 'Reactive scaling always lags the traffic. For predictable events, add capacity ahead of time and let autoscaling handle the remainder.', notes: ['', 'It still reacts after traffic arrives, and new servers need 3 minutes.', 'Steps come faster, but the first new server is still 3 minutes late.'] },
   },
   {
     id: 'cdn', n: 5, icon: '🌍', title: 'CDN',
@@ -182,7 +182,7 @@ Cache-Control: private, no-store
 # Public API data that can be a little stale
 Cache-Control: public, max-age=30, stale-while-revalidate=300` },
     real: 'Netflix places its own Open Connect cache boxes inside ISP networks; most sites use Cloudflare, Fastly, Akamai or CloudFront.',
-    quiz: { q: 'You deployed a new logo but users still see the old one. What is the most robust long-term fix?', options: ['Ask users to hard-refresh', 'Purge the CDN after every deploy', 'Use versioned/fingerprinted file names so a change means a new URL', 'Set TTL to 0 for everything'], answer: 2, why: 'A new URL is a new cache entry everywhere — instantly and with no purge. You can then cache assets “forever” safely.' },
+    quiz: { q: 'You deployed a new logo but users still see the old one. What is the most robust long-term fix?', options: ['Put a version or hash in the file name', 'Purge the CDN after every deploy', 'Set the TTL to 0 for all assets'], answer: 0, why: 'A new URL is a new cache entry everywhere — instantly and with no purge. You can then cache assets “forever” safely.', notes: ['', 'It helps the CDN, but browsers keep their own cached copy, and a purge can be forgotten.', 'Users see the new logo, but you lose most of the benefit of having a CDN.'] },
   },
   {
     id: 'redis-cache', n: 6, icon: '⚡', title: 'Redis cache',
@@ -223,7 +223,7 @@ async function updateProduct(id, patch) {
   await redis.del('product:' + id);                   // invalidate on write
 }` },
     real: 'Twitter, GitHub, Instagram and countless others use Redis or Memcached as a read-through layer; Netflix built EVCache on Memcached for the same purpose.',
-    quiz: { q: 'A very popular key expires and 5,000 simultaneous requests all miss and hit the database. What is this called?', options: ['Cache poisoning', 'Cache stampede (thundering herd)', 'Write-through failure', 'Cache eviction'], answer: 1, why: 'Fix it with jittered TTLs, locks so only one request rebuilds the value, or by refreshing hot keys before they expire.' },
+    quiz: { q: 'A very popular key expires and 5,000 simultaneous requests all miss and hit the database. What is this called?', options: ['Cache stampede', 'Cache penetration', 'Cache eviction'], answer: 0, why: 'Fix it with jittered TTLs, locks so only one request rebuilds the value, or by refreshing hot keys before they expire.', notes: ['', 'That is repeated requests for keys that do not exist anywhere, so they always miss.', 'That is removing entries to free memory. Here a key simply expired while popular.'] },
   },
   {
     id: 'rate-limiting', n: 7, icon: '🛑', title: 'Rate limiting',
@@ -261,7 +261,7 @@ app.use(async (req, res, next) => {
   res.set('Retry-After', '30').status(429).json({ error: 'rate_limited' });
 });` },
     real: 'Stripe, GitHub, Twitter/X and Cloudflare all publish rate limits, return 429s and document back-off behaviour.',
-    quiz: { q: 'Which algorithm lets clients burst briefly while still enforcing a long-run average rate?', options: ['Fixed window', 'Token bucket', 'No limit', 'Random rejection'], answer: 1, why: 'A token bucket can save up tokens (burst size = bucket capacity) and refills at a constant rate, which caps the average.' },
+    quiz: { q: 'Which algorithm lets clients burst briefly while still enforcing a long-run average rate?', options: ['Token bucket', 'Fixed window', 'Leaky bucket'], answer: 0, why: 'A token bucket can save up tokens (burst size = bucket capacity) and refills at a constant rate, which caps the average.', notes: ['', 'It allows bursts at window edges by accident, up to twice the limit.', 'It smooths traffic to a constant output rate, so bursts wait or are dropped.'] },
   },
   {
     id: 'queues', n: 8, icon: '📬', title: 'Queue + background jobs',
@@ -298,6 +298,6 @@ new Worker('email', async (job) => {
   await sendWelcomeEmail(job.data.userId);     // must be safe to run twice
 }, { connection: redis, concurrency: 10 });` },
     real: 'Shopify, GitHub and Uber run huge fleets of background workers (Sidekiq, Resque, Kafka consumers). SQS and RabbitMQ are common managed/OSS choices.',
-    quiz: { q: 'A worker crashes after sending the email but before acknowledging the job, so the job runs again. What design property saves you from sending two emails?', options: ['Idempotent jobs', 'A bigger queue', 'Synchronous calls', 'Round-robin workers'], answer: 0, why: 'With at-least-once delivery duplicates are normal. Record that the email was sent (idempotency key) so the second run becomes a no-op.' },
+    quiz: { q: 'A worker crashes after sending the email but before acknowledging the job, so the job runs again. What design property saves you from sending two emails?', options: ['Idempotent jobs', 'A dead-letter queue', 'A longer visibility timeout'], answer: 0, why: 'With at-least-once delivery duplicates are normal. Record that the email was sent (idempotency key) so the second run becomes a no-op.', notes: ['', 'It stores jobs that keep failing. This job succeeded, so it would still run twice.', 'It helps slow workers. After a crash the job still comes back and runs again.'] },
   },
 ];

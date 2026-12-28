@@ -1,0 +1,18 @@
+const fs = new FileSystem();
+fs.mkdir('/home/amy/docs');
+fs.writeFile('/home/amy/docs/a.txt', 'hello');
+fs.writeFile('/home/amy/b.txt', 'world!!');
+check('ls lists children sorted', JSON.stringify(fs.ls('/home/amy')) === JSON.stringify(['b.txt', 'docs']));
+check('readFile returns content', fs.readFile('/home/amy/docs/a.txt') === 'hello');
+check('directory size is the recursive total', fs.size('/home/amy') === 12 && fs.size('/') === 12);
+fs.writeFile('/home/amy/b.txt', 'x');
+check('writeFile overwrites', fs.readFile('/home/amy/b.txt') === 'x' && fs.size('/') === 6);
+fs.writeFile('/tmp/new/c.txt', 'auto');
+check('writeFile creates missing parent directories', fs.readFile('/tmp/new/c.txt') === 'auto');
+check('find searches the whole tree', JSON.stringify(fs.find('a.txt')) === JSON.stringify(['/home/amy/docs/a.txt']));
+fs.rm('/home/amy/docs');
+check('rm removes a whole subtree', fs.find('a.txt').length === 0);
+const err = (f) => { try { f(); return null; } catch (e) { return e.message; } };
+check('reading a missing path throws', err(() => fs.readFile('/nope')) === 'no such path: /nope');
+check('cannot read a directory as a file', err(() => fs.readFile('/home')) === 'is a directory');
+check('cannot remove root', err(() => fs.rm('/')) === 'cannot remove root');

@@ -1,197 +1,198 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { QUESTIONS, Q_BY_ID, QCATS, FRAMEWORK, TIPS, lessonLink } from './index.js';
-import Drill from './Drill.jsx';
-import StoryBuilder from './StoryBuilder.jsx';
-import '../playbook/playbook.css';
-import '../patterns/patterns.css';
+import { TITLES as LESSON_TITLES } from 'virtual:site-titles';
+import { ROLES, LEVELS, TIMELINES, CURRICULUM } from './plan.js';
+import Framework from './Framework.jsx';
+import Sample from './Sample.jsx';
+import Estimate from './Estimate.jsx';
+import Cheats from './Cheats.jsx';
+import { useNav } from '../nav/NavContext.jsx';
 import './interview.css';
 
-/* inline formatter: **bold**, `code` */
-function rich(text) {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((p, i) => {
-    if (p.startsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>;
-    if (p.startsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>;
-    return p;
-  });
+const KEY = 'scalelab.interview.plan';
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
+const readDone = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
+
+import { getParam, replaceItem } from '../nav/routes.js';
+
+const CASES = { netflix: 'Netflix', whatsapp: 'WhatsApp', phonepe: 'PhonePe', booking: 'Ticket Booking', uber: 'Uber', youtube: 'YouTube', instagram: 'Instagram' };
+const TITLES = {
+  ...LESSON_TITLES,
+  cases: CASES,
+  interview: { framework: 'System-design interview framework', sample: 'A sample system-design interview', estimate: 'Back-of-envelope estimation toolkit', cheats: 'Trade-off cheat sheets' },
+};
+const SECTION = { playbook: 'Playbook', patterns: 'Pattern', aws: 'AWS', security: 'Security', arch: 'Architecture', cases: 'Case study', systems: 'System design', jsprep: 'JS interview', sql: 'SQL Lab', interview: 'Interview toolkit', problems: 'Design problem', lld: 'Machine coding', behavioral: 'Behavioural', cs: 'Core CS', frontend: 'Frontend', career: 'Career', foundations: 'Foundations' };
+const DONE_KEYS = { playbook: 'scalelab.playbook.done', aws: 'scalelab.aws.done', security: 'scalelab.security.done' };
+const PARAM = { playbook: 't', aws: 't', security: 't', patterns: 'p', arch: 'a' };
+
+/* Pick the topics that fit the time budget. Topics at the target level come first, then one level below, then the rest;
+   the chosen set is returned in curriculum order so the schedule still builds from basics to advanced. */
+function selectStops(role, level, days, hours) {
+  const pool = CURRICULUM.filter((c) => c[2] <= level && c[3].includes(role));
+  const budget = Math.max(1, days - 1) * hours * 60;
+  const ranked = pool.map((c, i) => ({ c, i, d: level - c[2] })).sort((x, y) => (x.d === 0 ? -1 : y.d === 0 ? 1 : x.d - y.d) || x.i - y.i);
+  let used = 0; const keep = new Set();
+  for (const r of ranked) { if (used + r.c[4] > budget) continue; used += r.c[4]; keep.add(r.i); }
+  return pool.filter((_, i) => keep.has(i));
 }
 
-const pad = (n) => String(n).padStart(2, '0');
-
-function readParam() {
-  try { return Q_BY_ID[new URLSearchParams(location.search).get('i')]?.id ?? null; } catch { return null; }
+function buildPlan(role, level, days, hours) {
+  const study = selectStops(role, level, days, hours);
+  const perDay = Array.from({ length: days }, () => []);
+  const studyDays = Math.max(1, days - 1);
+  study.forEach((s, i) => perDay[Math.min(studyDays - 1, Math.floor((i * studyDays) / study.length))].push(s));
+  return perDay;
 }
 
-function Code({ code }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(code.src); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* ignore */ }
-  };
-  return (
-    <div className="pbl-code">
-      <div className="pbl-code-head"><span>{code.title}</span><em>{code.lang}</em><button onClick={copy}>{copied ? '✓ copied' : 'Copy'}</button></div>
-      <pre><code>{code.src}</code></pre>
-    </div>
-  );
-}
-
-function Question({ q, go }) {
-  const idx = QUESTIONS.findIndex((x) => x.id === q.id);
-  const prev = QUESTIONS[idx - 1]; const next = QUESTIONS[idx + 1];
-  const cat = QCATS[q.cat];
-  const links = q.links.map(lessonLink).filter(Boolean);
-  return (
-    <motion.article className="pbl" style={{ '--cc': cat.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-      <header className="pbl-head">
-        <span className="pbl-num">{pad(q.n)}</span>
-        <div>
-          <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{q.icon} {q.title}</h2>
-        </div>
-      </header>
-      <p className="iv-aka"><b>Also asked as:</b> {q.aka.map((a) => <span key={a}>{a}</span>)}</p>
-
-      <section className="pbl-callout">
-        <b>🎯 What they are really testing</b>
-        <p>{rich(q.tests)}</p>
-      </section>
-
-      <section className="pbl-sec">
-        <h3><span>⏱️</span> The 30-second answer</h3>
-        <p className="iv-short">{rich(q.short)}</p>
-      </section>
-
-      <section className="pbl-sec">
-        <h3><span>🪜</span> The full answer, step by step</h3>
-        <ol className="iv-steps">
-          {q.steps.map((s, i) => <li key={s.t}><span>{i + 1}</span><div><b>{s.t}</b><p>{rich(s.d)}</p></div></li>)}
-        </ol>
-      </section>
-
-      {q.drill && (
-        <section className="pbl-sec">
-          <h3><span>🎮</span> Your turn</h3>
-          <Drill drill={q.drill} />
-        </section>
-      )}
-
-      {q.clues && (
-        <section className="pbl-sec">
-          <h3><span>🔎</span> Clue finder</h3>
-          <div className="iv-clues" role="table" aria-label="Clues and what they suggest">
-            <div role="row" className="head"><span role="columnheader">You see</span><span role="columnheader">It suggests</span><span role="columnheader">{q.cat === 'security' ? 'Best defence' : 'Check'}</span></div>
-            {q.clues.map(([see, means, check]) => (
-              <div role="row" key={see}><b role="cell">{rich(see)}</b><span role="cell">{rich(means)}</span><span role="cell">{rich(check)}</span></div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {q.code && (
-        <section className="pbl-sec">
-          <h3><span>⌨️</span> Show that you have done it</h3>
-          <Code code={q.code} />
-        </section>
-      )}
-
-      <section className="pbl-sec">
-        <h3><span>⚖️</span> Weak answer, strong answer</h3>
-        <div className="pbl-two">
-          <div className="pbl-box iv-weak"><h4>👎 Weak</h4><p>{q.weak}</p><p className="iv-why">{q.weakWhy}</p></div>
-          <div className="pbl-box use"><h4>👍 Strong</h4><p>{q.strong}</p>{q.strongNote && <p className="iv-why">{q.strongNote}</p>}</div>
-        </div>
-      </section>
-
-      {q.star && (
-        <section className="pbl-sec">
-          <h3><span>✍️</span> Build your own story</h3>
-          <StoryBuilder id={q.id} />
-        </section>
-      )}
-
-      <section className="pbl-sec">
-        <h3><span>↪️</span> Follow-up questions</h3>
-        <p className="dp-sub">Answer each one out loud before you open it.</p>
-        <div className="iv-follow">
-          {q.follow.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{rich(f.a)}</p></details>)}
-        </div>
-      </section>
-
-      {links.length > 0 && (
-        <section className="pbl-sec">
-          <h3><span>🔗</span> Learn the ideas behind it</h3>
-          <div className="iv-links">{links.map((l) => <a key={l.href} href={l.href}>{l.icon} {l.title}</a>)}</div>
-        </section>
-      )}
-
-      <nav className="pbl-nav" aria-label="Previous and next question">
-        {prev ? <button onClick={() => go(prev.id)}><small>← Previous</small><b>{pad(prev.n)} · {prev.title}</b></button> : <span />}
-        {next ? <button className="next" onClick={() => go(next.id)}><small>Next →</small><b>{pad(next.n)} · {next.title}</b></button> : <span />}
-      </nav>
-    </motion.article>
-  );
+function tabFromUrl() {
+  try { const t = getParam('t'); return ['plan', 'framework', 'sample', 'estimate', 'cheats'].includes(t) ? t : 'plan'; } catch { return 'plan'; }
 }
 
 export default function Interview() {
-  const [id, setId] = useState(() => readParam() ?? QUESTIONS[0].id);
-  const groups = useMemo(() => Object.values(QCATS).map((c) => ({ ...c, items: QUESTIONS.filter((q) => q.cat === c.id) })), []);
+  const nav = useNav();
+  const onGo = (ep, _param, id) => (ep === 'cases' ? nav.go(id) : nav.go(ep, id));
+  const [tab, setTab] = useState(tabFromUrl);
+  const [cfg, setCfg] = useState(() => read());
+  const [draft, setDraft] = useState(() => read() || { role: 'b', level: 2, days: 28, hours: 2 });
+  const [editing, setEditing] = useState(() => !read());
 
-  const go = useCallback((to) => {
-    setId(to);
-    try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'interview'); u.searchParams.set('i', to);
-      history.replaceState(null, '', u);
-    } catch { /* ignore */ }
-    requestAnimationFrame(() => document.getElementById('question-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  }, []);
+  const setTabUrl = (t) => {
+    setTab(t);
+    try { replaceItem('interview', t); } catch { /* ignore */ }
+  };
+  useEffect(() => { const x = getParam('t'); if (x) document.getElementById('iv-top')?.scrollIntoView(); }, []);
 
-  // A shared link opens at the question, not at the hero
-  useEffect(() => { if (readParam()) document.getElementById('question-top')?.scrollIntoView(); }, []);
+  const start = () => { const c = { ...draft, done: cfg ? cfg.done : [] }; setCfg(c); write(c); setEditing(false); };
+  const toggle = (key) => {
+    const done = cfg.done.includes(key) ? cfg.done.filter((k) => k !== key) : [...cfg.done, key];
+    const c = { ...cfg, done }; setCfg(c); write(c);
+  };
 
   return (
-    <>
-      <section id="interview" className="section pb-intro">
-        <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-          <span className="eyebrow">🎤 Interview Questions</span>
-          <h2>“What would you do if…?”</h2>
-          <p>{QUESTIONS.length} scenario questions with a short answer to say first, the full reasoning, and situations to practise on.</p>
-        </motion.div>
+    <section className="section iv" id="iv-top">
+      <div className="section-head">
+        <span className="eyebrow">🎯 Interview prep</span>
+        <h2>Your interview game plan</h2>
+        <p>A day-by-day study plan, the framework to structure every answer, and the numbers to do estimation on the spot.</p>
+      </div>
+      <div className="iv-tabs" role="tablist">
+        {[['plan', '🗓️ Study plan'], ['framework', '🧭 Answer framework'], ['sample', '🎙️ Sample interview'], ['estimate', '🧮 Estimation toolkit'], ['cheats', '⚖️ Trade-off cheat sheets']].map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTabUrl(id)}>{label}</button>
+        ))}
+      </div>
+      {tab === 'framework' && <Framework />}
+      {tab === 'sample' && <Sample />}
+      {tab === 'estimate' && <Estimate />}
+      {tab === 'cheats' && <Cheats onGo={onGo} />}
+      {tab === 'plan' && (editing || !cfg
+        ? <Setup draft={draft} setDraft={setDraft} onStart={start} canCancel={!!cfg} onCancel={() => setEditing(false)} />
+        : <Plan cfg={cfg} onToggle={toggle} onEdit={() => { setDraft({ role: cfg.role, level: cfg.level, days: cfg.days, hours: cfg.hours || 2 }); setEditing(true); }} onGo={onGo} setTab={setTabUrl} />)}
+    </section>
+  );
+}
 
-        <h3 className="dp-h">🧭 One structure for every “it is broken” question</h3>
-        <ol className="iv-frame">
-          {FRAMEWORK.map((f, i) => <li key={f.t}><span>{i + 1}</span><b>{f.t}</b><p>{f.d}</p></li>)}
-        </ol>
+function Pick({ label, items, value, onChange, render }) {
+  return (
+    <fieldset className="iv-pick">
+      <legend>{label}</legend>
+      <div>
+        {items.map((it) => (
+          <button key={it.id} className={value === it.id ? 'on' : ''} onClick={() => onChange(it.id)} aria-pressed={value === it.id}>
+            {render(it)}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
-        <h3 className="dp-h">📚 All questions</h3>
-        <div className="pb-overview">
-          {groups.map((g) => (
-            <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
-              <h3>{g.icon} {g.label}</h3>
-              <p>{g.blurb}</p>
-              <ul>{g.items.map((q) => <li key={q.id}><button className={q.id === id ? 'on' : ''} onClick={() => go(q.id)}><span>{pad(q.n)}</span>{q.title}</button></li>)}</ul>
-            </div>
-          ))}
+const HOURS = [{ id: 1, name: '1 h / day', blurb: 'Busy schedule' }, { id: 2, name: '2 h / day', blurb: 'Balanced' }, { id: 3, name: '3 h / day', blurb: 'Intensive' }, { id: 5, name: '5 h / day', blurb: 'Full-time prep' }];
+
+function Setup({ draft, setDraft, onStart, canCancel, onCancel }) {
+  const total = CURRICULUM.filter((c) => c[2] <= draft.level && c[3].includes(draft.role));
+  const picked = selectStops(draft.role, draft.level, draft.days, draft.hours);
+  const hours = Math.round(picked.reduce((a, c) => a + c[4], 0) / 60 * 10) / 10;
+  const trimmed = total.length - picked.length;
+  return (
+    <motion.div className="iv-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+      <h3>Build my plan</h3>
+      <Pick label="1. Role" items={ROLES} value={draft.role} onChange={(role) => setDraft({ ...draft, role })} render={(r) => <><span>{r.icon}</span><b>{r.name}</b><small>{r.blurb}</small></>} />
+      <Pick label="2. Level you are interviewing for" items={LEVELS} value={draft.level} onChange={(level) => setDraft({ ...draft, level })} render={(l) => <><b>{l.name}</b><small>{l.blurb}</small></>} />
+      <Pick label="3. Time until the interview" items={TIMELINES} value={draft.days} onChange={(days) => setDraft({ ...draft, days })} render={(t) => <><b>{t.name}</b><small>{t.blurb}</small></>} />
+      <Pick label="4. Study time per day" items={HOURS} value={draft.hours} onChange={(h) => setDraft({ ...draft, hours: h })} render={(t) => <><b>{t.name}</b><small>{t.blurb}</small></>} />
+      <p className="iv-sum">That is <b>{picked.length} topics</b> (about <b>{hours} hours</b>) over <b>{draft.days} days</b>, ending with a review and mock-interview day.{trimmed > 0 && <> {trimmed} lower-priority topics did not fit your time budget; the plan keeps the ones closest to your level first. Add study time or days to include them.</>}</p>
+      <div className="iv-actions">
+        <button className="btn primary" onClick={onStart}>Create my plan</button>
+        {canCancel && <button className="btn" onClick={onCancel}>Cancel</button>}
+      </div>
+    </motion.div>
+  );
+}
+
+function Plan({ cfg, onToggle, onEdit, onGo, setTab }) {
+  const plan = useMemo(() => buildPlan(cfg.role, cfg.level, cfg.days, cfg.hours || 2), [cfg.role, cfg.level, cfg.days, cfg.hours]);
+  const external = useMemo(() => Object.fromEntries(Object.entries(DONE_KEYS).map(([ep, k]) => [ep, readDone(k)])), []);
+  const keyOf = (s) => `${s[0]}:${s[1]}`;
+  const all = plan.flat();
+  const stepsDone = all.filter((s) => cfg.done.includes(keyOf(s))).length;
+  const pct = all.length ? Math.round((stepsDone / all.length) * 100) : 0;
+  const role = ROLES.find((r) => r.id === cfg.role); const level = LEVELS.find((l) => l.id === cfg.level); const tl = TIMELINES.find((t) => t.id === cfg.days);
+  const open = (s) => { if (s[0] === 'interview') setTab(s[1]); else onGo(s[0], PARAM[s[0]], s[1]); };
+  const todayIdx = plan.findIndex((d) => d.some((s) => !cfg.done.includes(keyOf(s))));
+
+  return (
+    <div>
+      <div className="iv-card iv-head">
+        <div>
+          <b>{role.icon} {role.name} · {level.name} · {tl.name}</b>
+          <div className="iv-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>
+          <small>{stepsDone} of {all.length} topics done ({pct}%){todayIdx >= 0 ? ` · next up: Day ${todayIdx + 1}` : ' · all study days complete, do your mock!'}</small>
         </div>
-      </section>
-
-      <section id="question-top" className="section pb-layout">
-        <aside className="pb-index" aria-label="Questions">
-          {groups.map((g) => (
-            <div key={g.id} style={{ '--cc': g.color }}>
-              <small>{g.icon} {g.label}</small>
-              {g.items.map((q) => <button key={q.id} className={q.id === id ? 'on' : ''} onClick={() => go(q.id)} title={q.title} aria-label={q.title}><span>{pad(q.n)}</span><b>{q.title}</b></button>)}
-            </div>
-          ))}
-        </aside>
-        <Question key={id} q={Q_BY_ID[id]} go={go} />
-      </section>
-
-      <section className="section">
-        <h3 className="dp-h">💬 In the room</h3>
-        <div className="dp-principles">
-          {TIPS.map((t, i) => <div key={t.t}><span>{i + 1}</span><div><b>{t.t}</b><p>{t.d}</p></div></div>)}
-        </div>
-      </section>
-    </>
+        <button className="btn" onClick={onEdit}>Change plan</button>
+      </div>
+      <ol className="iv-days">
+        {plan.map((stops, di) => {
+          const mins = stops.reduce((a, s) => a + s[4], 0);
+          const dayDone = stops.length > 0 && stops.every((s) => cfg.done.includes(keyOf(s)));
+          const isLast = di === plan.length - 1;
+          return (
+            <li key={di} className={`iv-day ${dayDone ? 'done' : ''} ${di === todayIdx ? 'now' : ''}`}>
+              <header>
+                <b>Day {di + 1}{isLast ? ' · Review + mock' : ''}</b>
+                {!isLast && <small>{stops.length} topics · ~{mins} min</small>}
+                {dayDone && <span>✅</span>}
+              </header>
+              {isLast ? (
+                <ul>
+                  <li className="iv-note">Re-run the <button className="link" onClick={() => setTab('framework')}>answer framework</button> out loud on two case studies you have not memorised. Time yourself.</li>
+                  <li className="iv-note">Skim the <button className="link" onClick={() => setTab('cheats')}>trade-off cheat sheets</button> and rehearse each "say it like this" line aloud.</li>
+                  <li className="iv-note">Redo the quizzes you got wrong, then pick one case study and explain it to a friend (or the wall) in 35 minutes.</li>
+                  <li className="iv-note">Practise estimation with the <button className="link" onClick={() => setTab('estimate')}>calculator</button>: do three problems with no tool, then check yourself.</li>
+                </ul>
+              ) : (
+                <ul>
+                  {stops.map((s) => {
+                    const k = keyOf(s); const ticked = cfg.done.includes(k);
+                    const had = external[s[0]]?.includes(s[1]);
+                    return (
+                      <li key={k} className={ticked ? 'ticked' : ''}>
+                        <label><input type="checkbox" checked={ticked} onChange={() => onToggle(k)} /> <span className="sr">Mark done</span></label>
+                        <button className="iv-stop" onClick={() => open(s)}>
+                          <em>{SECTION[s[0]]}</em>
+                          <b>{TITLES[s[0]][s[1]] || s[1]}</b>
+                          <small>{s[5]} · ~{s[4]} min{had ? ' · quiz passed ✓' : ''}</small>
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {stops.length === 0 && <li className="iv-note">Rest or catch up on earlier days.</li>}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
