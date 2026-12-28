@@ -15,6 +15,9 @@ import { DEVOPS4, PRODUCTION4, DESIGN4 } from './ops4.js';
 import { TS5 } from './ts5.js';
 import { PY5 } from './py5.js';
 import { SYSTEM5 } from './system5.js';
+import { DATA6 } from './data6.js';
+import { AWS6 } from './aws6.js';
+import { DEVOPS6 } from './devops6.js';
 import { PLAIN } from './plain.js';
 
 export const ICATS = {
@@ -52,9 +55,9 @@ export const QUESTIONS = [
   ...tag('backend', [...BACKEND.filter((x) => !NODE_IDS.includes(x.id)), ...BACKEND2, ...BACKEND4]),
   ...tag('node', [...BACKEND.filter((x) => NODE_IDS.includes(x.id)), ...NODE3, ...NODE4]),
   ...tag('python', PY5),
-  ...tag('data', DATA4),
-  ...tag('aws', AWS4),
-  ...tag('devops', DEVOPS4),
+  ...tag('data', [...DATA4, ...DATA6]),
+  ...tag('aws', [...AWS4, ...AWS6]),
+  ...tag('devops', [...DEVOPS4, ...DEVOPS6]),
   ...tag('story', [...STORY, ...STORY2]),
 ].map((x, i) => ({ ...x, n: i + 1, plain: x.plain ?? PLAIN[x.id] }));
 
