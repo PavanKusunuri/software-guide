@@ -123,7 +123,7 @@ export function Log({ items, max = 6 }) {
       {items.slice(0, max).map((l) => (
         <li key={l.id} className={l.tone || ''}>{l.text}</li>
       ))}
-      {!items.length && <li className="dim">Nothing yet — try the buttons above.</li>}
+      {!items.length && <li className="dim">Nothing yet. Press a button to start.</li>}
     </ul>
   );
 }
