@@ -1,5 +1,5 @@
 /* Animated storyboards for lessons 11–20. Same shape as scenes1.js. */
-import { N, Z } from '../aws/content/helpers.js';
+import { N } from '../aws/content/helpers.js';
 
 export const SCENES2 = {
   'jwt-security': {

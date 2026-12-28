@@ -83,7 +83,7 @@ export function FloodSim() {
     const dpr = Math.min(2, window.devicePixelRatio || 1); const { w: W, h: H } = size;
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     const g = c.getContext('2d'); const w = world.current;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0a0c16'; g.fillRect(0, 0, W, H); // stays dark in the light theme, which only restyles CSS and SVG
     const small = W < 520;
     const text = (s, x, y, col = '#9aa4b8', px = 12, bold = 600, align = 'center') => { g.font = `${bold} ${px}px Inter, system-ui, sans-serif`; g.fillStyle = col; g.textAlign = align; g.fillText(s, x, y); };
     // gates

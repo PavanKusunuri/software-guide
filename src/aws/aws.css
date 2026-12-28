@@ -4,14 +4,14 @@
 .aws-map { max-width: 940px; margin: 0 auto 26px; }
 .aws-map h3 { font-size: 17px; margin-bottom: 10px; }
 .aws-full { font-size: .45em; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
-.aws-analogy { font-size: 14.5px !important; color: #b9c1d3 !important; margin-top: 8px !important; }
+.aws-analogy { font-size: 15.5px !important; color: #b9c1d3 !important; margin-top: 8px !important; }
 .aws-analogy b { color: var(--text); }
-.aws-docs { margin-top: 14px; font-size: 14px; }
-.aws-new { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--cc); color: var(--cc); }
+.aws-docs { margin-top: 14px; font-size: 15px; }
+.aws-new { font-style: normal; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--cc); color: var(--cc); }
 
 .aws-player { display: grid; gap: 10px; min-width: 0; }
 .aws-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.aws-modes button { font: inherit; font-size: 14px; font-weight: 700; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); cursor: pointer; transition: .2s; }
+.aws-modes button { font: inherit; font-size: 15px; font-weight: 700; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); cursor: pointer; transition: .2s; }
 .aws-modes button.without.on { color: #ffb3b9; border-color: #ff3b4e; background: rgba(255,59,78,.13); }
 .aws-modes button.with.on { color: #a9f0c9; border-color: #2ecc71; background: rgba(46,204,113,.13); }
 .aws-frame { border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 30% 20%, rgba(76,201,240,.07), transparent 65%), #0a0c16; transition: border-color .4s; min-width: 0; }
@@ -32,15 +32,15 @@
 .aws-node.click { cursor: pointer; outline: none; }
 .aws-node.click:hover .aws-box, .aws-node.click:focus-visible .aws-box { stroke: #fff; stroke-width: 2.5; }
 .aws-icon { font-size: 23px; fill: #e8ecf6; }
-.aws-label { font-size: 13px; font-weight: 700; fill: #eef1f8; }
-.aws-sub { font-size: 10.5px; fill: #9aa4b8; }
-.aws-badge { font-size: 14px; }
-.aws-plabel { font-size: 11px; font-weight: 700; }
+.aws-label { font-size: 14px; font-weight: 700; fill: #eef1f8; }
+.aws-sub { font-size: 12px; fill: #9aa4b8; }
+.aws-badge { font-size: 15px; }
+.aws-plabel { font-size: 12px; font-weight: 700; }
 .aws-stop { fill: #2a0d14; stroke: #ff3b4e; stroke-width: 2; }
 .aws-x { stroke: #ff5c6c; stroke-width: 3; stroke-linecap: round; fill: none; }
 
 .aws-zone rect { fill: rgba(255,255,255,.025); stroke: rgba(255,255,255,.18); stroke-dasharray: 6 5; }
-.aws-zone text { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; fill: #8c95aa; }
+.aws-zone text { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; fill: #8c95aa; }
 .aws-zone.vpc rect { stroke: rgba(181,123,255,.55); } .aws-zone.vpc text { fill: #c9a7ff; }
 .aws-zone.public rect { fill: rgba(76,201,240,.06); stroke: rgba(76,201,240,.45); } .aws-zone.public text { fill: #8fdcf5; }
 .aws-zone.private rect { fill: rgba(46,204,113,.06); stroke: rgba(46,204,113,.45); } .aws-zone.private text { fill: #8fe3b4; }
@@ -60,6 +60,50 @@
 @media (max-width: 720px) {
   .aws-map { padding: 10px; }
   .aws-say { min-height: 120px; font-size: 15px; }
-  .aws-modes button { font-size: 12.5px; padding: 8px 6px; }
-  .aws-full { display: block; margin: 2px 0 0; font-size: 13px; }
+  .aws-modes button { font-size: 13.5px; padding: 8px 6px; }
+  .aws-full { display: block; margin: 2px 0 0; font-size: 14px; }
 }
+
+/* ---------- labs, depth and interview ---------- */
+.aws-deep { display: grid; gap: 10px; padding-left: 20px; }
+.aws-deep li { font-size: 16.5px; color: #cdd3e1; }
+.alab-range { display: grid; gap: 4px; font-size: 14px; color: #cdd3e1; min-width: 0; }
+.alab-range input { width: 100%; accent-color: var(--cc, #4cc9f0); }
+.alab-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.alab-path li { display: grid; justify-items: center; text-align: center; gap: 3px; padding: 9px 6px; border-radius: 12px; border: 1px solid var(--line); font-size: 12.5px; animation: alab-in .3s calc(var(--i) * .18s) both; }
+.alab-path li span { font-size: 21px; }
+.alab-path em { font-style: normal; font-size: 12px; font-weight: 700; }
+.alab-path .ok { border-color: rgba(46,204,113,.5); } .alab-path .ok em { color: #a6f0c6; }
+.alab-path .bad { border-color: #ff3b4e; background: rgba(255,59,78,.13); } .alab-path .bad em { color: #ffc2c7; }
+.alab-path .missed { opacity: .5; }
+@keyframes alab-in { from { opacity: 0; transform: translateX(-10px); } }
+.alab-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.alab-list li { display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; border-left: 3px solid; background: rgba(255,255,255,.03); font-size: 14.5px; transition: border-color .3s; }
+.alab-list li.ok { border-color: #2ecc71; } .alab-list li.bad { border-color: #ff3b4e; }
+.alab-list span { color: #b9c1d3; }
+.alab-bar { display: flex; height: 26px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.07); }
+.alab-bar i { transition: width .3s; }
+.alab-legend { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 13px; color: #cdd3e1; }
+.alab-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.alab-fleet { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 76px; font-size: 20px; }
+.alab-fleet .bad { filter: saturate(1.6); }
+.alab-chain { display: flex; flex-wrap: wrap; gap: 26px; }
+.alab-chain > div { position: relative; display: grid; align-content: center; gap: 5px; }
+.alab-chain > div + div::before { content: '→'; position: absolute; left: -20px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.alab-chain span { font-size: 21px; padding: 4px 9px; border-radius: 10px; border: 1px solid rgba(46,204,113,.45); background: rgba(46,204,113,.07); }
+.alab-dr { display: grid; gap: 7px; }
+.alab-dr > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 14.5px; transition: .25s; }
+.alab-dr em { font-style: normal; font-size: 13px; color: #b9c1d3; grid-column: 1 / -1; }
+.alab-dr p { grid-column: 1 / -1; color: #cdd3e1; font-size: 14.5px; }
+.alab-dr .on { border-color: #2ecc71; background: rgba(46,204,113,.1); } .alab-dr .no { opacity: .55; }
+.alab-day { position: relative; display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 130px; border-bottom: 1px solid var(--line); }
+.alab-day > div { position: relative; }
+.alab-day i { position: absolute; inset: auto 0 0; border-radius: 3px 3px 0 0; transition: height .35s; }
+.alab-day .idle { background: rgba(255,59,78,.55); } .alab-day .need { background: #2ecc71; }
+.alab-day hr { position: absolute; left: 0; right: 0; margin: 0; border: 0; border-top: 2px dashed #f5c542; transition: bottom .2s; }
+@media (prefers-reduced-motion: reduce) { .alab-path li { animation: none; } }
+
+/* Light theme: the generated colours make these very faint zone fills nearly opaque, so set them here. */
+:root[data-theme='light'] .aws-svg .aws-zone rect { fill: rgba(28,34,51,.045); }
+:root[data-theme='light'] .aws-svg .aws-zone.public rect { fill: rgba(20,130,170,.1); }
+:root[data-theme='light'] .aws-svg .aws-zone.private rect { fill: rgba(30,140,80,.1); }

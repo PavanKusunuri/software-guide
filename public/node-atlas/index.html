@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js interview atlas</title>
+<meta name="description" content="An interactive visual study guide to Node.js for interviews: event loop order, blocking, streams and backpressure, middleware, cluster and worker threads, JWT, with live labs and flip cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/atlas/atlas.css">
+<style>:root{--cyan:#7ee787}.hero h1 em{color:var(--cyan)}button.pri{color:#07210d}nav.rail .brand span{color:var(--cyan)}</style>
+</head>
+<body>
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Chapters"><div class="brand">Node<span>.</span>js<br>atlas</div></nav>
+<main>
+
+<header class="hero">
+  <svg class="atom" viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,6 106,33 106,87 60,114 14,87 14,33" fill="none" stroke="#7ee787" stroke-width="4"/><text x="60" y="73" text-anchor="middle" font-size="40" font-weight="800" fill="#7ee787" style="font-family:var(--display)">JS</text></svg>
+  <div class="eyebrow">Interview prep · Node.js 20+</div>
+  <h1>One thread, thousands of connections: <em>see exactly how.</em></h1>
+  <p>Seven chapters, seven live labs. Reorder callbacks, block the loop, flood a stream, break a middleware chain and forge a token, then read the short answer interviewers want. Finish with the flip-card question bank.</p>
+  <div class="stats"><div class="stat"><b>7</b><span>chapters</span></div><div class="stat"><b>7</b><span>interactive labs</span></div><div class="stat"><b>36</b><span>flip cards</span></div></div>
+</header>
+
+<!-- 01 -->
+<section class="ch" id="model" data-t="Mental model">
+  <div class="eyebrow">Chapter 01</div><h2>One JavaScript thread, many helpers</h2>
+  <p class="lead">Node runs your JavaScript on a <b>single thread</b>. It stays fast because waiting (network, disk, timers) is handed to the operating system or to a small <b>thread pool</b> inside libuv. Your code only runs when there is a result to handle.</p>
+  <div class="lab"><div class="cap"><b>Lab 1 · Life of an async call</b><span>Click each step</span></div>
+    <div class="pipe" id="pipe"></div><div class="pdesc" id="pdesc"></div></div>
+  <div class="grid">
+    <div class="card"><h4>V8</h4><p>The engine that compiles and runs your JavaScript and owns the call stack and heap.</p></div>
+    <div class="card"><h4>libuv</h4><p>The C library with the event loop, the thread pool (default 4 threads) and cross-platform async I/O.</p></div>
+    <div class="card"><h4>Bindings</h4><p>C++ glue that exposes <code>fs</code>, <code>net</code>, <code>crypto</code>, <code>zlib</code> to JS.</p></div>
+  </div>
+  <div class="say">Node is single-threaded for JavaScript, but not single-threaded overall. The event loop never waits; it delegates I/O to the OS or libuv’s thread pool and runs a callback when the result is ready. That is why one process can serve many connections, and why one CPU-heavy function can freeze them all.</div>
+  <div class="trap">"Node is single-threaded" is only half true. <code>fs</code>, <code>crypto.pbkdf2</code>, <code>zlib</code> and DNS lookups use the thread pool, and you can add your own threads with <code>worker_threads</code>.</div>
+</section>
+
+<!-- 02 -->
+<section class="ch" id="loop" data-t="Event loop order">
+  <div class="eyebrow">Chapter 02</div><h2>The output-order question</h2>
+  <p class="lead">Every Node interview asks "what does this print?". The rule: finish the current script, then drain <code>process.nextTick</code>, then promise microtasks, then walk the loop phases: <b>timers → poll (I/O) → check (<code>setImmediate</code>) → close</b>. After every callback, nextTick and microtasks are drained again.</p>
+  <div class="lab"><div class="cap"><b>Lab 2 · Build a script, predict, then run</b><span>Add lines in any order</span></div>
+    <div class="row" id="lbtns" style="margin-bottom:10px"></div>
+    <div class="row" style="margin-bottom:10px"><label class="tog"><input type="checkbox" id="lio"> Run the whole script <b>inside an I/O callback</b> (e.g. inside <code>fs.readFile</code>)</label></div>
+    <div class="two"><div><div class="eyebrow" style="margin-bottom:6px">Your script (click a line to remove)</div><pre id="lcode" style="min-height:150px"></pre>
+      <div class="row"><button class="pri" id="lrun">Run</button><button id="lclr">Clear</button><button id="lex">Load classic puzzle</button></div></div>
+    <div><div class="eyebrow" style="margin-bottom:6px">Actual output order</div><div class="log" id="llog" style="height:210px"><div class="i">Build a script and press Run.</div></div></div></div>
+    <p id="lnote" style="font-size:14px;color:var(--mute)"></p>
+  </div>
+<pre data-code>console.log('A');
+setTimeout(() => console.log('timeout'), 0);
+setImmediate(() => console.log('immediate'));
+Promise.resolve().then(() => console.log('promise'));
+process.nextTick(() => console.log('tick'));
+console.log('B');
+// A, B, tick, promise, then timeout/immediate (order of those two
+// from the main module is not guaranteed; inside I/O, immediate is always first)</pre>
+  <div class="say">Synchronous code first. Then <code>nextTick</code>, which beats promises. Then promise callbacks. Then the loop phases. <code>setTimeout(0)</code> versus <code>setImmediate</code> from the main module depends on process timing, but inside an I/O callback <code>setImmediate</code> always runs first because the check phase comes right after poll.</div>
+  <div class="trap">Recursive <code>process.nextTick</code> or recursive promise chains can <b>starve I/O</b>: the loop never leaves the microtask drain. <code>setImmediate</code> lets I/O breathe.</div>
+</section>
+
+<!-- 03 -->
+<section class="ch" id="block" data-t="Blocking the loop">
+  <div class="eyebrow">Chapter 03</div><h2>Why one slow handler hurts everyone</h2>
+  <p class="lead">Requests arrive every 50 ms. Pick how each handler does its 'work'. Synchronous CPU work queues up on the one thread. Async I/O overlaps because the thread is free while waiting. Worker threads spread CPU work over cores.</p>
+  <div class="lab"><div class="cap"><b>Lab 3 · Same traffic, three handler styles</b><span>Latency per request</span></div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="range">Work per request <input type="range" id="bw" min="10" max="400" value="120" aria-label="Work milliseconds"><b class="mono" id="bwv">120 ms</b></div></div>
+    <div class="row" style="margin-bottom:12px"><button id="bm1" class="on">Sync CPU loop</button><button id="bm2">Async I/O (await db)</button><button id="bm3">Worker threads (4)</button></div>
+    <div id="bchart"></div>
+    <div class="row" style="margin-top:12px"><span class="pill" id="bavg">avg –</span><span class="pill" id="bmax">worst –</span><span class="pill" id="bnote"></span></div>
+  </div>
+<pre data-code>// blocks every other request while it runs
+app.get('/hash', (req, res) => {
+  const out = crypto.pbkdf2Sync(pw, salt, 600000, 64, 'sha512');
+  res.send(out.toString('hex'));
+});
+// good: async version runs in the libuv thread pool
+app.get('/hash', async (req, res) => {
+  const out = await pbkdf2(pw, salt, 600000, 64, 'sha512');
+  res.send(out.toString('hex'));
+});</pre>
+  <div class="say">The loop can only run one callback at a time. A long synchronous task delays timers, I/O and every other request. Use async APIs for I/O, the thread pool for built-in heavy operations, <code>worker_threads</code> for your own CPU work, and never use <code>*Sync</code> methods on a request path.</div>
+</section>
+
+<!-- 04 -->
+<section class="ch" id="streams" data-t="Streams & backpressure">
+  <div class="eyebrow">Chapter 04</div><h2>Streams: process data without loading it all</h2>
+  <p class="lead">A stream moves data in chunks. If the producer is faster than the consumer, chunks pile up in memory. <b>Backpressure</b> means the consumer signals "wait" so the producer pauses. <code>pipe()</code> and <code>pipeline()</code> do this for you.</p>
+  <div class="lab"><div class="cap"><b>Lab 4 · Fast reader, slow writer</b><span>Watch the buffer</span></div>
+    <div class="row" style="margin-bottom:8px">
+      <label class="tog"><input type="checkbox" id="sbp" checked> Respect backpressure (<code>pipe</code> / <code>write()</code> returning false)</label>
+      <div class="range">highWaterMark <input type="range" id="shw" min="2" max="16" value="6" aria-label="High water mark"><b class="mono" id="shwv">6</b></div>
+      <div class="range">Consumer speed <input type="range" id="ssp" min="1" max="9" value="3" aria-label="Consumer speed"><b class="mono" id="sspv">3</b></div></div>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="sgo">Start</button><button id="srst">Reset</button><span class="pill" id="sst">idle</span></div>
+    <div class="lane"><span>producer</span><span id="sprod" class="pill">–</span></div>
+    <div class="lane"><span>buffer</span><div style="min-height:34px" id="sbuf"></div></div>
+    <div class="lane"><span>memory</span><div class="bar" id="smemb"><i id="smem"></i></div></div>
+    <div class="lane"><span>consumer</span><span id="scons" class="pill">–</span></div>
+  </div>
+<pre data-code>import { pipeline } from 'node:stream/promises';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { createGzip } from 'node:zlib';
+
+// 10 GB file, constant memory, errors and cleanup handled
+await pipeline(
+  createReadStream('big.log'),
+  createGzip(),
+  createWriteStream('big.log.gz')
+);</pre>
+  <div class="say">Streams process data in chunks with a bounded buffer. When a writable's buffer passes <code>highWaterMark</code>, <code>write()</code> returns false; the readable pauses until <code>drain</code>. <code>pipeline</code> wires that up and destroys every stream on error.</div>
+  <div class="trap"><code>readFile</code> on a multi-gigabyte file loads it all into memory. Use a stream. And prefer <code>pipeline</code> over bare <code>.pipe()</code>, which does not forward errors.</div>
+</section>
+
+<!-- 05 -->
+<section class="ch" id="mw" data-t="Middleware">
+  <div class="eyebrow">Chapter 05</div><h2>Middleware: an ordered chain of functions</h2>
+  <p class="lead">Each middleware gets <code>(req, res, next)</code>. It either ends the response or calls <code>next()</code>. Calling <code>next(err)</code> skips ahead to error middleware. Order is everything. Enable, disable and reorder the chain, then send different requests.</p>
+  <div class="lab"><div class="cap"><b>Lab 5 · Break the pipeline</b><span>Order and presence matter</span></div>
+    <div class="two">
+      <div><div class="eyebrow" style="margin-bottom:6px">app.use(...) order</div><div id="mwlist" class="klist"></div></div>
+      <div><div class="eyebrow" style="margin-bottom:6px">Incoming request</div>
+        <div class="klist" id="mwreq"></div>
+        <div class="row" style="margin-top:10px"><button class="pri" id="mwgo">Send request</button></div>
+        <div class="log" id="mwlog" style="height:210px;margin-top:10px"><div class="i">Press send.</div></div>
+        <div class="out" id="mwres" style="margin-top:10px">–</div></div>
+    </div></div>
+<pre data-code>app.use(logger);
+app.use(rateLimit({ max: 100 }));
+app.use(cors());
+app.use(express.json());   // must be before routes that read req.body
+app.use(auth);             // must be before protected routes
+app.post('/orders', createOrder);
+app.use((err, req, res, next) => {   // 4 args = error handler, goes last
+  res.status(err.status ?? 500).json({ error: err.message });
+});</pre>
+  <div class="say">Middleware runs in the order registered. A function either responds or calls <code>next()</code>. Body parsers and auth must come before the routes that need them, and the four-argument error handler goes last. Express 5 forwards rejected promises from async handlers; Express 4 needs a wrapper or try/catch.</div>
+</section>
+
+<!-- 06 -->
+<section class="ch" id="scale" data-t="Cluster & workers">
+  <div class="eyebrow">Chapter 06</div><h2>Using every CPU core, and surviving a crash</h2>
+  <p class="lead">One Node process uses one core. <code>cluster</code> forks several processes that share one port. Worker threads share memory inside one process. Try a traffic burst, then kill a worker.</p>
+  <div class="lab"><div class="cap"><b>Lab 6 · Cluster with a supervisor</b><span>Round-robin on the primary</span></div>
+    <div class="row" style="margin-bottom:10px"><div class="range">Workers <input type="range" id="cw" min="1" max="8" value="4" aria-label="Worker count"><b class="mono" id="cwv">4</b></div>
+      <button class="pri" id="csend">Send 24 requests</button><button id="ckill">Kill a worker</button><label class="tog"><input type="checkbox" id="crestart" checked> Respawn on exit</label><button id="crst">Reset</button></div>
+    <div class="parts" id="cparts"></div>
+    <div class="row" style="margin-top:12px"><span class="pill" id="cstat">ready</span></div></div>
+  <div class="grid">
+    <div class="card"><h4>cluster / PM2</h4><p>Separate processes, separate memory. Great for scaling an HTTP server across cores and for crash isolation.</p></div>
+    <div class="card"><h4>worker_threads</h4><p>Threads in one process. Can share memory with <code>SharedArrayBuffer</code>. Best for CPU-bound jobs such as image resizing.</p></div>
+    <div class="card"><h4>child_process</h4><p>Spawn any other program or script (<code>ffmpeg</code>, Python). Communicate over stdio or IPC.</p></div>
+  </div>
+  <div class="say">Cluster gives horizontal scaling on one machine and resilience: if a worker crashes, the primary forks a new one. Worker threads are for CPU-bound work without the cost of a full process. In containers, many teams run one process per container and let the orchestrator scale and restart.</div>
+  <div class="trap">Cluster workers do not share memory. In-memory sessions, caches or rate limiters become inconsistent across workers. Use Redis or another shared store.</div>
+</section>
+
+<!-- 07 -->
+<section class="ch" id="jwt" data-t="JWT authentication">
+  <div class="eyebrow">Chapter 07</div><h2>JWT: signed, not secret</h2>
+  <p class="lead">A JWT is <code>header.payload.signature</code>. The first two are only base64url encoded, so <b>anyone can read them</b>. The signature is an HMAC over them with a secret key, so nobody can change them without detection. This lab uses real HS256 via the browser's Web Crypto.</p>
+  <div class="lab"><div class="cap"><b>Lab 7 · Sign, read, tamper, verify</b><span>Real HMAC-SHA256</span></div>
+    <div class="two"><div>
+      <div class="eyebrow">Server secret</div><input type="text" id="jsec" value="correct-horse-battery" aria-label="Secret">
+      <div class="eyebrow" style="margin-top:10px">Payload (claims)</div><input type="text" id="jpay" value='{"sub":"42","role":"user"}' aria-label="Payload JSON">
+      <div class="row" style="margin-top:10px"><button class="pri" id="jsign">1. Sign (login)</button><button id="jread">2. Anyone decodes it</button><button id="jtam">3. Attacker edits role → admin</button><button id="jver">4. Server verifies</button><button id="jwrong">Verify with wrong secret</button></div>
+    </div><div>
+      <div class="eyebrow">Token</div><div class="out mono" id="jtok" style="word-break:break-all;font-size:13px">Press Sign.</div>
+      <div class="eyebrow" style="margin-top:10px">Result</div><div class="out" id="jout">–</div>
+    </div></div></div>
+<pre data-code>import jwt from 'jsonwebtoken';
+
+const token = jwt.sign({ sub: user.id, role: user.role }, process.env.JWT_SECRET, {
+  expiresIn: '15m',
+  algorithm: 'HS256',
+});
+
+function auth(req, res, next) {
+  const raw = req.headers.authorization?.split(' ')[1];
+  try {
+    req.user = jwt.verify(raw, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    next();
+  } catch {
+    res.status(401).json({ error: 'invalid or expired token' });
+  }
+}</pre>
+  <div class="say">A JWT is self-contained and signed, so any server holding the key can verify it without a database lookup. Keep it short-lived, never put secrets in the payload, pin the algorithm on verify, and use a refresh token to renew. To revoke early you need a denylist, which brings back server-side state.</div>
+  <div class="trap">Do not store tokens in <code>localStorage</code> if XSS is a concern; an <code>HttpOnly</code> <code>SameSite</code> cookie is safer. And never accept <code>alg: "none"</code> or let the token choose the algorithm.</div>
+</section>
+
+<!-- 08 -->
+<section class="ch" id="cards" data-t="Question bank">
+  <div class="eyebrow">Chapter 08</div><h2>Flip-card question bank</h2>
+  <p class="lead">Read the question out loud, answer from memory, then click to flip. Marks are saved in your browser. Filter by topic to drill weak spots.</p>
+  <div class="row"><div class="meter" aria-label="Progress" style="flex:1"><i id="kbar"></i></div><span class="pill" id="kcount">0 / 0 known</span><button id="kshuf">Shuffle</button><button id="kreset2">Reset</button></div>
+  <div class="chips" id="kchips"></div>
+  <div class="cards" id="kcards"></div>
+</section>
+
+<footer style="margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:14px">Explain each chapter aloud in under 60 seconds. Labs are simplified models for teaching; check the official Node.js docs for exact behaviour.</footer>
+</main>
+</div>
+
+<script src="/atlas/atlas.js"></script>
+<script>
+/* ---------- Lab 1 ---------- */
+stepper($('#pipe'),$('#pdesc'),[
+ ['Your code','fs.readFile(cb)','sync','Your JavaScript runs on the <b>call stack</b>. It calls <code>fs.readFile</code> with a callback. This is a quick hand-off, not the read itself.'],
+ ['Binding','C++ → libuv','sync','Node’s C++ binding packages the request and passes it to <b>libuv</b>. Your function returns immediately and the stack unwinds.'],
+ ['Thread pool / OS','does the waiting','async','File reads run on one of libuv’s <b>4 pool threads</b>. Network sockets use the OS (epoll, kqueue, IOCP) with no thread per connection. Meanwhile the loop is free.'],
+ ['Queue','result is ready','async','When the work finishes, the callback is placed in a <b>queue</b> for the matching event loop phase (poll for I/O).'],
+ ['Event loop','picks it up','dom','On its next turn the loop reaches that phase, takes the callback and <b>pushes it on the call stack</b>. Only then does your JavaScript run again.'],
+ ['Your callback','runs to completion','sync','Your callback runs <b>without interruption</b>. If it takes 2 seconds of CPU, nothing else in this process runs for 2 seconds.']
+],4);
+
+/* ---------- Lab 2 event loop ---------- */
+(function(){
+ const T={
+  sync:{l:"console.log('sync')",ph:'script',k:0},
+  tick:{l:"process.nextTick(() => log('tick'))",ph:'nextTick',k:1},
+  prom:{l:"Promise.resolve().then(() => log('promise'))",ph:'microtask',k:2},
+  time:{l:"setTimeout(() => log('timeout 0'), 0)",ph:'timers',k:3},
+  imm:{l:"setImmediate(() => log('immediate'))",ph:'check',k:5},
+  io:{l:"fs.readFile(f, () => log('readFile cb'))",ph:'poll',k:4}
+ };
+ const names={sync:'sync log',tick:'nextTick',prom:'Promise.then',time:'setTimeout 0',imm:'setImmediate',io:'fs.readFile'};
+ let script=[];const code=$('#lcode'),log=$('#llog');
+ Object.keys(T).forEach(k=>{const b=document.createElement('button');b.textContent='+ '+names[k];b.onclick=()=>{script.push(k);draw()};$('#lbtns').appendChild(b)});
+ function draw(){code.innerHTML='';if(!script.length){code.textContent='// empty. Add lines with the buttons above.';return}
+  script.forEach((k,i)=>{const d=document.createElement('div');d.style.cursor='pointer';d.title='Click to remove';d.textContent=T[k].l;d.onclick=()=>{script.splice(i,1);draw()};code.appendChild(d)})}
+ $('#lclr').onclick=()=>{script=[];draw();log.innerHTML='<div class="i">Build a script and press Run.</div>';$('#lnote').textContent=''};
+ $('#lex').onclick=()=>{script=['sync','time','imm','prom','tick','sync'];draw()};
+ $('#lrun').onclick=async()=>{
+  if(!script.length)return;log.innerHTML='';const inIO=$('#lio').checked;
+  const out=[];const inScript=script.map((k,i)=>[k,i]);
+  // main script: sync lines run in order; deferred lines are queued by kind
+  inScript.filter(([k])=>k==='sync').forEach(([k,i])=>out.push(['r',`sync log (line ${i+1})`,'script']));
+  inScript.filter(([k])=>k==='tick').forEach(([k,i])=>out.push(['e',`tick (line ${i+1})`,'nextTick queue']));
+  inScript.filter(([k])=>k==='prom').forEach(([k,i])=>out.push(['e',`promise (line ${i+1})`,'microtask queue']));
+  const times=inScript.filter(([k])=>k==='time'),imms=inScript.filter(([k])=>k==='imm'),ios=inScript.filter(([k])=>k==='io');
+  const T_=times.map(([k,i])=>['i',`timeout 0 (line ${i+1})`,'timers phase']),I_=imms.map(([k,i])=>['i',`immediate (line ${i+1})`,'check phase']),IO_=ios.map(([k,i])=>['c',`readFile cb (line ${i+1})`,'poll phase']);
+  if(inIO){out.push(...I_,...T_);  // we are already in poll: check phase is next, timers wait for the next loop turn
+    // fs callbacks scheduled here run in a later poll
+    out.push(...IO_);
+  }else{out.push(...T_,...IO_,...I_);}
+  let n=0;for(const [c,t,ph] of out){const d=document.createElement('div');d.className=c;d.textContent=`${++n}. ${t}   ← ${ph}`;log.appendChild(d);log.scrollTop=1e9;await wait(380)}
+  const amb=!inIO&&times.length&&imms.length;
+  $('#lnote').textContent=amb?'Note: from the main module, timeout 0 versus immediate depends on how fast the process started. Real Node can print either order. Tick "inside an I/O callback" for the guaranteed case.':inIO?'Inside an I/O callback the poll phase is current, so the check phase (setImmediate) runs next and timers wait for the following loop turn.':'';
+ };
+ script=['sync','time','imm','prom','tick'];draw();
+})();
+
+/* ---------- Lab 3 blocking ---------- */
+(function(){
+ let mode=1;const N=12,GAP=50;
+ const chart=$('#bchart');
+ function sim(work){const res=[];
+  if(mode===1){let free=0;for(let i=0;i<N;i++){const a=i*GAP,s=Math.max(a,free),e=s+work;free=e;res.push({a,s,e})}}
+  else if(mode===2){let free=0;for(let i=0;i<N;i++){const a=i*GAP,s=Math.max(a,free),c=s+2;free=c;res.push({a,s,e:c+work})}}
+  else{const w=[0,0,0,0];for(let i=0;i<N;i++){const a=i*GAP;let k=0;for(let j=1;j<4;j++)if(w[j]<w[k])k=j;const s=Math.max(a,w[k]),e=s+work;w[k]=e;res.push({a,s,e})}}
+  return res}
+ function draw(){const work=+$('#bw').value;$('#bwv').textContent=work+' ms';const r=sim(work);
+  const max=Math.max(...r.map(x=>x.e-x.a),work);chart.innerHTML='';
+  r.forEach((x,i)=>{const lat=x.e-x.a,wt=x.s-x.a;const d=document.createElement('div');d.className='lane';
+   d.innerHTML=`<span>req ${String(i+1).padStart(2,'0')}</span><div style="display:flex;height:18px;border-radius:6px;overflow:hidden;background:#0b1430;border:1px solid var(--line)"><i style="width:${wt/max*100}%;background:var(--coral)" title="waiting"></i><i style="width:${(lat-wt)/max*100}%;background:var(--cyan)" title="working"></i></div>`;
+   const t=document.createElement('span');t.className='mono';t.style.cssText='font-size:11px;color:var(--mute)';t.textContent=lat+' ms';d.lastChild.appendChild(t);chart.appendChild(d)});
+  const lats=r.map(x=>x.e-x.a);$('#bavg').textContent='avg '+Math.round(lats.reduce((a,b)=>a+b)/N)+' ms';$('#bmax').textContent='worst '+Math.max(...lats)+' ms';
+  $('#bnote').textContent=mode===1?'red = waiting for the single thread':mode===2?'I/O waits overlap; thread is free':'4 workers drain the queue';}
+ ['bm1','bm2','bm3'].forEach((id,i)=>$('#'+id).onclick=()=>{mode=i+1;['bm1','bm2','bm3'].forEach((x,j)=>$('#'+x).classList.toggle('on',j===i));draw()});
+ $('#bw').oninput=draw;draw()})();
+
+/* ---------- Lab 4 streams ---------- */
+(function(){
+ let t=null,buf=0,made=0,done=0,paused=false;const MAX=40;
+ const bp=$('#sbp'),hw=$('#shw'),sp=$('#ssp');
+ function paint(){$('#shwv').textContent=hw.value;$('#sspv').textContent=sp.value;
+  const b=$('#sbuf');b.innerHTML='';for(let i=0;i<Math.min(buf,MAX);i++){const c=document.createElement('span');c.className='chip '+(buf>+hw.value?'hot':'cy');c.textContent='▮';b.appendChild(c)}
+  const pct=Math.min(100,buf/MAX*100);$('#smem').style.width=pct+'%';$('#smemb').className='bar '+(buf>MAX*.75?'bad':buf>+hw.value?'warn':'');
+  $('#sprod').textContent=paused?'⏸ paused (waiting for drain)':'▶ reading → '+made+' chunks';$('#sprod').className='pill '+(paused?'a':'g');
+  $('#scons').textContent='written '+done+' chunks';
+  $('#sst').textContent=!t?'idle':buf>=MAX?'memory blowing up':paused?'backpressure active':'flowing'}
+ function tick(){let acc=tick.acc=(tick.acc||0)+ +sp.value/10;
+  if(bp.checked){if(buf>=+hw.value)paused=true;else if(buf<=Math.floor(+hw.value/2))paused=false}else paused=false;
+  if(!paused){buf++;made++}
+  while(acc>=1&&buf>0){buf--;done++;acc--}tick.acc=acc;paint()}
+ $('#sgo').onclick=()=>{if(t){clearInterval(t);t=null;$('#sgo').textContent='Start'}else{t=setInterval(tick,reduce?30:140);$('#sgo').textContent='Pause'}paint()};
+ $('#srst').onclick=()=>{clearInterval(t);t=null;buf=made=done=0;paused=false;tick.acc=0;$('#sgo').textContent='Start';paint()};
+ [bp,hw,sp].forEach(e=>e.oninput=paint);paint()})();
+
+/* ---------- Lab 5 middleware ---------- */
+(function(){
+ const M=[
+  {id:'logger',n:'logger',on:true},{id:'rate',n:'rateLimit',on:true},{id:'cors',n:'cors',on:true},
+  {id:'body',n:'express.json()',on:true},{id:'auth',n:'auth',on:true},{id:'route',n:'POST /orders (route)',on:true,fixed:true},{id:'err',n:'errorHandler (err,req,res,next)',on:true}];
+ const REQ=[['ok','Valid POST with token and JSON'],['notoken','POST with no token'],['bad','POST with broken JSON'],['flood','101st request this minute']];let req='ok';
+ const list=$('#mwlist'),rq=$('#mwreq');
+ REQ.forEach(([k,t])=>{const l=document.createElement('label');l.className='tog';l.innerHTML=`<input type="radio" name="mwr" ${k==='ok'?'checked':''}> ${t}`;l.firstChild.onchange=()=>req=k;rq.appendChild(l)});
+ function draw(){list.innerHTML='';M.forEach((m,i)=>{const d=document.createElement('div');d.className='kitem';d.style.gridTemplateColumns='auto 1fr auto';
+  d.innerHTML=`<input type="checkbox" ${m.on?'checked':''} aria-label="enable ${m.n}"><span>${i+1}. ${m.n}</span><span><button data-u aria-label="up">↑</button> <button data-d aria-label="down">↓</button></span>`;
+  d.children[0].onchange=e=>{m.on=e.target.checked};
+  d.querySelector('[data-u]').onclick=()=>{if(i>0){[M[i-1],M[i]]=[M[i],M[i-1]];draw()}};
+  d.querySelector('[data-d]').onclick=()=>{if(i<M.length-1){[M[i+1],M[i]]=[M[i],M[i+1]];draw()}};
+  list.appendChild(d)})}
+ $('#mwgo').onclick=async()=>{const log=$('#mwlog'),res=$('#mwres');log.innerHTML='';res.textContent='…';
+  const chain=M.filter(m=>m.on);let err=null,parsed=false,authed=false,answered=null;const add=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
+  for(const m of chain){await wait(320);
+   if(answered&&!(m.id==='err'&&false)){break}
+   if(err){ if(m.id==='err'){add('e',`errorHandler → ${err.status} ${err.msg}`);answered={s:err.status,t:err.msg,ok:false};}else add('i',`skip ${m.n} (error mode, only error handlers run)`);continue}
+   if(m.id==='err'){add('i','errorHandler: no error, next()');continue}
+   if(m.id==='logger'){add('r','logger → logs request, next()');}
+   else if(m.id==='rate'){if(req==='flood'){add('c','rateLimit → too many requests, ends response');answered={s:429,t:'Too Many Requests',ok:false}}else add('r','rateLimit → under limit, next()')}
+   else if(m.id==='cors'){add('r','cors → sets Access-Control-* headers, next()')}
+   else if(m.id==='body'){if(req==='bad'){add('c','express.json() → SyntaxError, next(err)');err={status:400,msg:'Bad JSON'}}else{parsed=true;add('r','express.json() → fills req.body, next()')}}
+   else if(m.id==='auth'){if(req==='notoken'){add('c','auth → no token, ends response');answered={s:401,t:'Unauthorized',ok:false}}else{authed=true;add('r','auth → token ok, sets req.user, next()')}}
+   else if(m.id==='route'){
+    if(!parsed&&req!=='bad'){add('c',"route → TypeError: cannot read properties of undefined (req.body is empty)");err={status:500,msg:'Internal Server Error'}}
+    else{add('e','route → creates order, res.status(201)');answered={s:201,t:'Created',ok:true,hole:(req==='notoken'&&!authed)}}}
+  }
+  await wait(200);
+  if(err&&!answered){answered={s:500,t:'No error handler: Express default 500 page leaks the stack in dev',ok:false}}
+  if(!answered){answered={s:404,t:'Nothing answered, falls through to default 404',ok:false}}
+  res.innerHTML=`<b style="color:${answered.ok?'var(--mint)':'var(--coral)'}">${answered.s}</b> ${answered.t}`+(answered.hole?'<br><b style="color:var(--amber)">Security hole: an unauthenticated request created an order. Auth is disabled or placed after the route.</b>':'');};
+ draw()})();
+
+/* ---------- Lab 6 cluster ---------- */
+(function(){
+ let W=[],served=0;const parts=$('#cparts'),st=$('#cstat');
+ function mk(){const n=+$('#cw').value;$('#cwv').textContent=n;W=Array.from({length:n},(_,i)=>({id:i+1,alive:true,n:0,pid:4000+i*7}));served=0;draw();st.textContent='ready'}
+ function draw(){parts.innerHTML='';if(!W.some(w=>w.alive)){}W.forEach(w=>{const d=document.createElement('div');d.className='part'+(w.alive?'':' hot');
+  d.innerHTML=`<b>worker ${w.id} · pid ${w.pid}</b>${w.alive?`<span class="big">${w.n}</span><br><small style="color:var(--mute)">requests handled</small>`:'<span style="color:var(--coral)">crashed</span>'}`;parts.appendChild(d)})}
+ $('#cw').oninput=mk;$('#crst').onclick=mk;
+ $('#csend').onclick=async()=>{const live=()=>W.filter(w=>w.alive);if(!live().length){st.textContent='503: no workers alive, nobody serves traffic';return}
+  const total=24;let rr=0,dropped=0;for(let i=0;i<total;i++){const l=live();if(!l.length){dropped++;continue}l[rr++%l.length].n++;if(i%3===0){draw();await wait(40)}}
+  draw();const l=live().length;st.textContent=`24 requests over ${l} worker(s) → about ${Math.ceil(total/Math.max(l,1))} each, ${dropped} dropped`};
+ $('#ckill').onclick=()=>{const l=W.filter(w=>w.alive);if(!l.length)return;const w=l[Math.floor(Math.random()*l.length)];w.alive=false;draw();
+  if(W.every(x=>!x.alive)&&!$('#crestart').checked){st.textContent='all workers dead and no supervisor: the app is down';return}
+  if($('#crestart').checked){st.textContent=`worker ${w.id} crashed, primary is forking a new one…`;setTimeout(()=>{w.alive=true;w.pid+=1000;w.n=0;draw();st.textContent=`worker ${w.id} respawned with a new pid`},reduce?50:1500)}else st.textContent=`worker ${w.id} crashed and nobody restarts it (capacity ${W.filter(x=>x.alive).length}/${W.length})`};
+ mk()})();
+
+/* ---------- Lab 7 JWT (real HS256) ---------- */
+(function(){
+ const enc=new TextEncoder(),b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const s2b=s=>b64u(enc.encode(s)),b2s=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))};
+ async function sig(data,secret){const k=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return b64u(await crypto.subtle.sign('HMAC',k,enc.encode(data)))}
+ let token='';const tok=$('#jtok'),out=$('#jout');
+ function show(){const p=token.split('.');tok.innerHTML=p.length<3?'Press Sign.':`<span style="color:#ff9bb0">${p[0]}</span>.<span style="color:#ffe3a1">${p[1]}</span>.<span style="color:#9ff0e6">${p[2]}</span>`}
+ const need=()=>{if(!token){out.textContent='Sign a token first.';return false}return true};
+ $('#jsign').onclick=async()=>{let payload;try{payload=JSON.parse($('#jpay').value)}catch{out.innerHTML='<b style="color:var(--coral)">Payload must be valid JSON.</b>';return}
+  payload.iat=Math.floor(Date.now()/1000);payload.exp=payload.iat+900;
+  const h=s2b(JSON.stringify({alg:'HS256',typ:'JWT'})),p=s2b(JSON.stringify(payload));token=`${h}.${p}.${await sig(h+'.'+p,$('#jsec').value)}`;show();
+  out.innerHTML='Signed with the secret. <b>pink</b> = header, <b>yellow</b> = payload, <b>teal</b> = signature. Valid for 15 minutes (<code>exp</code>).'};
+ $('#jread').onclick=()=>{if(!need())return;const p=token.split('.');out.innerHTML=`Nobody needed the secret to read this:<br><code>${esc(b2s(p[0]))}</code><br><code>${esc(b2s(p[1]))}</code><br><b style="color:var(--amber)">Never put passwords or private data in a JWT.</b>`};
+ $('#jtam').onclick=()=>{if(!need())return;const p=token.split('.');let c;try{c=JSON.parse(b2s(p[1]))}catch{return}c.role='admin';p[1]=s2b(JSON.stringify(c));token=p.join('.');show();out.innerHTML='The attacker rewrote the payload to <code>role: admin</code> and kept the old signature. Now press Verify.'};
+ async function verify(secret){const p=token.split('.');if(p.length!==3)return'malformed';const good=await sig(p[0]+'.'+p[1],secret);if(good!==p[2])return'badsig';let c;try{c=JSON.parse(b2s(p[1]))}catch{return'malformed'}if(c.exp&&c.exp<Date.now()/1000)return'expired';return c}
+ const say=r=>typeof r==='string'?`<b style="color:var(--coral)">401 Unauthorized</b> · ${{badsig:'signature does not match: the token was modified, or signed with a different secret.',malformed:'token is malformed.',expired:'token expired.'}[r]}`:`<b style="color:var(--mint)">200 OK</b> · signature valid. Server trusts: <code>${esc(JSON.stringify(r))}</code>`;
+ $('#jver').onclick=async()=>{if(need())out.innerHTML=say(await verify($('#jsec').value))};
+ $('#jwrong').onclick=async()=>{if(need())out.innerHTML=say(await verify($('#jsec').value+'x'))+'<br><small>(verifying with a different secret, like a server that has a different key)</small>'};
+})();
+
+/* ---------- Flashcards ---------- */
+const Q=[
+['Runtime','What is Node.js?','A JavaScript runtime built on V8 with libuv for async I/O. It runs JS outside the browser, single-threaded for your code, event-driven and non-blocking.'],
+['Runtime','Is Node single-threaded?','Your JavaScript runs on one thread. Node itself uses more: libuv’s thread pool (default 4) for fs, crypto, zlib and DNS, plus V8 helper threads. You can add threads with <code>worker_threads</code>.'],
+['Runtime','What is the event loop?','The loop that repeatedly checks queues and runs callbacks when the call stack is empty. Phases: timers, pending callbacks, idle/prepare, poll, check, close.'],
+['Runtime','What is libuv?','The cross-platform C library behind Node’s async I/O: event loop, thread pool, sockets, file system, timers, child processes.'],
+['Runtime','nextTick vs Promise vs setImmediate?','<code>process.nextTick</code> runs first after the current operation, then promise microtasks, then the loop phases. <code>setImmediate</code> runs in the check phase after poll. <code>setTimeout(0)</code> runs in the timers phase.'],
+['Runtime','How can you starve the event loop?','Long synchronous work, an infinite or recursive nextTick/microtask chain, or a huge JSON.parse or regex backtracking. Timers and I/O stop until it returns.'],
+['Runtime','How do you handle CPU-heavy work?','Offload: <code>worker_threads</code>, a child process, a queue with separate workers, or native add-ons. Never block the loop on a request path.'],
+['Runtime','What does the thread pool size affect?','How many fs, crypto, zlib and dns.lookup operations run in parallel. Change with <code>UV_THREADPOOL_SIZE</code>. Network I/O does not use it.'],
+['Modules','CommonJS vs ES modules?','CJS: <code>require</code>, synchronous, dynamic, <code>module.exports</code>. ESM: <code>import/export</code>, static analysis, async loading, top-level await. Enable ESM with <code>"type":"module"</code> or <code>.mjs</code>.'],
+['Modules','Why does require cache modules?','The first <code>require</code> runs the file and stores <code>module.exports</code> in <code>require.cache</code>. Later requires return the same object, which makes modules effectively singletons.'],
+['Modules','How do you avoid circular dependency problems?','Restructure to a third module, lazy-require inside functions, or export after defining. In CJS a cycle returns a partially filled exports object.'],
+['Async','Callbacks, promises, async/await?','Callbacks nest and need manual error passing. Promises chain and propagate errors. async/await is promise syntax that reads like sync code; errors use try/catch.'],
+['Async','Promise.all vs allSettled vs race vs any?','<code>all</code> rejects on the first failure. <code>allSettled</code> waits for all and reports each result. <code>race</code> settles with the first to settle. <code>any</code> resolves with the first fulfilment.'],
+['Async','What is an unhandled rejection?','A rejected promise with no handler. Since Node 15 it crashes the process by default. Handle with catch or try/await, and log with a <code>process.on("unhandledRejection")</code> safety net.'],
+['Async','Why use util.promisify or fs/promises?','Convert callback APIs to promises so you can use await. <code>fs/promises</code> is the built-in promise API for the file system.'],
+['Async','How do you run async tasks in parallel with a limit?','Use a pool: <code>p-limit</code>, a queue with N workers, or batches of <code>Promise.all</code>. Unbounded parallelism can exhaust sockets, memory or a database.'],
+['Streams','What are the four stream types?','Readable, Writable, Duplex (both) and Transform (duplex that changes data). All are EventEmitters working with chunks.'],
+['Streams','What is backpressure?','When a consumer is slower than a producer, the writable signals the readable to pause (<code>write()</code> returns false until <code>drain</code>), so memory stays bounded.'],
+['Streams','pipe vs pipeline?','<code>pipeline</code> forwards errors, destroys all streams on failure and supports promises. <code>pipe</code> does not clean up on error.'],
+['Streams','What is a Buffer?','A fixed-size chunk of raw binary memory outside the V8 heap, a <code>Uint8Array</code> subclass. Used for files, sockets and encodings.'],
+['Web','What is middleware in Express?','A function with <code>(req, res, next)</code> that can read or change the request and response, end the cycle, or call <code>next()</code>. Order of registration is order of execution.'],
+['Web','How does Express error handling work?','A middleware with four parameters <code>(err, req, res, next)</code> registered last. Call <code>next(err)</code> to reach it. Express 5 forwards rejected async handlers automatically.'],
+['Web','How do you structure a Node API?','Routes (HTTP) → controllers → services (business rules) → repositories (data). Validate input at the edge, keep config in env vars, central error handling and logging.'],
+['Web','How do you prevent a callback storm on a database?','Use a connection pool with a limit, queue requests, set timeouts, and apply rate limiting and backpressure upstream.'],
+['Scale','cluster vs worker_threads vs child_process?','<code>cluster</code>: many processes sharing a port. <code>worker_threads</code>: threads in one process with optional shared memory. <code>child_process</code>: run any program.'],
+['Scale','How do you scale a Node app horizontally?','Stateless instances behind a load balancer, shared state in Redis or a database, sticky sessions only if needed, health checks and graceful shutdown.'],
+['Scale','What is graceful shutdown?','On SIGTERM: stop accepting connections (<code>server.close()</code>), finish in-flight requests, close DB pools, then exit. Needed for zero-downtime deploys.'],
+['Scale','How do you find a memory leak?','Watch <code>process.memoryUsage()</code>, take heap snapshots with <code>--inspect</code> and Chrome DevTools, compare snapshots. Usual causes: unbounded caches, global arrays, forgotten listeners and timers.'],
+['Scale','What is EventEmitter and its pitfall?','Pub/sub base class (<code>on</code>, <code>emit</code>, <code>once</code>, <code>off</code>). Pitfalls: listener leaks (warning at 10), and an unhandled <code>"error"</code> event throws.'],
+['Security','How does JWT authentication work?','Server signs <code>header.payload</code> with a secret or private key. Client sends it in <code>Authorization: Bearer</code>. Server verifies the signature and expiry without a session lookup.'],
+['Security','Where should you store a JWT in the browser?','An <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> cookie resists XSS theft. <code>localStorage</code> is readable by any injected script.'],
+['Security','What is CORS?','A browser rule that blocks cross-origin reads unless the server sends <code>Access-Control-Allow-*</code> headers. Non-simple requests send a preflight <code>OPTIONS</code> first. It protects users, not your server.'],
+['Security','Common Node security practices?','Validate and sanitise input, parameterised queries, helmet headers, rate limiting, dependency audits, no secrets in code, least-privilege, and no <code>eval</code> or unsafe regex on user input.'],
+['Security','How do you hash passwords?','With a slow, salted algorithm: bcrypt, scrypt or argon2, not SHA-256. Use the async versions so the thread pool does the work.'],
+['Tooling','package.json vs package-lock.json?','<code>package.json</code> declares ranges. The lock file pins exact resolved versions for reproducible installs. Use <code>npm ci</code> in CI.'],
+['Tooling','How do you manage config per environment?','Environment variables (12-factor), loaded with <code>process.env</code> or <code>--env-file</code>, validated at startup. Never commit secrets.']
+];
+initCards(Q,'atlas-node-known');
+</script>
+<script src="/atlas/sitebar.js"></script>
+</body>
+</html>
