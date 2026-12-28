@@ -26,7 +26,7 @@ export const SECTIONS = {
   arch: { id: 'arch', icon: '🏗️', name: 'Architectures', short: 'Architectures', param: 'a', blurb: 'Ten architecture styles, animated, with real-world examples and trade-offs.' },
   systems: { id: 'systems', icon: '🌍', name: 'System Designs', short: 'System Designs', param: 's', blurb: 'Twitter, Discord, Dropbox, Amazon, Razorpay, Google Drive and Spotify, animated, with every fact labelled by evidence.' },
   library: { id: 'library', icon: '🏛️', name: 'Library', short: 'Library', param: 'b', blurb: 'Twenty landmark systems in plain English, from GFS to Kubernetes, plus engineering articles, company blogs, books and courses.' },
-  patterns: { id: 'patterns', icon: '🧩', name: 'Design Patterns', short: 'Patterns', param: 'p', blurb: 'Classic GoF and modern patterns, explained with JavaScript and Python code and when to avoid them.' },
+  patterns: { id: 'patterns', icon: '🧩', name: 'Design Patterns', short: 'Patterns', param: 'p', blurb: 'Classic GoF and modern patterns, each with an animation, a simulation you can play with, everyday examples and code in JavaScript and Python.' },
   node: { id: 'node', icon: '🟢', name: 'Node.js Visual Guide', short: 'Node.js', param: 'n', blurb: 'Event loop, events, middleware, JWT and CORS — watched step by step.' },
   js: { id: 'js', icon: '🟨', name: 'JavaScript Deep Dive', short: 'JavaScript', param: 't', blurb: 'Hoisting, closures, the event loop, promises, async/await, arrays, strings and classes, animated step by step.' },
   jsprep: { id: 'jsprep', icon: '🎯', name: 'JavaScript Interviews', short: 'JS interviews', param: 'j', blurb: 'Closures, the event loop, async, CORS, Node, live-coding utilities and coding problems, with output puzzles and a question bank.' },
