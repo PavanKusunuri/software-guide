@@ -3,6 +3,8 @@ import Shell from '../learn/Shell.jsx';
 import { Sec, Prose, Bullets, Table, Followups, Callout, Related, rich } from '../learn/parts.jsx';
 import { Quiz } from '../playbook/kit.jsx';
 import { useNav } from '../nav/NavContext.jsx';
+import { PROBLEM_LABS } from '../labs/design.jsx';
+import JavaCode, { JAVA } from '../labs/JavaCode.jsx';
 import { PROBLEMS, PROBLEM_GROUPS } from './content.js';
 
 function Diagram({ arch }) {
@@ -68,6 +70,7 @@ function Deep({ d, defaultOpen }) {
 
 function Problem({ p, ctx }) {
   const nav = useNav();
+  const [labTitle, Lab] = PROBLEM_LABS[p.id] || [];
   return (
     <>
       <section className="pbl-callout">
@@ -113,6 +116,8 @@ function Problem({ p, ctx }) {
         <Prose items={[p.arch.intro]} />
         <Diagram arch={p.arch} />
       </Sec>
+
+      {Lab && <Sec icon="🎮" title={`Lab: ${labTitle}`}><div className="pbl-demo"><Lab /></div>{JAVA[p.id] && <><div style={{ height: 12 }} /><JavaCode id={p.id} intro="The core of a single scheduler node: a heap, one timer thread that sleeps exactly as long as needed, and a worker pool." /></>}</Sec>}
 
       <Sec icon="🔬" title="6. Deep dives">
         {p.deep.map((d, i) => <Deep key={d.t} d={d} defaultOpen={i === 0} />)}

@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import { RaceDemo, DeadlockDemo } from '../labs/csA.jsx';
+import { TcpDemo, LsmDemo } from '../labs/csB.jsx';
+import { MemoryLab, SchedulingLab } from '../labs/csTabs.jsx';
+import { storyChecks } from './storyChecks.js';
 import { IsolationLab, NPlusOneLab, RoundTripLab, StarCoach, RerenderLab, FlexboxLab } from './labs.jsx';
 
 /* Interactive helpers that individual lessons can embed via `widget: '<name>'`. */
@@ -20,6 +24,7 @@ export function StoryBank() {
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* ignore */ }
   };
   const words = PARTS.reduce((n, [k]) => n + (cur[k] || '').trim().split(/\s+/).filter(Boolean).length, 0);
+  const checks = storyChecks(cur);
   const filled = THEMES.filter((t) => Object.values(data[t] || {}).join('').trim().length > 40).length;
   return (
     <div className="ln-widget">
@@ -31,6 +36,7 @@ export function StoryBank() {
         </label>
       ))}
       <p className="ln-note">{words} words. A spoken answer should land around 150 to 250 words (about 2 minutes). {words > 300 ? 'This is long: cut Situation and Task first.' : ''}</p>
+      {words > 30 && <div className="pr-flags" aria-live="polite">{checks.map((c) => <span key={c.t} className={c.ok ? 'ok' : 'bad'}>{c.ok ? '✓' : '✗'} {c.t}{c.ok ? '' : `. ${c.fix}`}</span>)}</div>}
     </div>
   );
 }
@@ -72,4 +78,4 @@ export function CountMin() {
   );
 }
 
-export const WIDGETS = { storybank: StoryBank, bloom: BloomCalc, countmin: CountMin, isolation: IsolationLab, nplus1: NPlusOneLab, roundtrips: RoundTripLab, starcoach: StarCoach, rerender: RerenderLab, flexbox: FlexboxLab };
+export const WIDGETS = { storybank: StoryBank, bloom: BloomCalc, countmin: CountMin, isolation: IsolationLab, nplus1: NPlusOneLab, roundtrips: RoundTripLab, starcoach: StarCoach, rerender: RerenderLab, flexbox: FlexboxLab, race: RaceDemo, deadlock: DeadlockDemo, tcp: TcpDemo, lsm: LsmDemo, memory: MemoryLab, scheduling: SchedulingLab };

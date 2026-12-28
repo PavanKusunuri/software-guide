@@ -23,6 +23,7 @@ const ALL = 'bsfd';
 
 const BASE = [
   ['interview', 'framework', 1, ALL, 25, 'The 7-step structure every answer should follow.'],
+  ['interview', 'sample', 1, ALL, 25, 'See that structure used in a complete interview.'],
   ['interview', 'estimate', 1, ALL, 25, 'Back-of-envelope numbers you will be asked for.'],
   ['playbook', 'vertical-horizontal', 1, ALL, 15, 'The very first question: how do we scale?'],
   ['playbook', 'load-balancer', 1, ALL, 15, 'Appears in almost every design.'],

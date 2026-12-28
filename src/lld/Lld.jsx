@@ -3,6 +3,8 @@ import Shell from '../learn/Shell.jsx';
 import { Sec, Prose, Bullets, Followups, Callout, Related, rich } from '../learn/parts.jsx';
 import { Quiz, Code } from '../playbook/kit.jsx';
 import { useNav } from '../nav/NavContext.jsx';
+import { LLD_LABS } from '../labs/lld.jsx';
+import JavaCode, { JAVA } from '../labs/JavaCode.jsx';
 import { runCode } from './runner.js';
 import { PROBLEMS, GROUPS } from './content.js';
 
@@ -52,6 +54,7 @@ function Playground({ p }) {
 
 function Problem({ p, ctx }) {
   const nav = useNav();
+  const Lab = LLD_LABS[p.id];
   return (
     <>
       <section className="pbl-callout">
@@ -66,6 +69,8 @@ function Problem({ p, ctx }) {
           <div className="ln-card"><h4>Ask the interviewer</h4><Bullets items={p.ask} className="tight" /></div>
         </div>
       </Sec>
+
+      {Lab && <Sec icon="🎮" title="See the behaviour first"><div className="pbl-demo"><Lab key={p.id} /></div></Sec>}
 
       <Sec icon="🧱" title="2. Entities and relationships">
         <div className="lld-classes">{p.classes.map((c) => <ClassCard key={c.name} c={c} />)}</div>
@@ -91,6 +96,7 @@ function Problem({ p, ctx }) {
       <Sec icon="⌨️" title={`${p.before ? '5' : '4'}. ${p.before ? 'The refactor (after): run it' : 'Working code: run and edit it'}`}>
         <Prose items={[p.codeIntro]} />
         <Playground key={p.id} p={p} />
+        {JAVA[p.id] && <><div style={{ height: 12 }} /><JavaCode id={p.id} intro="A thread-safe version in Java, compiled and tested in this project. Its class names can differ from the JavaScript above." /></>}
       </Sec>
 
       <Sec icon="⚖️" title="Complexity and trade-offs">

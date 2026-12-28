@@ -1,7 +1,17 @@
 # Playbook Tracker (single source of truth)
 
 > Read THIS file first. Do not scan `src/` to find out what exists.
-> Update it in the same commit as any lesson change. Last updated: 2026-12-26 (lesson 137).
+> Update it in the same commit as any lesson change. Last updated: 2026-12-28 (lesson 137).
+
+## Labs (`src/labs/`) — added 2026-12-28
+
+- Simulators attached to pages that already existed; no new sections. Pure logic is in `csLogic.js`, `designLogic.js`, `lldLogic.js`; styles in `labs.css` (`lbc-` CS, `lbd-` design, `lbo-` OOD, `lbi-` interview).
+- Core CS (through `lessons/widgets.jsx`): race conditions, deadlock, page replacement + garbage collection, scheduling + event loop, TCP, LSM.
+- Design Problems (`PROBLEM_LABS` in `design.jsx`): collaborative-docs, web-crawler, typeahead, notification-system, file-sync, job-scheduler.
+- Machine Coding (`LLD_LABS` in `lld.jsx`): lru-cache, parking-lot, elevator, rate-limiter-lld, splitwise, vending-machine.
+- Java versions: `src/lld/java/*`, shown by `JavaCode.jsx`. Compile and test them with `bash src/lld/java/run-tests.sh`.
+- Interview Prep: new "Sample interview" tab (`interview/Sample.jsx`, text in `interview/sample.js`). Story bank: live checks in `lessons/storyChecks.js`.
+- Checks: `src/__tests__/labs.test.js`.
 
 ## JavaScript coding rounds (`jsprep`) — added 2026-12-26
 

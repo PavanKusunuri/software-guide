@@ -14,7 +14,7 @@ export const CS_DB = [
     followups: [{ q: 'Why is a B-tree good for disks?', hint: 'High fan-out means few page reads, and each node maps to one page, so sequential access within it is cheap.' }, { q: 'When does the planner ignore an index?', hint: 'When it expects to read a large fraction of the table, a scan is cheaper than random lookups.' }],
     quiz: { q: 'With an index on (country, city), which query can use it?', options: ['WHERE city = "Paris"', 'WHERE country = "FR"', 'WHERE city LIKE "%ar%"', 'None'], answer: 1, why: 'A composite index is usable from its leftmost column. Filtering only on the second column cannot seek into it.' },
     related: [['playbook', 'indexes', 'Indexes']] }),
-  L({ id: 'lsm-vs-btree', cat: 'db', icon: '🪵', title: 'LSM trees vs B-trees', tagline: 'Write-optimised vs read-optimised storage engines.',
+  L({ id: 'lsm-vs-btree', widget: 'lsm', widgetTitle: 'LSM lab: write, flush, read and compact', cat: 'db', icon: '🪵', title: 'LSM trees vs B-trees', tagline: 'Write-optimised vs read-optimised storage engines.',
     intro: 'B-trees update pages **in place**; LSM trees **append** to memory and merge sorted files in the background.',
     points: [
       { t: 'LSM write path', d: 'Write to a WAL and an in-memory memtable; flush to immutable sorted SSTables; compact them in the background.' },
@@ -84,7 +84,7 @@ export const CS_DB = [
 ];
 
 export const CS_CONC = [
-  L({ id: 'race-conditions', cat: 'conc', icon: '🏁', title: 'Race conditions and atomicity', tagline: 'Check-then-act, read-modify-write and how to fix them.',
+  L({ id: 'race-conditions', widget: 'race', widgetTitle: 'You are the scheduler: make the counter lose an update', cat: 'conc', icon: '🏁', title: 'Race conditions and atomicity', tagline: 'Check-then-act, read-modify-write and how to fix them.',
     intro: 'A **race condition** exists when correctness depends on the timing of concurrent operations. The classic shapes are check-then-act and read-modify-write.',
     points: [
       { t: 'Check-then-act', d: '`if (!exists(x)) create(x)`: another actor can create it between the check and the act. Use a unique constraint or an atomic "create if absent".' },

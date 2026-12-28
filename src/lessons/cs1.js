@@ -13,7 +13,7 @@ export const CS_OS = [
     mistakes: ['Saying threads are always faster', 'Ignoring that shared memory needs synchronisation', 'Confusing concurrency (interleaving) with parallelism (simultaneous execution)'],
     followups: [{ q: 'Why does Chrome run each tab in a process?', hint: 'Isolation: a crash or exploit in one tab cannot read or kill the others.' }, { q: 'Concurrency vs parallelism?', hint: 'Concurrency is dealing with many things at once (interleaving); parallelism is doing many at the same time on multiple cores.' }],
     quiz: { q: 'What is the main trade-off of threads compared to processes?', options: ['Threads cannot use multiple cores', 'Threads are cheaper but share memory, so bugs and races affect everyone', 'Threads have separate address spaces', 'Threads cannot communicate'], answer: 1, why: 'Shared memory makes communication fast and cheap, but it removes isolation and requires careful synchronisation.' } }),
-  L({ id: 'deadlock', cat: 'os', icon: '🔐', title: 'Deadlock, livelock and starvation', tagline: 'The four conditions and how to break them.',
+  L({ id: 'deadlock', widget: 'deadlock', widgetTitle: 'Step two threads into a deadlock, then prevent it', cat: 'os', icon: '🔐', title: 'Deadlock, livelock and starvation', tagline: 'The four conditions and how to break them.',
     intro: 'A **deadlock** happens when tasks wait on each other forever. Break any one of four conditions and it cannot occur.',
     points: [
       { t: 'The four conditions (Coffman)', d: '**Mutual exclusion**, **hold and wait**, **no preemption**, **circular wait**. All four must hold for a deadlock.' },
@@ -26,7 +26,7 @@ export const CS_OS = [
     mistakes: ['Locking in different orders in different code paths', 'Holding a lock while calling unknown code or doing I/O', 'Catching the timeout and retrying immediately in a tight loop'],
     followups: [{ q: 'How do databases handle deadlocks?', hint: 'They detect cycles in the wait-for graph and abort one transaction (the victim); the application should retry.' }, { q: 'Can a single lock deadlock?', hint: 'Yes: a non-reentrant lock acquired twice by the same thread waits for itself.' }],
     quiz: { q: 'Which fix breaks the circular-wait condition?', options: ['Using bigger locks', 'Acquiring locks in a consistent global order', 'Adding more threads', 'Removing the timeout'], answer: 1, why: 'If everyone takes locks in the same order, a cycle of waiting cannot form.' } }),
-  L({ id: 'memory', cat: 'os', icon: '🧠', title: 'Virtual memory, paging and the stack/heap', tagline: 'What the OS gives every process, and what it costs.',
+  L({ id: 'memory', widget: 'memory', widgetTitle: 'Memory labs: pages and garbage', cat: 'os', icon: '🧠', title: 'Virtual memory, paging and the stack/heap', tagline: 'What the OS gives every process, and what it costs.',
     intro: 'Each process sees a private, contiguous **virtual address space**; the OS maps pages to physical RAM or disk on demand.',
     points: [
       { t: 'Paging', d: 'Memory is split into fixed pages (often 4 KB). A page table maps virtual to physical pages; the TLB caches recent translations.' },
@@ -38,7 +38,7 @@ export const CS_OS = [
     mistakes: ['Confusing virtual with physical memory', 'Assuming heap allocation is free', 'Ignoring the OS page cache when reasoning about disk read speed'],
     followups: [{ q: 'What happens on a stack overflow?', hint: 'Runaway recursion exceeds the fixed stack size and the process crashes (segfault or exception).' }, { q: 'Why does Kafka rely on the page cache?', hint: 'Sequential appends and reads are served from OS cache, avoiding double-buffering in the JVM heap.' }],
     quiz: { q: 'What is a page fault?', options: ['A hardware failure', 'An access to a virtual page not currently in RAM, which the OS must load', 'A syntax error', 'A full disk'], answer: 1, why: 'The OS handles it by loading the page (from disk), so it is correct but slow if it happens often.' } }),
-  L({ id: 'scheduling-io', cat: 'os', icon: '⏱️', title: 'Scheduling and I/O models', tagline: 'Blocking, non-blocking, epoll and why Node scales.',
+  L({ id: 'scheduling-io', widget: 'scheduling', widgetTitle: 'Scheduling labs', cat: 'os', icon: '⏱️', title: 'Scheduling and I/O models', tagline: 'Blocking, non-blocking, epoll and why Node scales.',
     intro: 'The OS **scheduler** shares CPUs between tasks; the I/O model decides whether a task waits idle or does other work.',
     points: [
       { t: 'CPU scheduling', d: 'Preemptive time slicing keeps tasks fair. Priorities, I/O-bound vs CPU-bound behaviour and cores all influence it.' },
@@ -81,7 +81,7 @@ export const CS_NET = [
     followups: [{ q: 'How does a CDN change this?', hint: 'DNS (or anycast) points the user to a nearby edge; TLS terminates close by, and cached content avoids the origin.' }, { q: 'What does HTTP/3 improve?', hint: 'QUIC runs over UDP, merges transport and TLS handshakes, and removes TCP head-of-line blocking across streams.' }],
     quiz: { q: 'In what order do these happen for a first visit over HTTPS?', options: ['TLS, DNS, TCP, HTTP', 'DNS, TCP, TLS, HTTP', 'HTTP, DNS, TLS, TCP', 'TCP, DNS, HTTP, TLS'], answer: 1, why: 'Resolve the name, connect, secure the channel, then send the request.' },
     related: [['playbook', 'cdn', 'CDN']] }),
-  L({ id: 'tcp-udp', cat: 'net', icon: '📡', title: 'TCP vs UDP', tagline: 'Reliability, ordering and when to give them up.',
+  L({ id: 'tcp-udp', widget: 'tcp', widgetTitle: 'TCP lab: why a small file takes many round trips', cat: 'net', icon: '📡', title: 'TCP vs UDP', tagline: 'Reliability, ordering and when to give them up.',
     intro: '**TCP** gives a reliable, ordered byte stream; **UDP** gives fast, unordered datagrams with no guarantees.',
     points: [
       { t: 'TCP features', d: 'Handshake, sequence numbers, acknowledgements, retransmission, flow control (receive window) and congestion control.' },

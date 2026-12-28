@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { TITLES as LESSON_TITLES } from 'virtual:site-titles';
 import { ROLES, LEVELS, TIMELINES, CURRICULUM } from './plan.js';
 import Framework from './Framework.jsx';
+import Sample from './Sample.jsx';
 import Estimate from './Estimate.jsx';
 import Cheats from './Cheats.jsx';
 import { useNav } from '../nav/NavContext.jsx';
@@ -19,7 +20,7 @@ const CASES = { netflix: 'Netflix', whatsapp: 'WhatsApp', phonepe: 'PhonePe', bo
 const TITLES = {
   ...LESSON_TITLES,
   cases: CASES,
-  interview: { framework: 'System-design interview framework', estimate: 'Back-of-envelope estimation toolkit', cheats: 'Trade-off cheat sheets' },
+  interview: { framework: 'System-design interview framework', sample: 'A sample system-design interview', estimate: 'Back-of-envelope estimation toolkit', cheats: 'Trade-off cheat sheets' },
 };
 const SECTION = { playbook: 'Playbook', patterns: 'Pattern', aws: 'AWS', security: 'Security', arch: 'Architecture', cases: 'Case study', systems: 'System design', jsprep: 'JS interview', sql: 'SQL Lab', interview: 'Interview toolkit', problems: 'Design problem', lld: 'Machine coding', behavioral: 'Behavioural', cs: 'Core CS', frontend: 'Frontend', career: 'Career', foundations: 'Foundations' };
 const DONE_KEYS = { playbook: 'scalelab.playbook.done', aws: 'scalelab.aws.done', security: 'scalelab.security.done' };
@@ -45,7 +46,7 @@ function buildPlan(role, level, days, hours) {
 }
 
 function tabFromUrl() {
-  try { const t = getParam('t'); return ['plan', 'framework', 'estimate', 'cheats'].includes(t) ? t : 'plan'; } catch { return 'plan'; }
+  try { const t = getParam('t'); return ['plan', 'framework', 'sample', 'estimate', 'cheats'].includes(t) ? t : 'plan'; } catch { return 'plan'; }
 }
 
 export default function Interview() {
@@ -76,11 +77,12 @@ export default function Interview() {
         <p>A day-by-day study plan, the framework to structure every answer, and the numbers to do estimation on the spot.</p>
       </div>
       <div className="iv-tabs" role="tablist">
-        {[['plan', '🗓️ Study plan'], ['framework', '🧭 Answer framework'], ['estimate', '🧮 Estimation toolkit'], ['cheats', '⚖️ Trade-off cheat sheets']].map(([id, label]) => (
+        {[['plan', '🗓️ Study plan'], ['framework', '🧭 Answer framework'], ['sample', '🎙️ Sample interview'], ['estimate', '🧮 Estimation toolkit'], ['cheats', '⚖️ Trade-off cheat sheets']].map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTabUrl(id)}>{label}</button>
         ))}
       </div>
       {tab === 'framework' && <Framework />}
+      {tab === 'sample' && <Sample />}
       {tab === 'estimate' && <Estimate />}
       {tab === 'cheats' && <Cheats onGo={onGo} />}
       {tab === 'plan' && (editing || !cfg
