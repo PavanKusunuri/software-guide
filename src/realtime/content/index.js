@@ -12,15 +12,21 @@ import { REACT4, NODE4, BACKEND4 } from './web4.js';
 import { AWS4 } from './aws4.js';
 import { DATA4 } from './data4.js';
 import { DEVOPS4, PRODUCTION4, DESIGN4 } from './ops4.js';
+import { TS5 } from './ts5.js';
+import { PY5 } from './py5.js';
+import { SYSTEM5 } from './system5.js';
 import { PLAIN } from './plain.js';
 
 export const ICATS = {
   production: { id: 'production', label: 'Production situations', icon: '🚨', color: '#ff7a59', blurb: 'Something is broken and people are waiting. How do you think under pressure?' },
   design: { id: 'design', label: 'Design & tech choices', icon: '🏗️', color: '#b57bff', blurb: 'Why this and not that? Every choice needs a reason and a price.' },
+  system: { id: 'system', label: 'System design', icon: '🧭', color: '#e76fa0', blurb: 'The design was fine until it grew. What breaks first, and what do you change?' },
   js: { id: 'js', label: 'JavaScript', icon: '🟨', color: '#e0b93a', blurb: 'Real bugs with a short explanation, if you know how the language works.' },
+  ts: { id: 'ts', label: 'TypeScript', icon: '🔷', color: '#4f8fd9', blurb: 'Types that prevent real bugs, and the places where they cannot.' },
   frontend: { id: 'frontend', label: 'React & frontend', icon: '⚛️', color: '#4cc9f0', blurb: 'Beyond the syntax: what really happens, and why the screen is slow.' },
   backend: { id: 'backend', label: 'Backend & security', icon: '🛡️', color: '#3ddc84', blurb: 'Attackers, race conditions and data that must never leak.' },
   node: { id: 'node', label: 'Node.js in production', icon: '🟢', color: '#4f9d3a', blurb: 'It worked on your laptop. What happens with real traffic, restarts and errors?' },
+  python: { id: 'python', label: 'Python', icon: '🐍', color: '#6fae5c', blurb: 'Shared lists, blocked event loops and jobs that fail without a word.' },
   data: { id: 'data', label: 'Databases & caching', icon: '🗄️', color: '#5b8def', blurb: 'Slow queries, locks and copies that are a moment behind.' },
   aws: { id: 'aws', label: 'AWS', icon: '☁️', color: '#ff9f43', blurb: 'Permissions, networks, bills, and what happens when one part scales and another does not.' },
   devops: { id: 'devops', label: 'DevOps & delivery', icon: '🚢', color: '#2bb5a8', blurb: 'Containers, pipelines and Git, on the day they do not work.' },
@@ -30,15 +36,22 @@ export const ICATS = {
 /* Older backend questions that belong in the Node.js group */
 const NODE_IDS = ['node-event-loop'];
 
+/* Design questions about running systems, written before the System design group existed */
+const SYSTEM_IDS = ['cricbuzz-live-score', 'large-file-upload', 'when-to-shard', 'kafka-consumer-lag', 'ten-times-traffic', 'trip-booking-saga', 'notify-million-users'];
+const ALL_DESIGN = [...DESIGN, ...DESIGN2, ...DESIGN4];
+
 const tag = (cat, list) => list.map((x) => ({ ...x, cat }));
 
 export const QUESTIONS = [
   ...tag('production', [...PRODUCTION, ...PRODUCTION2, ...PRODUCTION4]),
-  ...tag('design', [...DESIGN, ...DESIGN2, ...DESIGN4]),
+  ...tag('design', ALL_DESIGN.filter((x) => !SYSTEM_IDS.includes(x.id))),
+  ...tag('system', [...ALL_DESIGN.filter((x) => SYSTEM_IDS.includes(x.id)), ...SYSTEM5]),
   ...tag('js', JS4),
+  ...tag('ts', TS5),
   ...tag('frontend', [...FRONTEND, ...FRONTEND2, ...REACT3, ...REACT4]),
   ...tag('backend', [...BACKEND.filter((x) => !NODE_IDS.includes(x.id)), ...BACKEND2, ...BACKEND4]),
   ...tag('node', [...BACKEND.filter((x) => NODE_IDS.includes(x.id)), ...NODE3, ...NODE4]),
+  ...tag('python', PY5),
   ...tag('data', DATA4),
   ...tag('aws', AWS4),
   ...tag('devops', DEVOPS4),
