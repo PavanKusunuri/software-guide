@@ -66,7 +66,7 @@ function Packet({ from, to, label, tone = 'info', order = 0, still, view, boxes 
   let e = edge(to, from);
   if (tone === 'block') e = { x: s.x + (e.x - s.x) * 0.72, y: s.y + (e.y - s.y) * 0.72 };
   const len = Math.hypot(e.x - s.x, e.y - s.y) || 1;
-  const size = view === TALL ? 14 : 11;
+  const size = view === TALL ? 14 : 12;
   const width = label ? label.length * size * 0.555 + 14 : 0;
   // The label sits beside the line; opposite directions land on opposite sides.
   const at = (t) => {

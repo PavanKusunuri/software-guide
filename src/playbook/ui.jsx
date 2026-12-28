@@ -66,10 +66,10 @@ export function Seg({ label, value, onChange, options }) {
   );
 }
 
-export function Check({ label, checked, onChange, hint }) {
+export function Check({ label, checked, onChange, hint, disabled }) {
   return (
-    <label className="pb-check">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <label className="pb-check" style={disabled ? { opacity: 0.45 } : undefined}>
+      <input type="checkbox" disabled={disabled} checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span className="pb-box" />
       <span>{label}{hint && <small>{hint}</small>}</span>
     </label>

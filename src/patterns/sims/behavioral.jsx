@@ -185,7 +185,7 @@ const RECIPE = [['boil', '🔥', 'Boil water', false], ['brew', '🫖', 'brew()'
 const DRINKS = {
   tea: { icon: '🍵', name: 'Tea', brew: 'Steep the leaves', extras: 'Add lemon' },
   coffee: { icon: '☕', name: 'Coffee', brew: 'Drip through filter', extras: 'Add milk' },
-  cocoa: { icon: '🍫', name: 'Cocoa', brew: 'Stir in the cocoa', extras: 'Add marshmallows' },
+  cocoa: { icon: '🍫', name: 'Cocoa', brew: 'Stir in the cocoa', extras: 'Add cream' },
 };
 export function TemplateSim() {
   const fx = useFx();

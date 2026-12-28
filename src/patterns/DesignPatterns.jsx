@@ -5,9 +5,11 @@ import Player from '../aws/Scene.jsx';
 import { SCENES, codeLines } from './scenes/index.js';
 import { SIMS } from './sims/index.js';
 import { EVERYDAY } from './everyday.js';
+import CodeTabs from '../components/CodeTabs.jsx';
 import '../playbook/playbook.css';
 import '../aws/aws.css';
 import './patterns.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 
 /* inline formatter: **bold**, `code`, *italic* */
 function rich(text) {
@@ -23,22 +25,9 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function readPattern() {
   try {
-    const p = new URLSearchParams(location.search).get('p');
+    const p = getParam('p');
     return BY_ID[p] ? p : PATTERNS[0].id;
   } catch { return PATTERNS[0].id; }
-}
-
-function Code({ code }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(code.src); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* ignore */ }
-  };
-  return (
-    <div className="pbl-code">
-      <div className="pbl-code-head"><span>{code.title}</span><em>{code.lang}</em><button onClick={copy}>{copied ? '✓ copied' : 'Copy'}</button></div>
-      <pre><code>{code.src}</code></pre>
-    </div>
-  );
 }
 
 /* The lines of the lesson's snippet that the current storyboard step is running. */
@@ -148,14 +137,32 @@ function Pattern({ p, go }) {
 
       <section className="pbl-sec">
         <h3><span>⌨️</span> Example</h3>
-        <Code code={p.code} />
+        <CodeTabs code={p.code} />
         <p className="pbl-real"><b>🌎 In real codebases.</b> {rich(p.real)}</p>
       </section>
+
+      {p.vs && (
+        <section className="pbl-sec">
+          <h3><span>⚖️</span> Don't confuse it with…</h3>
+          <div className="pbl-terms">
+            {p.vs.map((v) => BY_ID[v.with] && (
+              <div key={v.with}><b><button className="dp-inline" onClick={() => go(v.with)}>{BY_ID[v.with].icon} {BY_ID[v.with].title}</button></b><p>{rich(v.d)}</p></div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="pbl-sec pbl-two">
         <div className="pbl-box use"><h4>✅ Use it when</h4><ul>{p.use.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>
         <div className="pbl-box watch"><h4>⛔ Skip it / watch out when</h4><ul>{p.avoid.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>
       </section>
+
+      {(p.mistake || p.py) && (
+        <section className="pbl-sec dp-notes">
+          {p.mistake && <p className="dp-mistake"><b>🪤 The classic mistake.</b> {rich(p.mistake)}</p>}
+          {p.py && <p className="dp-pynote"><b>🐍 In Python.</b> {rich(p.py)}</p>}
+        </section>
+      )}
 
       <section className="pbl-sec">
         <h3><span>🔗</span> Related patterns</h3>
@@ -179,14 +186,13 @@ export default function DesignPatterns() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'patterns'); u.searchParams.set('p', to);
-      history.replaceState(null, '', u);
+      replaceItem('patterns', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('pattern-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 
   // A shared link to one pattern should open on that pattern.
-  useEffect(() => { if (new URLSearchParams(location.search).get('p')) document.getElementById('pattern-top')?.scrollIntoView({ behavior: 'instant' }); }, []);
+  useEffect(() => { if (BY_ID[getParam('p')]) document.getElementById('pattern-top')?.scrollIntoView({ behavior: 'instant' }); }, []);
 
   const groups = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -203,7 +209,7 @@ export default function DesignPatterns() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🧩 Design Patterns</span>
           <h2>{PATTERNS.length} proven solutions to problems you will meet again</h2>
-          <p><b>Watch</b> each pattern as an animation, first without it and then with it, while the matching code lights up. <b>Play</b> with a live simulation you can break. Then spot it in <b>apps you use every day</b>. All 23 classic Gang-of-Four patterns, plus the modern ones.</p>
+          <p><b>Watch</b> each pattern as an animation, first without it and then with it, while the matching code lights up. <b>Play</b> with a live simulation you can break. Then spot it in <b>apps you use every day</b>. All 23 classic Gang-of-Four patterns, plus the modern ones, with <b>code in JavaScript and Python</b> and honest advice on <b>when not to use them</b>.</p>
         </motion.div>
 
         <h3 className="dp-h first">📚 Pick a pattern</h3>

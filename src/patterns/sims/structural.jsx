@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Btn, Check, Demo, Log, Meter, Seg, Slider, Stat, fmtN } from '../../playbook/ui.jsx';
 import { Board, Line, PatternSwitch, Pop, useFx, usd } from './kit.jsx';
 
