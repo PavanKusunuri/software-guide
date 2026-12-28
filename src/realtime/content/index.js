@@ -18,6 +18,9 @@ import { SYSTEM5 } from './system5.js';
 import { DATA6 } from './data6.js';
 import { AWS6 } from './aws6.js';
 import { DEVOPS6 } from './devops6.js';
+import { JS7 } from './js7.js';
+import { REACT7 } from './react7.js';
+import { NODE7 } from './node7.js';
 import { PLAIN } from './plain.js';
 
 export const ICATS = {
@@ -49,11 +52,11 @@ export const QUESTIONS = [
   ...tag('production', [...PRODUCTION, ...PRODUCTION2, ...PRODUCTION4]),
   ...tag('design', ALL_DESIGN.filter((x) => !SYSTEM_IDS.includes(x.id))),
   ...tag('system', [...ALL_DESIGN.filter((x) => SYSTEM_IDS.includes(x.id)), ...SYSTEM5]),
-  ...tag('js', JS4),
+  ...tag('js', [...JS4, ...JS7]),
   ...tag('ts', TS5),
-  ...tag('frontend', [...FRONTEND, ...FRONTEND2, ...REACT3, ...REACT4]),
+  ...tag('frontend', [...FRONTEND, ...FRONTEND2, ...REACT3, ...REACT4, ...REACT7]),
   ...tag('backend', [...BACKEND.filter((x) => !NODE_IDS.includes(x.id)), ...BACKEND2, ...BACKEND4]),
-  ...tag('node', [...BACKEND.filter((x) => NODE_IDS.includes(x.id)), ...NODE3, ...NODE4]),
+  ...tag('node', [...BACKEND.filter((x) => NODE_IDS.includes(x.id)), ...NODE3, ...NODE4, ...NODE7]),
   ...tag('python', PY5),
   ...tag('data', [...DATA4, ...DATA6]),
   ...tag('aws', [...AWS4, ...AWS6]),
