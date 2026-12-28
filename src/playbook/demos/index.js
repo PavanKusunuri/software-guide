@@ -7,6 +7,8 @@ import { MonitoringDemo, LoadTestDemo, DegradeDemo } from './rel2.jsx';
 import { DnsDemo, GatewayDemo, CapDemo, CqrsDemo, IdempotencyDemo } from './more1.jsx';
 import { BulkheadDemo, DeployDemo, TraceDemo, EventDemo, RegionDemo } from './more2.jsx';
 import { MeshDemo, SagaDemo, LeaderDemo, BloomDemo, RealtimeDemo, SearchDemo, FlagDemo, AuthDemo, ChaosDemo, CostDemo } from './more3.jsx';
+import { ConsistentHashDemo, LockDemo, TwoPhaseDemo, KafkaDemo } from './adv1.jsx';
+import { RaftDemo, GossipDemo, SloDemo, MigrationDemo, RecsysDemo, RagDemo } from './adv2.jsx';
 
 export const DEMOS = {
   'vertical-horizontal': VerticalHorizontal,
@@ -49,4 +51,14 @@ export const DEMOS = {
   'oauth-jwt': AuthDemo,
   chaos: ChaosDemo,
   finops: CostDemo,
+  'consistent-hashing': ConsistentHashDemo,
+  'distributed-locks': LockDemo,
+  'two-phase-commit': TwoPhaseDemo,
+  'kafka-internals': KafkaDemo,
+  raft: RaftDemo,
+  gossip: GossipDemo,
+  'slo-error-budget': SloDemo,
+  'zero-downtime-migrations': MigrationDemo,
+  'recommendation-systems': RecsysDemo,
+  'rag-llm': RagDemo,
 };

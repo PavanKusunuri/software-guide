@@ -97,7 +97,6 @@
 .sx-grade b.gA { background: #2ecc71; } .sx-grade b.gB { background: #9be15d; } .sx-grade b.gC { background: #f5c542; } .sx-grade b.gD { background: #ff9f43; }
 .sx-grade span { font-weight: 700; } .sx-grade small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
 
-.sx-tablewrap { overflow-x: auto; }
 .sx-tablewrap code { font-size: 12px; word-break: break-all; }
 .pb-table td { vertical-align: top; font-weight: 500; }
 .sx-row-bad td { background: rgba(255,59,78,.07); }

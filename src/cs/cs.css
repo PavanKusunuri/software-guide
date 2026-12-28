@@ -1,0 +1,22 @@
+/* CS Fundamentals demos (extends playbook.css) */
+.cs-t { font-size: 12px; font-weight: 700; fill: #e8ecf6; }
+.cs-race { display: grid; grid-template-columns: 1fr 1fr minmax(110px, .7fr); gap: 10px; }
+.cs-ops { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 13px ui-monospace, Menlo, monospace; }
+.cs-ops li { padding: 4px 8px; border-radius: 7px; background: rgba(255,255,255,.05); color: var(--muted); }
+.cs-ops li.now { background: rgba(76,201,240,.16); color: var(--text); } .cs-ops li.done { color: #6fe8a4; text-decoration: line-through; opacity: .7; }
+.cs-mem { place-content: center; text-align: center; } .cs-mem b { font-size: 46px; line-height: 1; }
+.cs-pc { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; }
+.cs-page { border-collapse: separate; border-spacing: 3px; font: 600 13px ui-monospace, Menlo, monospace; }
+.cs-page th, .cs-page td { min-width: 30px; height: 28px; text-align: center; border-radius: 6px; background: rgba(255,255,255,.05); }
+.cs-page th:first-child, .cs-page td:first-child { min-width: 66px; background: none; color: var(--muted); font-weight: 500; text-align: left; }
+.cs-page td.hit { background: rgba(46,204,113,.25); } .cs-page td.miss { background: rgba(255,59,78,.3); }
+.cs-bar { display: flex; gap: 2px; border-radius: 10px; overflow: hidden; font-size: 12.5px; font-weight: 700; }
+.cs-bar span { padding: 8px 10px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; text-shadow: 0 1px 2px #0008; }
+.cs-wf { display: grid; gap: 4px; } .cs-wf svg { height: 92px; }
+.cs-kv { display: flex; flex-wrap: wrap; gap: 5px; min-height: 24px; }
+.cs-kv i { font: 600 12px ui-monospace, Menlo, monospace; font-style: normal; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,.08); } .cs-kv i.hit { background: rgba(46,204,113,.3); color: #a6f0c6; }
+.cs-seen { border-color: rgba(76,201,240,.7); } .cs-skip { opacity: .5; border-style: dashed; }
+.cs-tx { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; } .cs-tx b { color: var(--muted); font-size: 12px; }
+.cs-tx code { display: block; padding: 7px 10px !important; } .cs-tx code.e { opacity: .25; }
+.cs-iso { font-size: 12.5px; } .cs-iso tr.cur td { background: rgba(76,201,240,.1); } .cs-iso td:first-child { white-space: nowrap; }
+@media (max-width: 720px) { .cs-race, .cs-pc { grid-template-columns: 1fr; } }

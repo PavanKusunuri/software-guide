@@ -1,0 +1,85 @@
+export const PHASES = [
+  { t: 'Requirements', pc: 12, icon: '🎯', goal: 'Agree on a small, clear target.', out: '3 features, 3 numbers, 1 list of what is out of scope', do: ['Ask who uses it and what they do first.', 'Choose three core features. Say what you leave out.', 'Ask for the numbers that change the design: users, read/write ratio, latency, how much staleness is fine.'], say: '“I will focus on posting and reading the feed, and leave out ads and search. Can I assume 200 million daily users, and that a post may show up a few seconds late?”', trap: 'Asking 15 questions and using none of the answers later.' },
+  { t: 'Estimates', pc: 8, icon: '🧮', goal: 'Find out which part will hurt.', out: 'Requests per second, storage, one conclusion', do: ['Calculate average and peak requests per second.', 'Estimate storage for a few years.', 'Say what the result means for the design.'], say: '“That is 100,000 reads and 1,000 writes per second. Reads win by 100 to 1, so I will design for reads.”', trap: 'Three minutes of arithmetic with no conclusion.' },
+  { t: 'API & data', pc: 15, icon: '📄', goal: 'Fix the contract.', out: '3–5 endpoints, main tables, partition key', do: ['Write one endpoint per core feature.', 'List the entities and their key fields.', 'Name the access patterns. They choose the database and the partition key.'], say: '“The main query is: the latest posts for one user. So I partition by user ID and sort by time.”', trap: 'Choosing a database before knowing the queries.' },
+  { t: 'High-level design', pc: 20, icon: '🗺️', goal: 'A simple design that works from end to end.', out: 'A diagram in which each feature can be followed', do: ['Start with client, service and database. Add a box only when a requirement needs it.', 'Follow one write and one read through the boxes, out loud.', 'Ask which part the interviewer wants to see in depth.'], say: '“This works for a small scale. Two places will break first: fan-out and the hot user. May I start with fan-out?”', trap: 'Drawing Kafka, Redis and Kubernetes in the first minute.' },
+  { t: 'Deep dives', pc: 33, icon: '🔬', goal: 'Show real depth. This is where the level is decided.', out: 'Two or three hard problems, each with options and a choice', do: ['Take the hardest part first.', 'Give two options, compare them on this problem’s numbers, then choose.', 'Cover failure: what if this box dies, is slow, or gets the same message twice?'], say: '“Fan-out on write makes reads cheap, but an account with 50 million followers would cost 50 million writes. So I would mix: write for normal users, read for celebrities.”', trap: 'Staying shallow everywhere, or waiting to be asked.' },
+  { t: 'Wrap up', pc: 12, icon: '🏁', goal: 'Show that you know the limits of your design.', out: 'Bottlenecks, monitoring, next steps', do: ['Go back to the requirements and tick them off.', 'Name the weakest point and how you would notice it.', 'Say what changes at ten times the load.'], say: '“The weak point is the cache cluster. I would alert on hit rate and feed latency at p99. At 10× I would split it by region.”', trap: 'Running out of time in the middle of a sentence.' },
+];
+
+export const LATENCY = [
+  ['Read from CPU cache', 1], ['Read from main memory', 100], ['Read from Redis in the same data centre', 500e3], ['Read 4 KB from an SSD', 100e3], ['Round trip inside a data centre', 500e3], ['Indexed database query', 2e6], ['Disk seek (hard drive)', 8e6], ['Round trip India to US East', 220e6],
+].sort((a, b) => a[1] - b[1]);
+export const CAPS = [
+  ['App server', '~1,000 requests/s', 'Much more if it only forwards, much less if it computes.'],
+  ['PostgreSQL / MySQL primary', '~5,000–10,000 simple writes/s', 'Reads by index go further. Replicas add reads, not writes.'],
+  ['Redis node', '~100,000 operations/s', 'One thread runs commands. Memory is usually the limit.'],
+  ['Kafka partition', '~10 MB/s', 'Conservative planning number. Add partitions for more.'],
+  ['WebSocket server', '~100,000 open connections', 'Idle connections cost memory, not CPU.'],
+  ['One server’s network', '10–25 Gbit/s', '10 Gbit/s is 1.25 GB per second.'],
+];
+export const NINES = [['99%', '7.3 hours', '3.7 days'], ['99.9%', '44 minutes', '8.8 hours'], ['99.99%', '4.4 minutes', '53 minutes'], ['99.999%', '26 seconds', '5.3 minutes']];
+export const SIZES = [['Thousand', '10³', 'KB', 'a short text'], ['Million', '10⁶', 'MB', 'a photo'], ['Billion', '10⁹', 'GB', 'an hour of HD video'], ['Trillion', '10¹²', 'TB', 'one large disk'], ['Quadrillion', '10¹⁵', 'PB', 'a data centre room']];
+
+/* link: [ep, t, label] */
+export const CHOICES = [
+  { q: 'Which database?', a: ['SQL', 'You need transactions, joins or changing queries. The right default.'], b: ['NoSQL (key-value, wide-column)', 'One known access pattern, a huge write rate, simple keys.'], say: '“I start with PostgreSQL because an order and its payment must commit together. If the event table grows past one node, I would move only that table.”', link: ['cs', 'btree-lsm', 'B+ trees vs LSM trees'] },
+  { q: 'Do the work now or later?', a: ['Synchronous', 'The user needs the result to continue, such as a payment check.'], b: ['Queue', 'It can wait a few seconds, or the other side is slow or unreliable.'], say: '“Saving the photo is synchronous. Resizing goes to a queue, so an upload stays fast even if the workers are behind.”', link: ['playbook', 'queues', 'Queue + background jobs'] },
+  { q: 'Fan-out on write or on read?', a: ['On write (push)', 'Many reads, few followers per author. Reads become a single lookup.'], b: ['On read (pull)', 'Authors with millions of followers, or users who rarely come back.'], say: '“Push for normal accounts, pull for celebrities, and merge both when the feed is read.”', link: ['instagram', null, 'Instagram case study'] },
+  { q: 'How do updates reach the client?', a: ['Polling', 'Updates every 30 s are fine. Simple and easy to cache.'], b: ['WebSocket or SSE', 'Under a second. SSE for one direction, WebSocket for both.'], say: '“Scores go one way only, so server-sent events are enough. They reconnect by themselves and are plain HTTP.”', link: ['playbook', 'realtime', 'WebSockets & real-time'] },
+  { q: 'How fresh must the data be?', a: ['Strong consistency', 'Money, stock, seats, permissions.'], b: ['Eventual consistency', 'Likes, feeds, counters, recommendations.'], say: '“The seat map may be two seconds old. The booking itself checks the truth in one transaction.”', link: ['playbook', 'cap-theorem', 'CAP theorem'] },
+  { q: 'How do you split the data?', a: ['Hash of a key', 'Even load, but range queries touch all shards.'], b: ['Range (time, alphabet)', 'Good ranges, but the newest shard gets all the writes.'], say: '“I partition by user ID, because each query is for one user. The risk is a hot user, so I would watch the load per partition.”', link: ['playbook', 'sharding', 'Sharding'] },
+];
+
+export const LEVELS = [
+  { t: 'Scope', mid: 'Waits for the interviewer to give requirements.', senior: 'Proposes a scope with numbers and gets agreement in five minutes.', staff: 'Asks what the business needs, and removes a requirement that would cost much and bring little.' },
+  { t: 'Design', mid: 'A correct, standard diagram: service, cache, queue, database.', senior: 'Starts simple and adds each box for a stated reason and number.', staff: 'Shows two different architectures, and says under which conditions each one wins.' },
+  { t: 'Fan-out', mid: '“When someone posts, we write to all followers’ feeds.”', senior: '“50 million followers would take minutes. I mix push and pull, with a threshold near 100,000 followers.”', staff: '“The threshold depends on cost, so I would make it adjustable, measure active followers only, and plan how to move accounts across it.”' },
+  { t: 'Failure', mid: 'Mentions replicas when asked.', senior: 'Says for each part what happens when it dies, and what users see.', staff: 'Limits the damage by design (cells, regions, load shedding) and describes how to test it.' },
+  { t: 'Operation', mid: '“We would add monitoring.”', senior: 'Names the metrics: p99 feed latency, queue lag, cache hit rate.', staff: 'Sets an SLO, and plans the rollout, migration, cost and team ownership.' },
+  { t: 'Conversation', mid: 'Answers questions well.', senior: 'Leads the conversation and keeps the time.', staff: 'Treats the interviewer as a colleague and changes the plan when a new fact arrives.' },
+];
+
+export const DIALOGUE = [
+  { m: 0, i: 'Design the leaderboard for a mobile game.', c: 'Who sees it, and what do they do with it? I would guess: update a score after a match, show the global top 100, and show my own rank with the people around me. Is it one board, or one per season?', n: 'Proposes features instead of asking an open question.' },
+  { m: 2, i: 'Those three are right. One board per month.', c: 'How many players, and how fresh must the board be? I will assume 10 million a day, 25 million a month, five matches each, and an update within a second. I leave out friend boards and prizes, if that is fine.', n: 'Numbers, freshness and scope in one go.' },
+  { m: 5, i: 'Fine. Go ahead.', c: '10 million times five is 50 million score updates a day. Divided by 100,000 seconds that is 500 per second, and maybe 2,500 at peak. For size: 25 million players at about 100 bytes is 2.5 GB. So it fits in the memory of one machine. The hard part is not volume. It is calculating a rank quickly.', n: 'The estimate ends with a conclusion that shapes the design.' },
+  { m: 8, i: 'Why is rank hard?', c: 'In SQL, my rank is the count of all players with a higher score. With an index that still walks over up to 25 million entries. A Redis sorted set keeps members in order in a skip list, so update and rank are both O(log n), and the top 100 is one range read.', n: 'Explains the naive way first, then why it fails.' },
+  { m: 12, i: 'What does the API look like?', c: 'POST /matches/{id}/result comes from the game server and not from the phone, because a client could lie about its score. GET /leaderboards/2030-05/top returns 100 entries, and GET /leaderboards/2030-05/around/{player} returns ten. The top 100 is the same for everyone, so I cache it for one second.', n: 'Security and caching come up without being asked.' },
+  { m: 17, i: 'Redis restarts. What happens?', c: 'Redis is not the source of truth. The service stores each match result in PostgreSQL with the match ID as a unique key, and then publishes an event. A consumer updates Redis. If Redis is lost, a replica takes over. If both are lost, I rebuild the month from totals in the database, which is a scan of 25 million rows, so a few minutes. During that time the game works and the board says “updating”.', n: 'Source of truth, recovery time and what users see.' },
+  { m: 23, i: 'What if an event is delivered twice?', c: 'If the event says “add 50 points”, the player gets 100. So the event carries the new monthly total and a version, and the consumer sets the value only if the version is newer. Doing it twice changes nothing.', n: 'Makes the operation idempotent instead of hoping.' },
+  { m: 28, i: 'Now 20 times the players: 500 million.', c: 'That is 50 GB and about 50,000 updates per second at peak. One node could hold it, but reads and updates together leave no headroom. I could split by score range, which keeps ranks simple but overloads the low ranges, or by hash of the player, which spreads the load. Then the top 100 is a merge of the top 100 of each shard. An exact rank means asking all shards. But does player number 180,442,913 need an exact rank? I would show “top 36%” from a histogram of scores, and exact ranks only for the top hundred thousand.', n: 'Two options, a choice, and a question about the requirement itself.' },
+  { m: 36, i: 'Two players have the same score?', c: 'Whoever reached it first should be ahead. I would store the score and the time as one number: the score in the high digits and a reversed timestamp in the low digits. Redis scores are doubles with 53 exact bits, so I must check that both fit. With scores up to a million that takes 20 bits, leaving 33 for seconds.', n: 'Knows the detail and checks the limit.' },
+  { m: 40, i: 'Anything you would still improve?', c: 'The weakest point is the single Redis primary. I would alert on update lag and p99 latency, and rehearse the rebuild every month, since the new season gives us an empty board anyway. If I had more time I would look at cheating, because a wrong leader costs more trust than a slow page.', n: 'Weakness, signal, practice and priorities. A clean ending.' },
+];
+
+export const PROMPTS = [
+  { q: 'Design a URL shortener', lv: 'Easier', hint: ['How long do links live? Read/write ratio?', 'IDs: counter or random?', 'Hot links and the cache'], ref: ['urlshort', 'URL Shortener'] },
+  { q: 'Design a chat app like WhatsApp', lv: 'Core', hint: ['Delivery guarantee and order per chat', 'Who holds the connection?', 'Offline users and large groups'], ref: ['whatsapp', 'WhatsApp'] },
+  { q: 'Design a ride-hailing app', lv: 'Core', hint: ['Location updates per second', 'Finding nearby drivers', 'Two riders, one driver'], ref: ['uber', 'Uber'] },
+  { q: 'Design YouTube', lv: 'Core', hint: ['Upload and processing pipeline', 'Adaptive streaming and CDN', 'Counting views'], ref: ['youtube', 'YouTube'] },
+  { q: 'Design a news feed', lv: 'Core', hint: ['Push or pull?', 'Celebrities', 'Ranking and pagination'], ref: ['instagram', 'Instagram'] },
+  { q: 'Design ticket booking for a big concert', lv: 'Core', hint: ['Never sell a seat twice', 'Holds that expire', 'A million people at 10:00'], ref: ['booking', 'Ticket Booking'] },
+  { q: 'Design a payment system', lv: 'Hard', hint: ['Idempotency', 'Unknown result after a timeout', 'Ledger and reconciliation'], ref: ['phonepe', 'PhonePe'] },
+  { q: 'Design a web crawler', lv: 'Core', hint: ['Politeness per site', 'Seen this page already?', 'How to choose what is next'], ref: ['crawler', 'Web Crawler'] },
+  { q: 'Design search autocomplete', lv: 'Core', hint: ['Under 100 ms per key press', 'Precompute the top results', 'How new trends get in'], ref: ['typeahead', 'Typeahead'] },
+  { q: 'Design a notification system', lv: 'Core', hint: ['Urgent and bulk side by side', 'Duplicates and opt-outs', 'A provider is down'], ref: ['notify', 'Notifications'] },
+  { q: 'Design Google Docs', lv: 'Hard', hint: ['Two people type in the same place', 'Who decides the order?', 'Offline edits'], ref: ['gdocs', 'Google Docs'] },
+  { q: 'Design Dropbox', lv: 'Hard', hint: ['Upload only what changed', 'Same file, two offline edits', 'Metadata against file content'], ref: ['dropbox', 'Dropbox'] },
+  { q: 'Design a distributed key-value store', lv: 'Hard', hint: ['Partitioning and adding nodes', 'Replication and quorums', 'Conflicting writes'], ref: ['playbook', 'Consistent hashing', 'consistent-hashing'] },
+  { q: 'Design a distributed rate limiter', lv: 'Easier', hint: ['Algorithm and burst', 'Where is the counter?', 'What if it is down?'], ref: ['lld', 'Rate limiter code', 'ratelimit'] },
+  { q: 'Design a metrics and alerting system', lv: 'Hard', hint: ['Millions of points per second', 'Storing and thinning old data', 'Alerts when the system itself is down'], ref: ['playbook', 'Monitoring + alerts', 'monitoring'] },
+  { q: 'Design a support chatbot over company documents', lv: 'Hard', hint: ['Finding the right passage', 'Who may see what?', 'Wrong answers and cost'], ref: ['playbook', 'RAG', 'rag-llm'] },
+];
+
+/* link: [ep, t, label] */
+export const RUBRIC = [
+  { t: 'Requirements', d: ['Started drawing at once', 'Listed features', 'Scope and numbers agreed', 'Also questioned a requirement'], link: ['method', 'plan', 'The plan'] },
+  { t: 'Estimates', d: ['None', 'Numbers without a conclusion', 'Numbers that shaped the design', 'Found the real bottleneck with them'], link: ['method', 'numbers', 'Estimates'] },
+  { t: 'API & data model', d: ['Skipped', 'Tables, but no access patterns', 'Queries chose the database and key', 'Also errors, paging and versions'], link: ['playbook', 'sharding', 'Sharding'] },
+  { t: 'High-level design', d: ['Did not work end to end', 'Works, with boxes I could not justify', 'Simple, and every box has a reason', 'Compared two architectures'], link: ['method', 'choices', 'Trade-offs'] },
+  { t: 'Depth', d: ['Only buzzwords', 'One topic, on request', 'Two topics with options and a choice', 'Led the depth, with real numbers'], link: ['playbook', 'consistent-hashing', 'Consistent hashing and beyond'] },
+  { t: 'Failures', d: ['Not mentioned', '“Add replicas”', 'Per component: what users see', 'Also duplicates, overload and recovery time'], link: ['playbook', 'circuit-breaker', 'Circuit breaker'] },
+  { t: 'Operation', d: ['Not mentioned', '“Add monitoring”', 'Named metrics and alerts', 'SLO, rollout and cost'], link: ['playbook', 'slo-error-budget', 'SLOs'] },
+  { t: 'Communication', d: ['Long silences', 'Answered questions', 'Led and kept time', 'Checked in and adapted'], link: ['method', 'watch', 'Watch one'] },
+];
