@@ -1,0 +1,68 @@
+/* Interview Questions section (extends playbook.css and patterns.css) */
+.iv-frame { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.iv-frame li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.iv-frame span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--amber); color: #0a0c16; font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+.iv-frame b { font-size: 15px; }
+.iv-frame p { color: #b9c1d3; font-size: 13.8px; margin-top: 3px; }
+
+.iv-aka { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 18px; font-size: 14px; color: #b9c1d3; }
+.iv-aka b { color: var(--muted); font-weight: 600; }
+.iv-aka span { border: 1px solid var(--line); border-radius: 10px; padding: 3px 10px; background: rgba(255,255,255,.03); }
+
+.iv-short { font-size: 18px; line-height: 1.7; color: #e3e7f1; max-width: 74ch; }
+.iv-short strong { color: #fff; }
+
+.iv-steps { list-style: none; margin: 0; padding: 0; max-width: 82ch; }
+.iv-steps li { position: relative; display: flex; gap: 16px; padding-bottom: 20px; }
+.iv-steps li:last-child { padding-bottom: 0; }
+.iv-steps li:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: color-mix(in srgb, var(--cc) 35%, transparent); }
+.iv-steps li > span { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--cc); color: #0a0c16; }
+.iv-steps b { font-size: 16.5px; }
+.iv-steps p { color: #cdd3e1; font-size: 15.5px; line-height: 1.6; margin-top: 2px; }
+.iv-steps p strong { color: #fff; }
+
+.iv-scene { color: #cdd3e1; font-size: 15.5px; }
+.iv-count { margin: 14px 0 2px; font-size: 13px; color: var(--muted); }
+.iv-next { margin-top: 12px; }
+.iv-drill .iv-scene + .btn { margin-top: 12px; }
+
+.iv-clues { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); }
+.iv-clues > div { display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; gap: 16px; padding: 11px 16px; font-size: 14.5px; color: #cdd3e1; }
+.iv-clues > div + div { border-top: 1px solid var(--line); }
+.iv-clues > .head { background: rgba(255,255,255,.05); color: var(--muted); font-size: 13px; font-weight: 600; }
+.iv-clues b { color: var(--text); font-weight: 600; }
+.iv-clues code { overflow-wrap: anywhere; }
+
+.iv-weak { border-color: rgba(255,59,78,.4); }
+.pbl-box > p { font-size: 15px; color: #dfe3ee; line-height: 1.6; }
+.pbl-box > p.iv-why { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; color: #b9c1d3; }
+
+.iv-story { display: grid; gap: 12px; }
+.iv-story label { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: start; }
+.iv-story label b { font-size: 14.5px; padding-top: 9px; }
+.iv-story textarea { width: 100%; font: inherit; font-size: 15px; color: var(--text); background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; resize: vertical; }
+.iv-story textarea::placeholder { color: var(--muted); }
+.iv-story textarea:focus { outline: 2px solid var(--cc); outline-offset: 1px; }
+.iv-story-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14.5px; color: #cdd3e1; }
+.iv-story-foot .btn { margin-left: auto; }
+.iv-private { font-size: 13px; color: var(--muted); }
+
+.iv-follow { display: grid; gap: 8px; }
+.iv-follow details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.iv-follow summary { cursor: pointer; padding: 12px 16px; font-weight: 600; font-size: 15.5px; }
+.iv-follow summary:hover { color: var(--cc); }
+.iv-follow details p { padding: 0 16px 14px; color: #cdd3e1; font-size: 15px; line-height: 1.6; max-width: 78ch; }
+
+.iv-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.iv-links a { font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 12px; padding: 7px 14px; background: rgba(255,255,255,.04); }
+.iv-links a:hover { border-color: var(--cc); }
+
+@media (max-width: 1000px) { .iv-frame { grid-template-columns: 1fr; } }
+@media (max-width: 720px) {
+  .iv-clues > .head { display: none; }
+  .iv-clues > div { grid-template-columns: 1fr; gap: 3px; padding: 12px 14px; }
+  .iv-story label { grid-template-columns: 1fr; gap: 4px; }
+  .iv-story textarea { font-size: 16px; } /* smaller text makes iOS zoom in on focus */
+  .iv-story label b { padding-top: 0; }
+  .iv-story-foot .btn { margin-left: 0; }
+}
