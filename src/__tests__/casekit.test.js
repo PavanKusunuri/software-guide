@@ -8,9 +8,13 @@ import spotify from '../cases/spotify/study.js';
 import discord from '../cases/discord/study.js';
 import dropbox from '../cases/dropbox/study.js';
 import chatgpt from '../cases/chatgpt/study.js';
+import swiggy from '../cases/swiggy/study.js';
+import zerodha from '../cases/zerodha/study.js';
+import dream11 from '../cases/dream11/study.js';
+import aadhaar from '../cases/aadhaar/study.js';
 import netflix from '../cases/netflix/study.js';
 
-const STUDIES = [hotstar, amazon, spotify, discord, dropbox, chatgpt];
+const STUDIES = [hotstar, amazon, spotify, discord, dropbox, chatgpt, swiggy, zerodha, dream11, aadhaar];
 const JITTER = [0.96, 1, 1.04];
 const RANK = ['smooth', 'degraded', 'down'];
 

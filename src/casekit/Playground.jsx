@@ -133,7 +133,7 @@ function Metrics({ sim, s, history, set, event }) {
           <p>{b.text}</p>
           <span className="ck-fixes">
             {b.lever && <button className="btn small ck-lever" onClick={() => set(b.lever.key, true)}>Smarter: turn on “{b.lever.label}”</button>}
-            {b.fix && <button className="btn small" onClick={() => set(b.fix.key, b.fix.value)}>Add servers → {b.fix.value}</button>}
+            {b.fix && <button className="btn small" onClick={() => set(b.fix.key, b.fix.value)}>{sim.parts[b.fix.key].more ?? 'Add servers'} → {b.fix.value}</button>}
           </span>
         </div>
       ) : s.status !== 'smooth' ? (

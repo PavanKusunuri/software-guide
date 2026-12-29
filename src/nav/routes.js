@@ -72,11 +72,15 @@ export const SECTIONS = {
   discord: { id: 'discord', icon: '🎮', name: 'Discord', short: 'Discord', blurb: 'Giant live communities: one message for a million screens, relays and hot partitions.' },
   dropbox: { id: 'dropbox', icon: '📦', name: 'Dropbox', short: 'Dropbox', blurb: 'File sync and storage: 4 MB blocks, a journal of changes and disks that never lose a file.' },
   chatgpt: { id: 'chatgpt', icon: '✨', name: 'ChatGPT', short: 'ChatGPT', blurb: 'AI answers on GPUs: batching, prompt caches and one very busy PostgreSQL primary.' },
+  swiggy: { id: 'swiggy', icon: '🛵', name: 'Swiggy', short: 'Swiggy', blurb: 'Food delivery: match orders with riders, survive rain at dinner time, and save every minute of waiting.' },
+  zerodha: { id: 'zerodha', icon: '📈', name: 'Zerodha', short: 'Zerodha', blurb: 'Stock trading: everybody arrives at 9:15. Ready-made answers, separate silos and cables to the exchange.' },
+  dream11: { id: 'dream11', icon: '🏆', name: 'Dream11', short: 'Dream11', blurb: 'Fantasy sports: millions edit their teams minutes before the first ball, and one slow shard can ruin it.' },
+  aadhaar: { id: 'aadhaar', icon: '🪪', name: 'Aadhaar', short: 'Aadhaar', blurb: 'National identity: a quick yes or no for billions of checks, and one very large search for duplicates.' },
   casestudies: { id: 'casestudies', icon: '🗺️', name: 'Compare Case Studies', short: 'Case studies', blurb: 'Every system side by side: what is hard about it, the key idea and where the data lives.' },
   booking: { id: 'booking', icon: '🎟️', name: 'Ticket Booking', short: 'Ticketing', blurb: 'BookMyShow / redBus style: sell every seat exactly once.' },
 };
 
-export const CASE_IDS = ['checkout', 'flashsale', 'rail', 'livematch', 'netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'youtube', 'instagram', 'hotstar', 'amazon', 'spotify', 'discord', 'dropbox', 'chatgpt', 'urlshort', 'incidents', 'defense'];
+export const CASE_IDS = ['checkout', 'flashsale', 'rail', 'livematch', 'netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'youtube', 'instagram', 'hotstar', 'amazon', 'spotify', 'discord', 'dropbox', 'chatgpt', 'swiggy', 'zerodha', 'dream11', 'aadhaar', 'urlshort', 'incidents', 'defense'];
 
 /* Mega-menu structure. Every section appears exactly once. */
 export const GROUPS = [

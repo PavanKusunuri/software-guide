@@ -157,7 +157,7 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 /* ---------- Metrics ---------- */
 .metrics { margin-top: 18px; display: grid; grid-template-columns: 1fr 1.5fr 1.2fr; gap: 20px; align-items: center; }
 .status { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); transition: 0.4s; }
-.status-dot { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0a0c16; font-size: 20px; box-shadow: 0 0 0 0 var(--c); animation: halo 1.6s infinite; }
+.status-dot { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0a0c16; font-size: 20px; box-shadow: 0 0 0 0 var(--c); animation: halo 1.6s infinite; }
 @keyframes halo { 70% { box-shadow: 0 0 0 14px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 .status-title { font-weight: 700; font-size: 18px; color: var(--c); }
 .status-sub { font-size: 13px; color: var(--muted); }

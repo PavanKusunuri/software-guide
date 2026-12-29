@@ -152,3 +152,5 @@
   .ck-blocks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (max-width: 420px) { .ck-numbers b { font-size: 23px; } }
+
+.ck-two > .panel > .btn-row { flex-wrap: wrap; margin-bottom: 14px; }
