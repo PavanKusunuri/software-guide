@@ -26,7 +26,7 @@ const turnZone = (z) => {
   return { ...z, x, y, w: Math.min((z.h / 120) * 160, TALL.w - x - 1), h: Math.min((z.w / 210) * 146 + 8, TALL.h - y - 1) };
 };
 
-function useNarrow() {
+export function useNarrow() {
   const query = '(max-width: 720px)';
   const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
@@ -66,10 +66,13 @@ function Packet({ from, to, label, tone = 'info', order = 0, still, view, boxes 
   let e = edge(to, from);
   if (tone === 'block') e = { x: s.x + (e.x - s.x) * 0.72, y: s.y + (e.y - s.y) * 0.72 };
   const len = Math.hypot(e.x - s.x, e.y - s.y) || 1;
-  const width = label ? label.length * 6.1 + 14 : 0;
+  const size = view === TALL ? 14 : 12;
+  const width = label ? label.length * size * 0.555 + 14 : 0;
   // The label sits beside the line; opposite directions land on opposite sides.
   const at = (t) => {
-    const x = s.x + (e.x - s.x) * t + (-(e.y - s.y) / len) * 13;
+    // Next to a landscape vertical line, the label also clears its own width.
+    const side = view !== TALL && Math.abs(e.x - s.x) < 30 ? 13 + width / 2 : 13;
+    const x = s.x + (e.x - s.x) * t + (-(e.y - s.y) / len) * side;
     let y = s.y + (e.y - s.y) * t + ((e.x - s.x) / len) * 13;
     // Portrait boxes sit close side by side, so a sideways label goes just below or above them.
     if (view === TALL && Math.abs(to.y - from.y) < 20) y = Math.max(11, from.y + Math.sign(to.x - from.x) * (NODE.h / 2 + 12));
@@ -98,14 +101,17 @@ function Packet({ from, to, label, tone = 'info', order = 0, still, view, boxes 
     ),
     label: label ? (
       <motion.g className="aws-tag" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: delay + dur * 0.35 }}>
-        <rect x={cx - width / 2} y={my - 10} width={width} height="19" rx="9.5" fill="#0d1020" stroke={color} />
-        <text x={cx} y={my + 3.5} textAnchor="middle" className="aws-plabel" fill={color}>{label}</text>
+        <rect x={cx - width / 2} y={my - size * 0.9} width={width} height={size * 1.73} rx={size * 0.865} fill="#0d1020" stroke={color} />
+        <text x={cx} y={my + size * 0.32} textAnchor="middle" className="aws-plabel" style={{ fontSize: size }} fill={color}>{label}</text>
       </motion.g>
     ) : null,
   };
 }
 
-function Node({ n, onClick }) {
+/* Phones draw the scene at about 0.7 scale, so text starts bigger and shrinks only if the box is too narrow. */
+const fit = (text, size) => ({ fontSize: Math.min(size, (NODE.w - 8) / ([...text].length * 0.56)) });
+
+function Node({ n, onClick, tall }) {
   const s = n.s || '';
   return (
     <motion.g className={`aws-node ${s} ${onClick ? 'click' : ''}`} data-id={n.id}
@@ -119,8 +125,8 @@ function Node({ n, onClick }) {
         {(s === 'ok' || s === 'bad' || s === 'hot') && <rect className="aws-halo pulse-ring" x={-NODE.w / 2} y={-NODE.h / 2} width={NODE.w} height={NODE.h} rx="14" />}
         <rect className="aws-box" x={-NODE.w / 2} y={-NODE.h / 2} width={NODE.w} height={NODE.h} rx="14" />
         <text y="-10" textAnchor="middle" className="aws-icon">{n.icon}</text>
-        <text y="15" textAnchor="middle" className="aws-label">{n.label}</text>
-        {n.sub && <text y="30" textAnchor="middle" className="aws-sub">{n.sub}</text>}
+        <text y="15" textAnchor="middle" className="aws-label" style={tall ? fit(n.label, 17) : undefined}>{n.label}</text>
+        {n.sub && <text y={tall ? 31 : 30} textAnchor="middle" className="aws-sub" style={tall ? fit(n.sub, 14) : undefined}>{n.sub}</text>}
         {n.badge && <text x={NODE.w / 2 - 6} y={-NODE.h / 2 + 12} textAnchor="middle" className="aws-badge">{n.badge}</text>}
       </motion.g>
     </motion.g>
@@ -153,7 +159,7 @@ export function Stage({ scene, index, runKey, onNodeClick, started = true, label
         ))}
         {/* lines under the boxes, labels on top of everything */}
         <g key={`l-${runKey}-${index}`}>{packets.map((p, k) => <g key={k}>{p.line}</g>)}</g>
-        {boxes.map((n) => <Node key={n.id} n={n} onClick={onNodeClick} />)}
+        {boxes.map((n) => <Node key={n.id} n={n} onClick={onNodeClick} tall={narrow} />)}
         <g key={`t-${runKey}-${index}`} pointerEvents="none">{packets.map((p, k) => <g key={k}>{p.label}</g>)}</g>
       </svg>
     </div>
@@ -165,8 +171,9 @@ const stepMs = (step) => {
   return Math.max(2800, 1100 + hops * GAP * 1000 + step.say.length * 32);
 };
 
-/* Plays one or more scenes back to back. `modes` is [{ id, label, scene }]. */
-export default function Player({ modes, onNodeClick, label }) {
+/* Plays one or more scenes back to back. `modes` is [{ id, label, scene }].
+   `aside(step, mode)` can add something under the controls, such as the code a step runs. */
+export default function Player({ modes, onNodeClick, label, aside }) {
   const reduce = useReducedMotion();
   const ref = useRef(null);
   const seen = useInView(ref, { once: true, amount: 0.3 });
@@ -226,6 +233,7 @@ export default function Player({ modes, onNodeClick, label }) {
           ))}
         </div>
       </div>
+      {aside?.(steps[i], mode)}
     </div>
   );
 }

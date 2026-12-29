@@ -1,26 +1,4 @@
-/* =========================================================
-   Full-Stack Skills (builds on playbook.css and security.css)
-   ========================================================= */
-.fs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-.fs-migs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.fs-migs .dim { color: var(--muted); }
-
-.fs-lanes { display: grid; gap: 6px; }
-.fs-lane { width: 78%; padding: 8px 12px; border-radius: 12px; border: 1px dashed var(--line); opacity: .45; }
-.fs-lane.right { margin-left: auto; }
-.fs-lane.on { opacity: 1; border-style: solid; background: rgba(76,201,240,.07); border-color: rgba(76,201,240,.4); color: var(--text); }
-.fs-lane.on.ok { background: rgba(46,204,113,.08); border-color: rgba(46,204,113,.5); }
-.fs-lane.on.warn { background: rgba(245,197,66,.08); border-color: rgba(245,197,66,.5); }
-.fs-lane.on.bad { background: rgba(255,59,78,.09); border-color: rgba(255,59,78,.55); }
-.fs-lane small { display: block; font-weight: 700; color: var(--muted); }
-.fs-lane code { overflow-wrap: anywhere; }
-.fs-lane p { font-size: 13px; margin-top: 3px; color: #cdd3e1; }
-
-.fs-pyramid { display: grid; justify-items: center; gap: 3px; text-align: center; }
-.fs-pyramid div { border-radius: 8px; padding: 7px 0; color: #07080f; transition: width .3s; min-width: 44px; }
-.fs-pyramid small { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
-.fs-pyramid .e2e { background: #ff9f43; } .fs-pyramid .integ { background: #4cc9f0; } .fs-pyramid .unit { background: #3ddc84; }
-
+/* Full-Stack Skills: only what playbook.css and security.css do not already provide. */
 .fs-cov { border-radius: 12px; overflow-x: auto; background: #0a0c16; border: 1px solid var(--line); padding: 8px 0; }
 .fs-cov > div { display: flex; gap: 10px; align-items: baseline; padding: 2px 12px; border-left: 4px solid transparent; font-size: 13px; }
 .fs-cov i { font-style: normal; color: var(--muted); width: 14px; flex: none; }
@@ -29,30 +7,6 @@
 .fs-cov .full { border-left-color: #2ecc71; background: rgba(46,204,113,.07); }
 .fs-cov .part { border-left-color: #f5c542; background: rgba(245,197,66,.09); }
 .fs-cov .none { border-left-color: #ff3b4e; background: rgba(255,59,78,.06); }
-
-.fs-layers { display: grid; gap: 5px; }
-.fs-layers > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 13px; }
-.fs-layers .cached { border-color: rgba(46,204,113,.45); background: rgba(46,204,113,.07); }
-.fs-layers .built { border-color: rgba(255,159,67,.5); background: rgba(255,159,67,.08); }
-.fs-layers .stage { border-color: rgba(181,123,255,.55); background: rgba(181,123,255,.09); margin-top: 6px; }
-.fs-layers span { color: #cdd3e1; }
-
-.fs-pipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
-.fs-pipe > div { display: grid; gap: 2px; justify-items: center; align-content: start; text-align: center; padding: 12px 8px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.04); transition: .2s; }
-.fs-pipe span { font-size: 22px; } .fs-pipe b { font-size: 13px; line-height: 1.3; } .fs-pipe small { font-size: 12px; color: var(--muted); }
-.fs-pipe .off { border-style: dashed; opacity: .45; }
-.fs-pipe .now { border-color: var(--cyan); background: rgba(76,201,240,.14); }
-.fs-pipe .pass { border-color: rgba(46,204,113,.55); background: rgba(46,204,113,.09); }
-.fs-pipe .fail { border-color: rgba(255,59,78,.6); background: rgba(255,59,78,.11); }
-
-.fs-pods { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
-.fs-pods > div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid; color: var(--text); }
-.fs-pods .ok { border-color: rgba(46,204,113,.5); background: rgba(46,204,113,.07); }
-.fs-pods .bad { border-color: rgba(255,59,78,.6); background: rgba(255,59,78,.1); }
-.fs-pods small { color: var(--muted); font-size: 12px; } .fs-pods em { font-style: normal; font-size: 12.5px; font-weight: 700; }
-.fs-pods .ok em { color: #5fe39a; } .fs-pods .bad em { color: #ff7d89; }
-.fs-table { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 14px; }
-.fs-table .gone { opacity: .35; text-decoration: line-through; }
 
 .fs-hosts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .fs-hosts li { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
@@ -63,6 +17,3 @@
 .fs-hosts em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .fs-hosts .best { border-color: rgba(46,204,113,.6); background: rgba(46,204,113,.09); } .fs-hosts .best em { color: #5fe39a; }
 .fs-hosts .no { opacity: .6; }
-
-.sx-outcomes li.warn { color: var(--text); }
-.sx-outcomes li code { overflow-wrap: anywhere; }
