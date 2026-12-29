@@ -17,6 +17,7 @@ Open the home page: **Pick a technology** groups everything by what you want to 
 | Frontend scenario questions | Frontend Scenario Questions `/feqa` (15 questions asked in 2026: 100k rows, memory leaks, migrations, A/B tests, real-time updates; an animated simulator and five follow-ups each) |
 | Real interview questions | Interview Q&A `/qa` (project walkthrough, Lambda vs cron, Context, Redux, event loop, closures, promises, useEffect, unique characters) |
 | Full-stack basics, any framework | Full-Stack Skills `/fullstack` (5 lessons: what an ORM does, unit testing, testing UI components, coverage, where to deploy; a simulator each) |
+| Core interview rounds (no DSA) | Behavioural `/behavioral` (21 lessons, company preparation, a spoken drill), Machine Coding `/lld` (3 method lessons, 32 problems you can run), SQL Course `/sqlcourse` (25 lessons, 9 of them interview patterns), Core CS `/cs` (52 lessons: operating systems, networking, transactions, concurrency in Java), then repeat with the Practice Hub `/practice` |
 | A study plan | Interview Prep `/interview` |
 | System design | Scaling Playbook `/playbook`, Design Problems `/problems` (61 full walkthroughs), System Designs `/systems`, Library `/library` (20 landmark systems and a checked reading list). Topic coverage: `SYSTEM-DESIGN-COVERAGE.md` |
 
@@ -38,6 +39,7 @@ The top menu groups everything as **Learn**, **Cloud & DevOps**, **Interview** a
 npm install
 npm run dev        # local site
 npm test           # vitest
+node scripts/verify-java-lessons.mjs && sh src/lld/java/run-tests.sh   # Java examples (JDK 21+)
 npm run build      # vite build + prerender
 ```
 

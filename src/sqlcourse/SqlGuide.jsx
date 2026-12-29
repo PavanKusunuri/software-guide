@@ -185,6 +185,11 @@ function SqlLesson({ lesson, quizDone, onQuiz, chDone, onSolve, go }) {
       <section className="pbl-sec pbl-two">
         <div className="pbl-box watch" style={{ gridColumn: '1 / -1' }}><h4>⚠️ Common mistakes</h4><ul>{lesson.mistakes.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>
       </section>
+      {lesson.interview && <section className="pbl-sec">
+        <h3><span>🎤</span> They will ask next</h3>
+        <p className="sql-dim">Say your answer out loud first, then open it.</p>
+        <div className="sql-asks">{lesson.interview.map((f) => <details key={f.q}><summary>{rich(f.q)}</summary><p>{rich(f.a)}</p></details>)}</div>
+      </section>}
       <section className="pbl-sec">
         <h3><span>🧠</span> Quick check</h3>
         <Quiz key={lesson.id} lesson={lesson} passed={quizDone.includes(lesson.id)} onPass={onQuiz} />

@@ -83,8 +83,7 @@ for (const [ep, list, more] of [['playbook', LESSONS, DEEPER], ['cs', CS, DEEPER
     const w = `${ep}/${l.id}`;
     const terms = l.terms.map((t) => (Array.isArray(t) ? { d: t[1], more: t[2] } : t));
     if (l.followups.length < 2) fail(w, 'needs at least 2 interview questions');
-    lined(w, more[l.id]?.q, l.followups);
-    lined(w, more[l.id]?.t, terms);
+    if (more[l.id]) { lined(w, more[l.id].q, l.followups); lined(w, more[l.id].t, terms); }   // otherwise the longer text is inline
     deepEnough(w, l.followups, MIN.answer, 'hint');
     deepEnough(w, terms, MIN.part, 'd');
   }

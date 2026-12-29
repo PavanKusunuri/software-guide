@@ -6,7 +6,8 @@ import { useNav } from '../nav/NavContext.jsx';
 import { LLD_LABS } from '../labs/lld.jsx';
 import JavaCode, { JAVA } from '../labs/JavaCode.jsx';
 import { runCode } from './runner.js';
-import { PROBLEMS, GROUPS } from './content.js';
+import { Lesson } from '../lessons/LessonSection.jsx';
+import { PROBLEMS, GROUPS, METHOD, METHOD_GROUP } from './content.js';
 
 function ClassCard({ c }) {
   return (
@@ -118,14 +119,14 @@ function Problem({ p, ctx }) {
 }
 
 export default function Lld() {
-  const groups = useMemo(() => GROUPS.map((g) => ({ ...g, items: PROBLEMS.filter((p) => p.cat === g.id) })), []);
+  const groups = useMemo(() => [{ ...METHOD_GROUP, items: METHOD }, ...GROUPS.map((g) => ({ ...g, items: PROBLEMS.filter((p) => p.cat === g.id) }))], []);
   return (
     <Shell
       ep="lld" param="k" storeKey="scalelab.lld.done" groups={groups}
       eyebrow="⌨️ Machine coding & OOP"
       heading={`${PROBLEMS.length} low-level design problems with code you can run in the browser`}
       intro="The machine-coding round, practised properly: clarify requirements, draw the entities, justify the design, then run and edit working code against tests. Includes SOLID refactors (before and after) and concurrency problems."
-      render={(p, ctx) => <Problem p={p} ctx={ctx} />}
+      render={(p, ctx) => (p.solution ? <Problem p={p} ctx={ctx} /> : <Lesson l={p} ctx={ctx} />)}
     />
   );
 }

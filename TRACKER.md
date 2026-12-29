@@ -1,7 +1,7 @@
 # Playbook Tracker (single source of truth)
 
 > Read THIS file first. Do not scan `src/` to find out what exists.
-> Update it in the same commit as any lesson change. Last updated: 2026-12-28 (lesson 137).
+> Update it in the same commit as any lesson change. Last updated: 2026-12-29 (core interview rounds).
 
 ## Full-Stack Skills (`fullstack` section) — added 2026-12-29
 - 5 framework-neutral lessons in `src/fullstack/` (content.js, demos.jsx, logic.js, fullstack.css), rendered by `learn/Shell.jsx`: ORM basics, unit testing, UI component testing, coverage, where to deploy.
@@ -205,6 +205,7 @@ Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Str
 Shipped interactive case labs: Incident Lab (`src/incidents`, 19 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
 
 ## Batch log
+- Core interview rounds (no DSA) · claude/nifty-goodall-y1le27 · **Core CS** +24 (`src/lessons/csMore/`: `os.js`, `net.js`, `conc.js`, `tx.js`; new group `tx`; subnet and thread-pool simulators in `labs.jsx`, pure logic in `logic.js`). These lessons carry the longer answers inline (`more`), not in `deeperCs.js`. **SQL Course** 17-25 (`content3.js`, group `interview`; seed tables `employees`, `logins`, `signups`, plus product 13 so that "never ordered" has an answer). **Machine Coding** 27-32 (`dataE.js`) and 3 method lessons (`method.js`, rendered by the shared `Lesson`), Java for four of them. **Behavioural** +11 (`src/lessons/behavioralMore/`: `asked.js`, `company.js` with `sources`, `questions.js` + `QuestionDrill.jsx`). Extra questions in `src/practice/extra/coreRounds.js`; the SQL Course now feeds the Practice Hub. · checks: `node scripts/verify-java-lessons.mjs` (compiles and runs the Java in the lessons), `sh src/lld/java/run-tests.sh`, `sql.test.js` (every SQL Course query), `rounds.test.js`, `csMore.test.js`; transaction claims tried on PostgreSQL 16; every new page opened at 1280 and 390 px
 - Cyber Security animations · main · unprotected vs protected storyboard for all 20 lessons (`src/security/scenes1.js`, `scenes2.js`, played by `aws/Scene.jsx`) + 8 live simulations (`src/security/sims/`, registered in `sims/index.js`; the OWASP siege sits inside its demo) · lint, tests, build + prerender, every step viewed on desktop and phone
 - 132-137 + Design Problems 50-61 + 3 table sheets + Paxos page · main · second, stricter pass of the system-design comparison · lint, tests, build + prerender, browser check
 - 119-131 + 20 Design Problems (30-49) + 5 Machine Coding problems + 13 table sheets + Library section · claude/zen-edison-nyajmv · gaps found by comparing seven public system-design collections with this guide (see `SYSTEM-DESIGN-COVERAGE.md`) · `gaps.test.js` holds the simulators to the lessons' claims, `designProblems.test.js` checks every design problem and runs every machine-coding solution · lint, tests, build + prerender, browser at 1280 and 390 px ok

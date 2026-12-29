@@ -35,3 +35,7 @@
 .sql-schema-grid span { color: #cdd3e1; font-family: ui-monospace, Menlo, monospace; }
 .sql-schema-grid em { color: var(--muted); font-style: normal; }
 .sqll code { overflow-wrap: anywhere; }
+.sql-asks { display: grid; gap: 10px; }
+.sql-asks details { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.sql-asks summary { cursor: pointer; font-weight: 700; line-height: 1.5; }
+.sql-asks p { margin: 10px 0 0; line-height: 1.65; }

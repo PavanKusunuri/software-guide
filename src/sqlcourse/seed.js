@@ -1,4 +1,6 @@
-/* One small "online shop" database used by every lesson. Deterministic so answers can be checked. */
+/* One small "online shop" database used by every lesson. Deterministic so answers can be checked.
+   Product 13 has never been ordered, so “what was never sold?” has an answer.
+   employees, logins and signups are used by the interview-pattern lessons (content3.js). */
 export const SEED = `
 CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined DATE, vip INTEGER DEFAULT 0);
 INSERT INTO customers VALUES
@@ -27,7 +29,8 @@ INSERT INTO products VALUES
  (9,'Pen Pack','Office',6.00,0),
  (10,'Monitor','Electronics',229.00,25),
  (11,'Chair','Home',149.00,18),
- (12,'Yoga Mat','Fitness',29.00,70);
+ (12,'Yoga Mat','Fitness',29.00,70),
+ (13,'Umbrella','Travel',19.00,35);
 CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), order_date DATE NOT NULL, status TEXT NOT NULL);
 INSERT INTO orders VALUES
  (1,1,'2024-01-05','delivered'),(2,1,'2024-02-14','delivered'),(3,2,'2024-01-20','delivered'),
@@ -39,4 +42,19 @@ CREATE TABLE order_items (order_id INTEGER NOT NULL REFERENCES orders(id), produ
 INSERT INTO order_items VALUES
  (1,1,1),(1,2,1),(2,5,4),(3,3,1),(4,10,1),(5,6,1),(5,7,2),(6,4,2),(6,11,1),(7,8,10),(7,9,3),
  (8,2,2),(9,1,1),(9,12,1),(10,5,2),(11,10,2),(12,7,3),(13,8,5),(14,3,1),(14,2,1),(15,11,2),(15,4,1);
+CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, dept TEXT NOT NULL, salary INTEGER, manager_id INTEGER REFERENCES employees(id));
+INSERT INTO employees VALUES
+ (1,'Maya','Management',9500,NULL),(2,'Omar','Engineering',7800,1),(3,'Nina','Sales',6900,1),
+ (4,'Raj','Engineering',7800,2),(5,'Sara','Engineering',8200,2),(6,'Tom','Engineering',5600,2),
+ (7,'Uma','Sales',6900,3),(8,'Victor','Sales',4800,3),(9,'Wei','Support',4200,3),
+ (10,'Xenia','Support',NULL,9),(11,'Yusuf','Engineering',5600,5),(12,'Zoe','Sales',4800,7);
+CREATE TABLE logins (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), day DATE NOT NULL);
+INSERT INTO logins VALUES
+ (1,1,'2024-05-01'),(2,1,'2024-05-02'),(3,1,'2024-05-03'),(4,1,'2024-05-03'),(5,1,'2024-05-05'),(6,1,'2024-05-06'),
+ (7,2,'2024-05-01'),(8,2,'2024-05-03'),(9,2,'2024-05-04'),(10,2,'2024-05-05'),(11,2,'2024-05-06'),
+ (12,4,'2024-05-02'),(13,8,'2024-05-04'),(14,8,'2024-05-05');
+CREATE TABLE signups (id INTEGER PRIMARY KEY, email TEXT NOT NULL, created DATE NOT NULL);
+INSERT INTO signups VALUES
+ (1,'asha@mail.com','2024-01-02'),(2,'ben@mail.com','2024-01-03'),(3,'asha@mail.com','2024-02-10'),
+ (4,'chen@mail.com','2024-02-11'),(5,'ben@mail.com','2024-03-01'),(6,'ben@mail.com','2024-03-09');
 `;

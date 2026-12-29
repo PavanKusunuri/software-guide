@@ -22,7 +22,7 @@ const TITLES = {
   cases: CASES,
   interview: { framework: 'System-design interview framework', sample: 'A sample system-design interview', estimate: 'Back-of-envelope estimation toolkit', cheats: 'Trade-off cheat sheets' },
 };
-const SECTION = { playbook: 'Playbook', patterns: 'Pattern', aws: 'AWS', security: 'Security', arch: 'Architecture', cases: 'Case study', systems: 'System design', jsprep: 'JS interview', sql: 'SQL Lab', interview: 'Interview toolkit', problems: 'Design problem', lld: 'Machine coding', behavioral: 'Behavioural', cs: 'Core CS', frontend: 'Frontend', career: 'Career', foundations: 'Foundations' };
+const SECTION = { playbook: 'Playbook', patterns: 'Pattern', aws: 'AWS', security: 'Security', arch: 'Architecture', cases: 'Case study', systems: 'System design', jsprep: 'JS interview', sql: 'SQL Lab', sqlcourse: 'SQL Course', interview: 'Interview toolkit', problems: 'Design problem', lld: 'Machine coding', behavioral: 'Behavioural', cs: 'Core CS', frontend: 'Frontend', career: 'Career', foundations: 'Foundations' };
 const DONE_KEYS = { playbook: 'scalelab.playbook.done', aws: 'scalelab.aws.done', security: 'scalelab.security.done' };
 const PARAM = { playbook: 't', aws: 't', security: 't', patterns: 'p', arch: 'a' };
 

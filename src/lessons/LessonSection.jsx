@@ -5,10 +5,11 @@ import { Quiz, Code } from '../playbook/kit.jsx';
 import { useNav } from '../nav/NavContext.jsx';
 import { WIDGETS } from './widgets.jsx';
 
-/* Generic, data-driven lesson page used by Behavioral, Core CS, Frontend, Career and Foundations.
+/* Generic, data-driven lesson page used by Behavioral, Core CS, Frontend, Career and Foundations,
+   and by the method lessons of Machine Coding.
    Lesson shape: { id, cat, icon, title, tagline, level, minutes, intro, points[{t,d}], table?{head,rows},
-   example?{title,text|code{lang,src}}, widget?, terms[[term,def]], mistakes[], followups[{q,hint}], quiz, related[[ep,id,label]] } */
-function Lesson({ l, ctx }) {
+   example?{title,text|code{lang,src}}, widget?, terms[[term,def]], mistakes[], followups[{q,hint}], quiz, sources?[[label,url]], related[[ep,id,label]] } */
+export function Lesson({ l, ctx }) {
   const nav = useNav();
   const Widget = l.widget && WIDGETS[l.widget];
   return (
@@ -46,6 +47,7 @@ function Lesson({ l, ctx }) {
       </Sec>
 
       <Sec icon="🧠" title="Quick check"><Quiz key={l.id} lesson={l} passed={ctx.done.includes(l.id)} onPass={ctx.markDone} /></Sec>
+      {l.sources?.length > 0 && <div className="ln-sources"><b>Sources</b><ul>{l.sources.map(([label, url]) => <li key={url}><a href={url} target="_blank" rel="noreferrer noopener">{label} ↗</a></li>)}</ul></div>}
       {l.related?.length > 0 && <Related items={l.related} onGo={nav.go} />}
     </>
   );

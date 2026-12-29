@@ -9,7 +9,7 @@ export const SQL1 = [
       'SQL is **declarative**: you describe *what* you want, not *how* to loop and find it. The database works out the fastest way. That is why one short sentence of SQL can replace pages of code.',
     ],
     idea: [
-      'A **table** is a grid. Each **row** is one thing (one customer); each **column** is one fact about it (their city). The shop database in this course has four tables: `customers`, `products`, `orders` and `order_items`.',
+      'A **table** is a grid. Each **row** is one thing (one customer); each **column** is one fact about it (their city). The shop database in this course has four main tables: `customers`, `products`, `orders` and `order_items`. Three small extra tables (`employees`, `logins`, `signups`) are for the interview patterns at the end.',
       '`SELECT * FROM customers;` means “give me every column (`*`) from the customers table”. Keywords are not case-sensitive, but writing them in CAPITALS makes queries easier to read. A `;` ends a statement.',
       'The editor below runs **real SQLite** in your browser. Nothing can break — press *Reset data* any time.',
     ],

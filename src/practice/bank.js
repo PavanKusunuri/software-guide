@@ -4,13 +4,15 @@ import { LESSONS as PLAYBOOK } from '../playbook/content/index.js';
 import { SEC_LESSONS } from '../security/content.js';
 import { LESSONS as JSP } from '../jsprep/content/index.js';
 import { PROBLEMS as DESIGN } from '../problems/content.js';
-import { PROBLEMS as LLD } from '../lld/content.js';
+import { PROBLEMS as LLD, METHOD as LLD_METHOD } from '../lld/content.js';
 import { DEFS } from '../lessons/defs.js';
+import { SQL_LESSONS } from '../sqlcourse/content.js';
 
 export const SECTIONS = {
   playbook: { label: 'Scaling Playbook', icon: '📘' },
   problems: { label: 'Design Problems', icon: '🧩' },
   lld: { label: 'Machine Coding', icon: '⌨️' },
+  sqlcourse: { label: 'SQL Course', icon: '🗃️' },
   security: { label: 'Security', icon: '🛡️' },
   jsprep: { label: 'JS Interviews', icon: '🟨' },
   behavioral: { label: 'Behavioural', icon: '🗣️' },
@@ -29,8 +31,9 @@ import XSJ from './extra/secJs.js';
 import XDL from './extra/designLld.js';
 import XDL2 from './extra/designLld2.js';
 import XCS from './extra/csEtc.js';
+import XCORE from './extra/coreRounds.js';
 
-const EXTRA = { playbook: { ...XA, ...XB, ...XC, ...XD }, ...XSJ, problems: { ...XDL.problems, ...XDL2.problems, ...XDL3 }, lld: { ...XDL.lld, ...XDL2.lld }, ...XCS };
+const EXTRA = { playbook: { ...XA, ...XB, ...XC, ...XD }, ...XSJ, problems: { ...XDL.problems, ...XDL2.problems, ...XDL3 }, lld: { ...XDL.lld, ...XDL2.lld, ...XCORE.lld }, ...XCS, cs: { ...XCS.cs, ...XCORE.cs }, behavioral: { ...XCS.behavioral, ...XCORE.behavioral }, sqlcourse: XCORE.sqlcourse };
 /* Deterministic shuffle so correct answers are not always in the same slot, and keys stay stable. */
 const seeded = (str) => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; }; };
 function extraMcq(ep, l) {
@@ -44,7 +47,7 @@ function extraMcq(ep, l) {
 }
 
 const lessonSources = () => [
-  ['playbook', PLAYBOOK], ['security', SEC_LESSONS], ['jsprep', JSP], ['problems', DESIGN], ['lld', LLD],
+  ['playbook', PLAYBOOK], ['security', SEC_LESSONS], ['jsprep', JSP], ['problems', DESIGN], ['lld', [...LLD_METHOD, ...LLD]], ['sqlcourse', SQL_LESSONS],
   ...Object.values(DEFS).map((d) => [d.id, d.lessons]),
 ];
 
@@ -63,7 +66,7 @@ export function getBank() {
         if (term && def) cards.push({ key: `${ep}:${l.id}:t:${term}`, ep, id: l.id, title: l.title, kind: 'Term', front: `What is "${term}"?`, back: def });
       }
       for (const f of l.followups || []) cards.push({ key: `${ep}:${l.id}:f:${f.q}`, ep, id: l.id, title: l.title, kind: 'Interview question', front: f.q, back: f.hint });
-      for (const qa of l.qa || []) cards.push({ key: `${ep}:${l.id}:qa:${qa.q}`, ep, id: l.id, title: l.title, kind: 'Interview question', front: qa.q, back: qa.a });
+      for (const qa of l.qa || l.interview || []) cards.push({ key: `${ep}:${l.id}:qa:${qa.q}`, ep, id: l.id, title: l.title, kind: 'Interview question', front: qa.q, back: qa.a });
     }
   }
   cache = { mcq, cards, titles, byEp };

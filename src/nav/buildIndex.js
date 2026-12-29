@@ -14,7 +14,7 @@ import { CORE as JS_CORE, ES as JS_ES } from '../js/content/index.js';
 import { LESSONS as JSP_LESSONS, JCATS as JSP_CATS } from '../jsprep/content/index.js';
 import { PROBLEMS } from '../problems/content.js';
 import { LIBRARY } from '../library/content.js';
-import { PROBLEMS as LLD } from '../lld/content.js';
+import { PROBLEMS as LLD, METHOD as LLD_METHOD } from '../lld/content.js';
 import { DEFS as LDEFS } from '../lessons/defs.js';
 import { SQL_LESSONS, SQL_CATS } from '../sqlcourse/content.js';
 import { ARRAY_METHODS, STRING_METHODS } from '../jsmethods/methods.js';
@@ -67,6 +67,7 @@ STRING_METHODS.forEach((m) => add('jsmethods', `string-${m.id}`, `String ${m.nam
 ARCHS.forEach((a) => add('arch', a.id, a.name, a.tagline, a.icon, [a.short, nice(a.id)], 'Architecture'));
 SYSTEMS.forEach((s) => add('systems', s.id, `${s.name}: ${s.topic}`, s.tagline, s.icon, [s.short, s.name, s.topic, nice(s.id)], 'System design'));
 Object.values(LDEFS).forEach((d) => d.lessons.forEach((l, i) => add(d.id, l.id, l.title, l.tagline, l.icon, [l.intro, l.terms?.map((t) => t[0])], `${SECTIONS[d.id].short} · ${String(i + 1).padStart(2, '0')}`)));
+LLD_METHOD.forEach((l) => add('lld', l.id, l.title, l.tagline, l.icon, [l.intro, l.cat], 'Machine coding · Method'));
 LLD.forEach((p) => add('lld', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Machine coding · ${String(p.n).padStart(2, '0')}`));
 PROBLEMS.forEach((p) => add('problems', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Design problem · ${String(p.n).padStart(2, '0')}`));
 LIBRARY.forEach((x) => add('library', x.id, x.title, x.tagline, x.icon, [x.by, x.year, x.year ? 'paper history' : 'reading list links'], 'Library'));
@@ -171,6 +172,7 @@ export const TITLES = {
   jsprep: titles(JSP_LESSONS),
   sql: titles(SQL_LAB),
   problems: titles(PROBLEMS),
-  lld: titles(LLD),
+  lld: titles([...LLD_METHOD, ...LLD]),
+  sqlcourse: titles(SQL_LESSONS),
   ...Object.fromEntries(Object.values(LDEFS).map((d) => [d.id, titles(d.lessons)])),
 };

@@ -18,7 +18,7 @@ describe('labs are attached to pages that exist', () => {
     const problems = new Set(PROBLEMS.map((p) => p.id));
     Object.keys(PROBLEM_LABS).forEach((id) => expect(problems.has(id), id).toBe(true));
     Object.keys(LLD_LABS).forEach((id) => expect(BY_ID[id], id).toBeTruthy());
-    Object.entries(JAVA).forEach(([id, [, src]]) => { expect(LLD_LABS[id] || PROBLEM_LABS[id], id).toBeTruthy(); expect(src).toMatch(/class /); });
+    Object.entries(JAVA).forEach(([id, [, src]]) => { expect(BY_ID[id] || PROBLEM_LABS[id], id).toBeTruthy(); expect(src).toMatch(/class /); });
     Object.values(DEFS).flatMap((d) => d.lessons).filter((l) => l.widget).forEach((l) => expect(WIDGETS[l.widget], l.id).toBeTruthy());
   });
 });
