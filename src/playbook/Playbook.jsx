@@ -14,17 +14,16 @@ export function rich(text) {
   });
 }
 
-const KEY = 'scalelab.playbook.done';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
-const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
+const load = (key) => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } };
+const save = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* ignore */ } };
 const pad = (n) => String(n).padStart(2, '0');
 
-function readTopic() {
+function readTopic(lessons) {
   try {
     const t = new URLSearchParams(location.search).get('t');
-    if (!t) return LESSONS[0].id;
-    return (LESSONS.find((l) => l.id === t || String(l.n) === t) || LESSONS[0]).id;
-  } catch { return LESSONS[0].id; }
+    if (!t) return lessons[0].id;
+    return (lessons.find((l) => l.id === t || String(l.n) === t) || lessons[0]).id;
+  } catch { return lessons[0].id; }
 }
 
 export function Quiz({ lesson, onPass, passed }) {
@@ -71,11 +70,11 @@ export function Code({ code }) {
   );
 }
 
-function Lesson({ lesson, done, onPass, go }) {
-  const Demo = DEMOS[lesson.id];
-  const idx = LESSONS.findIndex((l) => l.id === lesson.id);
-  const prev = LESSONS[idx - 1]; const next = LESSONS[idx + 1];
-  const cat = CATS[lesson.cat];
+function Lesson({ lesson, lessons, cats, demos, done, onPass, go }) {
+  const Demo = demos[lesson.id];
+  const idx = lessons.findIndex((l) => l.id === lesson.id);
+  const prev = lessons[idx - 1]; const next = lessons[idx + 1];
+  const cat = cats[lesson.cat];
   return (
     <motion.article key={lesson.id} className="pbl" style={{ '--cc': cat.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
       <header className="pbl-head">
@@ -123,6 +122,7 @@ function Lesson({ lesson, done, onPass, go }) {
 
       <section className="pbl-sec">
         <h3><span>⌨️</span> In code</h3>
+        {lesson.bad && <div className="pbl-code-pair"><span className="bad">✘ Before</span><Code code={lesson.bad} /><span className="good">✔ After</span></div>}
         <Code code={lesson.code} />
         <p className="pbl-real"><b>🌎 In the real world.</b> {rich(lesson.real)}</p>
       </section>
@@ -140,36 +140,38 @@ function Lesson({ lesson, done, onPass, go }) {
   );
 }
 
-export default function Playbook() {
-  const [id, setId] = useState(readTopic);
-  const [done, setDone] = useState(load);
+/* A course = overview + sticky index + lessons. `ep` is the menu id used in the URL.
+   Used by the Scaling Playbook and by Full-Stack Skills. */
+export function Course({ ep, storageKey, eyebrow, title, intro, lessons, cats, demos, children }) {
+  const [id, setId] = useState(() => readTopic(lessons));
+  const [done, setDone] = useState(() => load(storageKey));
 
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'playbook'); u.searchParams.set('t', String(LESSONS.find((l) => l.id === to).n));
+      const u = new URL(location.href); u.searchParams.set('ep', ep); u.searchParams.set('t', String(lessons.find((l) => l.id === to).n));
       history.replaceState(null, '', u);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('lesson-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  }, []);
+  }, [ep, lessons]);
 
-  const pass = useCallback((lid) => setDone((d) => { if (d.includes(lid)) return d; const n = [...d, lid]; save(n); return n; }), []);
-  const lesson = LESSONS.find((l) => l.id === id);
-  const groups = useMemo(() => Object.values(CATS).map((c) => ({ ...c, items: LESSONS.filter((l) => l.cat === c.id) })), []);
+  const pass = useCallback((lid) => setDone((d) => { if (d.includes(lid)) return d; const n = [...d, lid]; save(storageKey, n); return n; }), [storageKey]);
+  const lesson = lessons.find((l) => l.id === id);
+  const groups = useMemo(() => Object.values(cats).map((c) => ({ ...c, items: lessons.filter((l) => l.cat === c.id) })), [cats, lessons]);
 
   useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('lesson-top')?.scrollIntoView(); }, []);
 
   return (
     <>
-      <section id="playbook" className="section pb-intro">
+      <section id={ep} className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-          <span className="eyebrow">📘 Scaling Playbook</span>
-          <h2>{LESSONS.length} ideas every backend engineer should be able to draw on a whiteboard</h2>
-          <p>Each topic is a short story: <b>the problem</b>, a <b>live simulator</b> you can break, a plain-English <b>explanation</b>, real <b>code</b> and a <b>quick check</b>. Written for developers with a couple of years of experience.</p>
+          <span className="eyebrow">{eyebrow}</span>
+          <h2>{title}</h2>
+          <p>{intro}</p>
         </motion.div>
-        <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={LESSONS.length}>
-          <i style={{ width: `${(done.length / LESSONS.length) * 100}%` }} />
-          <span>{done.length} / {LESSONS.length} quick-checks passed</span>
+        <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={lessons.length}>
+          <i style={{ width: `${(done.length / lessons.length) * 100}%` }} />
+          <span>{done.length} / {lessons.length} quick-checks passed</span>
         </div>
         <div className="pb-overview">
           {groups.map((g) => (
@@ -195,9 +197,22 @@ export default function Playbook() {
             </div>
           ))}
         </aside>
-        <Lesson lesson={lesson} done={done} onPass={pass} go={go} />
+        <Lesson lesson={lesson} lessons={lessons} cats={cats} demos={demos} done={done} onPass={pass} go={go} />
       </section>
 
+      {children}
+    </>
+  );
+}
+
+export default function Playbook() {
+  return (
+    <Course
+      ep="playbook" storageKey="scalelab.playbook.done" eyebrow="📘 Scaling Playbook"
+      title={`${LESSONS.length} ideas every backend engineer should be able to draw on a whiteboard`}
+      intro={<>Each topic is a short story: <b>the problem</b>, a <b>live simulator</b> you can break, a plain-English <b>explanation</b>, real <b>code</b> and a <b>quick check</b>. Written for developers with a couple of years of experience.</>}
+      lessons={LESSONS} cats={CATS} demos={DEMOS}
+    >
       <section className="section pb-more">
         <div className="pb-cat wide">
           <h3>＋ and more… <small>coming next</small></h3>
@@ -205,6 +220,6 @@ export default function Playbook() {
           <div className="pb-chipcloud">{NEXT_UP.map((t) => <span key={t}>{t}</span>)}</div>
         </div>
       </section>
-    </>
+    </Course>
   );
 }
