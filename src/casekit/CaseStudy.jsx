@@ -1,7 +1,6 @@
 import Playground from './Playground.jsx';
 import { Choices, DataModel, Estimate, Evolution, Failures, FieldGuide, Honesty, Problem, Quiz } from './Chapters.jsx';
 import { StudyContext } from './ui.jsx';
-import './casekit.css';
 
 const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 

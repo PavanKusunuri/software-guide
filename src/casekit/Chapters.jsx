@@ -2,20 +2,27 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Badge, Chapter, EVIDENCE, Slider, Sources, useStudy } from './ui.jsx';
 
+export function Numbers() {
+  const { numbers } = useStudy();
+  return (
+    <div className="ck-numbers">
+      {numbers.map((n) => (
+        <article key={n.label} className="panel">
+          <b>{n.value}</b>
+          <span className="ck-num-label">{n.label}</span>
+          <Badge level={n.level} />
+          <Sources keys={n.src} />
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export function Problem({ onPlay }) {
-  const { problem, numbers, name } = useStudy();
+  const { problem, name } = useStudy();
   return (
     <Chapter id="problem" eyebrow={problem.eyebrow} title={problem.title} lead={problem.lead}>
-      <div className="ck-numbers">
-        {numbers.map((n) => (
-          <article key={n.label} className="panel">
-            <b>{n.value}</b>
-            <span className="ck-num-label">{n.label}</span>
-            <Badge level={n.level} />
-            <Sources keys={n.src} />
-          </article>
-        ))}
-      </div>
+      <Numbers />
       <div className="ck-two">
         <div className="panel"><h3 className="ck-h3">What {name} must do</h3><ul className="ck-list">{problem.needs.map((x) => <li key={x}>{x}</li>)}</ul></div>
         <div className="panel"><h3 className="ck-h3">Why that is hard</h3><ul className="ck-list">{problem.hard.map((x) => <li key={x}>{x}</li>)}</ul></div>

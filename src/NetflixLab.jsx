@@ -6,10 +6,9 @@ import Metrics from './components/Metrics.jsx';
 import Definitions from './components/Definitions.jsx';
 import { simulate, DEFAULT_CONFIG, LIMITS, CAP, MISSIONS, fmt } from './sim/netflix.js';
 import { COMPONENTS } from './data/definitions.js';
-import { Jump } from './casekit/CaseStudy.jsx';
-import { NetflixEnd, NetflixStory } from './cases/netflix/Extra.jsx';
-
-const CHAPTERS = [['playground', '🎮 Playground'], ['ck-problem', '🎬 In numbers'], ['ck-lab', '🌍 Region lab'], ['ck-story', '🕰️ Story'], ['ck-choices', '⚖️ Decisions'], ['ck-data', '🗄️ Data'], ['ck-failures', '🧯 Failures'], ['ck-maths', '🧮 Maths'], ['definitions', '📚 Definitions'], ['ck-quiz', '🎯 Quiz'], ['ck-sources', '🔎 Sources']];
+import { CaseNav, CaseBefore, CaseAfter } from './components/CaseChapters.jsx';
+import { NETFLIX } from './cases/netflix.js';
+import NetflixExtra from './cases/netflix/Extra.jsx';
 
 const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
 const HIST = 60;
@@ -118,6 +117,14 @@ export default function NetflixLab() {
     document.getElementById('playground')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // chapter drills load a scenario into the playground
+  const tryScenario = useCallback((set) => {
+    setCfg({ ...DEFAULT_CONFIG, ...set });
+    setAutoscale(false);
+    setActiveMission(null);
+    document.getElementById('playground')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
   const goDefinition = (id) => {
     setSelected(id);
   };
@@ -126,7 +133,9 @@ export default function NetflixLab() {
 
   return (
     <>
-      <Jump items={CHAPTERS} />
+      <CaseNav data={NETFLIX} />
+      <CaseBefore data={NETFLIX} />
+
       <section id="playground" className="section playground">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🎮 Playground · Episode 1</span>
@@ -165,9 +174,10 @@ export default function NetflixLab() {
         <Metrics sim={sim} history={history} onApplyFix={applyFix} />
       </section>
 
-      <NetflixStory />
+      <CaseAfter data={NETFLIX} onTry={tryScenario} />
+      <NetflixExtra />
+
       <Definitions selected={selected} onSelect={goDefinition} />
-      <NetflixEnd />
 
       <AnimatePresence>
         {toast && (

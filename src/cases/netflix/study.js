@@ -8,18 +8,12 @@ const src = {
   evcache: { label: 'InfoQ: building a global caching system at Netflix', url: 'https://www.infoq.com/articles/netflix-global-cache/' },
   av1: { label: 'TV Technology: AV1 powers 30% of Netflix streaming (2025)', url: 'https://www.tvtechnology.com/news/av1-open-video-codec-now-powers-30-percent-of-netflix-streaming' },
   failover: { label: 'Opensource.com: how Netflix does failovers in 7 minutes flat (2018)', url: 'https://opensource.com/article/18/4/how-netflix-does-failovers-7-minutes-flat' },
-  live: { label: 'InfoQ: Netflix’s live streaming pipeline (2025)', url: 'https://www.infoq.com/news/2025/12/netflix-live-streaming-pipeline' },
   tyson: { label: 'TechRadar: Netflix struggled through Tyson vs Paul (2024)', url: 'https://techradar.com/streaming/netflix-struggled-through-tyson-vs-paul-beyonce-could-deliver-a-knockout-punch' },
   xmas: { label: 'The Register: the Christmas Eve 2012 outage explained', url: 'https://www.theregister.co.uk/2013/01/02/netflix_amazon_christmas_eve_outage_explained/' },
 };
 
 export default {
   id: 'netflix', name: 'Netflix', accent: '#e50914', src,
-  problem: {
-    eyebrow: '🎬 The full story', title: 'Netflix in numbers', lead: 'In the playground you kept the stream alive. Here is the real system behind it: how large it is, why it looks like this, and what happened when it failed.',
-    needs: ['Start a film in seconds on thousands of kinds of device.', 'Keep playing without a pause, even on poor connections.', 'Suggest something worth watching to every member.', 'Broadcast live events to tens of millions at the same moment.'],
-    hard: ['Video is huge, so the distance to the viewer decides both cost and quality.', 'Almost everybody watches in the evening.', 'One home screen needs answers from many services at once.', 'A film can be copied in advance. A live fight cannot.'],
-  },
   numbers: [
     { value: '325M+', label: 'paid memberships at the end of 2025', level: 'documented', src: ['letter'] }, { value: '$45.2B', label: 'revenue in 2025', level: 'documented', src: ['letter'] },
     { value: '100%', label: 'of video comes from Netflix’s own delivery network, Open Connect', level: 'documented', src: ['oca'] }, { value: '~730 Gb/s', label: 'from a single prototype video server, shown in 2022', level: 'documented', src: ['server'] },
@@ -27,7 +21,7 @@ export default {
     { value: '30%', label: 'of streaming uses AV1, which needs a third less bandwidth', level: 'reported', src: ['av1'] }, { value: '7 min', label: 'to move everybody out of a failing region; it once took 45', level: 'documented', src: ['failover'] },
   ],
   evolution: {
-    title: 'From DVDs by post to live boxing', lead: 'Each step began with something the old design could not do.',
+    title: 'What really happened: DVDs by post to live boxing', lead: 'The scaling story above is a model. These are the dated events, with their sources.',
     steps: [
       { when: 'August 2008', title: 'The database breaks', text: 'A corrupted database stopped DVD shipments for three days. Netflix decided to leave its single, large machines behind and move to the cloud.', lesson: 'Look for the one part that can stop everything.', level: 'documented', src: ['cloud'] },
       { when: '2011', title: 'A delivery network of its own', text: 'Netflix began building Open Connect. Internet providers get Netflix servers to place in their own networks, and they are filled with films during quiet hours.', lesson: 'If you know what people will want tomorrow, move it tonight.', level: 'documented', src: ['oca'] },
@@ -36,21 +30,6 @@ export default {
       { when: 'November 2024', title: 'Live, for 65 million', text: 'The Tyson vs Paul fight drew a peak of 65 million streams, and many viewers saw buffering. Live removes Netflix’s best trick, which is copying films the night before.', lesson: 'A new kind of traffic can break a system that is excellent at the old kind.', level: 'reported', src: ['tyson'] },
       { when: '2025', title: 'More picture, less data', text: 'AV1 reached 30% of streaming. It uses about a third less bandwidth, and those sessions had 45% fewer interruptions.', lesson: 'Saving bytes improves quality and cost at the same time.', level: 'reported', src: ['av1'] },
     ],
-  },
-  choices: [
-    { q: 'Where should the films live?', picked: 'In Netflix’s own servers, inside the networks of internet providers.', instead: 'Buying delivery from a general CDN forever.', why: 'Shorter distance, lower cost, and the provider saves traffic too.', cost: 'Hardware to design, send and look after in about 1,000 places (2016).', level: 'documented', src: ['oca'] },
-    { q: 'What if a whole region fails?', picked: 'Run several regions at once, and practise moving out of one.', instead: 'One main region and an idle spare.', why: 'A spare that is never used often does not work when needed.', cost: 'Data must be copied between regions all day, and each region needs spare room.', level: 'documented', src: ['failover', 'evcache'] },
-    { q: 'How much spare capacity is enough?', picked: 'Enough to lose one region, not two.', instead: 'Preparing for every disaster.', why: 'Every extra step costs a great deal and is needed less often.', cost: 'If two regions failed at the same time, there would not be enough room.', level: 'documented', src: ['failover'] },
-    { q: 'How do you tell 100 million devices that a show is live?', picked: 'Prepare the details early, then send one tiny signal.', instead: 'Letting every device ask at the same second.', why: 'The heavy work is spread over time and the final message is small.', cost: 'Devices hold data for something that has not happened yet, and it may change.', level: 'reported', src: ['live'] },
-  ],
-  data: {
-    title: 'Where everything is kept', lead: 'Most screens are put together from memory. The databases mostly watch.',
-    rows: [
-      { what: 'Video files', store: 'Open Connect servers', key: 'title, quality, part', stale: 'Impossible: files never change', level: 'documented' }, { what: 'Home screen and profile data', store: 'EVCache, in memory', key: 'member or profile', stale: 'Fine for a while', level: 'documented' },
-      { what: 'Data that must last', store: 'NoSQL databases such as Cassandra', key: 'member', stale: 'A moment is fine', level: 'documented' }, { what: 'Everything that happens', store: 'Event streams (Kafka)', key: 'event', stale: 'Seconds late is fine', level: 'documented' },
-    ],
-    codeTitle: 'Keeping caches in several regions alike', codeLevel: 'documented', code: 'write "my list" in Region A\n  1. store it in the local cache\n  2. put a small note in a queue (just the key)\n  3. a reader picks up the note and fetches the value\n  4. it sends the value to a writer in Region B\n  5. the writer updates the cache there\n\nif Region A fails, Region B already\nhas a warm cache for these members.',
-    notes: ['The note holds only the key. The newest value is read at the last moment, so old values are not sent around.', 'This happens in the background. The member never waits for another region.', 'Without warm caches, moving members to another region would send all their reads to its databases at once.'], src: ['evcache'],
   },
   failures: {
     title: 'Three days that changed Netflix', lead: 'Each of these is the reason for something in today’s design.',

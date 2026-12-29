@@ -10,6 +10,7 @@ export const ARCHS = [
       '**Everyone already understands it.** New developers know where a change belongs on day one.',
       '**Clear separation of concerns:** UI, business rules and data access do not tangle.',
       '**Cheap to start:** one codebase, one deployment, no network between layers.',
+      '**Layers are not tiers.** Layers divide the code; **tiers** are parts that run separately. In the classic **3-tier** setup the browser or app is one, the server with these layers the second and the database the third; 2-tier means the client talks to the database directly.',
     ],
     avoid: [
       'Parts of the system need to scale or deploy separately.',

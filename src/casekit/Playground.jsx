@@ -280,7 +280,7 @@ export default function Playground() {
               <div>
                 <b>{sel.title}</b> <em>· {sel.real}</em>
                 <p>{sel.what}</p>
-                <a href={`#ck-def-${selected}`}>Full definition ↓</a>
+                <button className="ck-again" onClick={() => document.getElementById(`ck-def-${selected}`)?.scrollIntoView({ behavior: 'smooth' })}>Full definition ↓</button>
               </div>
             </div>
           </div>

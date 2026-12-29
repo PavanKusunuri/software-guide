@@ -5,10 +5,10 @@
 .ck input[type='range']::-webkit-slider-thumb { border-color: var(--ck); box-shadow: 0 0 12px color-mix(in srgb, var(--ck) 80%, transparent); }
 .ck input[type='range']::-moz-range-thumb { border-color: var(--ck); }
 .ck .stepper button:hover:not(:disabled) { background: color-mix(in srgb, var(--ck) 78%, #000); border-color: var(--ck); }
-.ck .section { scroll-margin-top: 170px; } /* sections have their own top padding */
-.ck .def, .ck .stage { scroll-margin-top: 222px; }
+.ck .section { scroll-margin-top: 20px; } /* sections have their own top padding */
+.ck .def, .ck .stage { scroll-margin-top: 90px; }
 .ck .section-head p { max-width: 760px; margin: 0 auto; }
-.ck button:focus-visible, .ck a:focus-visible, .ck [tabindex]:focus-visible, .ck-over button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ck button:focus-visible, .ck a:focus-visible, .ck [tabindex]:focus-visible, .ck-over a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .ck-jump { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 28px 16px 0; }
 .ck-jump button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
@@ -30,7 +30,7 @@
 .ck-main { min-width: 0; }
 .ck-main .metrics { grid-template-columns: 1fr 1.7fr; }
 .ck-main .sparks { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
-.ck-edge-label { paint-order: stroke; stroke: #0a0c16; stroke-width: 4px; stroke-linejoin: round; }
+.ck-edge-label { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
 .ck .controls .ctl.compact input[type='range'] { margin: 6px 0 2px; }
 .ck .ctl-section { margin-top: 14px; }
 .ck-switch { padding: 8px 0 4px; border-top: 1px solid var(--line); }
@@ -127,13 +127,13 @@
 
 /* Overview */
 .ck-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin-bottom: 40px; }
-.ck-card { display: flex; flex-direction: column; align-items: flex-start; font: inherit; text-align: left; color: var(--text); padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+.ck-card { text-decoration: none; display: flex; flex-direction: column; align-items: flex-start; font: inherit; text-align: left; color: var(--text); padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
 .ck-card:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.4); }
 .ck-card h3 { font-size: 18px; margin: 6px 0 2px; }
-.ck-card small { color: var(--cyan); font-size: 12.5px; }
 .ck-card p { color: #cdd3e1; font-size: 14px; margin-top: 8px; }
 .ck-card > span { font-size: 28px; line-height: 1; }
-.ck-over .ck-table button { font: inherit; font-weight: 700; color: var(--cyan); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.ck-over .ck-table a { font-weight: 700; color: var(--cyan); text-decoration: none; }
+.ck-over .ck-table a:hover { text-decoration: underline; }
 .ck-new { font-style: normal; font-size: 11px; font-weight: 800; margin-left: 8px; padding: 2px 8px; border-radius: 99px; color: #0a0c16; background: var(--green); vertical-align: 3px; }
 
 @media (max-width: 1020px) {
