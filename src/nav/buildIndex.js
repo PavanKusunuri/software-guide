@@ -4,6 +4,7 @@
 import { LESSONS, CATS } from '../playbook/content/index.js';
 import { PATTERNS, PCATS } from '../patterns/index.js';
 import { SEC_LESSONS, SEC_CATS } from '../security/content.js';
+import { FS_LESSONS, FS_CATS } from '../fullstack/content.js';
 import { DEV_LESSONS, DEV_CATS, DEV_EP, DEV_ORDER, lessonsOf } from '../devstack/content.js';
 import { TOPICS as NODE_TOPICS, GROUPS as NODE_GROUPS } from '../node/content.js';
 import { TOPICS as AWS_TOPICS, AWS_CATS } from '../aws/content/index.js';
@@ -41,6 +42,7 @@ const add = (ep, item, title, sub, icon, keywords, badge) => items.push({ key: `
 LESSONS.forEach((l) => add('playbook', l.id, l.title, l.tagline, l.icon, [nice(l.id), CATS[l.cat]?.label, l.terms?.map((t) => t.t)], `Playbook · ${String(l.n).padStart(2, '0')}`));
 PATTERNS.forEach((p) => add('patterns', p.id, p.title, p.tagline, p.icon, [nice(p.id), PCATS[p.cat]?.label, p.smell], 'Design pattern'));
 SEC_LESSONS.forEach((l) => add('security', l.id, l.title, l.tagline, l.icon, [nice(l.id), secCat(l.cat)?.label], `Security · ${String(l.n).padStart(2, '0')}`));
+FS_LESSONS.forEach((l) => add('fullstack', l.id, l.title, l.tagline, l.icon, [nice(l.id), FS_CATS.find((c) => c.id === l.cat)?.label, l.terms.map((t) => t.t), 'full stack'], `Full-Stack · ${String(l.n).padStart(2, '0')}`));
 SQL_LESSONS.forEach((l) => add('sqlcourse', l.id, l.title, l.tagline, l.icon, [nice(l.id), SQL_CATS[l.cat]?.label], `SQL course · ${String(l.n).padStart(2, '0')}`));
 IV_LESSONS.forEach((l) => add('qa', l.id, l.title, l.tagline, l.icon, [l.id.replace(/-/g, ' '), IV_CATS[l.cat]?.label, l.question], `Interview Q&A · ${String(l.n).padStart(2, '0')}`));
 RT_QUESTIONS.forEach((x) => add('realtime', x.id, x.short, x.q, x.icon, [nice(x.id), RT_CATS[x.cat].label, 'real time situational senior interview'], `Real-time · ${String(x.n).padStart(2, '0')}`));
@@ -91,6 +93,7 @@ export const COUNTS = {
   aws: AWS_TOPICS.length,
   sqlcourse: SQL_LESSONS.length,
   security: SEC_LESSONS.length,
+  fullstack: FS_LESSONS.length,
   qa: IV_LESSONS.length,
   realtime: RT_QUESTIONS.length,
   feqa: FE_QUESTIONS.length,
@@ -132,6 +135,7 @@ export const COUNT_LABEL = {
   aws: `${COUNTS.aws} topics`,
   sqlcourse: `${COUNTS.sqlcourse} lessons`,
   security: `${COUNTS.security} lessons`,
+  fullstack: `${COUNTS.fullstack} lessons`,
   qa: `${COUNTS.qa} questions`,
   realtime: `${COUNTS.realtime} questions`,
   feqa: `${COUNTS.feqa} questions`,

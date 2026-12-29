@@ -21,6 +21,7 @@ import './arch/arch.css';
 import './systems/systems.css';
 import './patterns/patterns.css';
 import './security/security.css';
+import './fullstack/fullstack.css';
 import './frontend/frontend.css';
 import './devstack/apiLabs.css';
 import './devstack/devstack.css';

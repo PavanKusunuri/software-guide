@@ -3,6 +3,11 @@
 > Read THIS file first. Do not scan `src/` to find out what exists.
 > Update it in the same commit as any lesson change. Last updated: 2026-12-28 (lesson 137).
 
+## Full-Stack Skills (`fullstack` section) — added 2026-12-29
+- 5 framework-neutral lessons in `src/fullstack/` (content.js, demos.jsx, logic.js, fullstack.css), rendered by `learn/Shell.jsx`: ORM basics, unit testing, UI component testing, coverage, where to deploy.
+- N+1, locking, migrations, mocks, the test pyramid, Docker and CI/CD already have pages, so lessons link to them (`related`) instead of repeating them.
+- Checks: `src/__tests__/fullstack.test.js` (lesson shape, links, and the claims each simulator makes).
+
 ## Labs (`src/labs/`) — added 2026-12-28
 
 - Simulators attached to pages that already existed; no new sections. Pure logic is in `csLogic.js`, `designLogic.js`, `lldLogic.js`; styles in `labs.css` (`lbc-` CS, `lbd-` design, `lbo-` OOD, `lbi-` interview).

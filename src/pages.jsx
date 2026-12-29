@@ -65,6 +65,7 @@ export const PAGES = {
   systems: page(() => import('./systems/Systems.jsx')),
   aws: page(() => import('./aws/AwsGuide.jsx')),
   patterns: page(() => import('./patterns/DesignPatterns.jsx')),
+  fullstack: page(() => import('./fullstack/FullStack.jsx')),
   security: page(() => import('./security/Security.jsx')),
   sql: page(() => import('./sql/Sql.jsx')),
   sqlcourse: page(() => import('./sqlcourse/SqlGuide.jsx')),

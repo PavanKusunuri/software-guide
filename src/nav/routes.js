@@ -39,6 +39,7 @@ export const SECTIONS = {
   aws: { id: 'aws', icon: '☁️', name: 'AWS Visual Guide', short: 'AWS', param: 't', blurb: 'AWS services and design topics as animated before/after stories, with labs, code and interview Q&A.' },
   sql: { id: 'sql', icon: '🗄️', name: 'SQL Lab', short: 'SQL', param: 'l', blurb: 'Run real SQL in your browser: animated WHERE, joins and GROUP BY, a click-to-build query maker and challenges.' },
   sqlcourse: { id: 'sqlcourse', icon: '🗃️', name: 'SQL Course', short: 'SQL Course', param: 't', blurb: 'Sixteen lessons from SELECT to window functions, indexes and transactions, on real in-browser SQLite with auto-checked practice.' },
+  fullstack: { id: 'fullstack', icon: '🧰', name: 'Full-Stack Skills', short: 'Full-Stack', param: 't', blurb: 'What an ORM does, unit tests, UI component tests, what coverage really tells you and where to deploy, whatever framework you use.' },
   security: { id: 'security', icon: '🔐', name: 'Cyber Security', short: 'Security', param: 't', blurb: 'Animated attacks and live simulators: cryptography, identity and defence you can try safely.' },
   ...Object.fromEntries(TRACKS.map((t) => [t.ep, { id: t.ep, icon: t.icon, name: `${t.name} Fundamentals`, short: t.name, param: 't', blurb: `${t.lessons} animated lessons with definitions, real-world examples, step-through simulations and interview Q&A.` }])),
   devstack: { id: 'devstack', icon: '🗺️', name: 'Python & Backend (all topics)', short: 'Backend topics', param: 't', blurb: 'One page that lists every Python and backend technology, each with its own lessons: Python, Django, DRF, FastAPI, pytest, REST, GraphQL, Docker and CI/CD.' },
@@ -86,7 +87,7 @@ export const GROUPS = [
       links: [{ href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' }] },
     { heading: 'Dev Fundamentals', items: TRACKS.map((t) => t.ep) },
     { heading: 'Python & backend', items: ['devstack', 'python', 'pymethods', 'pytypes', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
-    { heading: 'Foundations', items: ['lld', 'cs', 'oop', 'patterns', 'sql', 'sqlcourse'],
+    { heading: 'Foundations', items: ['fullstack', 'lld', 'cs', 'oop', 'patterns', 'sql', 'sqlcourse'],
       links: [{ href: '/dynamodb-atlas/index.html', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: 'Partition keys, Query vs Scan, capacity units, single-table design, GSIs and consistency in 8 live labs, plus 35 flip cards.' }] },
   ] },
   { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [

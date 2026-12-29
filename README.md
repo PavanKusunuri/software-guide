@@ -16,6 +16,7 @@ Open the home page: **Pick a technology** groups everything by what you want to 
 | Senior situational questions | Real-Time Questions `/realtime` (176 questions in 13 topics: production, design, system design, JavaScript, TypeScript, React, Node.js, Python, APIs and security, databases, AWS, DevOps, your project; timed mock mode) |
 | Frontend scenario questions | Frontend Scenario Questions `/feqa` (15 questions asked in 2026: 100k rows, memory leaks, migrations, A/B tests, real-time updates; an animated simulator and five follow-ups each) |
 | Real interview questions | Interview Q&A `/qa` (project walkthrough, Lambda vs cron, Context, Redux, event loop, closures, promises, useEffect, unique characters) |
+| Full-stack basics, any framework | Full-Stack Skills `/fullstack` (5 lessons: what an ORM does, unit testing, testing UI components, coverage, where to deploy; a simulator each) |
 | A study plan | Interview Prep `/interview` |
 | System design | Scaling Playbook `/playbook`, Design Problems `/problems` (61 full walkthroughs), System Designs `/systems`, Library `/library` (20 landmark systems and a checked reading list). Topic coverage: `SYSTEM-DESIGN-COVERAGE.md` |
 
