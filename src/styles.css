@@ -226,7 +226,6 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .episodes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 8px 20px 0; }
 .subnav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 10px 20px 0; }
 .subnav button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; cursor: pointer; }
-.subnav button small { margin-left: 8px; font-weight: 400; font-size: 12px; opacity: .8; }
 .subnav button:hover { color: var(--text); }
 .subnav button.on { color: #fff; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.1); }
 .episode { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 22px 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
@@ -287,9 +286,12 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .ep-icon { font-size: 20px; line-height: 1.2; }
   .ep-text b { font-size: 12px; line-height: 1.25; }
   .ep-text small { display: none; }
-  .subnav { padding-left: 8px; padding-right: 8px; gap: 6px; }
-  .subnav button { padding: 6px 12px; }
-  .subnav button small { display: none; }
 }
 
 .section, .def { scroll-margin-top: 96px; }
+
+/* Many case studies: one scrolling row, so the sticky menu stays low. */
+.subnav { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none; position: relative; gap: 6px; padding-left: 10px; padding-right: 10px; }
+.subnav::-webkit-scrollbar { display: none; }
+.subnav button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; font-size: 12.5px; }
+@media (max-width: 720px) { .subnav { padding-left: 10px; padding-right: 10px; } }
