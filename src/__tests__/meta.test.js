@@ -16,3 +16,22 @@ describe('canonical paths', () => {
     expect(pageMeta('aws').path).toBe('/aws');
   });
 });
+
+describe('lesson titles and descriptions', () => {
+  const l = {
+    'dev-js:promises': ['Promises', 'Later.'], 'js:promises': ['Promises', 'Later.'],
+    'arch:cqrs': ['CQRS (Command Query Responsibility Segregation) with a very long name', 'x'.repeat(200)],
+  };
+  it('tells the Fundamentals lesson apart from the Deep Dive one', () => {
+    expect(pageMeta('dev-js', 'promises', l).title).not.toBe(pageMeta('js', 'promises', l).title);
+    expect(pageMeta('dev-js', 'promises', l).description).not.toBe(pageMeta('js', 'promises', l).description);
+  });
+  it('keeps titles and descriptions within what a search result shows', () => {
+    const m = pageMeta('arch', 'cqrs', l);
+    expect(m.title).not.toContain('ScaleLab');
+    expect(m.description.length).toBeLessThanOrEqual(160);
+  });
+  it('adds the section to a very short subtitle', () => {
+    expect(pageMeta('js', 'promises', l).description).toBe('Later. From JavaScript Deep Dive on ScaleLab.');
+  });
+});

@@ -62,7 +62,7 @@ ARRAY_METHODS.forEach((m) => add('jsmethods', `array-${m.id}`, `Array ${m.name}`
 STRING_METHODS.forEach((m) => add('jsmethods', `string-${m.id}`, `String ${m.name}`, m.what, '🔤', [m.sig, m.tag], 'JS string method'));
 [['jsall', 'array', 'Array methods (complete)', '🧺', 'push pop map filter reduce splice slice flat sort at findLast toSorted'], ['jsall', 'string', 'String methods (complete)', '🔤', 'split slice replaceAll padStart trim includes match at'], ['jsall', 'object', 'Object methods (complete)', '🧱', 'keys values entries assign freeze fromEntries groupBy structuredClone'],
   ['pymethods', 'list', 'Python list methods', '📋', 'append extend insert pop remove sort reverse copy'], ['pymethods', 'str', 'Python str methods', '🔤', 'split join strip replace format find upper lower f-string'], ['pymethods', 'dict', 'Python dict methods', '📖', 'get items keys values update pop setdefault'], ['pymethods', 'tuple', 'Python tuple methods', '📦', 'count index unpack namedtuple'], ['pymethods', 'set', 'Python set methods', '🎯', 'add union intersection difference discard']]
-  .forEach(([ep, item, title, icon, words]) => add(ep, item, title, SECTIONS[ep].blurb, icon, [words, 'python javascript methods'], SECTIONS[ep].short));
+  .forEach(([ep, item, title, icon, words]) => add(ep, item, title, `${title}: ${words.split(' ').slice(0, 5).join(', ')} and the rest, each animated, with examples you can edit and run.`, icon, [words, 'python javascript methods'], SECTIONS[ep].short));
 ['pytypes', 'oop'].forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, [id === 'oop' ? 'classes inheritance polymorphism encapsulation abstraction mixins prototypes dunder magic methods' : 'int float str list tuple dict set bool None mutable immutable truthiness'], id === 'oop' ? 'OOP' : 'Python types'));
 ARCHS.forEach((a) => add('arch', a.id, a.name, a.tagline, a.icon, [a.short, nice(a.id)], 'Architecture'));
 SYSTEMS.forEach((s) => add('systems', s.id, `${s.name}: ${s.topic}`, s.tagline, s.icon, [s.short, s.name, s.topic, nice(s.id)], 'System design'));
@@ -71,7 +71,14 @@ LLD_METHOD.forEach((l) => add('lld', l.id, l.title, l.tagline, l.icon, [l.intro,
 LLD.forEach((p) => add('lld', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Machine coding · ${String(p.n).padStart(2, '0')}`));
 PROBLEMS.forEach((p) => add('problems', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Design problem · ${String(p.n).padStart(2, '0')}`));
 LIBRARY.forEach((x) => add('library', x.id, x.title, x.tagline, x.icon, [x.by, x.year, x.year ? 'paper history' : 'reading list links'], 'Library'));
-['ready', 'drill', 'cards', 'explain', 'flaw', 'mock', 'canvas'].forEach((t, i) => add('practice', t, ['Readiness score', 'Question drill', 'Flashcards (spaced repetition)', 'Explain it', 'Spot the flaw', 'Timed mock interview', 'Architecture canvas'][i], 'Practice hub', '🏋️', ['practice', 'quiz', 'mock', 'flashcards'], 'Practice'));
+[['ready', 'Readiness score', 'Your readiness for each section, from the lessons you completed and your drill accuracy.'],
+  ['drill', 'Question drill', 'Multiple-choice questions drawn from the lessons; each answer updates your readiness score.'],
+  ['cards', 'Flashcards (spaced repetition)', 'Flashcards from lesson vocabulary and interview questions, repeated on a schedule.'],
+  ['explain', 'Explain it', 'Explain a concept in your own words, then compare it with a model answer and score yourself.'],
+  ['flaw', 'Spot the flaw', 'Read a short design, find what is wrong with it and check your reasoning.'],
+  ['mock', 'Timed mock interview', 'A design problem, a countdown and a rubric: run a system-design mock interview on your own.'],
+  ['canvas', 'Architecture canvas', 'Pick the building blocks for a design problem and check them against a reference design.'],
+].forEach(([t, title, about]) => add('practice', t, title, about, '🏋️', ['practice', 'quiz', 'mock', 'flashcards'], 'Practice'));
 add('labs', null, SECTIONS.labs.name, SECTIONS.labs.blurb, SECTIONS.labs.icon, ['simulators simulations hands-on break failure playground'], 'Labs');
 add('casestudies', null, SECTIONS.casestudies.name, SECTIONS.casestudies.blurb, SECTIONS.casestudies.icon, ['case studies overview comparison table'], 'Case study');
 ['cheatsheet', 'progress', 'about'].forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['print pdf revision sync export backup import'], 'Site'));

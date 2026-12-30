@@ -7,6 +7,16 @@ export const HOME_DESC = 'Interactive simulations, real-world case studies and e
 
 const clip = (s, n = 160) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : s);
 
+/* Search engines cut long titles, so drop the parts that matter least first. */
+const lessonTitle = (title, section) => [`${title} · ${section} · ${SITE_NAME}`, `${title} · ${section}`, `${title} · ${SITE_NAME}`].find((t) => t.length <= 70) || title;
+
+/* A one-line subtitle says too little on its own in a search result: say where the lesson is from. */
+const describe = (sub, sec) => {
+  if (!sub) return sec.blurb;
+  if (sub.length >= 70) return sub;
+  return `${/[.?!]$/.test(sub) ? sub : `${sub}.`} From ${sec.name} on ${SITE_NAME}.`;
+};
+
 /* `lessons` maps "section:lesson" to [title, subtitle, isFirst]; without it a lesson page gets its section's title.
    `path` is the canonical address: a section's first lesson is a copy of the section page, so it points there. */
 export function pageMeta(ep, item, lessons) {
@@ -14,7 +24,7 @@ export function pageMeta(ep, item, lessons) {
   const sec = SECTIONS[ep];
   if (!sec) return { title: HOME_TITLE, description: HOME_DESC, path: '/', heading: SITE_NAME, kind: 'home' };
   const [title, sub, isFirst] = (item && lessons?.[`${ep}:${item}`]) || [];
-  if (title) return { title: `${title} · ${sec.short} · ${SITE_NAME}`, description: clip(sub || sec.blurb), path: hrefFor(ep, isFirst ? null : item), heading: title, kind: 'item', section: sec.name };
+  if (title) return { title: lessonTitle(title, ep.startsWith('dev-') ? sec.name : sec.short), description: clip(describe(sub, sec)), path: hrefFor(ep, isFirst ? null : item), heading: title, kind: 'item', section: sec.name };
   return { title: `${sec.name} · ${SITE_NAME}`, description: clip(sec.blurb), path: hrefFor(ep), heading: sec.name, kind: 'section', section: sec.name };
 }
 

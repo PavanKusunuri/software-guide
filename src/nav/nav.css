@@ -146,3 +146,8 @@ kbd { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2p
 .sb-save:hover { color: var(--text); border-color: rgba(255,255,255,.34); }
 .sb-save.on { color: var(--amber); border-color: rgba(245, 197, 66, .6); }
 .sb-tabs { flex-basis: 100%; }
+
+/* menus fade in; no animation library on the first load */
+.nb-panel, .nb-drawer { animation: nb-in .14s ease-out; }
+@keyframes nb-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nb-panel, .nb-drawer { animation: none; } }

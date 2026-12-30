@@ -1,6 +1,6 @@
-/* Post-build step: writes one static HTML file per page (title, description, canonical, Open Graph, JSON-LD and a
-   crawlable summary with internal links), plus sitemap.xml and robots.txt. The interactive app still hydrates
-   client-side; crawlers and link previews get real per-page metadata without running JavaScript. */
+/* Post-build step: writes one static HTML file per page (title, description, canonical, Open Graph, JSON-LD, the
+   page's content, breadcrumb and footer links), plus 404.html, sitemap.xml and robots.txt. The app renders over it
+   client-side; crawlers and link previews get real per-page content without running JavaScript. */
 import { createServer } from 'vite';
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -25,12 +25,15 @@ g.ResizeObserver = class { observe() {} disconnect() {} }; g.IntersectionObserve
 const base = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/$/, '');
 
 const vite = await createServer({ root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
-let INDEX, SECTIONS, hrefFor, pageMeta, SITE_NAME, PAGES, NavContext, Home, META, React, renderToString;
+let INDEX, SECTIONS, hrefFor, pageMeta, SITE_NAME, structuredData, breadcrumbs, PAGES, NavContext, Home, SectionBar, Footer, META, React, renderToString;
 try {
   ({ INDEX } = await vite.ssrLoadModule('virtual:site-index'));
   ({ META } = await vite.ssrLoadModule('virtual:site-meta'));
   ({ SECTIONS, hrefFor } = await vite.ssrLoadModule('/src/nav/routes.js'));
   ({ pageMeta, SITE_NAME } = await vite.ssrLoadModule('/src/nav/meta.js'));
+  ({ structuredData, breadcrumbs } = await vite.ssrLoadModule('/src/nav/structuredData.js'));
+  ({ default: SectionBar } = await vite.ssrLoadModule('/src/nav/SectionBar.jsx'));
+  ({ default: Footer } = await vite.ssrLoadModule('/src/components/Footer.jsx'));
   ({ PAGES } = await vite.ssrLoadModule('/src/pages.jsx'));
   ({ NavContext } = await vite.ssrLoadModule('/src/nav/NavContext.jsx'));
   ({ default: Home } = await vite.ssrLoadModule('/src/components/Home.jsx'));
@@ -67,16 +70,32 @@ function preloads(ep) {
 }
 
 let rendered = 0, fellBack = 0;
+const inApp = (element) => renderToString(React.createElement(NavContext.Provider, { value: { go() {}, openSearch() {}, preload() {} } }, element));
 function appHtml(ep, item) {
   const Comp = ep === 'home' ? Home : PAGES[ep];
   if (!Comp) return null;
   g.location = new URL(`http://localhost${hrefFor(ep, item)}`);
   const err = console.error; console.error = () => {};
   try {
-    const html = renderToString(React.createElement(NavContext.Provider, { value: { go() {}, openSearch() {}, preload() {} } }, React.createElement(Comp)));
+    const html = inApp(React.createElement(Comp));
     return html && html.length > 400 ? html : null;
   } catch { return null; } finally { console.error = err; }
 }
+
+/* A bar the height of the real navbar (which needs the browser), then the breadcrumb and footer links. */
+const header = `<header class="nb"><div class="nb-in"><a class="nb-brand" href="/"><span class="nb-logo" aria-hidden="true">⚡</span><b>ScaleLab</b></a></div></header>`;
+const frame = (ep, main) => `<div class="app">${header}${inApp(React.createElement(SectionBar, { ep }))}<main id="main">${main}</main>${inApp(React.createElement(Footer))}</div>`;
+
+/* Link previews need an absolute image address, so it is added only when the site's address is known. */
+const social = (url) => (base ? [
+  `<link rel="canonical" href="${esc(url)}" />`,
+  `<meta property="og:url" content="${esc(url)}" />`,
+  `<meta property="og:image" content="${base}/og.png" />`,
+  '<meta property="og:image:width" content="1200" />',
+  '<meta property="og:image:height" content="630" />',
+  '<meta property="og:image:alt" content="ScaleLab: learn engineering by breaking things" />',
+] : []);
+const jsonLd = (list) => list.map((ld) => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);
 
 function render(ep, item, extraBody = '') {
   const m = pageMeta(ep, item, META);
@@ -86,20 +105,17 @@ function render(ep, item, extraBody = '') {
   h = swap(h, /<meta name="description"[^>]*>/, `<meta name="description" content="${esc(m.description)}" />`);
   h = swap(h, /<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(m.title)}" />`);
   h = swap(h, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(m.description)}" />`);
-  const ld = m.kind === 'home'
-    ? { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, description: m.description, ...(url ? { url: `${url}/`.replace(/\/\/$/, '/') } : {}) }
-    : { '@context': 'https://schema.org', '@type': 'LearningResource', name: m.heading, description: m.description, learningResourceType: 'Interview preparation lesson', inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: SITE_NAME }, ...(url ? { url } : {}) };
   const head = [
-    url ? `<link rel="canonical" href="${esc(url)}" />` : '',
-    url ? `<meta property="og:url" content="${esc(url)}" />` : '',
+    ...social(url),
     `<meta name="twitter:title" content="${esc(m.title)}" />`,
     `<meta name="twitter:description" content="${esc(m.description)}" />`,
-    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
-  ].filter(Boolean).join('\n    ');
+    ...jsonLd(structuredData(m, ep, base)),
+  ].join('\n    ');
+  if (base) h = swap(h, /<meta name="twitter:card"[^>]*>/, '<meta name="twitter:card" content="summary_large_image" />');
   h = h.replace('<!--prerender-head-->', () => head);
   const app = appHtml(ep, item);
   if (app) rendered++; else fellBack++;
-  const body = app ? `<div class="app"><main id="main">${app}</main></div>` : `<div class="prerender" style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;color:#dfe3ff"><p><a href="/" style="color:#9fb0ff">${esc(SITE_NAME)}</a>${m.section && m.kind === 'item' ? ` / <a href="${hrefFor(ep)}" style="color:#9fb0ff">${esc(m.section)}</a>` : ''}</p><h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${extraBody}</div>`;
+  const body = app ? frame(ep, app) : `<div class="prerender" style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;color:#dfe3ff"><p><a href="/" style="color:#9fb0ff">${esc(SITE_NAME)}</a>${m.section && m.kind === 'item' ? ` / <a href="${hrefFor(ep)}" style="color:#9fb0ff">${esc(m.section)}</a>` : ''}</p><h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${extraBody}</div>`;
   h = h.replace('<!--prerender-body-->', () => body).replace('</body>', () => `${preloads(ep)}\n  </body>`);
   /* `file` is where this page is written; `canonical` is false when it points at another page as the original. */
   const file = hrefFor(ep, item);
@@ -132,9 +148,42 @@ for (const s of Object.values(SECTIONS)) {
   }
 }
 
+/* Unknown addresses get this page with a 404 status (see the rewrite list in vercel.json). No app script: there is
+   nothing for it to open. */
+{
+  let h = template.replace(/<script type="module"[\s\S]*?<\/script>/g, '').replace(/<link rel="modulepreload"[^>]*>/g, '');
+  h = swap(h, /<title>[\s\S]*?<\/title>/, `<title>Page not found · ${SITE_NAME}</title>`);
+  h = h.replace('<!--prerender-head-->', '<meta name="robots" content="noindex" />');
+  h = h.replace('<!--prerender-body-->', () => `<div class="app">${header}<main id="main"><section class="section"><div class="section-head"><h1>Page not found</h1><p>There is nothing at this address.</p><p><a href="/">Home</a> · <a href="/labs">Engineering Labs</a> · <a href="/casestudies">Case studies</a> · <a href="/playbook">Scaling Playbook</a></p></div></section></main></div>`);
+  writeFileSync(join(dist, '404.html'), h);
+}
+
+/* The Atlases are hand-written pages in public/: give them the same address, preview and breadcrumb metadata. */
+for (const name of ['react-atlas', 'node-atlas', 'aws-atlas', 'dynamodb-atlas']) {
+  const file = join(dist, name, 'index.html');
+  let h = readFileSync(file, 'utf8');
+  const title = h.match(/<title>([\s\S]*?)<\/title>/)[1];
+  const description = h.match(/<meta name="description" content="([^"]*)"/)[1];
+  const url = base ? `${base}/${name}` : '';
+  const head = [
+    ...social(url),
+    '<meta property="og:type" content="website" />',
+    `<meta property="og:title" content="${title} · ${SITE_NAME}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta name="twitter:card" content="${base ? 'summary_large_image' : 'summary'}" />`,
+    ...jsonLd([
+      { '@context': 'https://schema.org', '@type': 'LearningResource', name: title, description, learningResourceType: 'Study guide', inLanguage: 'en', ...(url ? { url } : {}) },
+      ...(base ? [breadcrumbs([['Home', '/'], ['Engineering Labs', '/labs'], [title, `/${name}`]], base)] : []),
+    ]),
+  ].join('\n');
+  h = h.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title} · ${SITE_NAME}</title>\n${head}`);
+  writeFileSync(file, h);
+  urls.push(`/${name}`);
+}
+
 if (base) {
-  const today = new Date().toISOString().slice(0, 10);
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(base + (u === '/' ? '/' : u))}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+  /* No lastmod: the build does not know when a lesson last changed, and a date that is always today is ignored. */
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(base + u)}</loc></url>`).join('\n')}\n</urlset>\n`;
   writeFileSync(join(dist, 'sitemap.xml'), xml);
 }
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);

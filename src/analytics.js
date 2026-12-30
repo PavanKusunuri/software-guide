@@ -22,6 +22,8 @@ export function track(name, props, { once = false } = {}) {
 /* Recently viewed, lesson starts and completions, and returning visitors, without touching each section.
    A page counts once you have stayed on it briefly; a completion is one more item in any section's done list. */
 const SETTLE = 1500;
+/* The boxes that hold demos and labs across sections. */
+const SIMULATORS = '.pb-demo, .pbl-demo, .pb-stage, .ck-lab, .al-lab, .panel.controls, .cs, .fq-play, .ax-play, .sq-play';
 
 export function startMetrics() {
   let timer;
@@ -36,6 +38,15 @@ export function startMetrics() {
   };
   ['sl:route', 'sl:url', 'popstate'].forEach((e) => window.addEventListener(e, settle));
   settle();
+
+  /* Using a simulator counts once per page and visit: any control inside a demo or lab. */
+  const use = (e) => {
+    if (!e.target.closest?.(SIMULATORS) || !e.target.closest('button, input, select, textarea')) return;
+    const { ep, item } = readRoute();
+    track('simulator_interaction', { section: ep, ...(item ? { lab: item } : {}) }, { once: true });
+  };
+  document.addEventListener('click', use, true);
+  document.addEventListener('input', use, true);
 
   const total = () => doneCounts().reduce((n, [, c]) => n + c, 0);
   let last = total();

@@ -28,7 +28,7 @@ describe('labs and learning journeys', () => {
     expect(FEATURED.every(Boolean)).toBe(true);
     LABS.forEach((l) => {
       expect(TOPICS, l.id).toContain(l.topic);
-      if (l.href) expect(existsSync(`public${l.href}index.html`), l.id).toBe(true);
+      if (l.href) expect(existsSync(`public${l.href}`), l.id).toBe(true);
       else expect(SECTIONS[l.ep], l.id).toBeTruthy();
     });
   });

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { GROUPS, SECTIONS, groupOf } from './routes.js';
 import { COUNT_LABEL } from 'virtual:site-summary';
 import { Link } from './NavContext.jsx';
@@ -83,7 +82,7 @@ export default function Navbar({ ep, openSearch }) {
 
         <nav className="nb-links" aria-label="Primary">
           <Link ep="home" className={`nb-link ${active === 'home' ? 'on' : ''}`} aria-current={ep === 'home' ? 'page' : undefined}>
-            Home{active === 'home' && <motion.i layoutId="nb-underline" className="nb-underline" />}
+            Home{active === 'home' && <i className="nb-underline" />}
           </Link>
           {GROUPS.map((g) => (
             <div key={g.id} className="nb-dd" onMouseEnter={() => hoverOpen(g.id)} onMouseLeave={hoverClose}>
@@ -94,24 +93,22 @@ export default function Navbar({ ep, openSearch }) {
                 onKeyDown={(e) => { if (e.key === 'ArrowDown') { setOpen(g.id); setTimeout(() => ref.current?.querySelector('.nb-panel a')?.focus(), 30); } }}
               >
                 {g.label}<Chevron />
-                {active === g.id && <motion.i layoutId="nb-underline" className="nb-underline" />}
+                {active === g.id && <i className="nb-underline" />}
               </button>
-              <AnimatePresence>
-                {open === g.id && (
-                  <motion.div className={`nb-panel${g.columns.length > 1 ? ' wide' : ''}${g.columns.length > 2 ? ' compact' : ''}`} style={{ '--cols': g.columns.length }} onKeyDown={arrows} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.14 }}>
-                    <p className="nb-panel-lead">{g.icon} {g.blurb}</p>
-                    <div className="nb-cols">
-                      {g.columns.map((c) => (
-                        <div key={c.heading} className="nb-col">
-                          {g.columns.length > 1 && <h4>{c.heading}</h4>}
-                          {c.items.map((id) => <Item key={id} id={id} ep={ep} onPick={() => setOpen(null)} />)}
-                          {c.links?.map((l) => <ExtLink key={l.href} l={l} onPick={() => setOpen(null)} />)}
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {open === g.id && (
+                <div className={`nb-panel${g.columns.length > 1 ? ' wide' : ''}${g.columns.length > 2 ? ' compact' : ''}`} style={{ '--cols': g.columns.length }} onKeyDown={arrows}>
+                  <p className="nb-panel-lead">{g.icon} {g.blurb}</p>
+                  <div className="nb-cols">
+                    {g.columns.map((c) => (
+                      <div key={c.heading} className="nb-col">
+                        {g.columns.length > 1 && <h4>{c.heading}</h4>}
+                        {c.items.map((id) => <Item key={id} id={id} ep={ep} onPick={() => setOpen(null)} />)}
+                        {c.links?.map((l) => <ExtLink key={l.href} l={l} onPick={() => setOpen(null)} />)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </nav>
@@ -127,10 +124,8 @@ export default function Navbar({ ep, openSearch }) {
       </div>
 
     </header>
-    {createPortal(
-      <AnimatePresence>
-        {drawer && (
-          <motion.div id="nb-drawer" className="nb-drawer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
+    {drawer && createPortal(
+          <div id="nb-drawer" className="nb-drawer">
             <button className="nb-drawer-search" onClick={() => { setDrawer(false); openSearch(); }}><SearchIcon /> Search all topics…</button>
             <Link ep="home" className={`nb-drawer-home ${ep === 'home' ? 'on' : ''}`} onClick={() => setDrawer(false)}>🏠 Home</Link>
             {GROUPS.map((g) => (
@@ -145,9 +140,7 @@ export default function Navbar({ ep, openSearch }) {
                 ))}
               </details>
             ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
       , document.body)}
     </>
   );

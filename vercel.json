@@ -9,7 +9,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/).*)",
+      "source": "/:section(labs|cheatsheet|progress|about|practice|behavioral|cs|frontend|fesd|career|foundations|lld|problems|jslab|nodelab|react|reactbuild|qa|realtime|feqa|interview|playbook|arch|systems|library|patterns|node|js|jsprep|jsmethods|jsall|pymethods|pytypes|oop|jses|aws|sql|sqlcourse|fullstack|security|devstack|python|django|drf|fastapi|pytest|restapi|graphql|docker|cicd|gitcicd|netflix|whatsapp|phonepe|uber|youtube|instagram|urlshort|incidents|defense|checkout|flashsale|rail|livematch|hotstar|amazon|spotify|discord|dropbox|chatgpt|swiggy|zerodha|dream11|aadhaar|casestudies|booking|dev-css|dev-js|dev-ts|dev-react|dev-next|dev-node|dev-nest|dev-sql|dev-mongo)/:item*",
       "destination": "/"
     }
   ],

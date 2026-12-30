@@ -5,7 +5,7 @@ export const TOPICS = ['System design', 'Reliability', 'Data', 'Payments & surge
 const L = (id, topic, icon, title, to, brk, learn) => ({ id, topic, icon, title, ...to, brk, learn });
 const lesson = (item) => ({ ep: 'playbook', item });
 const page = (ep, item) => ({ ep, item: item ?? null });
-const atlas = (name) => ({ href: `/${name}/` });
+const atlas = (name) => ({ href: `/${name}/index.html` });
 
 export const LABS = [
   L('scaling', 'System design', '↕️', 'Vertical vs horizontal scaling', lesson('vertical-horizontal'), 'Push traffic past one machine, then kill it.', 'Why one bigger server is still a single point of failure.'),
