@@ -1,18 +1,25 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { motion } from 'framer-motion';
 import Hero from './components/Hero.jsx';
-import NetflixLab from './NetflixLab.jsx';
-import WhatsAppLab from './whatsapp/Lab.jsx';
-import PhonePeLab from './phonepe/Lab.jsx';
-import BookingLab from './booking/Lab.jsx';
-import UberLab from './uber/Lab.jsx';
-import YouTubeLab from './youtube/Lab.jsx';
-import InstagramLab from './instagram/Lab.jsx';
-import Playbook from './playbook/Playbook.jsx';
-import AwsGuide from './aws/AwsGuide.jsx';
-import Architectures from './arch/Architectures.jsx';
-import DesignPatterns from './patterns/DesignPatterns.jsx';
-import Security from './security/Security.jsx';
+import PageLoader, { LoadBoundary } from './components/PageLoader.jsx';
+
+// Each page is downloaded on first visit. The short minimum keeps the loader
+// from flashing on fast connections; revisits are instant.
+const page = (load) => lazy(() => Promise.all([load(), new Promise((r) => setTimeout(r, 500))]).then(([m]) => m));
+const PAGES = {
+  playbook: page(() => import('./playbook/Playbook.jsx')),
+  arch: page(() => import('./arch/Architectures.jsx')),
+  aws: page(() => import('./aws/AwsGuide.jsx')),
+  patterns: page(() => import('./patterns/DesignPatterns.jsx')),
+  security: page(() => import('./security/Security.jsx')),
+  netflix: page(() => import('./NetflixLab.jsx')),
+  whatsapp: page(() => import('./whatsapp/Lab.jsx')),
+  phonepe: page(() => import('./phonepe/Lab.jsx')),
+  booking: page(() => import('./booking/Lab.jsx')),
+  uber: page(() => import('./uber/Lab.jsx')),
+  youtube: page(() => import('./youtube/Lab.jsx')),
+  instagram: page(() => import('./instagram/Lab.jsx')),
+};
 
 const MENU = [
   { id: 'playbook', icon: '📘', name: 'Scaling Playbook', tag: '40 lessons · scale, data, reliability, architecture' },
@@ -45,6 +52,9 @@ export default function App() {
     try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
   };
 
+  const Page = PAGES[ep];
+  const current = [...MENU, ...CASES].find((m) => m.id === ep);
+
   const isCase = CASES.some((c) => c.id === ep);
   const group = isCase ? 'cases' : ep;
   const pickGroup = (g) => pick(g === 'cases' ? (isCase ? ep : 'netflix') : g);
@@ -72,7 +82,11 @@ export default function App() {
         )}
       </div>
 
-      {ep === 'playbook' ? <Playbook key="pb" /> : ep === 'arch' ? <Architectures key="ax" /> : ep === 'aws' ? <AwsGuide key="aws" /> : ep === 'patterns' ? <DesignPatterns key="dp" /> : ep === 'security' ? <Security key="sec" /> : ep === 'whatsapp' ? <WhatsAppLab key="wa" /> : ep === 'phonepe' ? <PhonePeLab key="pp" /> : ep === 'booking' ? <BookingLab key="bk" /> : ep === 'uber' ? <UberLab key="ub" /> : ep === 'youtube' ? <YouTubeLab key="yt" /> : ep === 'instagram' ? <InstagramLab key="ig" /> :<NetflixLab key="nf" />}
+      <LoadBoundary key={ep}>
+        <Suspense fallback={<PageLoader icon={current.icon} name={current.name} />}>
+          <Page />
+        </Suspense>
+      </LoadBoundary>
 
       <footer className="footer">
         ScaleLab · An independent educational project, not affiliated with Amazon Web Services, Netflix, WhatsApp, Instagram, Meta, PhonePe, NPCI, BookMyShow, redBus, Uber, YouTube, Google or any other company named here. Capacity numbers and simulations are simplified for teaching; check the official documentation for current limits and pricing.
