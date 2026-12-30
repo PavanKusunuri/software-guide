@@ -43,6 +43,8 @@ import './site/site.css';
 import './lessons/labs.css';
 import './library/library.css';
 import './jsmethods/jsmethods.css';
+import './labs/hub.css';
+import './components/home.css';
 import './node/flow/flow.css';
 import './node/node.css';
 import './nav/nav.css';

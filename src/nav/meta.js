@@ -2,8 +2,8 @@
 import { SECTIONS, hrefFor } from './routes.js';
 
 export const SITE_NAME = 'ScaleLab';
-export const HOME_TITLE = 'ScaleLab: interview prep for system design, machine coding, CS fundamentals and behavioural rounds';
-export const HOME_DESC = 'Interactive lessons, simulators, runnable machine-coding problems, flashcards, mock interviews and a study plan for software-engineering interviews. Everything except DSA.';
+export const HOME_TITLE = 'ScaleLab: learn engineering by breaking things | interactive labs';
+export const HOME_DESC = 'Interactive simulations, real-world case studies and engineering challenges for developers: frontend, backend, system design and interview preparation.';
 
 const clip = (s, n = 160) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : s);
 

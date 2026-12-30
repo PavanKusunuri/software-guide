@@ -72,6 +72,7 @@ LLD.forEach((p) => add('lld', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat
 PROBLEMS.forEach((p) => add('problems', p.id, p.title, p.tagline, p.icon, [p.prompt, p.cat], `Design problem · ${String(p.n).padStart(2, '0')}`));
 LIBRARY.forEach((x) => add('library', x.id, x.title, x.tagline, x.icon, [x.by, x.year, x.year ? 'paper history' : 'reading list links'], 'Library'));
 ['ready', 'drill', 'cards', 'explain', 'flaw', 'mock', 'canvas'].forEach((t, i) => add('practice', t, ['Readiness score', 'Question drill', 'Flashcards (spaced repetition)', 'Explain it', 'Spot the flaw', 'Timed mock interview', 'Architecture canvas'][i], 'Practice hub', '🏋️', ['practice', 'quiz', 'mock', 'flashcards'], 'Practice'));
+add('labs', null, SECTIONS.labs.name, SECTIONS.labs.blurb, SECTIONS.labs.icon, ['simulators simulations hands-on break failure playground'], 'Labs');
 add('casestudies', null, SECTIONS.casestudies.name, SECTIONS.casestudies.blurb, SECTIONS.casestudies.icon, ['case studies overview comparison table'], 'Case study');
 ['cheatsheet', 'progress', 'about'].forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['print pdf revision sync export backup import'], 'Site'));
 CASE_IDS.forEach((id) => add(id, null, SECTIONS[id].name, SECTIONS[id].blurb, SECTIONS[id].icon, ['case study'], 'Case study'));

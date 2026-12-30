@@ -1,15 +1,34 @@
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
 import Hero from './Hero.jsx';
-import { SECTIONS, CASE_IDS } from '../nav/routes.js';
-import { COUNTS, COUNT_LABEL, HOME_STEPS, PLAYBOOK } from 'virtual:site-summary';
+import { GROUPS, SECTIONS } from '../nav/routes.js';
+import { COUNT_LABEL, COUNTS, HOME_STEPS, PLAYBOOK } from 'virtual:site-summary';
 import { Link } from '../nav/NavContext.jsx';
+import { track } from '../analytics.js';
 import { PATHS } from './paths.js';
+import { JOURNEYS } from './journeys.js';
+import LabCard from '../labs/LabCard.jsx';
+import { FEATURED, LABS } from '../labs/data.js';
+import '../labs/hub.css';
+import './home.css';
 
-const STEPS = [
-  { icon: '🎮', t: 'Play', d: 'Every topic starts with a simulator. Move a slider, press a button, watch it break.' },
-  { icon: '💡', t: 'Understand', d: 'Plain-English explanations, the trade-offs, and real code you can copy.' },
-  { icon: '🧠', t: 'Prove it', d: 'A quick check at the end of each lesson. Your progress is saved in this browser.' },
+/* Real products, each with the one thing that makes it hard. */
+const CASES = [
+  ['netflix', 'Playing video for hundreds of millions of people.'],
+  ['whatsapp', 'Delivering every message once, privately and fast.'],
+  ['uber', 'Matching moving riders with moving drivers.'],
+  ['youtube', 'Transcoding every upload and serving the popular ones.'],
+  ['phonepe', 'Moving money without losing or doubling it.'],
+  ['booking', 'Selling every seat exactly once.'],
+  ['zerodha', 'Everyone arriving at 9:15.'],
+  ['urlshort', 'Making billions of redirects cheap.'],
+];
+
+const RESOURCES = [
+  ['problems', 'Design problems', `${COUNTS.problems} classic questions with estimates, diagrams and follow-ups.`],
+  ['interview', 'Interview toolkit', 'A study plan, an answer framework and a capacity calculator.'],
+  ['practice', 'Practice hub', 'Drills, flashcards, timed mocks and a readiness score.'],
+  ['cheatsheet', 'Cheat sheets', 'Printable revision pages for the key terms and likely questions.'],
+  ['library', 'Library', 'Landmark papers and systems in plain English.'],
 ];
 
 const readDone = () => { try { return JSON.parse(localStorage.getItem('scalelab.playbook.done') || '[]'); } catch { return []; } };
@@ -20,67 +39,84 @@ function Progress() {
   const next = PLAYBOOK.find((l) => !done.includes(l.id));
   const pct = Math.round((done.length / PLAYBOOK.length) * 100);
   return (
-    <motion.section className="hm-progress" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} aria-label="Your progress">
+    <section className="hm-progress" aria-label="Your progress">
       <div>
-        <b>Welcome back 👋</b>
-        <p>You’ve passed <strong>{done.length}</strong> of {PLAYBOOK.length} Playbook quick-checks.</p>
+        <b>Welcome back</b>
+        <p>You have passed <strong>{done.length}</strong> of {PLAYBOOK.length} Playbook quick checks.</p>
         <div className="hm-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>
       </div>
       {next && <Link ep="playbook" item={next.id} className="btn primary">Continue: {next.title} →</Link>}
-    </motion.section>
+    </section>
   );
 }
 
-/* The whole site, grouped by technology. Every section appears once; Atlases are standalone pages. */
-const A = (href, icon, name, blurb) => ({ href, icon, name, blurb, atlas: true });
-const TRACKS = [
-  { id: 'interview', icon: '🧭', title: 'Interview prep', blurb: 'Plan, practise and answer well.', items: ['interview', 'realtime', 'feqa', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
-  { id: 'react', icon: '⚛️', title: 'React & frontend', blurb: 'HTML and CSS, hooks, rendering, state and frontend design.', items: ['dev-css', 'react', 'reactbuild', A('/react-atlas/', '⚛️', 'React Interview Atlas', '10 labs, 41 flip cards'), 'frontend'] },
-  { id: 'js', icon: '🟨', title: 'JavaScript', blurb: 'The language, step by step, then the interview questions.', items: ['js', 'jsprep', 'jslab', 'jsmethods', 'jsall', 'jses'] },
-  { id: 'node', icon: '🟢', title: 'Node.js', blurb: 'Event loop, streams, middleware, scaling.', items: ['node', 'nodelab', A('/node-atlas/', '🟢', 'Node.js Interview Atlas', '7 labs, 36 flip cards')] },
-  { id: 'python', icon: '🐍', title: 'Python & backend', blurb: 'One page per technology.', items: ['devstack', 'python', 'pymethods', 'pytypes', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
-  { id: 'cloud', icon: '☁️', title: 'Cloud & DevOps', blurb: 'Run it, ship it, secure it.', items: ['aws', A('/aws-atlas/', '☁️', 'AWS Interview Atlas', '11 labs, 43 flip cards'), 'docker', 'cicd', 'gitcicd', 'security'] },
-  { id: 'data', icon: '🗄️', title: 'Databases', blurb: 'SQL by running it, and DynamoDB design.', items: ['sql', 'sqlcourse', A('/dynamodb-atlas/', '⚡', 'DynamoDB Interview Atlas', '8 labs, 35 flip cards')] },
-  { id: 'design', icon: '🏛️', title: 'System design & core CS', blurb: 'Scale systems and write clean code.', items: ['problems', 'playbook', 'foundations', 'arch', 'systems', 'library', 'patterns', 'oop', 'fullstack', 'lld', 'cs'] },
-];
+const Head = ({ id, eyebrow, title, children }) => (
+  <div className="hm-head">
+    <span className="eyebrow">{eyebrow}</span>
+    <h2 id={id}>{title}</h2>
+    {children && <p>{children}</p>}
+  </div>
+);
 
-function TrackRow({ it }) {
-  if (typeof it === 'string') {
-    const s = SECTIONS[it];
-    return (
-      <li><Link ep={it} className="hm-row"><span className="hm-row-icon" aria-hidden="true">{s.icon}</span><span className="hm-row-main"><b>{s.name}</b><small>{COUNT_LABEL[it]}</small></span></Link></li>
-    );
-  }
+function GuidedPath({ path }) {
+  const steps = path.steps.map((k) => HOME_STEPS[k]);
   return (
-    <li><a href={it.href} className="hm-row"><span className="hm-row-icon" aria-hidden="true">{it.icon}</span><span className="hm-row-main"><b>{it.name}</b><small>{it.blurb}</small></span><span className="hm-tag">Atlas</span></a></li>
+    <details className="jn-path">
+      <summary><span aria-hidden="true">{path.icon}</span> <b>{path.title}</b> <small>{path.level} · {steps.length} steps</small></summary>
+      <ol>{steps.map((it) => <li key={it.key}><Link ep={it.ep} item={it.item} onClick={() => track('learning_path_select', { path: path.id })}>{it.title}</Link></li>)}</ol>
+    </details>
   );
 }
 
-function Tracks() {
+function Journeys() {
   return (
-    <section id="explore" className="hm-sec" aria-labelledby="hm-explore-h">
-      <div className="hm-head"><span className="eyebrow">🧭 Explore</span><h2 id="hm-explore-h">Pick a technology</h2><p>Everything is grouped by what you want to learn. An <b>Atlas</b> is a single long interactive page with labs and flip cards; the other entries are step-by-step lessons.</p></div>
-      <div className="hm-tracks">
-        {TRACKS.map((t) => (
-          <motion.article key={t.id} className="hm-track" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}>
-            <header><span aria-hidden="true">{t.icon}</span><div><h3>{t.title}</h3><p>{t.blurb}</p></div></header>
-            <ul>{t.items.map((it) => <TrackRow key={typeof it === 'string' ? it : it.href} it={it} />)}</ul>
-          </motion.article>
+    <section id="paths" className="hm-sec" aria-labelledby="hm-paths-h">
+      <Head id="hm-paths-h" eyebrow="Learning paths" title="Choose where you are heading">Three journeys through the site. Start at the top, or jump to the topic you need.</Head>
+      <div className="jn-grid">
+        {JOURNEYS.map((j) => (
+          <article key={j.id} className="jn">
+            <h3><span aria-hidden="true">{j.icon}</span> {j.title}</h3>
+            <p>{j.blurb}</p>
+            <ul className="jn-topics">
+              {j.topics.map(([label, ep, item]) => (
+                <li key={label}>
+                  <Link ep={ep} item={item} onClick={() => track('learning_path_select', { path: j.id })}>{label}</Link>
+                  {!item && COUNT_LABEL[ep] && <small>{COUNT_LABEL[ep]}</small>}
+                </li>
+              ))}
+            </ul>
+            {j.paths.length > 0 && (
+              <div className="jn-paths">
+                <h4>Guided paths</h4>
+                {j.paths.map((id) => <GuidedPath key={id} path={PATHS.find((p) => p.id === id)} />)}
+              </div>
+            )}
+            {j.more && <Link className="jn-more" ep={j.more[1]} onClick={() => track('learning_path_select', { path: j.id })}>{j.more[0]} →</Link>}
+          </article>
         ))}
-        <motion.article className="hm-track" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}>
-          <header><span aria-hidden="true">🏢</span><div><h3>Case studies</h3><p>{COUNTS.cases} real products and drills, end to end.</p></div></header>
-          <div className="hm-chips">{CASE_IDS.map((id) => <Link key={id} ep={id} className="hm-chip">{SECTIONS[id].icon} {SECTIONS[id].name}</Link>)}</div>
-        </motion.article>
       </div>
     </section>
   );
 }
 
+function AllSections() {
+  return (
+    <details className="hm-all">
+      <summary>Browse every section</summary>
+      <div className="hm-all-grid">
+        {GROUPS.map((g) => (
+          <nav key={g.id} aria-label={g.label}>
+            <h3>{g.label}</h3>
+            {g.columns.flatMap((c) => c.items).map((id) => <Link key={id} ep={id}>{SECTIONS[id].name}</Link>)}
+            {g.columns.flatMap((c) => c.links || []).map((l) => <a key={l.href} href={l.href}>{l.name}</a>)}
+          </nav>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 export default function Home() {
-  const stats = [
-    ['playbook', COUNTS.playbook, 'Playbook lessons'], ['patterns', COUNTS.patterns, 'Design patterns'], ['aws', COUNTS.aws, 'AWS topics'],
-    ['security', COUNTS.security, 'Security lessons'], ['arch', COUNTS.arch, 'Architecture styles'], ['node', COUNTS.node, 'Node.js lessons'], ['js', COUNTS.js + COUNTS.jses, 'JavaScript lessons'], ['casestudies', COUNTS.cases, 'Case studies'],
-  ];
   return (
     <>
       <Hero />
@@ -88,33 +124,64 @@ export default function Home() {
       <div className="hm">
         <Progress />
 
-        <ul className="hm-stats" aria-label="What’s inside">
-          {stats.map(([ep, n, label]) => <li key={label}><Link ep={ep}><b>{n}</b><span>{label}</span></Link></li>)}
-        </ul>
+        <Journeys />
 
-        <Tracks />
+        <section className="hm-sec" aria-labelledby="hm-labs-h">
+          <Head id="hm-labs-h" eyebrow="Engineering labs" title="Things you can break">Small working simulations: change a control, cause a failure and see what moves.</Head>
+          <ul className="lh-grid">{FEATURED.map((lab) => <li key={lab.id}><LabCard lab={lab} /></li>)}</ul>
+          <p className="hm-more"><Link ep="labs">All {LABS.length} labs →</Link></p>
+        </section>
 
-        <section id="paths" className="hm-sec" aria-labelledby="hm-paths-h">
-          <div className="hm-head"><span className="eyebrow">🗺️ Guided paths</span><h2 id="hm-paths-h">Not sure where to start? Follow a path</h2><p>Six steps each, in a sensible order, hand-picked from across the whole site.</p></div>
-          <div className="hm-paths">
-            {PATHS.map((p) => {
-              const steps = p.steps.map((k) => HOME_STEPS[k]);
-              return (
-                <motion.article key={p.id} className="hm-path" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}>
-                  <header><span aria-hidden="true">{p.icon}</span><div><h4>{p.title}</h4><em>{p.level} · {steps.length} steps</em></div></header>
-                  <p>{p.blurb}</p>
-                  <ol>{steps.map((it) => <li key={it.key}><Link ep={it.ep} item={it.item}>{it.title}</Link></li>)}</ol>
-                  <Link ep={steps[0].ep} item={steps[0].item} className="btn small">Start this path →</Link>
-                </motion.article>
-              );
-            })}
+        <section className="hm-sec" aria-labelledby="hm-cases-h">
+          <Head id="hm-cases-h" eyebrow="Case studies" title="How real products cope">Simplified from public information, with the hard part first.</Head>
+          <ul className="hm-cases">
+            {CASES.map(([id, hard]) => (
+              <li key={id}><Link ep={id}><span aria-hidden="true">{SECTIONS[id].icon}</span><span><b>{SECTIONS[id].name}</b><small>{hard}</small></span></Link></li>
+            ))}
+          </ul>
+          <p className="hm-more"><Link ep="casestudies">Compare all case studies →</Link></p>
+        </section>
+
+        <section className="hm-sec" aria-labelledby="hm-res-h">
+          <Head id="hm-res-h" eyebrow="Practise and revise" title="Get ready for the real thing" />
+          <ul className="hm-res">
+            {RESOURCES.map(([id, title, text]) => <li key={id}><Link ep={id}><b>{title}</b><span>{text}</span></Link></li>)}
+          </ul>
+        </section>
+
+        <section className="hm-sec" aria-labelledby="hm-why-h">
+          <Head id="hm-why-h" eyebrow="Why ScaleLab" title="Reading tells you. A lab shows you." />
+          <div className="hm-why">
+            <div>
+              <h3>Reading the documentation</h3>
+              <ul>
+                <li>“A cache reduces load on the database.”</li>
+                <li>“Retries improve reliability.”</li>
+                <li>“Make your payment API idempotent.”</li>
+              </ul>
+            </div>
+            <div className="yes">
+              <h3>Running the experiment</h3>
+              <ul>
+                <li>Shrink the cache and watch the database queries climb.</li>
+                <li>Retry with no backoff during an outage and watch the requests pile up.</li>
+                <li>Lose the reply, pay again, and count the charges with and without a key.</li>
+              </ul>
+            </div>
+          </div>
+          <p className="hm-honest">Simulations are simplified teaching models, not benchmarks. Check real limits and prices in the official documentation.</p>
+        </section>
+
+        <section className="hm-final" aria-labelledby="hm-final-h">
+          <h2 id="hm-final-h">Pick something and break it.</h2>
+          <p>Start with scaling a web tier, or go straight to interview practice.</p>
+          <div className="hero-cta">
+            <Link ep="labs" className="btn primary" onClick={() => track('cta_click', { cta: 'explore-labs', from: 'footer' })}>Explore Engineering Labs</Link>
+            <Link ep="interview" className="btn" onClick={() => track('cta_click', { cta: 'prepare-interviews', from: 'footer' })}>Prepare for Interviews</Link>
           </div>
         </section>
 
-        <section className="hm-sec" aria-labelledby="hm-how-h">
-          <div className="hm-head"><span className="eyebrow">⚙️ How it works</span><h2 id="hm-how-h">Learn by doing, not by reading</h2></div>
-          <div className="hm-how">{STEPS.map((s) => <div key={s.t}><span aria-hidden="true">{s.icon}</span><b>{s.t}</b><p>{s.d}</p></div>)}</div>
-        </section>
+        <AllSections />
       </div>
     </>
   );

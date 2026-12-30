@@ -9,9 +9,8 @@ export default function ThemeToggle() {
     setTheme(next);
   };
   return (
-    <button className="theme-toggle" onClick={toggle} aria-label={`Switch to ${next} mode`}>
+    <button type="button" className="nb-iconbtn theme-toggle" onClick={toggle} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}>
       <span aria-hidden="true">{next === 'light' ? '☀️' : '🌙'}</span>
-      <span className="theme-label"> {next === 'light' ? 'Light mode' : 'Dark mode'}</span>
     </button>
   );
 }

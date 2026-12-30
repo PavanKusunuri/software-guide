@@ -6,6 +6,9 @@ import { join } from 'node:path';
 const ROOT = ":root[data-theme='light']";
 const COLOR = /#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)/g;
 const INK = [28, 34, 51];
+/* The accent variables of styles.css. As text they need more contrast on white than they do as fills. */
+const ACCENTS = { cyan: '#4cc9f0', green: '#2ecc71', amber: '#f5c542', violet: '#b57bff' };
+const ACCENT_VAR = /var\(--(cyan|green|amber|violet)\)/g;
 
 const parse = (s) => {
   if (s[0] === '#') {
@@ -102,7 +105,8 @@ export default function lightTheme({ src }) {
           const first = parse(d.value.match(COLOR)?.[0] ?? 'none');
           if ((d.prop === 'fill' || d.prop.startsWith('--')) && first && Math.max(...first.slice(0, 3)) < 90) role = 'surface';
           if (!role || (solid && role === 'text')) return [];
-          const value = d.value.replace(COLOR, (s) => light(s, role));
+          let value = d.value.replace(COLOR, (s) => light(s, role));
+          if (role === 'text' && !d.prop.startsWith('--')) value = value.replace(ACCENT_VAR, (_, name) => light(ACCENTS[name], 'text'));
           return value === d.value ? [] : [d.clone({ value })];
         });
         if (!decls.length) return;

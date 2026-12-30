@@ -2,6 +2,7 @@
 import { TRACK_INFO as TRACKS } from 'virtual:tracks';
 
 export const SECTIONS = {
+  labs: { id: 'labs', icon: '🧪', name: 'Engineering Labs', short: 'Labs', blurb: 'Interactive engineering simulators: scale a system, break a service, retry a payment and see why it fails.' },
   cheatsheet: { id: 'cheatsheet', icon: '🖨️', name: 'Cheat Sheets', short: 'Cheat sheets', blurb: 'Printable revision sheets: every key term and likely interview question, by section.' },
   progress: { id: 'progress', icon: '🔄', name: 'Progress & Sync', short: 'Progress', blurb: 'Export, import and clear your saved progress. No account needed.' },
   about: { id: 'about', icon: 'ℹ️', name: 'About & Accuracy', short: 'About', blurb: 'What ScaleLab is, how accurate it is, how your data is handled and how to report a mistake.' },
@@ -82,28 +83,36 @@ export const SECTIONS = {
 
 export const CASE_IDS = ['checkout', 'flashsale', 'rail', 'livematch', 'netflix', 'whatsapp', 'phonepe', 'booking', 'uber', 'youtube', 'instagram', 'hotstar', 'amazon', 'spotify', 'discord', 'dropbox', 'chatgpt', 'swiggy', 'zerodha', 'dream11', 'aadhaar', 'urlshort', 'incidents', 'defense'];
 
-/* Mega-menu structure. Every section appears exactly once. */
+/* Mega-menu structure, organised around the labs and the three learning journeys. Every section appears
+   exactly once. `hub` is the page a group's breadcrumb links to, where the group has one. */
 export const GROUPS = [
-  { id: 'interview', label: 'Interview Prep', icon: '🧭', blurb: 'Plan your prep and structure every answer.', columns: [
-    { heading: 'Prepare', items: ['interview', 'realtime', 'feqa', 'qa', 'practice', 'behavioral', 'career', 'cheatsheet'] },
+  { id: 'labs', label: 'Engineering Labs', icon: '🧪', hub: 'labs', blurb: 'Simulators you can push until they break.', columns: [
+    { heading: 'Hands-on', items: ['labs', 'incidents', 'defense', 'sql', 'jslab', 'nodelab'] },
+    { heading: 'Interview Atlases', items: [], links: [
+      { href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, React 19, with 10 live labs and 41 flip cards.' },
+      { href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' },
+      { href: '/aws-atlas/index.html', icon: '☁️', name: 'AWS Interview Atlas', blurb: 'IAM, VPC, auto scaling, S3, Lambda, queues, DNS, CDN, databases and monitoring in 20 live labs, plus 66 flip cards.' },
+      { href: '/dynamodb-atlas/index.html', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: 'Partition keys, Query vs Scan, capacity units, single-table design, GSIs and consistency in 8 live labs, plus 35 flip cards.' },
+    ] },
   ] },
-  { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Scale systems and learn from real products.', columns: [
-    { heading: 'Learn', items: ['problems', 'playbook', 'foundations', 'arch', 'systems', 'library'] },
-    { heading: 'Case studies', items: ['casestudies', ...CASE_IDS] },
+  { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Distributed systems, scale, data and reliability.', columns: [
+    { heading: 'Learn', items: ['playbook', 'foundations', 'arch', 'patterns'] },
+    { heading: 'Study real designs', items: ['problems', 'systems', 'library'] },
   ] },
-  { id: 'code', label: 'Code', icon: '💻', blurb: 'Pick a technology and go deep.', columns: [
-    { heading: 'Frontend & JavaScript', items: ['frontend', 'fesd', 'react', 'reactbuild', 'js', 'jslab', 'jsprep', 'jsmethods', 'jsall', 'jses'],
-      links: [{ href: '/react-atlas/index.html', icon: '⚛️', name: 'React Interview Atlas', blurb: 'Visual React guide: reconciliation, hooks, re-renders, React 19, with 10 live labs and 41 flip cards.' }] },
-    { heading: 'Node.js', items: ['node', 'nodelab'],
-      links: [{ href: '/node-atlas/index.html', icon: '🟢', name: 'Node.js Interview Atlas', blurb: 'Event-loop order, blocking, streams, middleware, cluster and JWT in 7 live labs, plus 36 flip cards.' }] },
-    { heading: 'Dev Fundamentals', items: TRACKS.map((t) => t.ep) },
-    { heading: 'Python & backend', items: ['devstack', 'python', 'pymethods', 'pytypes', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
-    { heading: 'Foundations', items: ['fullstack', 'lld', 'cs', 'oop', 'patterns', 'sql', 'sqlcourse'],
-      links: [{ href: '/dynamodb-atlas/index.html', icon: '⚡', name: 'DynamoDB Interview Atlas', blurb: 'Partition keys, Query vs Scan, capacity units, single-table design, GSIs and consistency in 8 live labs, plus 35 flip cards.' }] },
+  { id: 'fullstack', label: 'Full-Stack', icon: '🧰', blurb: 'The language, the frameworks, the database and the deploy.', columns: [
+    { heading: 'Frontend & JavaScript', items: ['js', 'jses', 'jsmethods', 'jsall', 'react', 'reactbuild', 'frontend', 'fesd'] },
+    { heading: 'Fundamentals', items: TRACKS.map((t) => t.ep) },
+    { heading: 'Node.js & Python', items: ['node', 'devstack', 'python', 'pymethods', 'pytypes', 'django', 'drf', 'fastapi', 'pytest', 'restapi', 'graphql'] },
+    { heading: 'Data, cloud & practice', items: ['sqlcourse', 'aws', 'docker', 'cicd', 'gitcicd', 'security', 'fullstack', 'oop'] },
   ] },
-  { id: 'cloud', label: 'Cloud & DevOps', icon: '🛡️', blurb: 'Ship it, run it on the cloud and keep it safe.', columns: [
-    { heading: 'Learn', items: ['aws', 'docker', 'cicd', 'gitcicd', 'security'],
-      links: [{ href: '/aws-atlas/index.html', icon: '☁️', name: 'AWS Interview Atlas', blurb: 'IAM, VPC, auto scaling, S3, Lambda, SQS/SNS, Route 53, CloudFront, RDS and CloudWatch in 11 live labs, plus 43 flip cards.' }] },
+  { id: 'interview', label: 'Interview Prep', icon: '🎤', hub: 'interview', blurb: 'Plan your preparation and practise each round.', columns: [
+    { heading: 'Plan and practise', items: ['interview', 'practice', 'behavioral', 'career', 'cheatsheet'] },
+    { heading: 'Rounds and questions', items: ['lld', 'jsprep', 'cs', 'realtime', 'feqa', 'qa'] },
+  ] },
+  { id: 'cases', label: 'Case Studies', icon: '🗺️', hub: 'casestudies', blurb: 'How real products handle the hard part.', columns: [
+    { heading: 'Money & booking', items: ['casestudies', 'checkout', 'phonepe', 'booking', 'rail', 'flashsale'] },
+    { heading: 'Media & social', items: ['netflix', 'youtube', 'hotstar', 'livematch', 'spotify', 'instagram', 'whatsapp', 'discord'] },
+    { heading: 'Marketplaces & infrastructure', items: ['uber', 'swiggy', 'amazon', 'zerodha', 'dream11', 'aadhaar', 'dropbox', 'chatgpt', 'urlshort'] },
   ] },
   { id: 'more', label: 'More', icon: '✨', blurb: 'Your progress and how the site works.', columns: [
     { heading: 'Site', items: ['progress', 'about'] },

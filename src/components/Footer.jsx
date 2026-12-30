@@ -8,12 +8,13 @@ export default function Footer() {
       <div className="ft-in">
         <div className="ft-brand">
           <Link ep="home" className="nb-brand"><span className="nb-logo" aria-hidden="true">⚡</span><b>ScaleLab</b></Link>
-          <p>Learn software engineering by playing: system design, patterns, Node.js, AWS and security.</p>
+          <p>Learn engineering by breaking things: interactive labs, real-world case studies and interview practice.</p>
         </div>
         {GROUPS.map((g) => (
           <nav key={g.id} aria-label={g.label}>
             <h4>{g.label}</h4>
             {g.columns.flatMap((c) => c.items).map((id) => <Link key={id} ep={id}>{SECTIONS[id].name}</Link>)}
+            {g.columns.flatMap((c) => c.links || []).map((l) => <a key={l.href} href={l.href}>{l.name}</a>)}
           </nav>
         ))}
       </div>

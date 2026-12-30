@@ -1,4 +1,3 @@
-import ThemeToggle from './components/ThemeToggle.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Home from './components/Home.jsx';
 import Footer from './components/Footer.jsx';
@@ -71,7 +70,6 @@ export default function App() {
   return (
     <NavContext.Provider value={ctx}>
       <div className="app">
-        <ThemeToggle />
         <a className="skip" href="#main">Skip to content</a>
         <Navbar ep={route.ep} openSearch={ctx.openSearch} />
         <SectionBar ep={route.ep} />

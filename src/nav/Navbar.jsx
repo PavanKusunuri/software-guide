@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { GROUPS, SECTIONS, groupOf } from './routes.js';
 import { COUNT_LABEL } from 'virtual:site-summary';
 import { Link } from './NavContext.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 const SearchIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>;
 const Chevron = () => <svg className="nb-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
@@ -97,9 +98,9 @@ export default function Navbar({ ep, openSearch }) {
               </button>
               <AnimatePresence>
                 {open === g.id && (
-                  <motion.div className={`nb-panel${g.columns.length > 3 ? ' wide' : ''}`} onKeyDown={arrows} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.14 }}>
+                  <motion.div className={`nb-panel${g.columns.length > 1 ? ' wide' : ''}${g.columns.length > 2 ? ' compact' : ''}`} style={{ '--cols': g.columns.length }} onKeyDown={arrows} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.14 }}>
                     <p className="nb-panel-lead">{g.icon} {g.blurb}</p>
-                    <div className="nb-cols" style={{ '--cols': g.columns.length }}>
+                    <div className="nb-cols">
                       {g.columns.map((c) => (
                         <div key={c.heading} className="nb-col">
                           {g.columns.length > 1 && <h4>{c.heading}</h4>}
@@ -116,9 +117,10 @@ export default function Navbar({ ep, openSearch }) {
         </nav>
 
         <button className="nb-search" onClick={openSearch} aria-label="Search all topics" aria-keyshortcuts="Control+K Meta+K">
-          <SearchIcon /><span>Search topics</span><kbd>{isMac ? '⌘' : 'Ctrl'} K</kbd>
+          <SearchIcon /><span>Search</span><kbd>{isMac ? '⌘' : 'Ctrl'} K</kbd>
         </button>
         <button className="nb-iconbtn nb-search-sm" onClick={openSearch} aria-label="Search all topics"><SearchIcon /></button>
+        <ThemeToggle />
         <button className={`nb-iconbtn nb-burger ${drawer ? 'open' : ''}`} onClick={() => setDrawer((d) => !d)} aria-label={drawer ? 'Close menu' : 'Open menu'} aria-expanded={drawer} aria-controls="nb-drawer">
           <i /><i /><i />
         </button>
@@ -132,8 +134,8 @@ export default function Navbar({ ep, openSearch }) {
             <button className="nb-drawer-search" onClick={() => { setDrawer(false); openSearch(); }}><SearchIcon /> Search all topics…</button>
             <Link ep="home" className={`nb-drawer-home ${ep === 'home' ? 'on' : ''}`} onClick={() => setDrawer(false)}>🏠 Home</Link>
             {GROUPS.map((g) => (
-              <section key={g.id} className="nb-drawer-group">
-                <h3>{g.icon} {g.label}</h3>
+              <details key={g.id} className="nb-drawer-group" open={active === g.id}>
+                <summary>{g.icon} {g.label}</summary>
                 {g.columns.map((c) => (
                   <div key={c.heading}>
                     {g.columns.length > 1 && <h4>{c.heading}</h4>}
@@ -141,7 +143,7 @@ export default function Navbar({ ep, openSearch }) {
                     {c.links?.map((l) => <ExtLink key={l.href} l={l} onPick={() => setDrawer(false)} />)}
                   </div>
                 ))}
-              </section>
+              </details>
             ))}
           </motion.div>
         )}

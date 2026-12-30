@@ -12,6 +12,7 @@ const codeLab = (ep) => lazyPage([() => import('./codelab/CodeLab.jsx')], ({ def
 const dev = (name) => lazyPage([() => import('./devstack/DevStack.jsx')], (m) => m[name]);
 
 export const PAGES = {
+  labs: page(() => import('./labs/Labs.jsx')),
   checkout: study(() => import('./studies/cases/checkout.js')),
   flashsale: study(() => import('./studies/cases/flashsale.js')),
   rail: study(() => import('./studies/cases/rail.js')),

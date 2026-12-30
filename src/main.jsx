@@ -10,7 +10,7 @@ const mount = () => createRoot(document.getElementById('root')).render(<App />);
 Promise.resolve(PAGES[readRoute().ep]?.preload()).then(mount, mount);
 
 /* Privacy-friendly page-view analytics (no cookies). Only active in production builds and ignores Do Not Track. */
-if (import.meta.env.PROD && navigator.doNotTrack !== '1') {
+if (import.meta.env.PROD && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
   try { inject({ mode: 'production' }); } catch { /* analytics must never break the app */ }
 }
 
