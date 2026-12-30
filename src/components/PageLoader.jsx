@@ -1,4 +1,4 @@
-import { Component, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const TIPS = [
   'Spinning up servers…',
@@ -8,7 +8,8 @@ const TIPS = [
   'Routing packets…',
 ];
 
-export default function PageLoader({ icon, name }) {
+/* Shown only while a section's code is still downloading. It fades in after a moment, so quick loads do not flash. */
+export default function PageLoader({ icon = '⚡', name = 'page' }) {
   const [tip, setTip] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setTip((n) => (n + 1) % TIPS.length), 900);
@@ -17,9 +18,8 @@ export default function PageLoader({ icon, name }) {
 
   return (
     <>
-      {/* Outside .page-loader: its fade would trap the bar under the sticky menu. */}
       <div className="loader-bar" aria-hidden="true" />
-      <div className="page-loader" role="status">
+      <div className="page-loader">
         <div className="loader-orbit" aria-hidden="true">
           <i /><i /><i />
           <span className="loader-core">{icon}</span>
@@ -29,22 +29,4 @@ export default function PageLoader({ icon, name }) {
       </div>
     </>
   );
-}
-
-// A page chunk can fail to download (offline, or a new deploy replaced it).
-export class LoadBoundary extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return (
-      <div className="page-loader" role="alert">
-        <p className="loader-name">This page didn’t load</p>
-        <p className="loader-tip">Check your connection and try again.</p>
-        <button className="btn primary" onClick={() => location.reload()}>Reload</button>
-      </div>
-    );
-  }
 }

@@ -66,10 +66,10 @@ export function Seg({ label, value, onChange, options }) {
   );
 }
 
-export function Check({ label, checked, onChange, hint }) {
+export function Check({ label, checked, onChange, hint, disabled }) {
   return (
-    <label className="pb-check">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <label className="pb-check" style={disabled ? { opacity: 0.45 } : undefined}>
+      <input type="checkbox" disabled={disabled} checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span className="pb-box" />
       <span>{label}{hint && <small>{hint}</small>}</span>
     </label>
@@ -123,7 +123,7 @@ export function Log({ items, max = 6 }) {
       {items.slice(0, max).map((l) => (
         <li key={l.id} className={l.tone || ''}>{l.text}</li>
       ))}
-      {!items.length && <li className="dim">Nothing yet — try the buttons above.</li>}
+      {!items.length && <li className="dim">Nothing yet. Press a button to start.</li>}
     </ul>
   );
 }
