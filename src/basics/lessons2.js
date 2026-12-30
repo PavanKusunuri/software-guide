@@ -248,6 +248,7 @@ new Checkout({ send: (m) => console.log(m) });          // a fake, for tests` } 
         'Services can **call** each other and wait, or announce an **event** ("order placed") that others react to later.',
       ] },
     ],
+    demo: 'sorter',
     seen: 'Folders named `controllers`, `services` and `repositories`.',
     remember: ['Keep business rules away from delivery details.', 'A monolith is a fine start.', 'Every network boundary adds ways to fail.'],
     quiz: { q: 'Which of these is business logic?', options: ['The CSS of the checkout button', 'The rule that orders over 50 ship free', 'The database password', 'The HTTP status code library'], answer: 1, why: 'It is a rule of the business that would be true whatever screen or database you used.' },

@@ -1,15 +1,24 @@
 import { useMemo } from 'react';
 import Shell from '../learn/Shell.jsx';
-import { rich, Quiz, Code } from '../playbook/kit.jsx';
+import { rich, Quiz } from '../playbook/kit.jsx';
 import { useNav } from '../nav/NavContext.jsx';
 import { BASICS, GROUPS } from './index.js';
 import { BASIC_DEMOS, Stepper } from './demos.jsx';
+import { Watch, Section, Mistakes, Asked } from './Deep.jsx';
+import { DEEP } from './deep/index.js';
 import './basics.css';
+
+const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 function Lesson({ lesson, ctx }) {
   const nav = useNav();
   const Demo = BASIC_DEMOS[lesson.demo];
+  const deep = DEEP[lesson.id];
   const cameFromTopic = typeof history !== 'undefined' && history.state?.fromTopic;
+  const parts = [
+    deep && ['bs-watch', '🎬 Watch'], ['bs-read', '📖 Understand'], Demo && ['bs-try', '🎮 Try it'],
+    deep?.mistakes && ['bs-mistakes', '⚠️ Mistakes'], deep?.asked && ['bs-asked', '🎤 Interview'], ['bs-check', '🧠 Quiz'],
+  ].filter(Boolean);
   return (
     <>
       {cameFromTopic && <button className="bs-back" onClick={() => history.back()}>← Back to what you were reading</button>}
@@ -18,17 +27,26 @@ function Lesson({ lesson, ctx }) {
         <p>{rich(lesson.like)}</p>
       </section>
 
-      {lesson.sections.map((s) => (
-        <section key={s.h} className="pbl-sec">
-          <h3>{s.h}</h3>
-          <div className="pbl-prose">{s.p?.map((p) => <p key={p}>{rich(p)}</p>)}</div>
-          {s.list && <dl className="bs-list">{s.list.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{rich(d)}</dd></div>)}</dl>}
-          {s.code && <Code code={s.code} />}
-        </section>
-      ))}
+      <nav className="bs-jump" aria-label="On this page">
+        {parts.map(([id, label]) => <button key={id} onClick={() => jump(id)}>{label}</button>)}
+      </nav>
 
-      {lesson.steps && <section className="pbl-sec"><h3><span>👣</span> Step through it</h3><Stepper steps={lesson.steps} /></section>}
-      {Demo && <section className="pbl-sec"><h3><span>🎮</span> Try it</h3><Demo /></section>}
+      {deep && (
+        <section id="bs-watch" className="pbl-sec">
+          <h3><span>🎬</span> Watch it happen</h3>
+          {deep.watch.map((w) => <Watch key={w.title} item={w} />)}
+        </section>
+      )}
+
+      <div id="bs-read">
+        {lesson.sections.map((s) => <Section key={s.h} section={s} />)}
+        {deep?.more?.map((s) => <Section key={s.h} section={s} />)}
+      </div>
+
+      {lesson.steps && !deep && <section className="pbl-sec"><h3><span>👣</span> Step through it</h3><Stepper steps={lesson.steps} /></section>}
+      {Demo && <section id="bs-try" className="pbl-sec"><h3><span>🎮</span> Try it</h3><Demo /></section>}
+      {deep?.mistakes && <section id="bs-mistakes" className="pbl-sec"><h3><span>⚠️</span> Common mistakes</h3><Mistakes items={deep.mistakes} /></section>}
+      {deep?.asked && <section id="bs-asked" className="pbl-sec"><h3><span>🎤</span> Asked in interviews</h3><Asked items={deep.asked} /></section>}
 
       <section className="pbl-sec">
         <h3><span>👀</span> Where you have already met this</h3>
@@ -36,9 +54,10 @@ function Lesson({ lesson, ctx }) {
         <div className="bs-remember"><b>Remember</b><ul>{lesson.remember.map((r) => <li key={r}>{rich(r)}</li>)}</ul></div>
       </section>
 
-      <section className="pbl-sec">
+      <section id="bs-check" className="pbl-sec">
         <h3><span>🧠</span> Quick check</h3>
         <Quiz key={lesson.id} lesson={lesson} passed={ctx.done.includes(lesson.id)} onPass={ctx.markDone} />
+        {deep?.checks?.map((quiz, i) => <Quiz key={`${lesson.id}-${i}`} lesson={{ id: lesson.id, quiz }} passed={false} onPass={() => {}} />)}
       </section>
 
       <section className="pbl-sec">
