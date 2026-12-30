@@ -1,0 +1,265 @@
+// Evidence levels used across the Netflix episode.
+//  documented — published by Netflix, its engineers, or the provider involved in an incident
+//  reported   — press coverage or a third-party write-up
+//  general    — standard industry practice; not a claim about what Netflix runs
+//  model      — a simplification or number invented for this teaching simulator
+export const EVIDENCE = {
+  documented: { label: 'Published', icon: '✅', hint: 'Published by Netflix, its engineers or another primary source' },
+  reported: { label: 'Reported', icon: '📰', hint: 'Press coverage or a third-party write-up' },
+  general: { label: 'Reference design', icon: '📘', hint: 'Standard industry practice. Not a claim about what Netflix runs' },
+  model: { label: 'Teaching model', icon: '🧪', hint: 'Simplified or invented for this simulator' },
+};
+
+export const SRC = {
+  letter: { label: 'Netflix shareholder letter, Q4 2025 (SEC filing)', url: 'https://www.sec.gov/Archives/edgar/data/1065280/000106528026000033/ex991_q425.htm' },
+  live: { label: 'Netflix (2024): Paul vs. Tyson viewing figures', url: 'https://about.netflix.com/en/news/jake-paul-vs-mike-tyson-over-108-million-live-global-viewers' },
+  migration: { label: 'Netflix (2016): Completing the Netflix cloud migration', url: 'https://about.netflix.com/en/news/completing-the-netflix-cloud-migration' },
+  isps: { label: 'Netflix (2016): How Netflix works with ISPs', url: 'https://about.netflix.com/en/news/how-netflix-works-with-isps-around-the-globe-to-deliver-a-great-viewing-experience' },
+  ocOverview: { label: 'Netflix: Open Connect overview (PDF)', url: 'https://openconnect.netflix.com/Open-Connect-Overview.pdf' },
+  appliances: { label: 'Netflix Open Connect: appliances', url: 'https://openconnect.netflix.com/en/appliances/' },
+  chaos: { label: 'Netflix engineers, IEEE Software 2016: Chaos Engineering', url: 'https://arxiv.org/abs/1702.05843' },
+  chaosGit: { label: 'GitHub: Netflix/chaosmonkey', url: 'https://github.com/Netflix/chaosmonkey' },
+  zuul: { label: 'GitHub: Netflix/zuul', url: 'https://github.com/Netflix/zuul' },
+  eureka: { label: 'GitHub: Netflix/eureka', url: 'https://github.com/Netflix/eureka' },
+  hystrix: { label: 'GitHub: Netflix/Hystrix', url: 'https://github.com/Netflix/Hystrix' },
+  evcacheGit: { label: 'GitHub: Netflix/EVCache', url: 'https://github.com/Netflix/EVCache' },
+  evcache: { label: 'InfoQ (2024): Building a global caching system at Netflix', url: 'https://www.infoq.com/articles/netflix-global-cache/' },
+  polyglot: { label: 'InfoQ (2018): Polyglot persistence powering microservices', url: 'https://www.infoq.com/articles/polyglot-persistence-microservices/' },
+  viewing: { label: 'InfoQ (2022): Migrating Netflix’s viewing history to async events', url: 'https://www.infoq.com/articles/microservices-async-migration/' },
+  failover: { label: 'opensource.com (2018): a Netflix engineer on 7-minute failovers', url: 'https://opensource.com/article/18/4/how-netflix-does-failovers-7-minutes-flat' },
+  activeActive: { label: 'iTnews (2013): Netflix flicks to active-active operations', url: 'https://www.itnews.com.au/news/netflix-flicks-to-active-active-operations-364302' },
+  aws2012: { label: 'AWS: summary of the 24 December 2012 ELB event', url: 'https://aws.amazon.com/message/680587/' },
+  engadget: { label: 'Engadget (2012): Netflix on the Christmas Eve outage', url: 'https://www.engadget.com/2012-12-31-netflix-outage-explained.html' },
+  encodeTalk: { label: 'InfoQ talk (2021): Video encoding efficiency at Netflix', url: 'https://www.infoq.com/presentations/video-encoding-netflix/' },
+  aom: { label: 'Alliance for Open Media: AV1 at Netflix', url: 'http://aomedia.org/av1-adoption-showcase/netflix-story/' },
+  legacy: { label: 'Netflix Research (2020): Improving our video encodes', url: 'https://research.netflix.com/publication/improving-our-video-encodes-for-legacy-devices' },
+  perTitle: { label: 'Streaming Media (2021): Per-title encoding, past and present', url: 'https://www.streamingmedia.com/Articles/Editorial/Featured-Articles/The-Past-Present-and-Future-of-Per-Title-Encoding-147705.aspx' },
+  cosmos: { label: 'InfoQ (2022): Video quality measurement with Cosmos', url: 'https://www.infoq.com/news/2022/01/netflix-cosmos-video-quality/' },
+  recs: { label: 'Netflix Help: how recommendations work', url: 'https://help.netflix.com/en/node/100639' },
+  speeds: { label: 'Netflix Help: recommended internet speeds', url: 'https://help.netflix.com/en/node/306' },
+  usage: { label: 'Netflix Help: how much data Netflix uses', url: 'https://help.netflix.com/en/node/87' },
+};
+
+export const ORDER = ['player', 'lb', 'gateway', 'discovery', 'api', 'resilience', 'cache', 'database', 'viewing', 'recs', 'steering', 'cdn', 'origin', 'encoding', 'chaos'];
+
+export const NODE_TO_COMPONENT = { users: 'player', lb: 'gateway', api: 'api', cache: 'cache', db: 'database', cdn: 'cdn', origin: 'origin' };
+
+export const COMPONENTS = {
+  player: {
+    icon: '📱', title: 'Player (the app on your device)', diagramIds: ['users'], real: 'TVs, phones, browsers, game consoles',
+    what: 'Shows the catalogue, asks to play a title, then fetches the video in pieces and adjusts quality as the connection changes.',
+    how: { level: 'documented', text: 'Netflix recommends 3 Mbps or higher for 720p, 5 Mbps for 1080p and 15 Mbps for 4K. Its “Auto” data setting adjusts quality to the current connection, and you can cap it: from about 0.3 GB an hour up to 7 GB an hour for 4K.' },
+    why: 'The network in a living room changes minute by minute. A fixed quality either stalls or wastes bandwidth.',
+    scale: 'Every viewer brings their own player, so decisions made here cost no server capacity.',
+    tradeoff: 'Dropping quality keeps playback going, but viewers notice.',
+    notPublic: ['The current bitrate-selection algorithm.'], sources: ['speeds', 'usage'],
+  },
+  lb: {
+    icon: '🚦', title: 'Load balancer', diagramIds: ['lb'], real: 'AWS Elastic Load Balancing',
+    what: 'The first stop in the cloud. It spreads requests across many identical servers and stops sending traffic to ones that fail health checks.',
+    how: { level: 'reported', text: 'Netflix streaming used Amazon’s load balancers. On 24 December 2012 a problem inside that service disrupted streaming; Netflix was reported to use hundreds of them, of which only a handful failed.' },
+    why: 'Without it, clients would need to know which server to call, and adding servers would not help.',
+    scale: 'Managed load balancers scale themselves; DNS spreads users across regions above them.',
+    tradeoff: 'A managed service is one less thing to run and one more thing you cannot fix yourself.',
+    notPublic: ['Today’s load-balancing layout.'], sources: ['engadget', 'aws2012'],
+  },
+  gateway: {
+    icon: '🚪', title: 'API gateway', diagramIds: ['lb'], real: 'Zuul (open source)',
+    what: 'One front door for every device. It decides which service should handle each request.',
+    how: { level: 'documented', text: 'Netflix describes Zuul as an L7 application gateway for dynamic routing, monitoring, resiliency and security. During a region failover it proxies requests from the affected region to healthy ones before DNS is switched.' },
+    why: 'Routing, security and traffic shifting live in one place instead of in every service and every app.',
+    scale: 'Stateless, so more gateway instances can be added.',
+    tradeoff: 'Every request passes through it, so a bad change here is felt everywhere.',
+    notPublic: ['Current routing rules and filters.'], sources: ['zuul', 'failover'],
+  },
+  discovery: {
+    icon: '📇', title: 'Service discovery', diagramIds: [], real: 'Eureka (open source)',
+    what: 'A live phone book: which instances of each service exist right now.',
+    how: { level: 'documented', text: 'Eureka is a registry used in the AWS cloud for discovery, load balancing and failover of middle-tier servers.' },
+    why: 'Cloud instances come and go constantly. Fixed addresses in configuration files would always be wrong.',
+    scale: 'Each service registers itself; callers look up and choose an instance.',
+    tradeoff: 'The registry can be slightly out of date, so callers must cope with a dead address.',
+    notPublic: ['How much traffic uses Eureka today.'], sources: ['eureka'],
+  },
+  api: {
+    icon: '🖥️', title: 'Services (stateless)', diagramIds: ['api'], real: 'Hundreds of microservices on AWS',
+    what: 'The application logic: home screen, search, playback permission, profiles. They keep no user data in memory, so any instance can answer.',
+    how: { level: 'documented', text: 'Netflix moved from a monolithic application to hundreds of microservices. A 2016 paper says engineers push new code and change runtime settings hundreds of times a day.' },
+    why: 'Teams can ship independently, and a busy service can grow without growing the others.',
+    scale: 'Add instances. The cloud can provide thousands of virtual servers within minutes.',
+    tradeoff: 'One request now crosses the network many times, and any of those calls can fail.',
+    notPublic: ['Today’s service list and instance counts.'], sources: ['migration', 'chaos'],
+  },
+  resilience: {
+    icon: '🪂', title: 'Fallbacks', diagramIds: [], real: 'Designed per service; Hystrix historically',
+    what: 'A poorer but working answer when a dependency is slow or broken.',
+    how: { level: 'documented', text: 'If the bookmark service fails, playback can start from the beginning. If personalised lists fail, a sensible default is shown. Hystrix, Netflix’s library for isolating failing dependencies, is now in maintenance mode and receives no new releases.' },
+    why: 'With hundreds of services, something is always unwell. Members should still be able to watch.',
+    scale: 'Costs almost nothing to serve: a default list is cheap to cache.',
+    tradeoff: 'Fallbacks that are never exercised tend not to work when needed.',
+    notPublic: ['Which resilience libraries each service uses now.'], sources: ['chaos', 'hystrix'],
+  },
+  cache: {
+    icon: '⚡', title: 'Cache', diagramIds: ['cache'], real: 'EVCache (built on Memcached)',
+    what: 'A very fast in-memory store for answers that are read far more often than they change.',
+    how: { level: 'reported', text: 'A 2024 article describes 200 Memcached clusters and 22,000 server instances in four regions, about 2 trillion items (14.3 PB) and 400 million operations a second. Writes are replicated to other regions asynchronously.' },
+    why: 'Memory is far faster than disk, and a warm cache shields the databases from most reads.',
+    scale: 'Add nodes; keys are spread across them. Keep copies in more than one zone and region.',
+    tradeoff: 'Data can be stale, and a cold cache sends a flood of misses downstream.',
+    notPublic: [], sources: ['evcache', 'evcacheGit'],
+  },
+  database: {
+    icon: '🗄️', title: 'Databases', diagramIds: ['db'], real: 'Apache Cassandra and several others',
+    what: 'The durable source of truth for data such as viewing history.',
+    how: { level: 'documented', text: 'Cassandra was chosen for viewing history because it takes a high number of writes and replicates across regions. It is one of several stores: Netflix has also described using MySQL, Elasticsearch, Dynomite, Titan, ZooKeeper, S3 and RDS.' },
+    why: 'Caches are temporary. Something has to remember.',
+    scale: 'Add nodes; data is partitioned by key and copied to several of them.',
+    tradeoff: 'You choose per request how many copies must answer: more is safer, fewer is faster.',
+    notPublic: ['Current cluster sizes and data models.', 'Which store holds billing and account records today.'], sources: ['polyglot', 'migration'],
+  },
+  viewing: {
+    icon: '🔖', title: 'Viewing history pipeline', diagramIds: [], real: 'Kafka, stream processors, Cassandra, EVCache',
+    what: 'Records what you watched and where you stopped, so you can resume on any device.',
+    how: { level: 'documented', text: 'The playback API puts each event into a durable Kafka queue and acknowledges it at once. Processors consume the queue and write to Cassandra, with EVCache for quick lookups. A 2022 article gives about a million events a second.' },
+    why: 'A slow database used to push back all the way to the player. A queue absorbs the bumps.',
+    scale: 'Add partitions and consumers; scale them with the daily peak and trough.',
+    tradeoff: 'History is updated a moment later, and events can arrive twice.',
+    notPublic: ['Current event formats and retention.'], sources: ['viewing', 'polyglot'],
+  },
+  recs: {
+    icon: '🧠', title: 'Recommendations', diagramIds: [], real: 'Personalised rows and ranking',
+    what: 'Chooses which rows you see, which titles are in each and in what order. Not a box in the simulator.',
+    how: { level: 'documented', text: 'Netflix says it uses your interactions, members with similar tastes and information about titles, plus time of day, language, device and how long you watched. It says demographic information such as age or gender is not used.' },
+    why: 'A large catalogue is useless if you cannot find something tonight.',
+    scale: 'Do heavy model work ahead of time and serve results from cache.',
+    tradeoff: 'Precomputed lists lag behind what you just watched.',
+    notPublic: ['Models, features and serving design.'], sources: ['recs'],
+  },
+  steering: {
+    icon: '🧭', title: 'Playback steering', diagramIds: [], real: 'Open Connect control plane in AWS',
+    what: 'Decides which video files a device needs and which servers it should fetch them from.',
+    how: { level: 'documented', text: 'Appliances report their health, learned network routes and stored files. On play, services check authorisation and licensing, pick the files for that device and network, then the steering service chooses appliances and returns their URLs.' },
+    why: 'The thinking happens in one place that can see everything; the appliances stay simple.',
+    scale: 'Small requests and responses, handled in the cloud. The bytes never pass through.',
+    tradeoff: 'If the control plane is unavailable, new playbacks cannot start.',
+    notPublic: ['The ranking algorithm.'], sources: ['ocOverview'],
+  },
+  cdn: {
+    icon: '🌍', title: 'CDN', diagramIds: ['cdn'], real: 'Open Connect Appliances',
+    what: 'Netflix’s own cache servers, placed at internet exchanges and inside internet providers’ networks.',
+    how: { level: 'documented', text: 'In 2016 Netflix said Open Connect delivered 100% of its video traffic from appliances in close to 1,000 locations. Appliances are free to qualifying providers, who supply power, space and connectivity. Netflix lists a storage model holding up to 120 TB and pushing about 200 Gbps.' },
+    why: 'Video is enormous. The best byte is one that never crosses a long-distance link.',
+    scale: 'Add appliances where members are, and fill them ahead of demand.',
+    tradeoff: 'A global hardware fleet and hundreds of partnerships to run.',
+    notPublic: ['Appliance counts today and the placement algorithm.'], sources: ['isps', 'ocOverview', 'appliances'],
+  },
+  origin: {
+    icon: '📦', title: 'Origin storage', diagramIds: ['origin'], real: 'The transcoding repository in AWS',
+    what: 'The permanent home of every encoded file, from which appliances are filled.',
+    how: { level: 'documented', text: 'Netflix says everything before you press play happens in AWS, and that newly encoded content is copied from its US transcoding repository to appliances during off-peak hours.' },
+    why: 'One reliable place for the full library. It is not meant to serve viewers directly.',
+    scale: 'Object storage grows easily; getting data out of it at viewing scale would not be cheap.',
+    tradeoff: 'Durable and complete, but far from most viewers.',
+    notPublic: ['Storage layout, copy counts and total size.'], sources: ['isps'],
+  },
+  encoding: {
+    icon: '🎬', title: 'Encoding pipeline', diagramIds: [], real: 'Parallel chunk encoding (Cosmos platform)',
+    what: 'Turns one studio master into the many formats and bitrates that devices need.',
+    how: { level: 'documented', text: 'A 2021 talk describes validating the source, cutting it into chunks of about 30 seconds to a couple of minutes, encoding them independently in parallel and reassembling them. One 30-minute episode can produce 250,000 work items, with hundreds of thousands of CPUs at peak.' },
+    why: 'Better encodes mean fewer bytes on every one of billions of plays.',
+    scale: 'More chunks in parallel on more machines.',
+    tradeoff: 'Encoding time and compute are spent up front, before anyone watches.',
+    notPublic: ['Fleet size and the current ladder for each title.'], sources: ['encodeTalk', 'cosmos'],
+  },
+  chaos: {
+    icon: '🐒', title: 'Chaos engineering', diagramIds: [], real: 'Chaos Monkey, Chaos Kong, failure injection',
+    what: 'Causing failures on purpose, in production, to prove the system copes.',
+    how: { level: 'documented', text: 'Chaos Monkey terminates random instances during working hours. Chaos Kong exercises simulate losing a whole AWS region, about once a month in 2016. Failure injection testing makes chosen requests between services fail.' },
+    why: 'Failures will happen anyway. Better on a weekday with everyone watching than on a holiday.',
+    scale: 'Automate the experiments, because yesterday’s result expires as the system changes.',
+    tradeoff: 'Experiments can hurt real users, so their reach has to be limited.',
+    notPublic: [], sources: ['chaos', 'chaosGit'],
+  },
+};
+
+export const TRACES = {
+  play: {
+    label: '▶️ Press play',
+    steps: [
+      { nodes: ['cdn', 'api'], edges: [], level: 'documented', title: 'Before you arrive', text: 'Appliances have been reporting their health, the network routes they know and the files they hold to the control plane in AWS.' },
+      { nodes: ['users', 'lb', 'api'], edges: ['e-users-lb', 'e-lb-api'], level: 'documented', title: 'Ask to play', text: 'The app sends a small request to services in AWS: this profile wants this title.' },
+      { nodes: ['api', 'cache', 'db'], edges: ['e-api-cache', 'e-cache-db'], level: 'documented', title: 'Check and choose files', text: 'Services check authorisation and licensing, then work out which files suit this device and network.' },
+      { nodes: ['api', 'lb', 'users'], edges: ['e-lb-api', 'e-users-lb'], level: 'documented', title: 'Pick appliances, return URLs', text: 'The steering service chooses appliances by file availability, health and network proximity, and hands their URLs back to the app.' },
+      { nodes: ['users', 'cdn'], edges: ['e-users-cdn'], level: 'documented', title: 'Stream from nearby', text: 'The device fetches the video over HTTPS from the appliance. The large part of the journey never touches AWS.' },
+    ],
+  },
+  home: {
+    label: '🏠 Open the app',
+    steps: [
+      { nodes: ['users', 'lb', 'api'], edges: ['e-users-lb', 'e-lb-api'], level: 'general', title: 'Request the home screen', text: 'The gateway routes the call to the services that assemble the page.' },
+      { nodes: ['api', 'cache'], edges: ['e-api-cache'], level: 'general', title: 'Read precomputed rows', text: 'Rows and artwork references are read from memory. This is why the screen appears quickly.' },
+      { nodes: ['cache', 'db'], edges: ['e-cache-db'], level: 'general', title: 'Fill the gaps from the database', text: 'Only misses reach durable storage. If a personalised part fails, show a default row instead of an error.' },
+      { nodes: ['users', 'cdn'], edges: ['e-users-cdn'], level: 'documented', title: 'Load the pictures', text: 'Image files are served by appliances too, alongside the video.' },
+    ],
+  },
+  resume: {
+    label: '🔖 Remember my place',
+    steps: [
+      { nodes: ['users', 'lb', 'api'], edges: ['e-users-lb', 'e-lb-api'], level: 'documented', title: 'The player reports progress', text: 'Events reach the playback API while you watch.' },
+      { nodes: ['api'], edges: [], level: 'documented', title: 'Queue it and answer at once', text: 'The event goes into a durable Kafka queue (not drawn) and is acknowledged immediately. The player never waits for the database.' },
+      { nodes: ['api', 'db'], edges: ['e-api-cache', 'e-cache-db'], level: 'documented', title: 'Processors write it down', text: 'Consumers read the queue and update viewing history in Cassandra, with EVCache for quick lookups.' },
+      { nodes: ['users', 'api', 'cache'], edges: ['e-users-lb', 'e-api-cache'], level: 'general', title: 'Resume on another device', text: 'The next screen reads your position from cache, or from the database on a miss.' },
+    ],
+  },
+  fill: {
+    label: '🌙 Fill overnight',
+    steps: [
+      { nodes: ['origin', 'api'], edges: [], level: 'documented', title: 'Predict what will be watched', text: 'The control plane uses popularity algorithms to decide which files each site should hold.' },
+      { nodes: ['origin', 'cdn'], edges: ['e-cdn-origin'], level: 'documented', title: 'Copy during quiet hours', text: 'Most updates are downloaded in configured off-peak windows, when links are idle.' },
+      { nodes: ['cdn'], edges: [], level: 'documented', title: 'Share between appliances', text: 'Appliances can also download from each other, which saves long-distance capacity.' },
+    ],
+  },
+};
+
+export const GLOSSARY = [
+  { term: 'Concurrent viewers', icon: '👁️', text: 'People watching at the same instant. This, not total members, determines capacity.' },
+  { term: 'Requests per second', icon: '📈', text: 'How many calls hit a component each second. Every component has a limit.' },
+  { term: 'Latency', icon: '⏱️', text: 'How long one request takes. It climbs sharply as a server nears 100% busy.' },
+  { term: 'Utilisation', icon: '🌡️', text: 'Load divided by capacity. Above 80% queues build; above 100% requests are dropped.' },
+  { term: 'Bottleneck', icon: '🚧', text: 'The most overloaded part of the chain. Scaling anything else does nothing.' },
+  { term: 'Cache hit ratio', icon: '🎯', text: 'The share of reads answered from cache. From 80% to 95% cuts database reads to a quarter.' },
+  { term: 'Horizontal scaling', icon: '↔️', text: 'Adding more machines, as opposed to making one bigger.' },
+  { term: 'Replication', icon: '🧬', text: 'Keeping copies on several nodes for durability and read capacity.' },
+  { term: 'Sharding', icon: '🧩', text: 'Splitting data into slices held by different nodes.' },
+  { term: 'Quorum', icon: '🗳️', text: 'A majority of copies. Quorum writes plus quorum reads always overlap on at least one up-to-date copy.' },
+  { term: 'Control plane', icon: '🧠', text: 'The part that decides: login, browsing, licensing, steering. Netflix runs it in AWS.' },
+  { term: 'Data plane', icon: '🚚', text: 'The part that moves the heavy bytes. For Netflix video this is Open Connect.' },
+  { term: 'Internet exchange (IXP)', icon: '🔀', text: 'A place where many networks plug into each other and swap traffic.' },
+  { term: 'Fill window', icon: '🌙', text: 'The quiet hours in which appliances download new files.' },
+  { term: 'Bitrate', icon: '📶', text: 'Data per second of video. Higher usually looks better and costs more to send.' },
+  { term: 'Codec', icon: '🧬', text: 'The compression method, such as H.264, VP9 or AV1. Newer ones send fewer bytes but cost more to encode.' },
+  { term: 'Bitrate ladder', icon: '🪜', text: 'The set of resolution and bitrate versions a player can switch between.' },
+  { term: 'Region failover', icon: '🔄', text: 'Sending a sick region’s users to healthy regions.' },
+  { term: 'Active-active', icon: '♻️', text: 'Several regions all serving real traffic, not one waiting idle.' },
+  { term: 'Chaos engineering', icon: '🐒', text: 'Deliberately breaking parts of production to prove the system survives.' },
+  { term: 'Starts per second (SPS)', icon: '💓', text: 'Streams started each second. Netflix uses it as its main health signal.' },
+  { term: 'Single point of failure', icon: '💥', text: 'Anything whose failure takes everything down.' },
+];
+
+export const NOT_PUBLIC = [
+  'Server counts and per-server capacity in the cloud, and what running Netflix costs.',
+  'Today’s service boundaries, database layouts and cluster sizes.',
+  'How appliances are chosen for each viewer and what each one holds.',
+  'The encoding ladder used for any particular title today.',
+];
+
+export const ASSUMPTIONS = [
+  { name: 'Server capacities', value: 'load balancer 150K req/s · services 1,000 req/s · cache 20K ops/s · database 1,500 q/s', note: 'Invented round numbers.' },
+  { name: 'Delivery capacities', value: 'appliance 200 Gbps · origin 200 Gbps', note: '200 Gbps matches the figure Netflix lists for its storage appliance; the origin limit is invented.' },
+  { name: 'Per viewer', value: '2 Mbps · 0.02 requests/s', note: 'Invented averages.' },
+  { name: 'Cache hit ratio', value: '35% rising towards 92% as nodes are added', note: 'Invented curve.' },
+  { name: 'Appliance misses', value: '4% of appliance traffic goes back to the origin', note: 'Invented. Netflix fills appliances ahead of demand.' },
+  { name: 'Prices', value: 'services $0.50 · cache $1.50 · database $2.50 · appliance $6 per hour', note: 'Invented. Not Netflix’s or AWS’s prices.' },
+  { name: 'Failover lab', value: 'traffic split 40 / 30 / 30 · detection 2 minutes', note: 'Invented. The 45- and 7-minute totals are from a Netflix engineer’s 2018 article.' },
+  { name: 'Encoding and cost labs', value: 'quality scores, ladders, shot mix and $/GB', note: 'Invented to show the direction of each effect.' },
+];

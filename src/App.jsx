@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Hero from './components/Hero.jsx';
-import NetflixLab from './NetflixLab.jsx';
+import NetflixLab from './netflix/Lab.jsx';
 import WhatsAppLab from './whatsapp/Lab.jsx';
 import PhonePeLab from './phonepe/Lab.jsx';
 import BookingLab from './booking/Lab.jsx';

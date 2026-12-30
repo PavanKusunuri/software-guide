@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Diagram from './components/Diagram.jsx';
-import Controls from './components/Controls.jsx';
-import Metrics from './components/Metrics.jsx';
-import Definitions from './components/Definitions.jsx';
-import { simulate, DEFAULT_CONFIG, LIMITS, CAP, MISSIONS, fmt } from './sim/netflix.js';
-import { COMPONENTS } from './data/definitions.js';
+import Diagram from '../components/Diagram.jsx';
+import Controls from '../components/Controls.jsx';
+import Metrics from '../components/Metrics.jsx';
+import Trace from './Trace.jsx';
+import { Badge } from './Badge.jsx';
+import { simulate, DEFAULT_CONFIG, LIMITS, CAP, MISSIONS, fmt } from '../sim/netflix.js';
+import { COMPONENTS, TRACES, NODE_TO_COMPONENT } from './data.js';
 
 const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
 const HIST = 60;
 
-export default function NetflixLab() {
+export default function Playground({ command, selected, onSelect }) {
   const [cfg, setCfg] = useState(DEFAULT_CONFIG);
   const [autoscale, setAutoscale] = useState(false);
-  const [selected, setSelected] = useState('api');
   const [jit, setJit] = useState(1);
   const [history, setHistory] = useState({ latency: [], fail: [] });
   const [flash, setFlash] = useState(null);
@@ -21,6 +21,8 @@ export default function NetflixLab() {
   const [activeMission, setActiveMission] = useState(null);
   const [done, setDone] = useState([]);
   const [celebrate, setCelebrate] = useState(null);
+  const [traceKey, setTraceKey] = useState(null);
+  const [traceStep, setTraceStep] = useState(0);
 
   const sim = useMemo(() => simulate(cfg, jit), [cfg, jit]);
 
@@ -42,6 +44,19 @@ export default function NetflixLab() {
     const id = setTimeout(() => setToast(null), 3800);
     return () => clearTimeout(id);
   }, [toast]);
+
+  // other chapters send scenarios here
+  useEffect(() => {
+    if (!command) return;
+    setCfg({ ...DEFAULT_CONFIG, ...command.patch });
+    setAutoscale(false);
+    setActiveMission(null);
+    setTraceKey(null);
+    setHistory({ latency: [], fail: [] });
+    setFlash(command.hit ? { id: command.hit, t: command.t } : null);
+    if (command.say) showToast(command.say);
+    document.getElementById('nf-playground')?.scrollIntoView({ behavior: 'smooth' });
+  }, [command, showToast]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -111,20 +126,20 @@ export default function NetflixLab() {
     setCfg((c) => ({ ...c, viewers: m.viewers }));
     setActiveMission(m.id);
     missionRef.current.streak = 0;
-    document.getElementById('playground')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('nf-playground')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const goDefinition = (id) => {
-    setSelected(id);
-  };
+  const stepData = traceKey ? TRACES[traceKey].steps[traceStep] : null;
+  const trace = stepData ? { nodes: stepData.nodes, edges: stepData.edges } : null;
 
-  const sel = COMPONENTS[selected];
+  const compKey = NODE_TO_COMPONENT[selected] || 'api';
+  const sel = COMPONENTS[compKey];
 
   return (
     <>
-      <section id="playground" className="section playground">
+      <section id="nf-playground" className="section playground">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-          <span className="eyebrow">🎮 Playground · Episode 1</span>
+          <span className="eyebrow">🎮 Chapter 3 · Simulator</span>
           <h2>Streaming at scale</h2>
           <p>Every glowing dot is traffic. <span className="dot g" /> healthy · <span className="dot r" /> dropped. Click a box to learn about it.</p>
         </motion.div>
@@ -140,14 +155,14 @@ export default function NetflixLab() {
 
         <div className="stage">
           <div className="panel diagram-wrap">
-            <Diagram cfg={cfg} sim={sim} selected={selected} onSelect={goDefinition} flash={flash} />
+            <Diagram cfg={cfg} sim={sim} selected={selected} onSelect={onSelect} flash={flash} trace={trace} />
             <AnimatePresence mode="wait">
-              <motion.div key={selected} className="selected-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
+              <motion.div key={compKey} className="selected-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
                 <span className="def-icon">{sel.icon}</span>
                 <div>
-                  <b>{sel.title}</b> <em>· {sel.real}</em>
+                  <b>{sel.title}</b> <em>· {sel.real}</em> <Badge level={sel.how.level} />
                   <p>{sel.what}</p>
-                  <a href={`#def-${selected}`} onClick={() => setSelected(selected)}>Full definition ↓</a>
+                  <a href={`#nf-def-${compKey}`}>Full definition & sources ↓</a>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -157,10 +172,9 @@ export default function NetflixLab() {
           </div>
         </div>
 
+        <Trace active={traceKey} setActive={setTraceKey} step={traceStep} setStep={setTraceStep} />
         <Metrics sim={sim} history={history} onApplyFix={applyFix} />
       </section>
-
-      <Definitions selected={selected} onSelect={goDefinition} />
 
       <AnimatePresence>
         {toast && (

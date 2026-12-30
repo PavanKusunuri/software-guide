@@ -1,0 +1,147 @@
+/* Netflix case study. Builds on the shared classes in styles.css.
+   styles.css loads after this file, so overrides of its classes need the extra .nf specificity. */
+/* --nf-top is the height of the sticky site menu, set in Lab.jsx */
+.nf .section { scroll-margin-top: calc(var(--nf-top, 172px) - 32px); }
+.nf .nf-lab { scroll-margin-top: calc(var(--nf-top, 172px) + 12px); }
+/* the cards also slide up 40px as they appear */
+.nf .def { scroll-margin-top: calc(var(--nf-top, 172px) + 52px); }
+.nf .section > .panel, .nf .section > .nf-two { margin-bottom: 18px; }
+.nf-jump { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 28px 16px 0; }
+.nf-jump button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
+.nf-jump button:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.35); }
+.nf #nf-problem { padding-top: 40px; }
+.nf .nf-spaced { margin-top: 40px; }
+
+.nf-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.nf-two.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nf-h3 { font-size: 16px; margin-bottom: 10px; }
+.nf-sub { text-align: center; font-size: 20px; margin: 28px 0 16px; }
+.nf-blurb { color: #cdd3e1; font-size: 14px; margin: 10px 0; }
+.nf-fine, .nf-muted { color: var(--muted); font-size: 12.5px; }
+.nf-fine { margin-top: 10px; }
+.nf-list { margin: 0; padding-left: 18px; color: #cdd3e1; font-size: 14px; display: grid; gap: 7px; }
+.nf-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.nf-opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.nf .red { color: #ff6b73; }
+.nf .srcs { margin-top: 8px; }
+.nf-scroll { overflow-x: auto; min-width: 0; }
+.nf-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.nf-table th, .nf-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.nf-table thead th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.nf-table tr.on { background: rgba(76, 201, 240, 0.13); }
+.nf-pill { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); }
+.nf-code { margin: 0; padding: 14px; border-radius: 12px; background: #0a0c16; border: 1px solid var(--line); color: #bfe6ff; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-x: auto; white-space: pre; }
+.nf code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.92em; color: #bfe6ff; word-break: break-word; }
+.nf-method { display: inline-block; min-width: 40px; margin-right: 8px; font-size: 11px; font-weight: 800; color: var(--amber); }
+.nf-verdict { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); font-size: 14px; min-height: 48px; }
+.nf-verdict.good { border-color: rgba(46, 204, 113, 0.5); background: rgba(46, 204, 113, 0.08); }
+.nf-verdict.warn { border-color: rgba(245, 197, 66, 0.5); background: rgba(245, 197, 66, 0.08); }
+.nf-verdict.bad { border-color: rgba(255, 59, 78, 0.6); background: rgba(255, 59, 78, 0.1); }
+.nf-sums { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 14px; text-align: center; align-content: start; }
+.nf-sums b { display: block; font-size: 22px; color: var(--cyan); font-variant-numeric: tabular-nums; }
+.nf-sums span { font-size: 12px; color: var(--muted); }
+.nf-slider { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
+.nf-slider span { display: flex; justify-content: space-between; gap: 8px; }
+.nf-slider b { color: var(--cyan); }
+.nf-slider input { width: 100%; }
+
+/* ---------- Problem ---------- */
+.nf-honest { max-width: 760px; margin: 14px auto 0; font-size: 14px; }
+.nf .nf-skip { margin-top: 16px; }
+.nf-headlines { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.nf-headlines .panel { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.nf-headlines b { font-size: 28px; color: #ff6b73; line-height: 1.1; }
+.nf-headlines span:not(.badge) { color: #cdd3e1; font-size: 13.5px; }
+
+/* ---------- Story ---------- */
+.nf-flow { overflow-x: auto; margin: 6px 0; }
+.nf-flow svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.nf-flow-label { paint-order: stroke; stroke: #0e111c; stroke-width: 4px; stroke-linejoin: round; }
+.nf-swipe { display: none; }
+.nf-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.nf-tab { text-align: left; font: inherit; color: var(--text); cursor: pointer; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); transition: 0.2s; }
+.nf-tab:hover { transform: translateY(-2px); }
+.nf-tab.on { background: rgba(76, 201, 240, 0.13); border-color: var(--cyan); }
+.nf-tab b { display: block; font-size: 13px; }
+.nf-tab small { color: var(--muted); font-size: 12px; }
+.nf-pm h4 { margin: 12px 0 8px; font-size: 14px; }
+
+/* ---------- Simulator ---------- */
+.nf .playground { padding-top: 56px; }
+
+/* ---------- Tech choices ---------- */
+.nf-decisions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.nf-decisions article { padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); font-size: 13.5px; }
+.nf-decisions dl { margin: 6px 0 0; }
+.nf-decisions dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); margin-top: 8px; font-weight: 700; }
+.nf-decisions dd { margin: 2px 0 0; color: #cdd3e1; }
+.nf-bar { display: inline-block; width: 90px; max-width: 30%; height: 6px; margin-right: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; vertical-align: middle; }
+.nf-bar i { display: block; height: 100%; background: var(--cyan); transition: width 0.35s; }
+
+/* ---------- Data ---------- */
+.nf-replicas, .nf-regions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.nf-replica, .nf-region { font: inherit; color: var(--text); cursor: pointer; display: grid; gap: 3px; padding: 14px 8px; text-align: center; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); transition: 0.25s; }
+.nf-replica:hover, .nf-region:hover { border-color: #fff; }
+.nf-replica small, .nf-region small { color: var(--muted); font-size: 11.5px; }
+.nf-replica.fresh { border-color: var(--green); background: rgba(46, 204, 113, 0.16); }
+.nf-replica.stale { border-color: var(--amber); background: rgba(245, 197, 66, 0.16); }
+.nf-replica.down, .nf-region.down { border-color: #ff3b4e; background: rgba(255, 59, 78, 0.18); }
+
+/* ---------- Infra ---------- */
+.nf-layers { display: grid; gap: 14px; }
+.nf-layer { display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: var(--text); cursor: pointer; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+.nf-layer.on { border-color: var(--cyan); background: rgba(76, 201, 240, 0.13); }
+.nf-layer > span { font-size: 26px; }
+.nf-layer b { display: block; font-size: 14px; }
+.nf-layer small { color: var(--muted); font-size: 12px; }
+.nf-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.nf-box { display: grid; gap: 6px; align-content: start; justify-items: start; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+.nf-box.first { border-color: var(--green); background: rgba(46, 204, 113, 0.14); }
+.nf-box b { font-size: 13px; }
+.nf-box small { color: var(--muted); font-size: 11.5px; }
+.nf-box em { font-style: normal; font-weight: 800; color: var(--cyan); }
+.nf-key { font-size: 12.5px; color: var(--muted); }
+.nf-key i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin: 0 5px 0 12px; }
+
+/* ---------- Failures ---------- */
+.nf-region.hot { border-color: var(--amber); background: rgba(245, 197, 66, 0.2); }
+.nf-steps { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); }
+.nf-steps li.done { color: var(--text); }
+.nf-steps small { color: var(--muted); }
+.nf-drills, .nf-levers, .nf-incidents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+.nf-incidents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nf-drills article { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.nf-drills h3, .nf-levers h3 { font-size: 15.5px; }
+.nf-drills p, .nf-levers p { color: #cdd3e1; font-size: 13.5px; }
+.nf-levers p { margin: 8px 0; }
+.nf-drills button { margin-top: auto; }
+.nf-incidents h3 { font-size: 16px; margin: 4px 0 8px; }
+.nf-incidents small { display: block; color: var(--muted); margin-top: 4px; }
+.nf-incidents p { color: #cdd3e1; font-size: 13.5px; margin-top: 10px; }
+.nf-incidents .nf-lesson { color: #f1c9a8; }
+
+/* ---------- Cost ---------- */
+.nf-costbars { display: grid; gap: 8px; margin-top: 8px; }
+.nf-costbars > div { display: grid; grid-template-columns: 92px minmax(0, 1fr) 70px; gap: 10px; align-items: center; font-size: 13px; }
+.nf-costbars i { height: 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.nf-costbars i b { display: block; height: 100%; transition: width 0.35s; }
+.nf-costbars em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+.nf .nf-apis { margin-top: 18px; }
+.nf .nf-unknown { margin-bottom: 14px; }
+.nf .assume-row code { max-width: 520px; }
+
+@media (max-width: 1020px) {
+  .nf-two, .nf-two.even { grid-template-columns: minmax(0, 1fr); }
+  .nf-headlines, .nf-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nf-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nf-decisions, .nf-drills, .nf-levers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .nf-headlines, .nf-boxes, .nf-decisions, .nf-drills, .nf-levers, .nf-incidents, .nf-regions { grid-template-columns: minmax(0, 1fr); }
+  .nf-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nf-jump { padding-top: 18px; }
+  .nf-layer { margin-left: 0 !important; }
+  .nf .nf-swipe { display: block; text-align: center; color: var(--muted); font-size: 11.5px; margin: 6px 0 0; position: sticky; left: 0; }
+  .nf-table th, .nf-table td { padding: 6px; font-size: 12.5px; }
+}
