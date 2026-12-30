@@ -25,7 +25,7 @@ g.ResizeObserver = class { observe() {} disconnect() {} }; g.IntersectionObserve
 const base = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/$/, '');
 
 const vite = await createServer({ root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
-let INDEX, SECTIONS, hrefFor, pageMeta, SITE_NAME, PAGES, NavContext, Home, META, React, renderToString;
+let INDEX, SECTIONS, hrefFor, pageMeta, SITE_NAME, PAGES, NavContext, Home, LessonLinks, Footer, META, React, renderToString;
 try {
   ({ INDEX } = await vite.ssrLoadModule('virtual:site-index'));
   ({ META } = await vite.ssrLoadModule('virtual:site-meta'));
@@ -34,6 +34,8 @@ try {
   ({ PAGES } = await vite.ssrLoadModule('/src/pages.jsx'));
   ({ NavContext } = await vite.ssrLoadModule('/src/nav/NavContext.jsx'));
   ({ default: Home } = await vite.ssrLoadModule('/src/components/Home.jsx'));
+  ({ default: LessonLinks } = await vite.ssrLoadModule('/src/nav/LessonLinks.jsx'));
+  ({ default: Footer } = await vite.ssrLoadModule('/src/components/Footer.jsx'));
   await Promise.all(Object.values(PAGES).map((p) => p.preload())); // sections load on demand: fetch them all before the server closes
   React = (await import('react')).default;
   ({ renderToString } = await import('react-dom/server'));
@@ -67,14 +69,18 @@ function preloads(ep) {
 }
 
 let rendered = 0, fellBack = 0;
+const provide = (el) => renderToString(React.createElement(NavContext.Provider, { value: { go() {}, openSearch() {}, preload() {} } }, el));
+/* The same on every page, and the only static links to some sections. */
+const footer = provide(React.createElement(Footer));
 function appHtml(ep, item) {
   const Comp = ep === 'home' ? Home : PAGES[ep];
   if (!Comp) return null;
   g.location = new URL(`http://localhost${hrefFor(ep, item)}`);
   const err = console.error; console.error = () => {};
   try {
-    const html = renderToString(React.createElement(NavContext.Provider, { value: { go() {}, openSearch() {}, preload() {} } }, React.createElement(Comp)));
-    return html && html.length > 400 ? html : null;
+    const html = provide(React.createElement(Comp));
+    if (!html || html.length <= 400) return null;
+    return ep === 'home' ? html : html + provide(React.createElement(LessonLinks, { ep, meta: META }));
   } catch { return null; } finally { console.error = err; }
 }
 
@@ -99,7 +105,7 @@ function render(ep, item, extraBody = '') {
   h = h.replace('<!--prerender-head-->', () => head);
   const app = appHtml(ep, item);
   if (app) rendered++; else fellBack++;
-  const body = app ? `<div class="app"><main id="main">${app}</main></div>` : `<div class="prerender" style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;color:#dfe3ff"><p><a href="/" style="color:#9fb0ff">${esc(SITE_NAME)}</a>${m.section && m.kind === 'item' ? ` / <a href="${hrefFor(ep)}" style="color:#9fb0ff">${esc(m.section)}</a>` : ''}</p><h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${extraBody}</div>`;
+  const body = app ? `<div class="app"><main id="main">${app}</main>${footer}</div>` : `<div class="prerender" style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;color:#dfe3ff"><p><a href="/" style="color:#9fb0ff">${esc(SITE_NAME)}</a>${m.section && m.kind === 'item' ? ` / <a href="${hrefFor(ep)}" style="color:#9fb0ff">${esc(m.section)}</a>` : ''}</p><h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${extraBody}</div>`;
   h = h.replace('<!--prerender-body-->', () => body).replace('</body>', () => `${preloads(ep)}\n  </body>`);
   /* `file` is where this page is written; `canonical` is false when it points at another page as the original. */
   const file = hrefFor(ep, item);

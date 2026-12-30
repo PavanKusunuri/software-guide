@@ -204,3 +204,19 @@ kbd { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2p
 /* menus with 4+ columns are centred on the viewport instead of hanging off the tab */
 .nb-panel.wide { position: fixed; top: 66px; left: 16px; right: 16px; margin: 0 auto; width: min(1180px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; }
 .nb-panel.wide .nb-cols { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+
+/* ---------- Lesson links (under every section with lessons) ---------- */
+.ll { max-width: 1240px; margin: 0 auto 40px; padding: 0 20px; }
+.ll-step { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ll-step a { flex: 0 1 360px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-weight: 600; text-decoration: none; }
+.ll-step a:hover { border-color: rgba(255,255,255,.35); text-decoration: none; }
+.ll-step small { display: block; color: var(--muted); font-weight: 500; }
+.ll-step .ll-next { text-align: right; margin-left: auto; }
+.ll-all { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.ll-all summary { cursor: pointer; font-weight: 600; }
+.ll-all ul { columns: 260px; column-gap: 24px; margin: 12px 0 0; padding: 0; list-style: none; }
+.ll-all li { break-inside: avoid; padding: 4px 0; }
+.ll-all a { color: var(--muted); text-decoration: none; }
+.ll-all a:hover, .ll-all a[aria-current] { color: var(--text); text-decoration: underline; }
+.ll a:focus-visible, .ll summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media print { .ll { display: none; } }

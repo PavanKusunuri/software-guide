@@ -4,6 +4,7 @@ import Home from './components/Home.jsx';
 import Footer from './components/Footer.jsx';
 import Navbar from './nav/Navbar.jsx';
 import SectionBar from './nav/SectionBar.jsx';
+import LessonLinks from './nav/LessonLinks.jsx';
 import { NavContext } from './nav/NavContext.jsx';
 import { hrefFor, readRoute, canonicalise } from './nav/routes.js';
 import { applyMeta } from './nav/meta.js';
@@ -77,6 +78,7 @@ export default function App() {
         <SectionBar ep={route.ep} />
         <main id="main">
           {Page ? <Page key={`${route.ep}:${route.item || ''}:${nonce}`} /> : <Home key="home" />}
+          {Page && <LessonLinks ep={route.ep} />}
         </main>
         <Footer />
         {searchOpen && (Search ? <Search open onClose={() => setSearchOpen(false)} /> : <div className="sp-back"><div className="sp" role="status"><p className="sp-empty page-wait-msg">Loading search…</p></div></div>)}
