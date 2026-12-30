@@ -23,7 +23,7 @@ export function track(name, props, { once = false } = {}) {
    A page counts once you have stayed on it briefly; a completion is one more item in any section's done list. */
 const SETTLE = 1500;
 /* The boxes that hold demos and labs across sections. */
-const SIMULATORS = '.pb-demo, .pbl-demo, .pb-stage, .ck-lab, .al-lab, .panel.controls, .cs, .fq-play, .ax-play, .sq-play';
+const SIMULATORS = '.pb-demo, .pbl-demo, .pb-stage, #ck-play, #ck-lab, .al-lab, .panel.controls, .cs .section, .ax-player, .sq-play';
 
 export function startMetrics() {
   let timer;
