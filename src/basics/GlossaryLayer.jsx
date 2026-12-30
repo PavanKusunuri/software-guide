@@ -64,12 +64,15 @@ function Learn({ term, onGo }) {
   return <button className="gl-learn" onClick={open}>Learn more: {lesson.short} →</button>;
 }
 
-export default function GlossaryLayer() {
+/* `button={false}` leaves tapping a dotted word working but drops the floating Words button and its panel. */
+export default function GlossaryLayer({ button = true }) {
   const ranges = useRef([]);
   const [found, setFound] = useState([]);
   const [pop, setPop] = useState(null);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
+
+  useEffect(() => { if (!button) setOpen(false); }, [button]);
 
   useEffect(() => {
     const root = document.getElementById('root');
@@ -141,8 +144,8 @@ export default function GlossaryLayer() {
           <Learn term={term} onGo={() => setPop(null)} />
         </div>
       )}
-      <button className="gl-fab" onClick={() => { setOpen(!open); setPop(null); }} aria-expanded={open}>📖 Words{found.length > 0 && <span>{found.length}</span>}</button>
-      {open && (
+      {button && <button className="gl-fab" onClick={() => { setOpen(!open); setPop(null); }} aria-expanded={open}>📖 Words{found.length > 0 && <span>{found.length}</span>}</button>}
+      {button && open && (
         <div className="gl-panel" role="dialog" aria-label="Word meanings">
           <header>
             <b>{needle ? 'All matching words' : 'Words on this page'}</b>

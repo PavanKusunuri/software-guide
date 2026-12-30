@@ -84,7 +84,7 @@ export default function App() {
           {Page ? <Page key={`${route.ep}:${route.item || ''}:${nonce}`} section={SECTIONS[route.ep]} /> : <Home key="home" />}
         </main>
         <Footer />
-        {Words && <Words />}
+        {Words && <Words button={route.ep !== 'home'} />}
         {searchOpen && (Search ? <Search open onClose={() => setSearchOpen(false)} /> : <div className="sp-back"><div className="sp" role="status"><p className="sp-empty page-wait-msg">Loading search…</p></div></div>)}
       </div>
     </NavContext.Provider>
