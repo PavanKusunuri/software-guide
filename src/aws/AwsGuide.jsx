@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AWS_CATS, TOPICS, BIG_PICTURE } from './content/index.js';
+import { COMPARE_OF } from './content/choose.js';
 import Player from './Scene.jsx';
+import { Basics, Choose, scrollToPick } from './Pages.jsx';
 import { AWS_LABS } from './labs.jsx';
 import { Code, Quiz, rich } from '../playbook/kit.jsx';
 import '../playbook/playbook.css';
@@ -15,6 +17,10 @@ const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catc
 const pad = (n) => String(n).padStart(2, '0');
 const GROUPS = AWS_CATS.map((c) => ({ ...c, items: TOPICS.filter((t) => t.cat === c.id) }));
 const OVERVIEW = [{ id: 'map', label: 'Big picture', scene: BIG_PICTURE }];
+const BASICS = { id: 'basics', icon: '🔰', name: 'Basics', hint: 'New to the cloud? Start with the words' };
+const CHOOSER = { id: 'choose', icon: '⚖️', name: 'Which one?', hint: 'Not sure which service? Compare them' };
+const PAGES = [BASICS, CHOOSER];
+const exists = (id) => PAGES.some((p) => p.id === id) || TOPICS.some((t) => t.id === id);
 
 const fromUrl = () => { try { return getParam('t'); } catch { return null; } };
 
@@ -22,6 +28,7 @@ function Topic({ topic, done, onPass, go }) {
   const idx = topic.n - 1;
   const prev = TOPICS[idx - 1];
   const next = TOPICS[idx + 1];
+  const compare = COMPARE_OF[topic.id];
   const cat = AWS_CATS.find((c) => c.id === topic.cat);
   const labels = topic.modeLabels || [`😖 Without ${topic.name}`, `✅ With ${topic.name}`];
   // neutral topics compare two good options, so neither side is shown in red
@@ -75,7 +82,18 @@ function Topic({ topic, done, onPass, go }) {
 
       <section className="pbl-sec pbl-two">
         <div className="pbl-box use"><h4>✅ Use it when</h4><ul>{topic.use.map((u) => <li key={u}>{rich(u)}</li>)}</ul></div>
-        <div className="pbl-box watch"><h4>⚠️ Watch out for</h4><ul>{topic.watch.map((u) => <li key={u}>{rich(u)}</li>)}</ul></div>
+        {topic.skip && (
+          <div className="pbl-box aws-avoid">
+            <h4>🚫 Don’t use it when</h4>
+            <ul>
+              {topic.skip.map((k) => (
+                <li key={k.when}>{k.when} <span className="aws-instead"><span aria-hidden="true">→</span><span>{k.to && k.to !== topic.id ? <button className="aws-link" onClick={() => go(k.to)}>{k.instead}</button> : k.instead}</span></span></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className={`pbl-box watch${topic.skip ? ' aws-wide' : ''}`}><h4>⚠️ Watch out for</h4><ul>{topic.watch.map((u) => <li key={u}>{rich(u)}</li>)}</ul></div>
+        {compare && <button className="aws-compare aws-wide" onClick={() => go('choose', compare)}>⚖️ Compare {topic.name} with similar services →</button>}
       </section>
 
       <section className="pbl-sec">
@@ -95,28 +113,33 @@ function Topic({ topic, done, onPass, go }) {
       </section>
 
       <nav className="pbl-nav">
-        {prev ? <button onClick={() => go(prev.id)}><small>← Previous</small><b>{pad(prev.n)} · {prev.name}</b></button> : <span />}
-        {next ? <button className="next" onClick={() => go(next.id)}><small>Next →</small><b>{pad(next.n)} · {next.name}</b></button> : <span />}
+        {prev
+          ? <button onClick={() => go(prev.id)}><small>← Previous</small><b>{pad(prev.n)} · {prev.name}</b></button>
+          : <button onClick={() => go(BASICS.id)}><small>← Previous</small><b>{BASICS.icon} {BASICS.name}</b></button>}
+        {next
+          ? <button className="next" onClick={() => go(next.id)}><small>Next →</small><b>{pad(next.n)} · {next.name}</b></button>
+          : <button className="next" onClick={() => go(CHOOSER.id)}><small>Next →</small><b>{CHOOSER.icon} {CHOOSER.name}</b></button>}
       </nav>
     </motion.article>
   );
 }
 
 export default function AwsGuide() {
-  const [id, setId] = useState(() => (TOPICS.find((t) => t.id === fromUrl()) || TOPICS[0]).id);
+  const [id, setId] = useState(() => (exists(fromUrl()) ? fromUrl() : TOPICS[0].id));
   const [done, setDone] = useState(load);
 
-  const go = useCallback((to) => {
-    if (!TOPICS.some((t) => t.id === to)) return;
+  const go = useCallback((to, section) => {
+    if (!exists(to)) return;
     setId(to);
     try {
       replaceItem('aws', to);
     } catch { /* ignore */ }
-    requestAnimationFrame(() => document.getElementById('aws-topic')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    requestAnimationFrame(() => (section ? scrollToPick(section) : document.getElementById('aws-topic')?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
   }, []);
 
   const pass = useCallback((tid) => setDone((d) => { if (d.includes(tid)) return d; const n = [...d, tid]; save(n); return n; }), []);
   const topic = TOPICS.find((t) => t.id === id);
+  const passed = TOPICS.filter((t) => done.includes(t.id)).length;
 
   useEffect(() => { if (fromUrl()) document.getElementById('aws-topic')?.scrollIntoView(); }, []);
 
@@ -129,14 +152,18 @@ export default function AwsGuide() {
           <p>Every topic plays two short animations (usually <b>life without it</b>, then <b>life with it</b>), followed by how it works in depth, real code and interview questions. Follow them in order, or click any box in the map below.</p>
         </motion.div>
 
+        <div className="aws-start">
+          {PAGES.map((p) => <button key={p.id} onClick={() => go(p.id)}><span aria-hidden="true">{p.icon}</span><b>{p.hint}</b></button>)}
+        </div>
+
         <div className="pbl-demo aws-map" style={{ '--cc': '#4cc9f0' }}>
           <h3>🗺️ The big picture: one order in an online shop</h3>
           <Player modes={OVERVIEW} onNodeClick={go} label="How AWS services work together" />
         </div>
 
-        <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={TOPICS.length}>
-          <i style={{ width: `${(done.length / TOPICS.length) * 100}%` }} />
-          <span>{done.length} / {TOPICS.length} quick-checks passed</span>
+        <div className="pb-progress" role="progressbar" aria-valuenow={passed} aria-valuemin={0} aria-valuemax={TOPICS.length}>
+          <i style={{ width: `${(passed / TOPICS.length) * 100}%` }} />
+          <span>{passed} / {TOPICS.length} quick-checks passed</span>
         </div>
         <div className="pb-overview">
           {GROUPS.map((g) => (
@@ -155,6 +182,10 @@ export default function AwsGuide() {
 
       <section id="aws-topic" className="section pb-layout">
         <aside className="pb-index" aria-label="AWS topics">
+          <div style={{ '--cc': '#ff9f43' }}>
+            <small>Start here</small>
+            {PAGES.map((p) => <button key={p.id} className={p.id === id ? 'on' : ''} onClick={() => go(p.id)} title={p.name}><span>{p.icon}</span><b>{p.name}</b></button>)}
+          </div>
           {GROUPS.map((g) => (
             <div key={g.id} style={{ '--cc': g.color }}>
               <small>{g.icon} {g.label}</small>
@@ -162,7 +193,9 @@ export default function AwsGuide() {
             </div>
           ))}
         </aside>
-        <Topic key={topic.id} topic={topic} done={done} onPass={pass} go={go} />
+        {topic && <Topic key={topic.id} topic={topic} done={done} onPass={pass} go={go} />}
+        {id === BASICS.id && <Basics done={done} onPass={pass} go={go} />}
+        {id === CHOOSER.id && <Choose go={go} />}
       </section>
     </>
   );

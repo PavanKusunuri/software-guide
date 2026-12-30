@@ -55,6 +55,7 @@ aws ec2 describe-availability-zones --region ap-south-1 \\
       { t: 'CapEx vs OpEx', d: 'Buying equipment up front, compared with paying for use as a running cost.' },
     ],
     use: ['Demand is hard to predict or changes during the day.', 'You want several data centres without building any.', 'Small teams that would rather write software than replace disks.'],
+    skip: [{ when: 'A small, steady workload already runs well on machines you own', instead: 'Moving may cost more than it saves' }, { when: 'A law or contract says the data must stay in your own building', instead: 'Keep it there, or look at AWS Outposts' }],
     watch: ['One Region with one AZ is still a single point of failure.', 'Pay-as-you-go also means pay-if-you-forget. Create a budget alert on day one.', '"AWS is secure" does not make *your configuration* secure.'],
     interview: [
       { q: 'What is the difference between a Region and an Availability Zone?', a: 'A Region is a separate geographic area. An Availability Zone is an isolated group of data centres within a Region. Use several AZs for high availability, and several Regions for disaster recovery, data residency or global latency.' },
@@ -148,6 +149,7 @@ resource "aws_route_table_association" "private" {
       { t: 'NAT gateway', d: 'Outbound-only internet for private resources, sharing one public IP.' },
     ],
     use: ['Every VPC with servers, containers or databases.', 'Private servers that must call external APIs or download updates.'],
+    skip: [{ when: 'Your app is only Lambda, DynamoDB and S3', instead: 'You do not need your own subnets' }, { when: 'Private servers only need to reach S3 or DynamoDB', instead: 'Skip the NAT gateway and use a free gateway endpoint' }],
     watch: ['A public IP without a route to an internet gateway does nothing, and the reverse is true too. You need **both**.', 'Traffic to S3 through a NAT gateway is billed per GB. Add the free gateway endpoint.', 'A subnet that is not associated with a table uses the VPC’s *main* route table. Keep that one private.', 'Small subnets run out of addresses. Containers and Lambda in a VPC use many.'],
     interview: [
       { q: 'What makes a subnet public?', a: 'Its route table has a route for `0.0.0.0/0` (or `::/0`) to an internet gateway. The instance also needs a public IP and a security group that allows the traffic.' },
@@ -230,6 +232,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
       { t: 'Flow Logs', d: 'Records of accepted and rejected traffic, for debugging and audits.' },
     ],
     use: ['Security groups: always, one per role (load balancer, app, database).', 'NACLs: when you must explicitly *deny* an address range.'],
+    skip: [{ when: 'You only need to allow traffic', instead: 'Security groups are enough; leave network ACLs at their default' }, { when: 'You want to block requests because of what they contain', instead: 'Use WAF', to: 'waf' }],
     watch: ['You cannot write a deny rule in a security group.', 'A NACL without the ephemeral-port rule makes connections hang.', 'Do not open SSH to the world. Use Session Manager, which needs no open port.', 'A new custom NACL denies everything until you add rules; the default one allows everything.'],
     interview: [
       { q: 'Compare security groups and network ACLs.', a: 'A security group works at the resource level, is stateful, has allow rules only and evaluates all of them. A network ACL works at the subnet level, is stateless, has allow and deny rules, and evaluates them in number order until the first match.' },
@@ -296,6 +299,7 @@ aws ec2 create-volume --snapshot-id snap-0123 --availability-zone ap-south-1b` }
       { t: 'Instance store', d: 'A disk inside the host: fastest, but lost when the instance stops or fails.' },
     ],
     use: ['Boot disks, and databases you run yourself on EC2.', 'Any software that expects a normal local file system.'],
+    skip: [{ when: 'Many servers need the same files', instead: 'Use EFS, a shared file system' }, { when: 'You are keeping uploads, images or backups', instead: 'Use S3', to: 's3' }],
     watch: ['Volumes keep costing money when detached or when the instance is stopped.', 'The root volume is deleted with the instance by default (`DeleteOnTermination`).', 'You can enlarge a volume but never shrink it.', 'A volume restored from a snapshot is slow on the first read of each block, because the data is loaded on demand.'],
     interview: [
       { q: 'EBS, EFS or S3?', a: 'EBS is a block disk for one server in one AZ: databases and boot volumes. EFS is a shared network file system for many Linux servers across AZs. S3 is object storage over HTTP with practically unlimited capacity: uploads, backups, static files, data lakes.' },
@@ -370,6 +374,7 @@ aws s3api put-bucket-lifecycle-configuration \\
       { t: 'Intelligent-Tiering', d: 'A class that moves each object according to its real use.' },
     ],
     use: ['Logs, backups, exports, raw uploads, old reports.', 'Legal retention: archive for seven years, then delete.'],
+    skip: [{ when: 'You cannot tell how often files will be read', instead: 'Use S3 Intelligent-Tiering' }, { when: 'Files are very small or short-lived', instead: 'Do not move them to a colder class; delete them when done' }],
     watch: ['Test on a prefix first. Expiration is permanent without versioning.', 'Rules run about once a day, so objects do not move at the exact hour.', 'Glacier objects must be *restored* before your app can read them (Instant Retrieval is the exception).', 'A lifecycle rule is not a backup. Use replication or Object Lock for protection.'],
     interview: [
       { q: 'How would you reduce the cost of a bucket with years of logs?', a: 'Look at the access pattern with Storage Lens or Storage Class Analysis, move data to IA and then Glacier as it ages, expire what is no longer required, delete noncurrent versions and incomplete multipart uploads, and compress or combine small files.' },
@@ -434,6 +439,7 @@ aws elbv2 create-load-balancer --name partner-nlb --type network \\
       { t: 'Connection draining', d: 'Letting current requests finish before a target is removed.' },
     ],
     use: ['ALB: websites, REST and gRPC APIs, microservices behind one domain.', 'NLB: games, IoT (MQTT), databases, partner allow-lists, PrivateLink.'],
+    skip: [{ when: 'You need to route by URL path or host name', instead: 'Not an NLB: use an ALB', to: 'alb' }, { when: 'Your traffic is raw TCP or UDP', instead: 'Not an ALB: use an NLB' }],
     watch: ['Never hard-code an ALB’s IP address. Use its DNS name or a Route 53 alias.', 'With an ALB, the real client IP is in `X-Forwarded-For`.', 'If the target’s keep-alive timeout is shorter than the ALB’s idle timeout (60 s by default), you get random 502 errors. Set the app higher, for example 65 s.'],
     interview: [
       { q: 'When do you choose an NLB over an ALB?', a: 'For non-HTTP protocols (TCP, UDP), static IP addresses, PrivateLink, very high and spiky connection rates, or when TLS must pass through untouched to the target.' },

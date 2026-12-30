@@ -62,6 +62,6 @@ export const BIG_PICTURE = {
     { say: 'Dynamic requests go on to the load balancer, which picks a healthy container.', go: [['cloudfront', 'alb', '/api', 'info', 0], ['alb', 'ecs', 'pick one', 'ok', 1]], set: { ecs: 'ok' } },
     { say: 'The app reads popular data from the cache and saves the order in the database.', go: [['ecs', 'elasticache', 'products', 'info'], ['ecs', 'rds', 'order', 'ok']], set: { elasticache: 'ok', rds: 'ok' } },
     { say: 'Slow work, like the receipt, is queued so the shopper does not wait.', go: [['ecs', 'sqs', 'job', 'key']], set: { sqs: 'hot' } },
-    { say: 'A Lambda function takes the job and publishes a notification that reaches the shopper.', go: [['sqs', 'lambda', 'job', 'key', 0], ['lambda', 'sns', 'publish', 'key', 1], ['sns', 'user', 'receipt ✓', 'ok', 2]], set: { sqs: '', lambda: 'ok', sns: 'ok' } },
+    { say: 'A Lambda function takes the job and publishes a text message that reaches the shopper.', go: [['sqs', 'lambda', 'job', 'key', 0], ['lambda', 'sns', 'publish', 'key', 1], ['sns', 'user', 'receipt ✓', 'ok', 2]], set: { sqs: '', lambda: 'ok', sns: 'ok' } },
   ],
 };

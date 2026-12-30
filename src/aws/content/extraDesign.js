@@ -63,6 +63,7 @@ CMD ["node", "dist/server.js"]   # exec form, so SIGTERM reaches Node
       { t: 'Task role vs execution role', d: 'Permissions for your code, and permissions for ECS to start it.' },
     ],
     use: ['Any app that must behave the same on laptop, test and production.', 'Several services in different languages on one platform.'],
+    skip: [{ when: 'One small function that reacts to events', instead: 'A plain Lambda function is less to set up', to: 'lambda' }, { when: 'A website made only of static files', instead: 'Use S3 with CloudFront', to: 's3' }],
     watch: ['Deploying `:latest`: you cannot tell what is running, nor roll back. Use commit tags and turn on tag immutability.', 'Never bake secrets into an image. Every layer can be read by anyone who can pull it.', 'Containers are temporary. Write files to S3, EFS or a database.'],
     interview: [
       { q: 'ECS or EKS?', a: 'ECS is simpler, integrates closely with AWS and has no control-plane fee. EKS gives you Kubernetes APIs, its tools and portability, with more operational work. Without a specific need for Kubernetes, start with ECS on Fargate.' },
@@ -149,6 +150,7 @@ Resources:
       { t: 'Scale to zero', d: 'No traffic, no compute cost. Storage is still billed.' },
     ],
     use: ['Spiky or unpredictable traffic, new products, internal tools.', 'Reacting to events: uploads, webhooks, scheduled jobs.'],
+    skip: [{ when: 'Traffic is heavy and steady all day', instead: 'Containers or servers can cost less', to: 'fargate' }, { when: 'One step runs for more than 30 minutes', instead: 'Run that step in a container', to: 'fargate' }, { when: 'Every request must be consistently very fast', instead: 'Cold starts can hurt; test first, or keep containers running', to: 'fargate' }],
     watch: ['A Lambda that calls a Lambda and waits pays twice for the waiting. Use a queue or Step Functions.', 'An endless loop (S3 event → function → writes to the same bucket) can cost a lot overnight. Use another bucket or prefix, and set a budget alarm.', 'Tracing is essential: use X-Ray or OpenTelemetry and pass a correlation id through every event.'],
     interview: [
       { q: 'What are the trade-offs of serverless?', a: 'You gain no server operations, automatic scaling and pay-per-use. You accept time and payload limits, cold starts, harder local testing and tracing, stronger ties to the provider, and higher cost at constant high load.' },
@@ -222,6 +224,7 @@ export async function config() {
       { t: 'Parameter policy', d: 'Expiry or reminder rules for a parameter (advanced tier).' },
     ],
     use: ['Endpoints, limits, feature switches, AMI ids.', 'Secrets that do not need automatic rotation.'],
+    skip: [{ when: 'A secret must be rotated automatically', instead: 'Use Secrets Manager', to: 'secrets-manager' }, { when: 'The configuration is a large file', instead: 'Keep the file in S3', to: 's3' }],
     watch: ['A plain `String` is not encrypted by you: do not put passwords in it.', 'A value injected as an environment variable changes only after a restart or new deployment.', 'Forgetting `--with-decryption`: you receive the encrypted text.'],
     interview: [
       { q: 'Parameter Store vs Secrets Manager?', a: 'Both store encrypted values with IAM control. Secrets Manager adds built-in rotation, cross-Region replication, larger values (64 KB) and resource policies, and charges per secret. Parameter Store is free in its standard tier, hierarchical and good for general configuration.' },
@@ -388,6 +391,7 @@ Resources:
       { t: 'Module / construct', d: 'A reusable piece of infrastructure: Terraform modules and CDK constructs.' },
     ],
     use: ['CDK: AWS-only teams who like working in one programming language.', 'Terraform: several providers, or a platform team serving many teams.', 'CloudFormation: AWS-only, minimal tools, StackSets across many accounts.'],
+    skip: [{ when: 'A quick experiment you will delete today', instead: 'Clicking in the console is fine' }, { when: 'Your team already uses one of these tools', instead: 'Do not add a second one for the same resources' }],
     watch: ['Never edit the state file by hand. Use `terraform state` commands or `import` and `moved` blocks.', 'Renaming a resource can mean *destroy and create*. Read the plan.', 'Console changes will be undone by the next apply, or will block it.', 'Two tools managing one resource will fight each other.'],
     interview: [
       { q: 'What is Terraform state and why does it need a remote backend?', a: 'It maps resources in code to real ids and stores their attributes. A remote backend such as S3 lets a team share it, with encryption, versioning and a lock that prevents two applies at the same time.' },
@@ -455,6 +459,7 @@ aws application-autoscaling put-scaling-policy \\
       { t: 'Target tracking', d: 'Keep a metric near a value, as a thermostat does.' },
     ],
     use: ['Vertical: databases, legacy software, a quick fix today.', 'Horizontal: web tiers, APIs, workers, anything that must stay up.'],
+    skip: [{ when: 'The app keeps user data on one server', instead: 'Do not scale out yet; move that data out first' }, { when: 'One machine failing would stop the business', instead: 'Scaling up alone is not enough; run at least two', to: 'high-availability' }],
     watch: ['Sticky sessions hide state problems instead of solving them.', 'New servers need minutes to start. For a known event, scale *before* it.', 'Check the database connection limit before raising the maximum.'],
     interview: [
       { q: 'Compare horizontal and vertical scaling.', a: 'Vertical adds resources to one machine: simple and no code changes, but limited by the largest size, usually needs a restart, and remains a single point of failure. Horizontal adds machines: nearly unlimited, elastic and fault tolerant, but needs stateless servers, a load balancer and care with shared data.' },
@@ -528,6 +533,7 @@ resource "aws_autoscaling_group" "app" {
       { t: 'Active-passive', d: 'A standby waits and takes over after a failure.' },
     ],
     use: ['Any production system that customers depend on.', 'Before you promise an SLA.'],
+    skip: [{ when: 'A development or test environment', instead: 'One zone is usually enough, and cheaper' }],
     watch: ['A standby that is never tested often does not work.', 'The app must *reconnect* after a failover. Set short DNS caching and connection timeouts.', 'An overloaded survivor is a second outage: check the capacity of the remaining zones.', 'Do not forget the shared parts: NAT gateway, cache, DNS, certificates.'],
     interview: [
       { q: 'What is the difference between high availability and fault tolerance?', a: 'High availability recovers quickly and accepts a short interruption, such as a one-minute database failover. Fault tolerance continues with no interruption, because enough copies are already working at the same time. It costs more.' },
@@ -614,6 +620,7 @@ export async function getSuggestions(userId) {
       { t: 'Blast radius', d: 'How much is affected when a part fails. Make it small.' },
     ],
     use: ['Every call over a network.', 'Systems with optional features around an essential core.'],
+    skip: [{ when: 'An action is not safe to repeat, such as charging a card', instead: 'Do not retry it without an idempotency key' }],
     watch: ['Retrying a payment without an idempotency key can charge twice.', 'A fallback that is never tested usually fails on the day you need it.', 'A health check that tests all dependencies can take every server out at once.'],
     interview: [
       { q: 'What is a cascading failure, and how do you prevent it?', a: 'A failure in one part overloads others until everything is down: slow calls hold threads, retries multiply load. Prevent it with timeouts, limited retries with jitter, circuit breakers, bulkheads, load shedding and fallbacks.' },
@@ -698,6 +705,7 @@ resource "aws_db_instance" "replica" {       # cross-Region read replica
       { t: 'Warm standby', d: 'A small but complete copy is running and can be scaled up.' },
     ],
     use: ['Systems with contracts, legal duties or high cost of downtime.', 'At least tested, isolated backups for *everything*.'],
+    skip: [{ when: 'Hours of downtime are acceptable', instead: 'Tested backups can be enough; skip a second live Region' }],
     watch: ['Replication is not a backup.', 'Failing over automatically on a short glitch can cause more damage than the glitch. Many teams automate the steps but let a person decide.', 'Quotas in the second Region may be too small to launch your full fleet.', 'Data-residency laws may forbid some Regions.'],
     interview: [
       { q: 'Explain the four disaster recovery strategies.', a: 'Backup and restore (cheapest, hours), pilot light (data replicated, compute off, tens of minutes), warm standby (a small running copy, minutes), and multi-site active-active (near zero, most expensive). Choose by RPO, RTO and budget.' },
@@ -768,6 +776,7 @@ aws ec2 create-vpc-endpoint --vpc-id vpc-1 --vpc-endpoint-type Gateway \\
       { t: 'Cost allocation tag', d: 'A label such as `team=checkout` that splits the bill.' },
     ],
     use: ['From the first day: a budget alert takes five minutes.', 'Every month: the five largest services and any anomaly.'],
+    skip: [{ when: 'A saving would remove backups, monitoring or a second zone in production', instead: 'Keep them' }, { when: 'Your usage is still changing quickly', instead: 'Wait before committing to Savings Plans or Reserved Instances' }],
     watch: ['Tags work only after you activate them for billing, and not for past costs.', 'Do not save on backups, monitoring or a second zone in production.', 'Do not run a database on Spot.', 'AWS Budgets *alerts* you; by itself it does not stop spending.'],
     interview: [
       { q: 'The AWS bill doubled. How do you investigate?', a: 'Open Cost Explorer, group by service and then by usage type and tag, and find the day it changed. Compare that with deployments and CloudTrail. Typical causes: data transfer, NAT, a runaway Lambda loop, logs, or a forgotten large instance. Fix it, then add a budget and anomaly alerts.' },
