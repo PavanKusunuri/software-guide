@@ -1,29 +1,6 @@
 import { useState } from 'react';
 import { rich } from '../playbook/kit.jsx';
 
-/* ---------- step-through list ---------- */
-export function Stepper({ steps }) {
-  const [at, setAt] = useState(0);
-  return (
-    <div className="bs-demo">
-      <ol className="bs-steps">
-        {steps.map(([t, d], i) => (
-          <li key={t} className={i === at ? 'on' : i < at ? 'done' : ''} aria-current={i === at ? 'step' : undefined}>
-            <button onClick={() => setAt(i)}><span>{i + 1}</span><b>{t}</b></button>
-            {i <= at && <p>{d}</p>}
-          </li>
-        ))}
-      </ol>
-      <div className="bs-row">
-        <button className="btn" onClick={() => setAt(Math.max(0, at - 1))} disabled={at === 0}>← Back</button>
-        {at < steps.length - 1
-          ? <button className="btn primary" onClick={() => setAt(at + 1)}>Next step →</button>
-          : <button className="btn" onClick={() => setAt(0)}>↺ Start again</button>}
-      </div>
-    </div>
-  );
-}
-
 /* ---------- how much slower is each place? ---------- */
 const LADDER = [
   ['Read from memory (RAM)', 100, '100 ns', 'under 2 minutes'],

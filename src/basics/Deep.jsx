@@ -42,7 +42,7 @@ function Table({ table }) {
 export function Section({ section: s }) {
   return (
     <section className="pbl-sec">
-      <h3>{s.h}</h3>
+      <h3>{rich(s.h)}</h3>
       {s.p && <div className="pbl-prose">{s.p.map((p) => <p key={p}>{rich(p)}</p>)}</div>}
       {s.list && <dl className="bs-list">{s.list.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{rich(d)}</dd></div>)}</dl>}
       {s.table && <Table table={s.table} />}

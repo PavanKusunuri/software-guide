@@ -137,7 +137,7 @@ const three = {
         nodes: [...MODULES(), N('od', 1, 2, '📋', 'orders table', ''), N('pd', 2, 2, '📋', 'payments table', ''), N('ed', 3, 2, '📋', 'emails table', '')],
         steps: [
           { say: 'Still one program and one deploy, but each module has a small public door and keeps the rest private.', go: [['u', 'o', 'buy', 'info', 0], ['o', 'od', 'own data', 'ok', 1]] },
-          { say: 'Orders wants money taken. It calls the Payments door, `charge()`, and cannot see how it works.', go: [['o', 'p', 'charge()', 'ok', 0], ['p', 'pd', 'save', 'ok', 1]] },
+          { say: 'Orders wants money taken. It calls the Payments door, charge(), and cannot see how it works.', go: [['o', 'p', 'charge()', 'ok', 0], ['p', 'pd', 'save', 'ok', 1]] },
           { say: 'Reading another module’s table is forbidden. That shortcut is how modules quietly become glued together.', go: [['o', 'pd', 'SELECT', 'block']] },
           { say: 'Most teams should aim here: clear walls, one thing to deploy, and a module can be moved out later if it must.', set: { o: 'ok', p: 'ok', e: 'ok' } },
         ],

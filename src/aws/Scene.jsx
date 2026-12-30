@@ -75,7 +75,7 @@ function Packet({ from, to, label, tone = 'info', order = 0, still, view, boxes 
     const x = s.x + (e.x - s.x) * t + (-(e.y - s.y) / len) * side;
     let y = s.y + (e.y - s.y) * t + ((e.x - s.x) / len) * 13;
     // Portrait boxes sit close side by side, so a sideways label goes just below or above them.
-    if (view === TALL && Math.abs(to.y - from.y) < 20) y = Math.min(view.h - size, Math.max(11, from.y + Math.sign(to.x - from.x) * (NODE.h / 2 + 12)));
+    if (view === TALL && Math.abs(to.y - from.y) < 20) y = Math.min(view.h - size, Math.max(size, from.y + Math.sign(to.x - from.x) * (NODE.h / 2 + 12)));
     return { x: Math.min(view.w - width / 2 - 2, Math.max(width / 2 + 2, x)), y };
   };
   // Landscape uses the middle. Portrait has less room, so it slides along the line to the clearest spot.

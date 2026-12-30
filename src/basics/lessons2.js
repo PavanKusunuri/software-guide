@@ -61,13 +61,6 @@ COMMIT;   -- or ROLLBACK; and neither change happens` } },
         'A transaction covers **one database**. It cannot un-send an email or roll back another company\'s payment service. When work spans several systems you need other tools: the **saga** (each step has an undo step) and the **outbox** (save the message with the data, send it afterwards).',
       ] },
     ],
-    steps: [
-      ['BEGIN', 'Start a group of changes.'],
-      ['Subtract from Ann', 'Visible only inside this transaction for now.'],
-      ['Crash?', 'If the server dies here, the database throws the half-done work away.'],
-      ['Add to Bo', 'Both changes are now ready.'],
-      ['COMMIT', 'Both become permanent and visible to everyone, at once.'],
-    ],
     seen: '`db.transaction(async (tx) => { ... })` in most ORMs.',
     remember: ['Commit saves all; rollback saves none.', 'Transactions stop at the edge of one database.', 'Across systems, plan the undo yourself.'],
     quiz: { q: 'You charge a card through an outside service, then your database insert fails. Will a database rollback refund the card?', options: ['Yes, rollback undoes everything', 'No: you must call the payment service to refund', 'Only with an index', 'Only if the card is new'], answer: 1, why: 'The database can only undo its own changes. The outside effect needs its own compensating action.' },
@@ -150,13 +143,6 @@ COMMIT;   -- or ROLLBACK; and neither change happens` } },
         'Where only one machine may be in charge, they vote. A **quorum** is a majority, such as 2 of 3.',
       ] },
     ],
-    steps: [
-      ['Send', 'Your service asks the payment service to charge 20.'],
-      ['It works', 'The card is charged.'],
-      ['The reply is lost', 'Your side times out. Did it happen? You cannot tell.'],
-      ['Retry with the same key', 'You send the request again with the same idempotency key.'],
-      ['No double charge', 'The payment service recognises the key and returns the first result.'],
-    ],
     seen: 'A double-submitted form, a "processing" payment, an email received twice.',
     remember: ['No reply does not mean it failed.', 'Make repeats harmless before you retry.', 'Copies take time to catch up.'],
     quiz: { q: 'A request to create an order times out. What is safe?', options: ['Assume it failed and create a new order', 'Retry with the same idempotency key', 'Assume it worked', 'Restart the server'], answer: 1, why: 'The key lets the server recognise a repeat and avoid creating a second order.' },
@@ -180,10 +166,12 @@ COMMIT;   -- or ROLLBACK; and neither change happens` } },
         '**Deploying** is putting a new version live. **CI/CD** is automation that tests and ships each change. A **rollback** returns to the previous version. A **canary** release gives the new version to a few users first.',
         'Settings and secrets are passed in from outside as **environment variables** or from a secret store, not written into the code.',
         '**Infrastructure as code** means describing your servers and networks in files, so they can be reviewed and recreated.',
-      ], code: { title: 'A container image, described', lang: 'dockerfile', src: `FROM node:20-slim        # start from a ready-made base
+      ], code: { title: 'A container image, described', lang: 'dockerfile', src: `# start from a ready-made base
+FROM node:20-slim
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci               # install dependencies
+# install dependencies
+RUN npm ci
 COPY . .
 CMD ["node", "server.js"]` } },
     ],
@@ -209,7 +197,7 @@ CMD ["node", "server.js"]` } },
         '**Coupling** is how much one piece relies on the details of another. High coupling means one change breaks many files. Most patterns are ways to lower it.',
         'The key move: depend on the interface, and receive the real thing from outside. This is **dependency injection**.',
       ], code: { title: 'Depend on a promise, not a product', lang: 'js', src: `// Coupled: Checkout can only ever send real email
-class Checkout { notify = new SmtpEmailer(); }
+class HardwiredCheckout { notify = new SmtpEmailer(); }
 
 // Loose: anything with send() will do
 class Checkout {

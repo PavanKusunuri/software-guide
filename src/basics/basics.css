@@ -48,13 +48,6 @@ body.gl-hover, body.gl-hover * { cursor: help !important; }
 .bs-check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .bs-range { display: grid; gap: 4px; font-size: 14px; }
 .bs-range input[type=text] { font: inherit; font-size: 16px; color: var(--text); background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; max-width: 280px; }
-.bs-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.bs-steps li { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; opacity: .6; }
-.bs-steps li.done { opacity: .85; }
-.bs-steps li.on { opacity: 1; border-color: var(--cc); background: color-mix(in srgb, var(--cc) 12%, transparent); }
-.bs-steps button { display: flex; gap: 10px; align-items: center; font: inherit; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-.bs-steps span { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--cc); color: #07080f; font-size: 12px; font-weight: 800; }
-.bs-steps p { margin: 4px 0 0 32px; font-size: 14.5px; color: #cdd3e1; }
 .bs-bar { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; font-size: 13.5px; }
 .bs-bar i { height: 10px; background: rgba(255, 255, 255, .07); border-radius: 99px; overflow: hidden; }
 .bs-bar em { display: block; height: 100%; background: var(--cc); }
