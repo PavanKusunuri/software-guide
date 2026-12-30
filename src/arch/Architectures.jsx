@@ -3,16 +3,20 @@ import { motion } from 'framer-motion';
 import Player from './engine.jsx';
 import { SCENES } from './scenes/index.js';
 import { ARCHS, PICK, SCORE_LABELS } from './content.js';
+import { ARCH_DEEPER } from './deeper.js';
+import CodeTabs from '../components/CodeTabs.jsx';
 import '../playbook/playbook.css';
 import './arch.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 import PlainWords from '../basics/PlainWords.jsx';
+import PLAIN from '../basics/plain/arch.js';
 
 const bold = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
 const byId = (id) => ARCHS.find((a) => a.id === id);
 
 const readArch = () => {
   try {
-    const a = new URLSearchParams(location.search).get('a');
+    const a = getParam('a');
     return byId(a) ? a : ARCHS[0].id;
   } catch { return ARCHS[0].id; }
 };
@@ -21,6 +25,7 @@ function Detail({ arch, go }) {
   const i = ARCHS.indexOf(arch);
   const prev = ARCHS[i - 1];
   const next = ARCHS[i + 1];
+  const deep = ARCH_DEEPER[arch.id];
   return (
     <motion.article className="pbl ax-detail" style={{ '--cc': arch.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
       <header className="pbl-head">
@@ -32,7 +37,7 @@ function Detail({ arch, go }) {
         </div>
       </header>
 
-      <PlainWords area="arch" id={arch.id} />
+      <PlainWords entry={PLAIN[arch.id]} />
 
       <Player scene={SCENES[arch.id]} label={arch.name} />
 
@@ -83,6 +88,41 @@ function Detail({ arch, go }) {
         </div>
       </section>
 
+      {deep?.seam && (
+        <section className="pbl-sec">
+          <h3><span>⌨️</span> The key boundary, in code</h3>
+          <p className="ax-lead">The one rule that defines this style, as a small program you can run. Switch language to compare.</p>
+          <CodeTabs code={{ title: `${arch.short}: the seam`, ...deep.seam }} />
+        </section>
+      )}
+
+      {deep?.breaks && (
+        <section className="pbl-sec">
+          <h3><span>💥</span> How it breaks in real projects</h3>
+          <div className="pbl-terms">
+            {deep.breaks.map((b) => <div key={b.t}><b>{b.t}</b><p>{bold(b.d)}</p></div>)}
+          </div>
+        </section>
+      )}
+
+      {deep?.vs && (
+        <section className="pbl-sec">
+          <h3><span>⚖️</span> Don't confuse it with…</h3>
+          <div className="pbl-terms">
+            {deep.vs.map((v) => byId(v.with) && (
+              <div key={v.with}><b><button className="ax-link" onClick={() => go(v.with)}>{byId(v.with).icon} {byId(v.with).short}</button></b><p>{bold(v.d)}</p></div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {deep?.path && (
+        <section className="pbl-sec pbl-two">
+          <div className="pbl-box use"><h4>➡️ How teams get here</h4><p>{deep.path.into}</p></div>
+          <div className="pbl-box watch"><h4>↩️ What they move to when it stops fitting</h4><p>{deep.path.out}</p></div>
+        </section>
+      )}
+
       <nav className="pbl-nav">
         {prev ? <button onClick={() => go(prev.id)}><small>← Previous</small><b>{prev.icon} {prev.short}</b></button> : <span />}
         {next ? <button className="next" onClick={() => go(next.id)}><small>Next →</small><b>{next.icon} {next.short}</b></button> : <span />}
@@ -98,16 +138,13 @@ export default function Architectures() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href);
-      u.searchParams.set('ep', 'arch');
-      u.searchParams.set('a', to);
-      history.replaceState(null, '', u);
+      replaceItem('arch', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('arch-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 
   useEffect(() => {
-    try { if (new URLSearchParams(location.search).get('a')) document.getElementById('arch-top')?.scrollIntoView(); } catch { /* ignore */ }
+    try { if (getParam('a')) document.getElementById('arch-top')?.scrollIntoView(); } catch { /* ignore */ }
   }, []);
 
   return (

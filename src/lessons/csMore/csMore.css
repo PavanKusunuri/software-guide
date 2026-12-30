@@ -1,0 +1,38 @@
+/* Core CS and Behavioural simulators, second batch (prefix cm-). --red is made for buttons and too dark for text on a dark page. */
+:root { --cm-bad: #ff8a94; }
+:root[data-theme='light'] { --cm-bad: #b3131f; }
+.cm-fields { display: grid; gap: 14px; }
+.cm-field { display: grid; gap: 5px; font-weight: 600; font-size: .9rem; }
+.cm-field input { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 500 1rem ui-monospace, Menlo, Consolas, monospace; }
+.cm-field small { font-weight: 500; color: var(--muted); }
+.cm-field small.ok, .cm-say.done, .cm-say.core { color: var(--green); }
+.cm-field small.bad, .cm-say.reject { color: var(--cm-bad); }
+.cm-bits { display: grid; grid-template-columns: repeat(32, minmax(0, 20px)); gap: 3px; }
+.cm-bits i { height: 20px; border-radius: 3px; }
+.cm-bits i:nth-of-type(8n) { margin-right: 2px; }
+.cm-bits i.net { background: var(--cyan); }
+.cm-bits i.host { background: transparent; border: 1px solid var(--muted); }
+.cm-bits span { grid-column: 1 / -1; font-size: .85rem; color: var(--muted); margin-top: 4px; }
+.cm-pool h5, .cm-size h5 { margin: 0 0 8px; font-size: .9rem; }
+.cm-slots { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; min-height: 40px; align-items: center; }
+.cm-slots span { min-width: 54px; padding: 9px 8px; text-align: center; border-radius: 10px; border: 1px dashed var(--line); color: var(--muted); font-size: .82rem; }
+.cm-slots span.busy { border-style: solid; border-color: var(--cyan); color: var(--text); font-weight: 700; background: color-mix(in srgb, var(--cyan) 16%, transparent); }
+.cm-slots span.busy.extra { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 18%, transparent); }
+.cm-slots span.wait { border-style: solid; color: var(--text); font-weight: 700; }
+.cm-say { min-height: 3em; margin: 0 0 12px; font-weight: 600; line-height: 1.5; }
+.cm-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cm-size { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.cm-sizegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.cm-drill { display: grid; gap: 16px; }
+.cm-q { padding: 18px 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); min-height: 104px; }
+.cm-q small { color: var(--muted); font-weight: 600; }
+.cm-q p { margin: 6px 0 0; font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+.cm-clock { font: 700 1.6rem ui-monospace, Menlo, Consolas, monospace; min-width: 4.2ch; }
+.cm-clock.ok { color: var(--green); }
+.cm-clock.bad { color: var(--cm-bad); }
+.cm-after { display: grid; gap: 10px; margin: 0; }
+.cm-after dt { font-weight: 700; font-size: .85rem; color: var(--muted); }
+.cm-after dd { margin: 2px 0 0; line-height: 1.55; overflow-wrap: anywhere; }
+.ln-sources { font-size: .9rem; color: var(--muted); line-height: 1.7; }
+.ln-sources ul { margin: 6px 0 0; padding-left: 20px; }
+.ln-sources a { color: var(--cyan); overflow-wrap: anywhere; }

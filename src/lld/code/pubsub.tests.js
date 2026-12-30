@@ -1,0 +1,21 @@
+const b = new Broker(); const got = { a: [], b: [] };
+const unA = b.subscribe('news', (m) => got.a.push(m));
+b.subscribe('news', (m) => got.b.push(m));
+b.publish('news', 1); b.publish('news', 2);
+check('every subscriber gets every message in order', JSON.stringify(got.a) === '[1,2]' && JSON.stringify(got.b) === '[1,2]');
+unA(); b.publish('news', 3);
+check('unsubscribed handlers stop receiving', got.a.length === 2 && got.b.length === 3);
+b.publish('sports', 'x');
+check('topics are isolated', got.b.length === 3);
+const late = []; b.subscribe('news', (m) => late.push(m));
+check('a new subscriber gets only new messages by default', late.length === 0);
+const replayed = []; b.subscribe('news', (m) => replayed.push(m), { replay: true });
+check('replay delivers history from offset 0', JSON.stringify(replayed) === '[1,2,3]');
+let attempts = 0; const flaky = [];
+b.subscribe('jobs', (m) => { if (m === 'bad' && ++attempts < 3) throw new Error('boom'); flaky.push(m); });
+b.publish('jobs', 'bad'); b.publish('jobs', 'bad2'); b.publish('jobs', 'bad3'); // each publish retries the stuck message
+check('a failing handler is retried, then recovers without losing order', JSON.stringify(flaky) === '["bad","bad2","bad3"]');
+const poison = []; b.subscribe('p', (m) => { if (m === 'poison') throw new Error('always'); poison.push(m); });
+b.publish('p', 'poison'); b.publish('p', 'p1'); b.publish('p', 'p1b'); b.publish('p', 'p2');
+check('a poison message is skipped after 3 failures so the stream does not block', poison.includes('p2'));
+log({ flaky, poison });

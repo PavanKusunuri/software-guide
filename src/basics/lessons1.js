@@ -1,4 +1,4 @@
-/* Start Here, lessons 01–08: how programs talk, what a computer does, and shapes of data.
+/* Start Here, lessons 01–10: how programs talk, what a computer does, and shapes of data.
    Written for working engineers who never studied computer science. */
 
 export const PART1 = [
@@ -70,6 +70,40 @@ HTTP/1.1 201 Created                    <- status code
     next: [{ ep: 'playbook', t: 'api-gateway', label: 'Playbook: API gateway' }, { ep: 'playbook', t: 'realtime', label: 'Playbook: WebSockets' }, { ep: 'security', t: 'cors', label: 'Security: CORS' }],
   },
   {
+    id: 'networks', group: 'talk', icon: '🕸️', short: 'Networks',
+    title: 'Networks: addresses, packets and connections',
+    q: 'How bytes get from one machine to another, and the words people use for each part.',
+    like: 'Sending a long letter as numbered postcards. Each carries the address. The receiver puts them in order and asks again for any that went missing.',
+    sections: [
+      { h: 'Packets', p: [
+        'Data does not travel as one piece. It is cut into small **packets**, each labelled with where it came from and where it is going. **Routers** pass each packet one step closer.',
+        'Packets can be lost, delayed or arrive out of order. Something has to cope with that.',
+      ] },
+      { h: 'Two ways to send', list: [
+        ['TCP', 'Sets up a connection first, numbers everything, and resends what is lost. Used for web pages, APIs and databases.'],
+        ['UDP', 'Just sends, with no receipts. Used when late data is useless, such as a live call or a game.'],
+      ] },
+      { h: 'Addresses', p: [
+        'An **IP address** picks the machine. A **port** picks the program on it. A group of neighbouring addresses is a **subnet**, often written like `10.0.5.0/24`.',
+        'Machines inside a company or home use **private addresses** and share one public address to reach the internet. That swapping of addresses is called **NAT**.',
+      ] },
+      { h: 'Distance costs time', p: [
+        'The time for a message to go there and back is the **round trip**. Opening a connection and securing it takes several, which is why programs reuse connections.',
+      ] },
+    ],
+    steps: [
+      ['Say hello', 'The client sends "can we talk?", the server answers, and the client confirms. This is the TCP handshake.'],
+      ['Send', 'The data is cut into numbered packets.'],
+      ['Confirm', 'The receiver reports what has arrived.'],
+      ['Resend', 'Anything missing is sent again.'],
+      ['Say goodbye', 'Each side closes its half of the connection.'],
+    ],
+    seen: '"Connection timed out" (no answer at all), "connection refused" (nothing listening), `localhost`, port numbers in your config files.',
+    remember: ['IP finds the machine, the port finds the program.', 'TCP is reliable and ordered; UDP is quick and unchecked.', 'Refused is a fast "no"; a timeout is silence.'],
+    quiz: { q: 'A live video call loses a few packets. Why not wait for them to be sent again?', options: ['Video cannot be cut into packets', 'By the time they arrive the moment has passed', 'UDP forbids calls', 'Routers delete video'], answer: 1, why: 'Stale picture or sound is worthless. It is better to skip it and keep up, which is why live media tends to use UDP.' },
+    next: [{ ep: 'cs', t: 'tcp-udp', label: 'Core CS: TCP vs UDP' }, { ep: 'cs', t: 'network-layers', label: 'Core CS: network layers' }, { ep: 'aws', t: 'vpc', label: 'AWS: VPC' }],
+  },
+  {
     id: 'hardware', group: 'machine', icon: '🖥️', short: 'CPU, memory, disk',
     title: 'CPU, memory, disk and network',
     q: 'The four things a server runs out of, and why some are thousands of times slower.',
@@ -94,6 +128,37 @@ HTTP/1.1 201 Created                    <- status code
     remember: ['Memory is fast and temporary; disk is slow and permanent.', 'Distance costs time that no bigger server can remove.', 'Find which resource is full before buying more.'],
     quiz: { q: 'Your API spends 95% of each request waiting for the database. What will a faster CPU do?', options: ['Make it much faster', 'Very little: the work is I/O-bound', 'Fix the database', 'Reduce network distance'], answer: 1, why: 'The CPU is idle while waiting. Speed up the query, cache the answer, or move closer to the data.' },
     next: [{ ep: 'playbook', t: 'redis-cache', label: 'Playbook: Redis cache' }, { ep: 'playbook', t: 'cdn', label: 'Playbook: CDN' }, { ep: 'aws', t: 'ec2', label: 'AWS: EC2' }],
+  },
+  {
+    id: 'operating-system', group: 'machine', icon: '⚙️', short: 'The operating system',
+    title: 'The operating system: who runs your program',
+    q: 'Processes, the kernel and files: the layer between your code and the machine.',
+    like: 'A building manager. Tenants do not wire their own electricity or share keys. They ask the manager, who keeps everyone separate and takes turns where there is only one of something.',
+    sections: [
+      { h: 'What it does', p: [
+        'The **operating system** (Linux, Windows, macOS) shares one machine between many programs. Its core is the **kernel**, the only part allowed to touch the hardware.',
+        'When your code reads a file or sends data, it asks the kernel. That request is a **system call**.',
+      ] },
+      { h: 'Processes and threads', p: [
+        'A running program is a **process**. Each gets its own memory, so one crashing does not corrupt another. Inside a process, one or more **threads** do the work.',
+        'There are usually more threads than processor cores. The **scheduler** lets each run for a moment, then switches. Each switch costs a little.',
+      ] },
+      { h: 'Memory and files', p: [
+        'Each process sees what looks like its own memory. The system maps it onto real memory, and can spill onto disk when memory is short, which is very slow.',
+        'Open files and network connections are handed to your program as small numbers. Run out of them and new connections fail.',
+      ] },
+    ],
+    steps: [
+      ['Start', 'The system creates a process and loads your program into its memory.'],
+      ['Run', 'The scheduler gives its threads turns on the processor.'],
+      ['Ask', 'The program needs a file, so it makes a system call.'],
+      ['Wait', 'While the disk works, the processor runs something else.'],
+      ['Finish', 'The process exits and the system takes back its memory and open files.'],
+    ],
+    seen: 'Task Manager or `top`, `Ctrl+C`, "too many open files", a container killed for using too much memory.',
+    remember: ['A process is a running program with its own memory.', 'Only the kernel touches hardware; you ask it.', 'Waiting programs cost little processor time but still hold memory.'],
+    quiz: { q: 'One program crashes. Why do the others usually keep running?', options: ['They are restarted automatically', 'Each process has its own separate memory', 'The crash is stored on disk', 'Only one program ever runs at a time'], answer: 1, why: 'The operating system keeps each process in its own memory, so one cannot damage another.' },
+    next: [{ ep: 'cs', t: 'process-thread', label: 'Core CS: processes vs threads' }, { ep: 'cs', t: 'syscalls', label: 'Core CS: system calls' }, { ep: 'cs', t: 'memory', label: 'Core CS: virtual memory' }],
   },
   {
     id: 'measuring', group: 'machine', icon: '⏱️', short: 'Latency and throughput',

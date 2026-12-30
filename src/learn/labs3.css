@@ -1,0 +1,22 @@
+/* Labs of the HTML & CSS track (labs3.jsx). */
+.csl-ranges { display: grid; gap: 8px; align-content: center; }
+.csl-range { display: grid; grid-template-columns: 74px minmax(0, 1fr) 52px; gap: 8px; align-items: center; font-size: 14px; color: var(--text); }
+.csl-range input { width: 100%; min-width: 0; accent-color: var(--cc, #4cc9f0); }
+.csl-range b { text-align: right; font: 600 13px ui-monospace, Menlo, monospace; }
+.csl-stage { border: 1px dashed var(--line); border-radius: 12px; padding: 12px; overflow: auto; max-width: 100%; }
+.csl-center { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
+.csl-margin { background: repeating-linear-gradient(45deg, rgba(255, 138, 92, .35) 0 6px, transparent 6px 12px); }
+.csl-box { border: 0 solid #f5c542; background: #2f9e6b; background-clip: padding-box; }
+.csl-box span { display: block; text-align: center; padding: 10px 0; background: #2563eb; color: #fff; font-size: 13px; }
+.csl-window { transform: translateZ(0); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.csl-scroll { position: relative; height: 220px; overflow: auto; padding: 4px 14px; font-size: 14px; }
+.csl-scroll p { margin: 12px 0; }
+.csl-parent { border: 2px dashed #b57bff; border-radius: 10px; padding: 6px 12px; }
+.csl-target { width: max-content; padding: 8px 16px; border-radius: 8px; background: #f5c542; color: #14161f; font-weight: 700; }
+.csl-z { position: relative; isolation: isolate; height: 112px; margin: 10px 0; }
+.csl-head { position: absolute; inset: 0 0 auto; height: 34px; padding: 6px 12px; border-radius: 8px; background: #3b3f5c; color: #fff; font-size: 13px; box-sizing: border-box; }
+.csl-menu { position: absolute; top: 30px; left: 12px; z-index: 9999; padding: 14px; border-radius: 8px; background: #2563eb; color: #fff; }
+.csl-banner { position: absolute; top: 52px; left: 70px; right: 0; z-index: 2; height: 54px; padding: 18px 12px 0 0; text-align: right; border-radius: 8px; background: #f5c542; color: #14161f; font-size: 13px; box-sizing: border-box; }
+.csl-item { padding-inline: 12px; border-radius: 8px; background: #2563eb; color: #fff; font-size: 13.5px; }
+.csl-art { display: grid; place-items: center; height: 170px; overflow: hidden; border-radius: 10px; background: #fff; }
+.csl-btn { font: inherit; padding: 8px 14px; border: 0; border-radius: 8px; color: white; background: var(--accent); }

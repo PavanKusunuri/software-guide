@@ -21,29 +21,56 @@ statements and code are good. It is written for someone who already has the foun
 | Notation is unexplained | `O(log n)`, `hash % N`, `(1 − e^(−kn/m))^k`, "sargable", "double dispatch", "N × M". |
 | Two large sections have no everyday picture | 0 of 40 Playbook and 0 of 20 Security topics have a dedicated analogy. AWS, Design Patterns and Architectures have one per topic. |
 
+### Core CS (`/cs`), 52 lessons
+
+The same problem, more so. Operating systems, networking, database internals and Java concurrency
+were written for someone who has met them before.
+
+| Finding | Evidence |
+| --- | --- |
+| Heavy jargon | About 10 distinct technical terms per lesson, counted before adding the Core CS words to the glossary, so the true figure is higher. The Vocabulary box has under 4. |
+| No everyday pictures | 0 of 52 lessons have one. |
+| Assumes unstated basics | Nothing on the site explained what an operating system does, or how packets and connections work. |
+
 ## Plan
 
 Add a beginner layer. Do not water down or rewrite the existing lessons: experienced readers
 keep what they have, and beginners get a way in.
 
-1. **Start Here** (new section, 17 short lessons). Teaches the ideas every other section
+1. **Start Here** (new section, 19 short lessons, including two that Core CS depends on: networks and the operating system). Teaches the ideas every other section
    assumes, with everyday pictures, small interactive demos and a quiz. Each lesson links to
    the topics it unlocks.
-2. **"In plain words" on every topic** (all 132 lessons and all 7 case studies). A few short
+2. **"In plain words" on every topic** (Core CS first, then the other sections listed under Coverage). A few short
    sentences before the detail, an everyday picture where the topic had none, and
    "read first" links into Start Here.
 3. **Tappable definitions everywhere.** Jargon gets a dotted underline on any page, including
    case studies. Tap it for a plain definition. A "Words" button lists every such word on the
    current page and searches the whole glossary; it is also the keyboard-accessible route.
-4. **Keep it that way.** `npm run check` fails if a topic lacks its plain-words entry, or a
-   link points at a lesson that does not exist. It is not yet part of CI.
+4. **Keep it that way.** `src/__tests__/basics.test.js` (part of `npm test`, so it runs in CI)
+   fails on a broken link, an entry for a page that does not exist or a term defined twice.
+   It does not require a new lesson to have an introduction.
 
 All four are built. The code is in `src/basics/`.
+
+## Coverage
+
+| Section | Lessons with "In plain words" |
+| --- | --- |
+| Core CS | 52 of 52 |
+| Security, Design Patterns, Architectures | all (20, 32, 10) |
+| AWS | 30 of 46 |
+| Scaling Playbook | 40 of 137 |
+| Case studies | 7 of 24 |
+| Every other section (42 of them, about 800 lessons) | none |
+
+Start Here and tappable words work on every page. The gaps were added to the site after, or
+outside, the first pass. Next in line: the rest of AWS, then the Playbook.
 
 ## Adding a topic later
 
 Add an entry with the topic's id to the matching file in `src/basics/plain/`, add any new
-jargon to `src/basics/glossary.js`, then run `npm run check`.
+jargon to `src/basics/glossary.js`, then run `npm test`. A section that has no file there yet
+also needs `PlainWords` added to its page.
 
 ## Writing rules for the beginner layer
 
@@ -55,7 +82,7 @@ jargon to `src/basics/glossary.js`, then run `npm run check`.
 
 ## Suggested reading order for a beginner
 
-1. Start Here, lessons 1–17.
+1. Start Here, lessons 1–19.
 2. Scaling Playbook 1–10, then the rest in order.
 3. One case study (Netflix is the gentlest).
 4. Architectures, AWS, Security. Design Patterns after "Classes, interfaces and composition".

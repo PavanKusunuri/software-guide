@@ -34,7 +34,7 @@ export const MORE = [
   latency_routing_policy { region = "eu-west-1" }
 }` },
     real: 'Cloudflare, AWS Route 53, NS1 and Google Cloud DNS all offer geo/latency/weighted routing. The 2021 Facebook outage and the 2016 Dyn attack both showed how dependent everything is on DNS.',
-    quiz: { q: 'You plan to migrate to a new IP next week. What should you do with the DNS TTL beforehand?', options: ['Raise it to 24 hours', 'Lower it a day or two before so the change propagates quickly', 'Nothing — TTL does not matter', 'Delete the record'], answer: 1, why: 'Resolvers keep old answers for the old TTL. Lowering it ahead of time means the cut-over (and any rollback) takes minutes, not hours.' },
+    quiz: { q: 'You plan to migrate to a new IP next week. What should you do with the DNS TTL beforehand?', options: ['Lower it a day or two before the change', 'Raise it so resolvers keep a stable answer', 'Lower it at the moment you change the IP'], answer: 0, why: 'Resolvers keep old answers for the old TTL. Lowering it ahead of time means the cut-over (and any rollback) takes minutes, not hours.', notes: ['', 'They would keep the old address for longer, which delays the move.', 'Too late. Resolvers already hold the old answer with the old, long TTL.'] },
   },
   {
     id: 'api-gateway', n: 22, cat: 'scale', icon: '🚪', title: 'API gateway',
@@ -72,7 +72,7 @@ export const MORE = [
       - name: proxy-cache
         config: { response_code: [200], request_method: [GET], ttl: 30 }` },
     real: 'Netflix’s Zuul, Amazon API Gateway, Kong and Envoy-based gateways are widely used; many companies run a BFF per client platform.',
-    quiz: { q: 'Which belongs in an API gateway?', options: ['Computing order totals', 'Validating auth tokens and rate limiting', 'Writing to the database', 'Rendering HTML'], answer: 1, why: 'Cross-cutting, request-level concerns fit the gateway. Business rules belong in services.' },
+    quiz: { q: 'Which belongs in an API gateway?', options: ['Validating auth tokens and rate limiting', 'Calculating order totals and discounts', 'Storing the product catalogue'], answer: 0, why: 'Cross-cutting, request-level concerns fit the gateway. Business rules belong in services.', notes: ['', 'That is business logic. It belongs in the order service, which owns the rules.', 'Data belongs to a service. A gateway should hold as little state as possible.'] },
   },
   {
     id: 'cap-theorem', n: 23, cat: 'database', icon: '🔺', title: 'CAP theorem',
@@ -107,7 +107,7 @@ SELECT likes FROM posts WHERE id = 7;
 
 -- Rule of thumb: R + W > N  ->  reads see the latest write` },
     real: 'Amazon’s Dynamo paper embraced AP for carts (“always accept the add-to-cart”); Google Spanner went the other way, using atomic clocks to offer strong consistency across regions.',
-    quiz: { q: 'During a network partition, a system keeps accepting writes on both sides, and later merges them. Which did it choose?', options: ['Consistency over availability (CP)', 'Availability over consistency (AP)', 'Neither', 'Both fully'], answer: 1, why: 'It stayed available on both sides; the price is temporarily inconsistent data and a reconciliation step.' },
+    quiz: { q: 'During a network partition, a system keeps accepting writes on both sides, and later merges them. Which did it choose?', options: ['Availability over consistency (AP)', 'Consistency over availability (CP)', 'Consistency and availability (CA)'], answer: 0, why: 'It stayed available on both sides; the price is temporarily inconsistent data and a reconciliation step.', notes: ['', 'A CP system would refuse writes on one side to avoid conflicts.', 'That is not possible during a partition. You must give up one of them.'] },
   },
   {
     id: 'cqrs', n: 24, cat: 'database', icon: '✂️', title: 'CQRS',
@@ -146,7 +146,7 @@ bus.subscribe('OrderPlaced', async (e) => {
 // query side: one trivial lookup, no joins
 const row = await readDb.query('SELECT * FROM customer_dashboard WHERE customer_id=$1', [id]);` },
     real: 'Popularised by Greg Young and Martin Fowler; widely used with Kafka + Elasticsearch/Redis for search and dashboards.',
-    quiz: { q: 'What is the main trade-off of CQRS?', options: ['Reads become slower', 'The read side is eventually consistent and there is more infrastructure', 'It forbids transactions', 'It requires NoSQL'], answer: 1, why: 'Reads are fast and scalable, but they trail the write side and you must run/monitor the projection pipeline.' },
+    quiz: { q: 'What is the main trade-off of CQRS?', options: ['Reads are eventually consistent, and there is more to run', 'Reads get slower because two models must be joined', 'Writes are lost when the read model is down'], answer: 0, why: 'Reads are fast and scalable, but they trail the write side and you must run/monitor the projection pipeline.', notes: ['', 'Reads get faster. The read model is already shaped for the query.', 'Writes go to the write model. The read model catches up later.'] },
   },
   {
     id: 'idempotency', n: 25, cat: 'reliability', icon: '🔑', title: 'Idempotency keys',
@@ -188,7 +188,7 @@ const row = await readDb.query('SELECT * FROM customer_dashboard WHERE customer_
   res.json(result);
 });` },
     real: 'Stripe popularised the `Idempotency-Key` header; AWS, Square and PayPal offer equivalents. Message brokers’ at-least-once delivery makes it essential in event-driven systems too.',
-    quiz: { q: 'A client retries a failed payment request. What should the retry send?', options: ['A new idempotency key each time', 'The same idempotency key as the original attempt', 'No key', 'A random amount'], answer: 1, why: 'The same key tells the server “this is the same operation”, so it can return the original result instead of charging again.' },
+    quiz: { q: 'A client retries a failed payment request. What should the retry send?', options: ['The same key as the first attempt', 'A new key, because it is a new request', 'No key, because the first attempt failed'], answer: 0, why: 'The same key tells the server “this is the same operation”, so it can return the original result instead of charging again.', notes: ['', 'The server would treat it as a second payment and could charge twice.', 'You do not know that. The payment may have worked and only the reply was lost.'] },
   },
   {
     id: 'bulkheads', n: 26, cat: 'reliability', icon: '🚢', title: 'Bulkheads',
@@ -223,7 +223,7 @@ Bulkhead reviewsBulkhead = Bulkhead.of("reviews", reviews);
 Supplier<Reviews> guarded = Bulkhead.decorateSupplier(reviewsBulkhead, () -> reviewsClient.fetch(id));
 Try.ofSupplier(guarded).recover(e -> Reviews.EMPTY);   // degrade gracefully` },
     real: 'Netflix’s Hystrix popularised per-dependency thread pools; Kubernetes namespaces, quotas and priority classes apply the same idea at infrastructure level.',
-    quiz: { q: 'One slow dependency exhausts your shared thread pool and unrelated features fail. Which pattern limits this blast radius?', options: ['Bulkheads (separate pools)', 'Bigger shared pool only', 'Removing timeouts', 'Round-robin DNS'], answer: 0, why: 'Giving each dependency a capped pool confines the damage to that dependency’s own share.' },
+    quiz: { q: 'One slow dependency exhausts your shared thread pool and unrelated features fail. Which pattern limits this blast radius?', options: ['Separate pools for each dependency', 'One larger shared pool', 'More retries for the slow calls'], answer: 0, why: 'Giving each dependency a capped pool confines the damage to that dependency’s own share.', notes: ['', 'It delays the problem. The slow dependency will fill the larger pool as well.', 'Retries hold even more threads, so the pool runs out sooner.'] },
   },
   {
     id: 'deployments', n: 27, cat: 'reliability', icon: '🐤', title: 'Blue-green & canary deploys',
@@ -263,7 +263,7 @@ spec:
         - setWeight: 50
         - setWeight: 100` },
     real: 'Netflix’s Spinnaker, Google’s Borg rollouts and Flagger/Argo Rollouts on Kubernetes automate canary analysis; blue-green is a standard AWS CodeDeploy and Elastic Beanstalk strategy.',
-    quiz: { q: 'Which strategy exposes a new version to only a small share of users first and can abort automatically?', options: ['Big-bang deploy', 'Blue-green', 'Canary release', 'Manual FTP upload'], answer: 2, why: 'A canary limits the blast radius and uses live metrics as the gate for each ramp-up step.' },
+    quiz: { q: 'Which strategy exposes a new version to only a small share of users first and can abort automatically?', options: ['Canary release', 'Blue-green deployment', 'Rolling update'], answer: 0, why: 'A canary limits the blast radius and uses live metrics as the gate for each ramp-up step.', notes: ['', 'It switches all users at once. The strength is a fast switch back.', 'It replaces servers step by step, but the goal is no downtime, not judging a small group by metrics.'] },
   },
   {
     id: 'tracing', n: 28, cat: 'reliability', icon: '🧵', title: 'Distributed tracing',
@@ -301,7 +301,7 @@ new NodeSDK({
 const span = tracer.startSpan('reserve-stock', { attributes: { sku } });
 try { await reserve(sku); } finally { span.end(); }` },
     real: 'Google’s Dapper paper started it; Zipkin, Jaeger, Grafana Tempo and OpenTelemetry are the open-source staples.',
-    quiz: { q: 'How do separate services know their spans belong to the same request?', options: ['They share a database', 'A trace ID is propagated in request headers', 'By matching timestamps', 'They don’t'], answer: 1, why: 'The trace ID (e.g. in the traceparent header) travels with every call so spans can be stitched into one trace.' },
+    quiz: { q: 'How do separate services know their spans belong to the same request?', options: ['A trace ID is passed along in request headers', 'Each service matches spans by timestamp', 'Each service logs the user ID'], answer: 0, why: 'The trace ID (e.g. in the traceparent header) travels with every call so spans can be stitched into one trace.', notes: ['', 'Many requests overlap in time and clocks differ, so this cannot work reliably.', 'One user can have many requests at once. It is useful for search, not for joining spans.'] },
   },
   {
     id: 'event-driven', n: 29, cat: 'architecture', icon: '📡', title: 'Event-driven architecture',
@@ -342,7 +342,7 @@ await consumer.run({
   },
 });` },
     real: 'Uber, LinkedIn (Kafka’s birthplace), Netflix and most large e-commerce platforms run event backbones for order, payment and analytics flows.',
-    quiz: { q: 'A consumer is down for ten minutes while events keep arriving. In an event-driven system with a retained log, what happens?', options: ['Those events are lost', 'The producer fails', 'It resumes from its offset and processes the backlog', 'All consumers stop'], answer: 2, why: 'The broker keeps the events; the consumer catches up when it returns — independent of the producer and other consumers.' },
+    quiz: { q: 'A consumer is down for ten minutes while events keep arriving. In an event-driven system with a retained log, what happens?', options: ['It continues from its offset and works through the backlog', 'It starts from new events; the old ones are gone', 'The producer pauses until the consumer returns'], answer: 0, why: 'The broker keeps the events; the consumer catches up when it returns — independent of the producer and other consumers.', notes: ['', 'That happens with fire-and-forget pub/sub, not with a retained log.', 'The producer does not know or wait for its consumers. That is the point.'] },
   },
   {
     id: 'multi-region', n: 30, cat: 'architecture', icon: '🌐', title: 'Multi-region design',
@@ -380,6 +380,6 @@ resource "aws_route53_record" "secondary" {
   alias { name = aws_lb.eu_west.dns_name  zone_id = aws_lb.eu_west.zone_id  evaluate_target_health = true }
 }` },
     real: 'Netflix evacuates entire AWS regions routinely using traffic-shifting tooling; DynamoDB Global Tables, Cosmos DB and Spanner provide multi-region data replication as a service.',
-    quiz: { q: 'What is the main drawback of active-active compared with active-passive?', options: ['Worse latency', 'Conflicting writes and higher cost/complexity', 'Cannot survive a region outage', 'Needs no replication'], answer: 1, why: 'Every region accepts writes, so concurrent updates can conflict and you pay to run (and keep consistent) full stacks everywhere.' },
+    quiz: { q: 'What is the main drawback of active-active compared with active-passive?', options: ['Conflicting writes, and more cost and complexity', 'Higher latency for most users', 'A slower failover when a region is lost'], answer: 0, why: 'Every region accepts writes, so concurrent updates can conflict and you pay to run (and keep consistent) full stacks everywhere.', notes: ['', 'Latency improves, because users reach a nearby region.', 'Failover is faster, because the other region already serves traffic.'] },
   },
 ];

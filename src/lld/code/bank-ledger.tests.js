@@ -1,0 +1,23 @@
+const bank = new Bank();
+bank.open('A', 'Asha'); bank.open('B', 'Ben', { overdraft: 5000 });
+const fails = (fn, text) => { try { fn(); return false; } catch (e) { return e.message.includes(text); } };
+
+bank.deposit('k1', 'A', 10000);
+bank.transfer('k2', 'A', 'B', 2500);
+check('a transfer moves the money', bank.get('A').balance === 7500 && bank.get('B').balance === 2500);
+const again = bank.transfer('k2', 'A', 'B', 2500);
+check('a retry with the same key moves nothing and returns the first result', bank.get('A').balance === 7500 && again.txId === 2);
+check('the same key with another amount is refused', fails(() => bank.transfer('k2', 'A', 'B', 9999), 'another request'));
+check('you cannot spend more than you have', fails(() => bank.withdraw('k3', 'A', 7501), 'not enough'));
+bank.withdraw('k4', 'B', 7500);
+check('an overdraft works up to its limit', bank.get('B').balance === -5000 && fails(() => bank.withdraw('k5', 'B', 1), 'not enough'));
+check('bad amounts are refused', [0, -5, 1.5, NaN].every((x) => fails(() => bank.deposit('bad', 'A', x), 'whole cents')));
+bank.get('A').frozen = true;
+check('a frozen account cannot send or receive', fails(() => bank.deposit('k6', 'A', 1), 'frozen') && fails(() => bank.withdraw('k7', 'A', 1), 'frozen'));
+bank.get('A').frozen = false;
+bank.reverse('k8', 2);
+check('a reversal adds a new movement and keeps the old one', bank.get('A').balance === 10000 && bank.statement('A').length === 3);
+check('a correction works even when the money was already spent', bank.get('B').balance === -7500);
+check('the last line of the statement is the balance', bank.statement('A').at(-1).balance === bank.get('A').balance);
+check('the books balance: no money was created or lost', bank.audit());
+log(bank.statement('A'));

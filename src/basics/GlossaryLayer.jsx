@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { TERMS, findTerms } from './glossary.js';
-import { BASICS_BY_ID } from './index.js';
-import { goTo } from './nav.js';
+import { TOC_BY_ID } from './toc.js';
+import { useNav } from '../nav/NavContext.jsx';
 import './basics.css';
 
 // Words in controls, code and headings are left alone, so tapping them still does what it did.
-const SKIP = 'button, a, pre, code, nav, h1, h2, svg, input, select, textarea, label, .hero, .footer, .no-gloss';
+const SKIP = 'button, a, pre, code, nav, h1, h2, svg, input, select, textarea, label, .hero, .footer, .sp-back, .theme-toggle, .no-gloss';
 const canHighlight = () => typeof CSS !== 'undefined' && !!CSS.highlights && typeof Highlight !== 'undefined';
 
 /* Drawing underlines is costly while diagrams animate, so only draw the ones near the screen. */
@@ -57,9 +57,11 @@ const hitAt = (ranges, target, x, y) => ranges.find(({ range }) => target.contai
   && [...range.getClientRects()].some((r) => x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 3 && y <= r.bottom + 3));
 
 function Learn({ term, onGo }) {
-  const lesson = BASICS_BY_ID[term.basics];
+  const { go } = useNav();
+  const lesson = TOC_BY_ID[term.basics];
   if (!lesson) return null;
-  return <button className="gl-learn" onClick={() => { onGo(); goTo('basics', { t: lesson.id }); }}>Learn more: {lesson.short} →</button>;
+  const open = () => { onGo(); go('basics', lesson.id); try { history.replaceState({ fromTopic: true }, ''); } catch { /* ignore */ } };
+  return <button className="gl-learn" onClick={open}>Learn more: {lesson.short} →</button>;
 }
 
 export default function GlossaryLayer() {

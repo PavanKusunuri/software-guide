@@ -2,6 +2,8 @@ import { CREATIONAL } from './creational.js';
 import { STRUCTURAL } from './structural.js';
 import { BEHAVIORAL } from './behavioral.js';
 import { MODERN } from './modern.js';
+import { PYTHON } from './python.js';
+import { DEEPER } from './deeper.js';
 
 export const PCATS = {
   creational: { id: 'creational', label: 'Creational', icon: '🏭', color: '#ff7a59', blurb: 'How objects get created, so code does not depend on exactly which class or how.' },
@@ -10,7 +12,12 @@ export const PCATS = {
   modern: { id: 'modern', label: 'Modern & architectural', icon: '🏛️', color: '#b57bff', blurb: 'Patterns you meet daily in application and service code beyond the classic 23.' },
 };
 
-export const PATTERNS = [...CREATIONAL, ...STRUCTURAL, ...BEHAVIORAL, ...MODERN].map((p, i) => ({ ...p, n: i + 1 }));
+export const PATTERNS = [...CREATIONAL, ...STRUCTURAL, ...BEHAVIORAL, ...MODERN].map((p, i) => ({
+  ...p,
+  n: i + 1,
+  code: { ...p.code, py: PYTHON[p.id] }, // Python twin of the JS example
+  ...DEEPER[p.id], // vs / mistake / py notes
+}));
 export const BY_ID = Object.fromEntries(PATTERNS.map((p) => [p.id, p]));
 
 /* Foundations: the ideas that patterns are built on */

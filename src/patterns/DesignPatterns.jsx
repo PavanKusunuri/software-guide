@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PATTERNS, BY_ID, PCATS, PRINCIPLES, FINDER, ANTI } from './index.js';
+import Player from '../aws/Scene.jsx';
+import { SCENES, codeLines } from './scenes/index.js';
+import { SIMS } from './sims/index.js';
+import { EVERYDAY } from './everyday.js';
+import CodeTabs from '../components/CodeTabs.jsx';
 import '../playbook/playbook.css';
+import '../aws/aws.css';
 import './patterns.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 import PlainWords from '../basics/PlainWords.jsx';
+import PLAIN from '../basics/plain/patterns.js';
 
 /* inline formatter: **bold**, `code`, *italic* */
 function rich(text) {
@@ -19,20 +27,52 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function readPattern() {
   try {
-    const p = new URLSearchParams(location.search).get('p');
+    const p = getParam('p');
     return BY_ID[p] ? p : PATTERNS[0].id;
   } catch { return PATTERNS[0].id; }
 }
 
-function Code({ code }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(code.src); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch { /* ignore */ }
-  };
+/* The lines of the lesson's snippet that the current storyboard step is running. */
+function StepCode({ code, step }) {
+  const hit = step.code && codeLines(code.src, step.code);
+  if (!hit) return null;
   return (
-    <div className="pbl-code">
-      <div className="pbl-code-head"><span>{code.title}</span><em>{code.lang}</em><button onClick={copy}>{copied ? '✓ copied' : 'Copy'}</button></div>
-      <pre><code>{code.src}</code></pre>
+    <div className="dp-now" aria-label="Code running in this step">
+      <small>⌨️ running now · line {hit.from}</small>
+      <motion.pre key={hit.from} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>{hit.text.join('\n')}</motion.pre>
+    </div>
+  );
+}
+
+/* A tiny live map of the pattern, drawn from the last step of its storyboard. */
+function Thumb({ id }) {
+  const { nodes, steps } = SCENES[id].with;
+  const at = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const wires = [...new Map(steps.flatMap((s) => s.go || []).map(([a, b]) => [[a, b].sort().join(), [at[a], at[b]]])).values()];
+  return (
+    <svg className="dp-thumb" viewBox="0 0 790 372" aria-hidden="true">
+      {wires.map(([a, b], i) => (
+        <g key={i}>
+          <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+          <circle r="13" style={{ offsetPath: `path("M${a.x},${a.y}L${b.x},${b.y}")`, animationDelay: `${(i % 4) * 0.35}s` }} />
+        </g>
+      ))}
+      {nodes.map((n) => <g key={n.id}><circle className="n" cx={n.x} cy={n.y} r="46" /><text x={n.x} y={n.y + 18} textAnchor="middle">{n.icon}</text></g>)}
+    </svg>
+  );
+}
+
+function Everyday({ id }) {
+  return (
+    <div className="dp-every">
+      {EVERYDAY[id].map((e, i) => (
+        <motion.div key={e.app} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
+          <span className="ico">{e.icon}</span>
+          <h4>{e.app}</h4>
+          <p>{e.what}</p>
+          <dl>{e.map.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        </motion.div>
+      ))}
     </div>
   );
 }
@@ -41,6 +81,11 @@ function Pattern({ p, go }) {
   const idx = PATTERNS.findIndex((x) => x.id === p.id);
   const prev = PATTERNS[idx - 1]; const next = PATTERNS[idx + 1];
   const cat = PCATS[p.cat];
+  const { Sim, title, tryIt } = SIMS[p.id];
+  const modes = useMemo(() => [
+    { id: 'without', label: `😖 Without ${p.title}`, scene: SCENES[p.id].without },
+    { id: 'with', label: `✨ With ${p.title}`, scene: SCENES[p.id].with },
+  ], [p]);
   return (
     <motion.article key={p.id} className="pbl" style={{ '--cc': cat.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
       <header className="pbl-head">
@@ -52,7 +97,7 @@ function Pattern({ p, go }) {
         </div>
       </header>
 
-      <PlainWords area="patterns" id={p.id} />
+      <PlainWords entry={PLAIN[p.id]} />
 
       <section className="pbl-callout">
         <b>👃 You need it when…</b>
@@ -63,6 +108,23 @@ function Pattern({ p, go }) {
         <h3><span>😖</span> The problem</h3>
         <div className="pbl-prose"><p>{rich(p.problem)}</p></div>
         <p className="dp-analogy"><b>🧸 Everyday analogy.</b> {rich(p.analogy)}</p>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>🎬</span> Watch it happen</h3>
+        <Player modes={modes} label={`${p.title} animation`} aside={(step) => <StepCode code={p.code} step={step} />} />
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>🎮</span> Your turn: {title.charAt(0).toLowerCase() + title.slice(1)}</h3>
+        <div className="pbl-demo"><Sim /></div>
+        <div className="pbl-try"><b>Try this</b><ol>{tryIt.map((t) => <li key={t}>{t}</li>)}</ol></div>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>📱</span> You already use it</h3>
+        <Everyday id={p.id} />
+        <p className="px-hint">These match what you can see from outside. The real code behind each app may be built differently.</p>
       </section>
 
       <section className="pbl-sec">
@@ -79,14 +141,32 @@ function Pattern({ p, go }) {
 
       <section className="pbl-sec">
         <h3><span>⌨️</span> Example</h3>
-        <Code code={p.code} />
-        <p className="pbl-real"><b>🌎 In the real world.</b> {rich(p.real)}</p>
+        <CodeTabs code={p.code} />
+        <p className="pbl-real"><b>🌎 In real codebases.</b> {rich(p.real)}</p>
       </section>
+
+      {p.vs && (
+        <section className="pbl-sec">
+          <h3><span>⚖️</span> Don't confuse it with…</h3>
+          <div className="pbl-terms">
+            {p.vs.map((v) => BY_ID[v.with] && (
+              <div key={v.with}><b><button className="dp-inline" onClick={() => go(v.with)}>{BY_ID[v.with].icon} {BY_ID[v.with].title}</button></b><p>{rich(v.d)}</p></div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="pbl-sec pbl-two">
         <div className="pbl-box use"><h4>✅ Use it when</h4><ul>{p.use.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>
         <div className="pbl-box watch"><h4>⛔ Skip it / watch out when</h4><ul>{p.avoid.map((u, i) => <li key={i}>{rich(u)}</li>)}</ul></div>
       </section>
+
+      {(p.mistake || p.py) && (
+        <section className="pbl-sec dp-notes">
+          {p.mistake && <p className="dp-mistake"><b>🪤 The classic mistake.</b> {rich(p.mistake)}</p>}
+          {p.py && <p className="dp-pynote"><b>🐍 In Python.</b> {rich(p.py)}</p>}
+        </section>
+      )}
 
       <section className="pbl-sec">
         <h3><span>🔗</span> Related patterns</h3>
@@ -110,11 +190,13 @@ export default function DesignPatterns() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'patterns'); u.searchParams.set('p', to);
-      history.replaceState(null, '', u);
+      replaceItem('patterns', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('pattern-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
+
+  // A shared link to one pattern should open on that pattern.
+  useEffect(() => { if (BY_ID[getParam('p')]) document.getElementById('pattern-top')?.scrollIntoView({ behavior: 'instant' }); }, []);
 
   const groups = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -125,16 +207,32 @@ export default function DesignPatterns() {
   }, [q]);
   const p = BY_ID[id];
 
-  useEffect(() => { if (new URLSearchParams(location.search).get('p')) document.getElementById('pattern-top')?.scrollIntoView(); }, []);
-
   return (
     <>
       <section id="patterns" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🧩 Design Patterns</span>
           <h2>{PATTERNS.length} proven solutions to problems you will meet again</h2>
-          <p>Every pattern has the same shape: <b>when you need it</b>, the <b>problem</b>, an <b>everyday analogy</b>, the <b>idea</b>, runnable <b>code</b>, and honest advice on <b>when not to use it</b>. Covers all 23 classic Gang-of-Four patterns plus the modern ones used daily in real code.</p>
+          <p><b>Watch</b> each pattern as an animation, first without it and then with it, while the matching code lights up. <b>Play</b> with a live simulation you can break. Then spot it in <b>apps you use every day</b>. All 23 classic Gang-of-Four patterns, plus the modern ones, with <b>code in JavaScript and Python</b> and honest advice on <b>when not to use them</b>.</p>
         </motion.div>
+
+        <h3 className="dp-h first">📚 Pick a pattern</h3>
+        <div className="dp-search"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search patterns… (try “cache”, “undo”, “tree”)" aria-label="Search patterns" /></div>
+        {groups.map((g) => g.items.length > 0 && (
+          <div key={g.id} className="dp-group" style={{ '--cc': g.color }}>
+            <h4>{g.icon} {g.label}<small>{g.blurb}</small></h4>
+            <div className="dp-gallery">
+              {g.items.map((l) => (
+                <button key={l.id} className={l.id === id ? 'on' : ''} onClick={() => go(l.id)}>
+                  <Thumb id={l.id} />
+                  <b><span>{pad(l.n)}</span>{l.title}</b>
+                  <small>{l.tagline}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {groups.every((g) => !g.items.length) && <p className="dp-none">No pattern matches “{q}”.</p>}
 
         <div className="dp-intro">
           <div className="dp-card">
@@ -169,22 +267,6 @@ export default function DesignPatterns() {
           ))}
         </div>
 
-        <h3 className="dp-h">📚 All patterns</h3>
-        <div className="dp-search"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search patterns… (try “cache”, “undo”, “tree”)" aria-label="Search patterns" /></div>
-        <div className="pb-overview">
-          {groups.map((g) => (
-            <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
-              <h3>{g.icon} {g.label}</h3>
-              <p>{g.blurb}</p>
-              <ul>
-                {g.items.map((l) => (
-                  <li key={l.id}><button className={l.id === id ? 'on' : ''} onClick={() => go(l.id)}><span>{pad(l.n)}</span>{l.title}</button></li>
-                ))}
-                {!g.items.length && <li className="dp-none">No match</li>}
-              </ul>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section id="pattern-top" className="section pb-layout">

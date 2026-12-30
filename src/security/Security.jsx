@@ -1,11 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { rich, Quiz, Code } from '../playbook/Playbook.jsx';
+import { rich, Quiz, Code } from '../playbook/kit.jsx';
 import { SEC_LESSONS, SEC_CATS } from './content.js';
 import { SEC_DEMOS } from './demos.js';
+import Player from '../aws/Scene.jsx';
+import { SCENES1 } from './scenes1.js';
+import { SCENES2 } from './scenes2.js';
+import { SIMS } from './sims/index.js';
 import '../playbook/playbook.css';
+import '../aws/aws.css';
 import './security.css';
+import { getParam, replaceItem } from '../nav/routes.js';
 import PlainWords from '../basics/PlainWords.jsx';
+import PLAIN from '../basics/plain/security.js';
+
+const SCENES = { ...SCENES1, ...SCENES2 };
+// ids match the red/green styles of the shared player
+const modesFor = (id) => [
+  { id: 'without', label: '💥 Unprotected', scene: SCENES[id].attack },
+  { id: 'with', label: '🛡️ Protected', scene: SCENES[id].defend },
+];
 
 const KEY = 'scalelab.security.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -14,7 +28,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 function readTopic() {
   try {
-    const t = new URLSearchParams(location.search).get('t');
+    const t = getParam('t');
     if (!t) return SEC_LESSONS[0].id;
     return (SEC_LESSONS.find((l) => l.id === t || String(l.n) === t) || SEC_LESSONS[0]).id;
   } catch { return SEC_LESSONS[0].id; }
@@ -22,6 +36,7 @@ function readTopic() {
 
 function SecLesson({ lesson, done, onPass, go }) {
   const Demo = SEC_DEMOS[lesson.id];
+  const sim = SIMS[lesson.id];
   const idx = SEC_LESSONS.findIndex((l) => l.id === lesson.id);
   const prev = SEC_LESSONS[idx - 1]; const next = SEC_LESSONS[idx + 1];
   const cat = SEC_CATS[lesson.cat];
@@ -36,11 +51,16 @@ function SecLesson({ lesson, done, onPass, go }) {
         </div>
       </header>
 
-      <PlainWords area="security" id={lesson.id} />
+      <PlainWords entry={PLAIN[lesson.id]} />
 
       <section className="pbl-callout">
         <b>😖 The problem</b>
         <p>{rich(lesson.problem)}</p>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>🎬</span> Watch it happen</h3>
+        <Player modes={modesFor(lesson.id)} label={`${lesson.title} animation`} />
       </section>
 
       <section className="pbl-sec">
@@ -55,6 +75,14 @@ function SecLesson({ lesson, done, onPass, go }) {
         </div>
         <p className="pbl-real sxl-incident"><b>📰 It really happened.</b> {rich(lesson.real)}</p>
       </section>
+
+      {sim && (
+        <section className="pbl-sec">
+          <h3><span>🔬</span> Look inside: {sim.title}</h3>
+          <p className="sm-lead">{sim.lead}</p>
+          <div className="pbl-demo"><sim.Sim /></div>
+        </section>
+      )}
 
       <section className="pbl-sec">
         <h3><span>🎮</span> Attack it, then defend it</h3>
@@ -113,8 +141,7 @@ export default function Security() {
   const go = useCallback((to) => {
     setId(to);
     try {
-      const u = new URL(location.href); u.searchParams.set('ep', 'security'); u.searchParams.set('t', String(SEC_LESSONS.find((l) => l.id === to).n));
-      history.replaceState(null, '', u);
+      replaceItem('security', to);
     } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('sec-lesson-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
@@ -123,7 +150,7 @@ export default function Security() {
   const lesson = SEC_LESSONS.find((l) => l.id === id);
   const groups = useMemo(() => Object.values(SEC_CATS).map((c) => ({ ...c, items: SEC_LESSONS.filter((l) => l.cat === c.id) })), []);
 
-  useEffect(() => { const t = new URLSearchParams(location.search).get('t'); if (!t) return; document.getElementById('sec-lesson-top')?.scrollIntoView(); }, []);
+  useEffect(() => { const t = getParam('t'); if (!t) return; document.getElementById('sec-lesson-top')?.scrollIntoView(); }, []);
 
   return (
     <>
@@ -131,7 +158,7 @@ export default function Security() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🔐 Cyber Security</span>
           <h2>{SEC_LESSONS.length} security concepts every developer must master</h2>
-          <p>Each lesson answers three questions: <b>why does this matter?</b>, <b>what happens if I ignore it?</b> and <b>how do I fix it?</b> You get a live attack-and-defend simulator, vulnerable-vs-fixed code, a real breach and a quick check.</p>
+          <p>Each lesson answers three questions: <b>why does this matter?</b>, <b>what happens if I ignore it?</b> and <b>how do I fix it?</b> You get an animated attack, a live attack-and-defend simulator, vulnerable-vs-fixed code, a real breach and a quick check.</p>
         </motion.div>
         <p className="sx-ethics">🧭 <b>Learn to defend.</b> Every attack shown here is a safe simulation. Only test systems you own or have <b>written permission</b> to test — anything else is illegal.</p>
         <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={SEC_LESSONS.length}>
