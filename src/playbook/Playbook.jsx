@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LESSONS, CATS, NEXT_UP } from './content/index.js';
 import { DEMOS } from './demos/index.js';
 import './playbook.css';
+import PlainWords from '../basics/PlainWords.jsx';
 
 /* tiny inline formatter: **bold**, `code`, *italic* */
 export function rich(text) {
@@ -87,6 +88,8 @@ function Lesson({ lesson, done, onPass, go }) {
         </div>
       </header>
 
+      <PlainWords area="playbook" id={lesson.id} />
+
       <section className="pbl-callout">
         <b>😖 The problem</b>
         <p>{rich(lesson.problem)}</p>
@@ -165,7 +168,7 @@ export default function Playbook() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">📘 Scaling Playbook</span>
           <h2>{LESSONS.length} ideas every backend engineer should be able to draw on a whiteboard</h2>
-          <p>Each topic is a short story: <b>the problem</b>, a <b>live simulator</b> you can break, a plain-English <b>explanation</b>, real <b>code</b> and a <b>quick check</b>. Written for developers with a couple of years of experience.</p>
+          <p>Each topic is a short story: <b>the problem</b>, a <b>live simulator</b> you can break, a plain-English <b>explanation</b>, real <b>code</b> and a <b>quick check</b>. No computer science degree needed: each topic opens <b>in plain words</b>, and dotted words explain themselves when tapped.</p>
         </motion.div>
         <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={LESSONS.length}>
           <i style={{ width: `${(done.length / LESSONS.length) * 100}%` }} />

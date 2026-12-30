@@ -5,6 +5,7 @@ import { SCENES } from './scenes/index.js';
 import { ARCHS, PICK, SCORE_LABELS } from './content.js';
 import '../playbook/playbook.css';
 import './arch.css';
+import PlainWords from '../basics/PlainWords.jsx';
 
 const bold = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
 const byId = (id) => ARCHS.find((a) => a.id === id);
@@ -30,6 +31,8 @@ function Detail({ arch, go }) {
           <p className="pbl-tag">{arch.tagline}</p>
         </div>
       </header>
+
+      <PlainWords area="arch" id={arch.id} />
 
       <Player scene={SCENES[arch.id]} label={arch.name} />
 

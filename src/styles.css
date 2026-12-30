@@ -279,14 +279,21 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .assume-row code { font-size: 13px; color: var(--cyan); text-align: right; }
 .sourcesnote { color: var(--muted); font-size: 12.5px; max-width: 880px; margin: 22px auto 0; text-align: center; }
 .sourcesnote a { color: var(--cyan); }
+/* seven sections: a compact 4-column grid keeps the sticky menu short on phones and tablets */
+@media (max-width: 900px) {
+  .episodes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 8px 0; }
+  .episode { min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 2px; text-align: center; }
+  .ep-icon { font-size: 18px; line-height: 1.2; }
+  .ep-text b { font-size: 11px; line-height: 1.25; }
+  .ep-text small { display: none; }
+}
+@media (max-width: 480px) {
+  .episode { padding: 3px 2px; }
+  .ep-icon { font-size: 16px; }
+}
 @media (max-width: 720px) {
   .assume-row { grid-template-columns: 1fr; }
   .assume-row code { text-align: left; }
-  .episodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 8px 0; }
-  .episode { min-width: 0; flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; }
-  .ep-icon { font-size: 20px; line-height: 1.2; }
-  .ep-text b { font-size: 12px; line-height: 1.25; }
-  .ep-text small { display: none; }
   .subnav { padding-left: 8px; padding-right: 8px; gap: 6px; }
   .subnav button { padding: 6px 12px; }
   .subnav button small { display: none; }

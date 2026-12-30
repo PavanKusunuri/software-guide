@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PATTERNS, BY_ID, PCATS, PRINCIPLES, FINDER, ANTI } from './index.js';
 import '../playbook/playbook.css';
 import './patterns.css';
+import PlainWords from '../basics/PlainWords.jsx';
 
 /* inline formatter: **bold**, `code`, *italic* */
 function rich(text) {
@@ -50,6 +51,8 @@ function Pattern({ p, go }) {
           <p className="pbl-tag">{p.tagline}</p>
         </div>
       </header>
+
+      <PlainWords area="patterns" id={p.id} />
 
       <section className="pbl-callout">
         <b>👃 You need it when…</b>
@@ -121,6 +124,8 @@ export default function DesignPatterns() {
     }));
   }, [q]);
   const p = BY_ID[id];
+
+  useEffect(() => { if (new URLSearchParams(location.search).get('p')) document.getElementById('pattern-top')?.scrollIntoView(); }, []);
 
   return (
     <>

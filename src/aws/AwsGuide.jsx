@@ -5,6 +5,7 @@ import Player from './Scene.jsx';
 import { Quiz, rich } from '../playbook/Playbook.jsx';
 import '../playbook/playbook.css';
 import './aws.css';
+import PlainWords from '../basics/PlainWords.jsx';
 
 const KEY = 'scalelab.aws.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -34,6 +35,8 @@ function Topic({ topic, done, onPass, go }) {
           <p className="pbl-tag">{topic.tagline}</p>
         </div>
       </header>
+
+      <PlainWords area="aws" id={topic.id} />
 
       <section className="pbl-callout">
         <b>🤔 Why do we need it?</b>

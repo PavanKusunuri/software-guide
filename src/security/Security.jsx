@@ -5,6 +5,7 @@ import { SEC_LESSONS, SEC_CATS } from './content.js';
 import { SEC_DEMOS } from './demos.js';
 import '../playbook/playbook.css';
 import './security.css';
+import PlainWords from '../basics/PlainWords.jsx';
 
 const KEY = 'scalelab.security.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -34,6 +35,8 @@ function SecLesson({ lesson, done, onPass, go }) {
           <p className="pbl-tag">{lesson.tagline}</p>
         </div>
       </header>
+
+      <PlainWords area="security" id={lesson.id} />
 
       <section className="pbl-callout">
         <b>😖 The problem</b>
