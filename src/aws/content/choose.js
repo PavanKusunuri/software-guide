@@ -34,7 +34,7 @@ export const CHOOSE = [
   {
     id: 'front-door', icon: '🚪', title: 'Which front door for requests?', short: 'API Gateway or ALB',
     steps: [
-      { ask: 'Is the traffic something other than HTTP, such as raw TCP or UDP?', then: 'Network Load Balancer (neither of these two)' },
+      { ask: 'Is the traffic something other than HTTP, such as raw TCP or UDP?', then: 'Network Load Balancer (neither of these two)', to: 'nlb' },
       { ask: 'Do you need API keys or per-customer limits, or want an API in front of Lambda that costs nothing while unused?', then: 'API Gateway', to: 'api-gateway' },
       { ask: 'Do you have servers or containers with steady web traffic?', then: 'ALB', to: 'alb' },
     ],

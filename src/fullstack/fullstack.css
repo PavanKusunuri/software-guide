@@ -1,0 +1,19 @@
+/* Full-Stack Skills: only what playbook.css and security.css do not already provide. */
+.fs-cov { border-radius: 12px; overflow-x: auto; background: #0a0c16; border: 1px solid var(--line); padding: 8px 0; }
+.fs-cov > div { display: flex; gap: 10px; align-items: baseline; padding: 2px 12px; border-left: 4px solid transparent; font-size: 13px; }
+.fs-cov i { font-style: normal; color: var(--muted); width: 14px; flex: none; }
+.pbl .fs-cov code { background: none; color: #d6dbe8; white-space: pre; padding: 0; }
+.fs-cov small { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.fs-cov .full { border-left-color: #2ecc71; background: rgba(46,204,113,.07); }
+.fs-cov .part { border-left-color: #f5c542; background: rgba(245,197,66,.09); }
+.fs-cov .none { border-left-color: #ff3b4e; background: rgba(255,59,78,.06); }
+
+.fs-hosts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fs-hosts li { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.fs-hosts li > div { flex: 1; min-width: 0; }
+.fs-hosts .ico { font-size: 24px; }
+.fs-hosts small { color: var(--muted); font-size: 12px; }
+.fs-hosts p { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; margin-top: 3px; }
+.fs-hosts em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.fs-hosts .best { border-color: rgba(46,204,113,.6); background: rgba(46,204,113,.09); } .fs-hosts .best em { color: #5fe39a; }
+.fs-hosts .no { opacity: .6; }

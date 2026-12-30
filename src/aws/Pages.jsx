@@ -4,7 +4,7 @@ import { TOPICS } from './content/index.js';
 import { CHOOSE } from './content/choose.js';
 import { WORDS, ZONE_STORY, BASICS_QUIZ } from './content/basics.js';
 import Player from './Scene.jsx';
-import { Quiz } from '../playbook/Playbook.jsx';
+import { Quiz } from '../playbook/kit.jsx';
 
 const nameOf = (id) => TOPICS.find((t) => t.id === id)?.name;
 
@@ -13,12 +13,8 @@ export const PAGES = [
   { id: 'choose', icon: '⚖️', name: 'Which one?' },
 ];
 
-/* The site menu is sticky and its height changes with the screen width, so measure it at each jump. */
 export function scrollToPick(group) {
-  const el = document.getElementById(`aws-pick-${group}`);
-  if (!el) return;
-  el.style.scrollMarginTop = `${(document.querySelector('.menu')?.offsetHeight || 0) + 24}px`;
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById(`aws-pick-${group}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function Page({ color, icon, kicker, title, tag, children }) {

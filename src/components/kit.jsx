@@ -90,7 +90,7 @@ export function Node({ id, n, icon, label, util, count, detail, selected, onSele
       {util != null && !off && (
         <g>
           <rect x={left + 12} y={top + n.h - 18} width={n.w - 24} height={6} rx={3} fill="rgba(255,255,255,.08)" />
-          <motion.rect x={left + 12} y={top + n.h - 18} height={6} rx={3} fill={color} initial={{ width: 0 }}
+          <motion.rect x={left + 12} y={top + n.h - 18} height={6} rx={3} fill={color} initial={{ width: 0.01 }}
             animate={{ width: (n.w - 24) * pct }} transition={{ type: 'spring', stiffness: 90, damping: 20 }} />
         </g>
       )}

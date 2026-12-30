@@ -32,8 +32,8 @@ export const SERVERLESS = [
     ],
     use: ['Event-driven work, APIs, automation, file processing.', 'Spiky or occasional workloads.'],
     skip: [{ when: 'One run can take more than 30 minutes', instead: 'Run it in a container on Fargate', to: 'fargate' }, { when: 'Traffic is heavy and steady all day', instead: 'Containers or EC2 can cost less', to: 'fargate' }, { when: 'You need control of the operating system', instead: 'Use EC2', to: 'ec2' }],
-    watch: ['One invocation can run for at most 30 minutes.', 'A "cold start" adds delay when a new copy is created.', 'Do not keep state in the function; use a database or S3.', 'Many copies can overwhelm a SQL database; consider RDS Proxy.'],
-    quiz: { q: 'Which workload fits Lambda best?', options: ['A job that runs for 5 hours', 'A short task triggered by each file upload', 'A database server', 'Software needing a custom OS kernel'], answer: 1, why: 'Short, event-driven work is the sweet spot.' },
+    watch: ['One invocation can run for at most 30 minutes (it was 15 until November 2026).', 'A "cold start" adds delay when a new copy is created.', 'Do not keep state in the function; use a database or S3.', 'Many copies can overwhelm a SQL database; consider RDS Proxy.'],
+    quiz: { q: 'Which workload fits Lambda best?', options: ['A short task that runs on each file upload', 'A video export that takes 40 minutes', 'A game server that holds connections open for hours'], answer: 0, why: 'Short, event-driven work is the sweet spot.', notes: ['', 'A normal function invocation stops at 30 minutes. Use a container or batch job.', 'Functions are short-lived. Use containers or servers.'] },
     docs: docs('lambda/latest/dg/welcome.html'),
   },
   {
@@ -67,7 +67,7 @@ export const SERVERLESS = [
     use: ['Public APIs in front of Lambda or HTTP services.', 'Central authentication, throttling and logging.'],
     skip: [{ when: 'One web app with heavy, steady traffic', instead: 'An ALB is often cheaper', to: 'alb' }, { when: 'A request takes a long time to finish', instead: 'Accept it, put the job in a queue and answer later', to: 'sqs' }],
     watch: ['Backend calls time out after 29 seconds by default.', 'HTTP and REST APIs do not have the same features; check before choosing.'],
-    quiz: { q: 'A client sends far more requests than allowed. What does the gateway return?', options: ['200 OK', '429 Too Many Requests', '301 Moved', 'Nothing, ever'], answer: 1, why: 'Throttled requests get 429 so the backend is shielded.' },
+    quiz: { q: 'A client sends far more requests than allowed. What does the gateway return?', options: ['429 Too Many Requests', '503 Service Unavailable', '403 Forbidden'], answer: 0, why: 'Throttled requests get 429 so the backend is shielded.', notes: ['', 'That says the service has a problem. Here the client sent too much.', 'That is about permission. The client may try again later.'] },
     docs: docs('apigateway/latest/developerguide/welcome.html'),
   },
   {
@@ -102,7 +102,7 @@ export const SERVERLESS = [
     use: ['Background jobs: emails, payments, image processing.', 'Smoothing bursts so workers are not overwhelmed.'],
     skip: [{ when: 'The caller needs the answer right now', instead: 'Call the service directly, for example through API Gateway', to: 'api-gateway' }, { when: 'Several systems each need their own copy of a message', instead: 'Use SNS or EventBridge', to: 'sns' }, { when: 'Many readers must replay the same stream of data', instead: 'Use Amazon Kinesis' }],
     watch: ['Make workers idempotent; a message can arrive more than once.', 'A message can be at most 1 MiB; put bigger data in S3 and send a pointer.', 'Set the visibility timeout longer than the processing time.'],
-    quiz: { q: 'The worker crashes before deleting a message. What happens?', options: ['The message is lost', 'It becomes visible again and can be retried', 'The queue is deleted', 'The customer is charged twice by SQS'], answer: 1, why: 'Only an explicit delete removes it; after the visibility timeout it is delivered again.' },
+    quiz: { q: 'The worker crashes before deleting a message. What happens?', options: ['It becomes visible again and can be retried', 'It is lost, because the worker already received it', 'It moves straight to the dead-letter queue'], answer: 0, why: 'Only an explicit delete removes it; after the visibility timeout it is delivered again.', notes: ['', 'Receiving only hides a message. It is gone only after it is deleted.', 'Only after it has failed the maximum number of times you set.'] },
     docs: docs('AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html'),
   },
   {
@@ -136,7 +136,7 @@ export const SERVERLESS = [
     use: ['Telling several systems about the same event.', 'Alerts to people by email or SMS.'],
     skip: [{ when: 'One worker should handle each job', instead: 'Use SQS', to: 'sqs' }, { when: 'A receiver may be offline and must not miss messages', instead: 'Subscribe an SQS queue to the topic', to: 'sqs' }, { when: 'You are emailing receipts or newsletters to customers', instead: 'Use Amazon SES, the email service' }],
     watch: ['SNS pushes; it is not a place to store messages for later reading. Use an SQS subscriber for that.', 'Add dead-letter queues to subscriptions that matter.'],
-    quiz: { q: 'What is the main difference from SQS?', options: ['SNS pushes a copy to every subscriber; SQS holds messages for a consumer to pull', 'SNS is a database', 'SQS sends SMS', 'There is none'], answer: 0, why: 'SNS is publish/subscribe fan-out; SQS is a queue that is polled.' },
+    quiz: { q: 'What is the main difference from SQS?', options: ['SNS pushes to every subscriber; SQS holds messages to be pulled', 'SNS keeps messages for longer than SQS', 'SNS allows one consumer; SQS allows many'], answer: 0, why: 'SNS is publish/subscribe fan-out; SQS is a queue that is polled.', notes: ['', 'SNS does not keep a backlog to read later. SQS can hold messages for up to 14 days.', 'It is closer to the reverse: SNS copies to many, and each SQS message is for one worker.'] },
     docs: docs('sns/latest/dg/welcome.html'),
   },
   {
@@ -170,7 +170,7 @@ export const SERVERLESS = [
     use: ['Decoupling many services around business events.', 'Reacting to AWS and SaaS events; scheduled jobs with EventBridge Scheduler.'],
     skip: [{ when: 'One worker just needs a to-do list of jobs', instead: 'Use SQS', to: 'sqs' }, { when: 'You only copy one message to a few receivers, at very high volume', instead: 'SNS is simpler', to: 'sns' }, { when: 'Steps must run in a set order, with retries', instead: 'Use Step Functions', to: 'step-functions' }],
     watch: ['An event can be delivered more than once; make targets idempotent.', 'Events that match no rule are not delivered anywhere.', 'For simple high-volume fan-out, SNS may be enough.'],
-    quiz: { q: 'How does a classic EventBridge rule decide where an event goes?', options: ['Randomly', 'By matching the event content against a pattern', 'By message size', 'The producer names each consumer'], answer: 1, why: 'Rules match event patterns, so producers do not need to know their consumers.' },
+    quiz: { q: 'How does a classic EventBridge rule decide where an event goes?', options: ['It matches the event content against a pattern', 'The producer names the target in the event', 'It sends each event to the next target in turn'], answer: 0, why: 'Rules match event patterns, so producers do not need to know their consumers.', notes: ['', 'Producers only describe what happened. They do not know who listens.', 'That is load balancing. Every matching rule gets the event.'] },
     docs: docs('eventbridge/latest/userguide/eb-what-is.html'),
   },
   {
@@ -205,7 +205,7 @@ export const SERVERLESS = [
     use: ['Order processing, approvals, data pipelines.', 'Anything with several steps that must not get lost.'],
     skip: [{ when: 'There is only one step', instead: 'A single Lambda function is enough', to: 'lambda' }, { when: 'The whole workflow lives in your Lambda code', instead: 'Look at Lambda durable functions', to: 'lambda' }],
     watch: ['Express workflows may run a step more than once; design for it.', 'For a single simple task, a plain function is enough.'],
-    quiz: { q: 'What does Step Functions add over functions calling each other?', options: ['Faster CPUs', 'Tracked state, retries and error paths', 'Free storage', 'A login page'], answer: 1, why: 'The workflow is explicit, so progress and failures are managed and visible.' },
+    quiz: { q: 'What does Step Functions add over functions calling each other?', options: ['Tracked state, retries and error paths', 'Lower cost for each function call', 'Faster calls between functions'], answer: 0, why: 'The workflow is explicit, so progress and failures are managed and visible.', notes: ['', 'You pay for the workflow as well. The benefit is control and visibility.', 'There is a little extra time between steps.'] },
     docs: docs('step-functions/latest/dg/welcome.html'),
   },
 ];

@@ -1,0 +1,623 @@
+/* Design problems, batch 10: growing step by step, personal finance, news, recommendations and AI products.
+   Numbers are teaching estimates; state your own assumptions in an interview. */
+export const BATCH10 = [
+  {
+    id: 'one-to-millions', cat: 'core', icon: '🌱', title: 'From one server to millions of users', tagline: 'The most open question of all: grow a web app step by step, and only when something hurts.',
+    freq: 'Very common', level: 'SDE-1 to Senior', minutes: 40,
+    prompt: 'You have a web application on a single server. The number of users grows from ten to several million. Explain what breaks at each stage, how you notice it, and which change you make. Use cloud building blocks such as those of AWS where they fit.',
+    req: {
+      functional: ['A normal web app: accounts, content, pictures, search', 'Works in a browser and on phones'],
+      nonfunctional: ['Pages in under 300 ms for most users', '99.9% availability from a certain size on', 'Costs grow more slowly than users', 'A small team can run it'],
+      out: ['A special kind of product; the interviewer wants the way of thinking'],
+    },
+    estimate: {
+      assume: ['Final stage: 10M active users per month, 20% of them daily', 'Each makes 100 requests per day', 'Reads to writes about 100 : 1', 'Peak 5× the average'],
+      rows: [
+        ['Users per day', '2M', '10M × 20%'],
+        ['Requests', '~2,300/s average', '200M ÷ 86,400'],
+        ['Peak', '~12,000/s', '× 5'],
+        ['Writes at the peak', '~115/s', '12,000 ÷ 101'],
+        ['Web servers', '~24, plus spare ones', '500 requests/s each'],
+        ['After a 90% cache hit rate', '~1,200 reads/s on the database', 'one good machine with two copies'],
+      ],
+      takeaway: 'Even with ten million users there are only about **115 writes per second**. A single main database handles that easily. The usual mistake is to split it far too early. Caches, copies and background work come first.',
+    },
+    api: [
+      { m: 'GET', p: '/items/{id}', d: 'The typical read: from the cache, with the database behind it.' },
+      { m: 'POST', p: '/items', d: 'Saves and answers at once. Slow work (pictures, mails) goes to a queue.' },
+      { m: 'GET', p: '/healthz', d: 'Lets the load balancer find out which servers are fit for work.' },
+    ],
+    data: [
+      { name: 'main data', store: 'Relational DB (managed, e.g. RDS)', fields: 'users, items, orders …', why: 'One place with transactions; the last thing you split.' },
+      { name: 'sessions + cache', store: 'Redis / ElastiCache', fields: 'session → user; key → prepared answer', why: 'Makes web servers interchangeable and takes load off the database.' },
+      { name: 'files', store: 'Object storage + CDN', fields: 'pictures, scripts, downloads', why: 'From the second server on, local files do not work any more.' },
+      { name: 'jobs', store: 'Queue (e.g. SQS)', fields: 'job, payload, attempt', why: 'Keeps slow work out of the request.' },
+    ],
+    arch: {
+      intro: 'The picture shows the final stage. The way there matters more: **measure, find the one thing that is at its limit, change that, repeat**. The paths below show the stages.',
+      tiers: [
+        { n: 'Edge', nodes: [['dns', 'DNS'], ['cdn', 'CDN', 'files, public pages'], ['lb', 'Load balancer']] },
+        { n: 'App', nodes: [['web', 'Web servers', 'stateless, auto scaling'], ['work', 'Workers']] },
+        { n: 'Memory', nodes: [['redis', 'Redis', 'cache + sessions'], ['q', 'Queue']] },
+        { n: 'Data', nodes: [['db', 'Main database', 'standby in zone B'], ['rep', 'Read copies'], ['s3', 'Object storage'], ['search', 'Search index']] },
+        { n: 'Watching', nodes: [['mon', 'Metrics, logs, alerts']] },
+      ],
+      paths: [
+        { name: '1. One server (10 to 1,000 users)', steps: [
+          { nodes: ['dns', 'web', 'db'], text: 'Web server and database on one machine. Correct and cheap. Do three things already: **backups**, monitoring, and automatic setup.' },
+          { nodes: ['web', 's3'], text: 'Put uploads into object storage from the start. It costs nothing and saves a painful move later.' },
+        ] },
+        { name: '2. Separate (to about 10,000)', steps: [
+          { nodes: ['web', 'db'], text: 'The database gets its own managed machine. Now you see which of the two is busy, and each can grow alone.' },
+          { nodes: ['cdn', 's3'], text: 'Pictures and scripts come from the CDN: often half of the traffic disappears.' },
+        ] },
+        { name: '3. No single point of failure (to about 100,000)', steps: [
+          { nodes: ['lb', 'web', 'redis'], text: 'At least two web servers in two zones. Sessions move to Redis, so any server can answer any request.' },
+          { nodes: ['db'], text: 'A standby copy of the database in another zone takes over automatically.' },
+        ] },
+        { name: '4. Relieve the database (to about a million)', steps: [
+          { nodes: ['web', 'redis', 'rep'], text: 'First repair slow queries and indexes. Then a cache for frequent answers, then read copies.' },
+          { nodes: ['web', 'q', 'work'], text: 'Mails, pictures and exports go to a queue. Web servers and workers scale separately.' },
+        ] },
+        { name: '5. Millions', steps: [
+          { nodes: ['lb', 'web', 'mon'], text: 'Auto scaling by load. Good dashboards, tracing, releases in steps.' },
+          { nodes: ['db', 'search', 'rep'], text: 'Move special tasks out: search, statistics, logs. Only when **writes** reach the limit do you split the main data.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'How do you know what to change?', body: ['Look at four values for each part: **load, errors, waiting and use** (CPU, memory, disk, connections). The database at 90% CPU and web servers at 20%? Then more web servers make it worse, because they open more connections. Say in the interview how you would *notice* each problem. That is what separates experience from a memorised picture.'] },
+      { t: 'Bigger machine or more machines?', body: [], options: [
+        ['Bigger machine', 'No change to the code; done in minutes', 'Ends at some point; still a single point of failure'],
+        ['More machines', 'Practically no limit; failures are normal', 'The app must be stateless; more to run'],
+      ], pick: 'Web servers: more machines, early. Database: bigger machine for a surprisingly long time. A server with 64 cores and 512 GB of memory carries most companies.' },
+      { t: 'Order of relief for the database', body: ['1. Find the ten most expensive queries and give them indexes. 2. Remove N+1 queries. 3. Put a pool in front (lesson 10). 4. Cache frequent answers. 5. Add read copies, and read from the main one directly after a write. 6. Move big foreign bodies out, such as logs, events and search. 7. Bigger machine. 8. Only then split it by customer or user.', 'Each step before sharding takes days. Sharding takes months and stays with you for ever.'] },
+      { t: 'What it costs', body: ['Typical surprises are data transfer between zones and out to the internet, logs that nobody reads, and machines that run at 10%. Auto scaling helps with waves. For the constant base, reserved capacity costs clearly less. Compare the cost **per user**: it should fall as you grow.'] },
+      { t: 'When microservices?', body: ['Not because of the number of users, but because of the number of **teams**. Twenty people work well on a clear monolith. If one part needs very different machines, for example video conversion, separate just that one.'] },
+    ],
+    failures: [
+      ['The only web server dies (stage 1 and 2)', 'Everything is down', 'Accept it knowingly, with a tested restore in under an hour; solved in stage 3'],
+      ['The cache is empty after a restart', 'The database gets ten times the load', 'Fill it in advance, combine equal requests, protect the database with limits'],
+      ['A read copy is behind', 'People do not see their own change', 'Read from the main database for some seconds after a write'],
+      ['Auto scaling opens too many database connections', 'The database refuses new ones', 'Connection pool in between and an upper limit for the number of servers'],
+    ],
+    tradeoffs: [
+      ['Managed services', 'Running them yourself', 'Cost more per hour, but save a small team its nights'],
+      ['Monolith', 'Microservices', 'Simple until many teams get in each other’s way'],
+      ['Cache before sharding', 'Sharding at once', 'Most systems have a reading problem and not a writing problem'],
+      ['Two zones', 'Two regions', 'Zones are close and simple; a second region doubles cost and work'],
+    ],
+    evolve: [
+      ['Up to 1,000 users', 'One server, backups, monitoring.'],
+      ['Up to 100,000', 'Separate database, CDN, two web servers, standby.'],
+      ['Up to 1 million', 'Cache, read copies, queue with workers.'],
+      ['10 million and more', 'Auto scaling, special stores for search and statistics, splitting where writes hurt.'],
+    ],
+    answer: [
+      'I start with **one server** and add things only when a measurement tells me to. First I separate web server and database, so that I can see which one is busy, and move files to **object storage with a CDN**. For availability I then run at least two **stateless** web servers in two zones behind a load balancer, keep sessions in Redis and give the database a standby copy.',
+      'Next the database gets busy. I go in this order: **indexes and slow queries, cache, read copies, moving special work out**. Slow tasks go to a queue with workers. With ten million users this example has about 12,000 requests per second at the peak, but only some **115 writes**, so one main database is enough for a long time.',
+      'After that come auto scaling, releases in steps and good observability. I would split the data only when **writes** reach the limit of a large machine, and introduce separate services when several teams block each other, not earlier.',
+    ],
+    mistakes: ['Drawing the final picture at once, with Kafka and 20 services for 1,000 users', 'Sharding before indexes and caches', 'Forgetting backups in stage one', 'Local files and sessions on web servers', 'Adding web servers when the database is the bottleneck'],
+    followups: [
+      { q: 'How do you move to the new database machine without a long break?', hint: 'Make the new one a copy of the old one, wait until it has caught up, stop writes for some seconds, switch, and keep the old one for the way back.' },
+      { q: 'What changes for users in Asia and America?', hint: 'CDN first, because it solves most of it. Then read copies in the other region. Writing in several regions only if it is truly needed, because of conflicts.' },
+      { q: 'A newspaper links to you and traffic grows 50 times in a minute. What now?', hint: 'Public pages from the CDN survive that. Auto scaling takes minutes, so limit, show a simple version, and keep the login and payment paths free.' },
+      { q: 'How would you do it without servers?', hint: 'API Gateway, Lambda, DynamoDB and S3: hardly any operation and no cost at rest. In exchange you accept limits, start delays, and higher prices under constant heavy load.' },
+    ],
+    quiz: { q: 'The database runs at 95% CPU, the web servers at 20%. What is the best first step?', options: ['Add five web servers', 'Find the most expensive queries and add the missing indexes', 'Split the database into 16 shards', 'Move to microservices'], answer: 1, why: 'It takes hours, costs nothing and very often solves the problem. More web servers would only send more work to the database.' },
+    canvas: { needs: [['dns', 'Entry point'], ['cdn', 'Files and public pages'], ['lb', 'Spreads requests over two zones'], ['app', 'Stateless web servers'], ['cache', 'Sessions and frequent answers'], ['sqldb', 'Main data'], ['replica', 'Standby and read copies'], ['blob', 'Uploads'], ['queue', 'Slow work'], ['worker', 'Handles jobs']], good: ['client', 'monitor', 'search', 'gateway', 'ratelimit', 'notify', 'batch', 'sched', 'shard'] },
+    related: [['playbook', 'vertical-horizontal', 'Vertical vs horizontal scaling'], ['playbook', 'multiple-servers', 'Stateless servers'], ['playbook', 'redis-cache', 'Caching'], ['playbook', 'replication', 'Replication'], ['aws', 'scaling', 'Scaling on AWS'], ['playbook', 'availability-math', 'Availability maths']],
+  },
+
+  {
+    id: 'personal-finance', cat: 'money', icon: '🐖', title: 'Personal finance app (Mint-style)', tagline: 'Collect the transactions of thousands of banks, sort them, and warn before the budget is gone.',
+    freq: 'Occasional', level: 'SDE-1 to Senior', minutes: 35,
+    prompt: 'Design an app that connects to a person’s bank accounts, fetches their transactions every day, puts them into categories such as food or rent, shows the spending per month and warns when a budget is nearly used up.',
+    req: {
+      functional: ['Connect bank accounts', 'Fetch new transactions automatically', 'Assign a category; the person can correct it', 'Spending per month and category', 'Budgets with warnings'],
+      nonfunctional: ['Very high security: financial data', 'No transaction twice, none missing', 'Data at most one day old', 'Overviews in under 200 ms', 'Slow and faulty banks must not disturb others'],
+      out: ['Paying and transferring money', 'Investment advice', 'Tax forms'],
+    },
+    estimate: {
+      assume: ['10M users with 3 accounts each', 'Each account has 1 new transaction per day, fetched once a day', 'A transaction is 200 bytes', 'Users open the app every third day and look at 5 pages'],
+      rows: [
+        ['Accounts to fetch', '30M per day, ~350/s', '30M ÷ 86,400'],
+        ['New transactions', '~350/s', 'one per account and day'],
+        ['Data', '~6 GB per day, ~2.2 TB per year', '30M × 200 bytes'],
+        ['Reads', '~190/s average', '10M ÷ 3 × 5 ÷ 86,400'],
+        ['Waiting for banks', '~1,750 at the same time', '350/s × 5 s'],
+        ['Totals per month', '~150M rows per month', '10M × 15 categories'],
+      ],
+      takeaway: 'Unusual: it is **write-heavy**, but small. Nearly all the work happens in the background, waiting for slow banks. The value lies in clean data: no duplicates, good categories.',
+    },
+    api: [
+      { m: 'POST', p: '/v1/connections', d: 'Starts the approval at the bank (OAuth). We receive a token, never the password.' },
+      { m: 'GET', p: '/v1/summary?month=2026-12', d: 'Prepared totals per category, compared with the budget.' },
+      { m: 'GET', p: '/v1/transactions?cursor=', d: 'The list, newest first.' },
+      { m: 'PATCH', p: '/v1/transactions/{id}', d: '`{ category }`. Changes this one and, if wanted, creates a rule for the shop.' },
+      { m: 'PUT', p: '/v1/budgets/{category}', d: '`{ monthlyLimit }`' },
+    ],
+    data: [
+      { name: 'connections', store: 'Relational DB, token encrypted with a KMS key', fields: 'connection_id, user_id, bank, token_enc, cursor, next_fetch, status', why: 'The most sensitive table. Only the fetch workers may read tokens.' },
+      { name: 'transactions', store: 'Relational DB, sharded by user', fields: 'user_id, account_id, bank_tx_id (UNIQUE), date, amount, currency, text, category, status', why: 'The unique key makes repeated fetching harmless.' },
+      { name: 'monthly totals', store: 'Same shard', fields: 'user_id, month, category → sum', why: 'Updated in the same transaction, so the overview is always right and quick.' },
+      { name: 'category rules', store: 'In memory of the workers, from the DB', fields: 'shop → category; own rules per user', why: 'The person’s correction beats everything else.' },
+    ],
+    arch: {
+      intro: 'A scheduler spreads the fetching over the whole day. Workers with **one queue per bank** fetch, remove duplicates, assign a category and update monthly totals. The app only reads prepared data.',
+      tiers: [
+        { n: 'Clients', nodes: [['app', 'App']] },
+        { n: 'Services', nodes: [['api', 'API'], ['conn', 'Connection service', 'OAuth'], ['noti', 'Notifications']] },
+        { n: 'Fetching', nodes: [['sched', 'Scheduler'], ['q', 'Queues', 'one per bank'], ['fetch', 'Fetch workers'], ['cat', 'Category worker']] },
+        { n: 'Data', nodes: [['db', 'Transactions + totals', 'sharded by user'], ['kms', 'Key service'], ['raw', 'Raw answers']] },
+        { n: 'Outside', nodes: [['bank', 'Banks / aggregator']] },
+      ],
+      paths: [
+        { name: 'Daily fetch', steps: [
+          { nodes: ['sched', 'q'], text: 'The scheduler takes accounts whose `next_fetch` is due. The times are spread at random so that no wave forms at midnight.' },
+          { nodes: ['q', 'fetch', 'kms', 'bank'], text: 'A worker decrypts the token and asks the bank for changes since the last `cursor`.' },
+          { nodes: ['fetch', 'raw', 'cat'], text: 'The raw answer is kept for some weeks, encrypted. That allows corrections after a mistake in our own code.' },
+          { nodes: ['cat', 'db'], text: 'In one transaction: insert new entries (duplicates are ignored), add to monthly totals, save the new cursor.' },
+          { nodes: ['db', 'noti', 'app'], text: 'If a total passes 80% or 100% of the budget for the first time, a warning is sent.' },
+        ] },
+        { name: 'Look at the month', steps: [
+          { nodes: ['app', 'api', 'db'], text: 'One small read: 15 totals and 15 budgets.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'No duplicates, no gaps', body: ['Banks deliver a transaction first as **reserved** and days later as **booked**, sometimes with a new number and a different amount (petrol station, hotel). A unique key on the bank’s number catches simple repetitions. For the change from reserved to booked, compare account, amount and text within some days and **replace** the entry.', 'Fetch a few days more than necessary each time, because banks add entries later. Thanks to the unique key this is harmless.'] },
+      { t: 'Finding categories', body: ['“AMZN MKTP DE*2X4 LUX” must become “Shopping”.'], options: [
+        ['Rules and a list of shops', 'Quick, understandable; the 50,000 most frequent shops cover most entries', 'Needs care; unknown shops remain'],
+        ['A trained model', 'Handles unknown texts', 'Needs examples; mistakes are hard to explain'],
+        ['Asking the person', 'Always right', 'Nobody wants to do that every day'],
+      ], pick: 'In this order: rule of the person, list of shops, model, “Other”. Corrections by many people improve the shop list. One correction must also change the monthly totals.' },
+      { t: 'Security', body: ['Never store bank passwords. Use **OAuth at the bank** or an authorised aggregator, with tokens that may only read. Tokens are encrypted with a key from a key service, and only the fetch workers may use it. Support staff see no transactions. Each access is logged. If somebody closes the account, tokens are withdrawn at the bank and data is deleted.'] },
+      { t: 'Slow and broken banks', body: ['With a single queue, one bank that needs 30 seconds per answer would block everyone. So there is **one queue per bank**, each with its own limit for parallel requests, a circuit breaker and growing pauses. The app shows honestly “Bank X: last updated yesterday”.'] },
+      { t: 'Totals', body: ['Adding up all transactions for each page view would work at first. Prepared totals make it constant. Because total and transaction are on the same shard, both are changed in **one transaction** and always match. A nightly check calculates some users completely and compares.'] },
+    ],
+    failures: [
+      ['A bank changes its interface', 'All accounts of this bank fail', 'Alert per bank, stop its queue, repair the adapter, fetch the missing days'],
+      ['A worker dies halfway', 'Uncertain what was saved', 'Entries, totals and cursor are in one transaction: all or nothing'],
+      ['A token has expired', 'No new data for this person', 'Status “please connect again” and one friendly message, not one per day'],
+      ['A warning is sent twice', 'Annoyed people', 'Remember per month, category and level that it was sent'],
+    ],
+    tradeoffs: [
+      ['Fetch in the background', 'Fetch when opening the app', 'Opening is quick; warnings work without opening'],
+      ['Totals prepared', 'Sum per request', 'A little more to write, reading is constant'],
+      ['SQL sharded by user', 'NoSQL', 'Transactions and unique keys are the heart of the matter'],
+      ['Aggregator at first', 'Own connection to each bank', 'Costs per user, but thousands of banks at once'],
+    ],
+    evolve: [
+      ['Start', 'One aggregator, one database, a nightly job, rules for the 1,000 most frequent shops.'],
+      ['Growth', 'Queues per bank, prepared totals, warnings, a model for unknown shops.'],
+      ['Scale', 'Shards by user, webhooks from banks instead of asking, own connections to the largest banks.'],
+    ],
+    answer: [
+      'Most of the work happens in the background. A **scheduler** spreads 30 million accounts over the day, workers fetch only what is new since the last position, and the app reads prepared monthly totals. That gives about 350 fetches per second and only around 2 TB per year, so a relational database sharded by user is enough.',
+      'Correct data is the heart. A **unique key** on the bank’s transaction number makes repeated fetching harmless. Transactions, totals and the new cursor are saved in **one transaction**. I handle the change from reserved to booked explicitly. Categories come from the person’s rules first, then from a list of shops, then from a model.',
+      'Because it is about money data, I store **no passwords**, only encrypted read-only tokens that nobody but the fetch workers can use. Each bank has its own queue with limits and a circuit breaker, so a slow bank does not hold up the others.',
+    ],
+    mistakes: ['Storing bank passwords', 'Fetching all accounts at midnight', 'One queue for all banks', 'Floating-point numbers for money', 'Forgetting that reserved entries change later'],
+    followups: [
+      { q: 'How do you handle several currencies?', hint: 'Store amount and currency as in the original. Convert for the overview with the rate of that day and save this rate, so that old months never change.' },
+      { q: 'A transfer between two of my own accounts looks like spending. What do you do?', hint: 'Look for a pair with the same amount and opposite sign within some days, mark both as a transfer and leave them out of the totals.' },
+      { q: 'How do you find subscriptions?', hint: 'Same shop, similar amount, regular distance. Then warn before a free trial ends or when the price rises.' },
+      { q: 'The list of shops had a mistake. How do you correct old entries?', hint: 'A background job assigns the category again and corrects the totals in the same transaction. It never changes entries that a person set by hand.' },
+    ],
+    quiz: { q: 'The daily fetch reads the last five days again each time. What prevents duplicates?', options: ['Fetching more slowly', 'A unique key on the account and the bank’s transaction number', 'Deleting all entries before each fetch', 'A cache with a TTL of one day'], answer: 1, why: 'Known entries hit the unique key and are ignored or updated. So overlapping is safe and closes gaps.' },
+    canvas: { needs: [['app', 'API for the app'], ['sched', 'Spreads fetches over the day'], ['queue', 'One per bank'], ['worker', 'Fetching and categories'], ['sqldb', 'Transactions, totals, budgets'], ['shard', 'By user'], ['notify', 'Budget warnings']], good: ['client', 'gateway', 'lb', 'cache', 'blob', 'monitor', 'ratelimit', 'batch', 'replica', 'lock'] },
+    related: [['playbook', 'workers-scheduling', 'Workers & scheduling'], ['playbook', 'idempotency', 'Idempotency'], ['playbook', 'secrets', 'Secrets management'], ['playbook', 'bulkheads', 'Bulkheads'], ['problems', 'job-scheduler', 'Design a job scheduler']],
+  },
+
+  {
+    id: 'news-aggregator', cat: 'ai', icon: '🗞️', title: 'News aggregator (Google News-style)', tagline: 'Fifty thousand sources, one entry per story.',
+    freq: 'Common', level: 'SDE-2 to Senior', minutes: 40,
+    prompt: 'Design a service that collects articles from tens of thousands of news sites, groups articles about the same event into one story, and shows a front page by country, topic and interest. Breaking news should appear within minutes.',
+    req: {
+      functional: ['Collect new articles from many sources', 'Group articles about the same event', 'Front pages per country and topic', 'A part of the page fits personal interests', 'Search'],
+      nonfunctional: ['Breaking news within 5 minutes', 'Front page in under 200 ms, also when something big happens', 'Reliable sources first', 'Respect the rules of the publishers'],
+      out: ['Writing own articles', 'Subscriptions and payment', 'Comments'],
+    },
+    estimate: {
+      assume: ['50,000 sources with 40 articles per day on average', 'Each source is asked every 5 minutes on average', '100M visitors per day look at 5 pages', 'A vector for an article has 768 numbers of 4 bytes'],
+      rows: [
+        ['Articles', '2M per day, ~23/s', '50,000 × 40 ÷ 86,400'],
+        ['Requests to sources', '~170/s', '50,000 ÷ 300 s'],
+        ['Text', '~20 GB per day', '2M × 10 KB'],
+        ['Vectors of the last 3 days', '~18 GB', '6M × 3 KB'],
+        ['Page views', '~5.8K/s average', '500M ÷ 86,400'],
+        ['Different front pages', '~3,000', '100 countries × 30 topics'],
+      ],
+      takeaway: 'The amounts are small: 23 articles per second. The difficult part is **understanding** that 200 articles tell the same story. And because millions see the same 3,000 pages, reading is a caching problem.',
+    },
+    api: [
+      { m: 'GET', p: '/v1/front?country=IN&topic=science', d: 'Prepared list of stories. Cached at the CDN for 30 to 60 seconds.' },
+      { m: 'GET', p: '/v1/for-you?cursor=', d: 'Personal part, loaded separately.' },
+      { m: 'GET', p: '/v1/stories/{id}', d: 'All articles of a story, sorted by source and time.' },
+      { m: 'POST', p: '/v1/events', d: 'Views, clicks, “less of this”.' },
+    ],
+    data: [
+      { name: 'sources', store: 'Relational DB', fields: 'source_id, feed_url, country, trust, ask_every, next_ask', why: 'Controls how often each one is asked.' },
+      { name: 'articles', store: 'Document or relational DB, partitioned by day', fields: 'article_id, source_id, url (UNIQUE), title, extract, image, published_at, story_id', why: 'Old days are rarely read and are easy to move away.' },
+      { name: 'article vectors', store: 'Vector index, last 3 days only', fields: 'article_id → vector', why: 'Finds articles with similar content, also with different words.' },
+      { name: 'stories', store: 'Relational DB + cache', fields: 'story_id, centre, article_count, sources, first_seen, score', why: 'The unit that is shown and ranked.' },
+      { name: 'front pages', store: 'Redis, then CDN', fields: '(country, topic) → [story_id …]', why: 'Built once per minute, read millions of times.' },
+    ],
+    arch: {
+      intro: 'A pipeline turns new articles into stories: **fetch, clean, make a vector, find the nearest story, rank**. A builder writes finished front pages each minute. Readers get them from the CDN; only the personal part is calculated per person.',
+      tiers: [
+        { n: 'Readers', nodes: [['user', 'App, browser'], ['cdn', 'CDN']] },
+        { n: 'Serving', nodes: [['api', 'Front-page API'], ['per', 'Personal service']] },
+        { n: 'Pipeline', nodes: [['sched', 'Scheduler'], ['fetch', 'Fetchers'], ['clean', 'Cleaner', 'text, copies'], ['vec', 'Vector model'], ['clu', 'Story finder'], ['build', 'Page builder']] },
+        { n: 'Data', nodes: [['db', 'Articles + stories'], ['idx', 'Vector index', '3 days'], ['redis', 'Front pages'], ['blob', 'Raw pages']] },
+      ],
+      paths: [
+        { name: 'From article to story', steps: [
+          { nodes: ['sched', 'fetch', 'blob'], text: 'Feeds and news sitemaps are asked with `If-Modified-Since`. Busy sources every minute, quiet ones every hour.' },
+          { nodes: ['fetch', 'clean', 'db'], text: 'Menus and advertising are removed. An article with a known address is an update and not a new one.' },
+          { nodes: ['clean', 'vec', 'idx'], text: 'Title and first sentences become a vector. Search for the nearest articles of the last three days.' },
+          { nodes: ['clu', 'db'], text: 'Close enough: join that story and move its centre. Otherwise start a new story.' },
+        ] },
+        { name: 'Build front pages', steps: [
+          { nodes: ['build', 'db', 'redis'], text: 'Every minute: rank stories per country and topic, take care of variety, write the finished list.' },
+        ] },
+        { name: 'Read', steps: [
+          { nodes: ['user', 'cdn', 'api', 'redis'], text: 'The common part comes from the CDN, usually without touching our servers.' },
+          { nodes: ['user', 'per'], text: 'The personal part follows in a second request. If it is late, the page is still useful.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Do two articles tell the same story?', body: [], options: [
+        ['Same words in the title', 'Very simple', 'Misses “Quake hits Japan” and “Strong tremor in Honshu”'],
+        ['Fingerprint (SimHash)', 'Finds texts that are nearly the same, very quickly', 'Only copies of an agency report, not independent articles'],
+        ['Vectors and nearest neighbours', 'Finds the same meaning, also across languages', 'Needs a model and a good limit'],
+      ], pick: 'Fingerprint first, to recognise copies of agency reports, then vectors. In addition demand common names or places and a small distance in time, otherwise two different football matches become one story.' },
+      { t: 'Grouping while articles arrive', body: ['Classic grouping looks at all articles again and again. Here each new one is **assigned at once**: find the nearest story centre; if the distance is below the limit, join, otherwise start a new one. This is quick, but mistakes remain. So a job looks at the active stories every 15 minutes, joins those that have become similar and **splits** those with two centres, such as an election and the scandal about it.'] },
+      { t: 'What is important?', body: ['Count **independent** sources, not articles: 80 papers with the same agency text are one voice. Add how quickly the number grows, how reliable the sources are, the age (value halves every few hours) and closeness to the country. Clicks are only one signal among many, otherwise loud headlines win.'] },
+      { t: 'Personal, but not a bubble', body: ['Let the common front page keep the first places. Fill the rest from topics the person reads, with a limit for each topic and one or two places for something different. Take only a short history and let people see and delete it.'] },
+      { t: 'Asking sources politely', body: ['Follow `robots.txt`, identify yourself, and ask each site with one connection at a time. Learn how often it publishes. Better are WebSub or a direct feed, with which the publisher tells **us** about news. Show a title, a short extract and a link, and do not copy the article.'] },
+    ],
+    failures: [
+      ['A huge event', 'Ten times the visitors and thousands of articles in a story', 'CDN carries the reading; limit the articles that are compared per story'],
+      ['False reports spread', 'Damage to trust', 'Top places only with several independent reliable sources; people can block stories'],
+      ['The vector model is down', 'New articles have no story', 'Show them alone, use fingerprints, catch up later from the queue'],
+      ['A source sends 10,000 old articles as new', 'Old news on the front page', 'Compare the date with the first time we saw the address; limit per source'],
+    ],
+    tradeoffs: [
+      ['Prepared pages', 'Calculating per visitor', '3,000 pages serve 500 million views'],
+      ['Assign at once, correct later', 'Group everything again', 'News is there in minutes; small mistakes are repaired'],
+      ['Vectors of 3 days', 'All articles', 'Stories live for days; a small index stays in memory'],
+      ['Personal part separate', 'A complete page per person', 'The page is quick and can be cached'],
+    ],
+    evolve: [
+      ['Start', '500 feeds, a job every five minutes, grouping by words in the title, one database.'],
+      ['Growth', 'Queue pipeline, fingerprints and vectors, prepared pages, CDN.'],
+      ['Scale', 'More languages, joining and splitting stories, personal part, publishers that report by themselves.'],
+    ],
+    answer: [
+      'There are only about **23 articles per second**, but 500 million page views per day. So I separate a small, clever pipeline from very simple reading. A builder writes about 3,000 finished front pages per minute, and the CDN delivers them.',
+      'The core is grouping. Copies of agency reports are found with a **fingerprint**. For the rest, title and first sentences become a **vector**, and I look for the nearest stories of the last three days. Close enough means joining, otherwise a new story begins. A regular job joins and splits stories to correct mistakes.',
+      'Stories are ranked by the number of **independent** sources, growth, reliability, age and place, not just by clicks. The personal part is loaded separately, has limits per topic, and may be missing without harm. Sources are asked as often as they publish, following their rules.',
+    ],
+    mistakes: ['Asking each source every minute', 'Counting copied agency reports as independent sources', 'Building the page anew for each visitor', 'Only clicks as a signal for importance', 'Copying full articles'],
+    followups: [
+      { q: 'How do you group articles in different languages?', hint: 'Use a multilingual model that puts the same meaning close together in every language. Names, places and time help to confirm.' },
+      { q: 'How do you send a push message for breaking news?', hint: 'Only above a high limit (many independent sources within minutes), often confirmed by a person, once per story, and spread over some minutes.' },
+      { q: 'How do you choose the title for a story?', hint: 'Take the article closest to the centre from a reliable source, not too old and without loud words. Do not invent a title.' },
+      { q: 'How do you measure whether the grouping is good?', hint: 'People judge pairs: “same event or not?”. Calculate how many real pairs were found and how many found pairs are wrong, and choose the limit accordingly.' },
+    ],
+    quiz: { q: '80 newspapers print the same agency report. How should this count for the importance of a story?', options: ['As 80 sources', 'As one source, because the texts are copies', 'Not at all', 'As the number of clicks'], answer: 1, why: 'Independent reports show that something is important. Copies only show that many papers subscribe to the same agency.' },
+    canvas: { needs: [['cdn', 'Prepared front pages'], ['app', 'Front-page API and personal service'], ['sched', 'When to ask which source'], ['queue', 'Pipeline for new articles'], ['worker', 'Fetching, cleaning, grouping, building'], ['cache', 'Finished pages'], ['search', 'Vector index of the last days']], good: ['client', 'lb', 'gateway', 'sqldb', 'nosql', 'blob', 'stream', 'notify', 'monitor', 'ratelimit', 'batch'] },
+    related: [['playbook', 'vector-search', 'Vector search'], ['problems', 'web-crawler', 'Design a web crawler'], ['playbook', 'cdn', 'CDN'], ['problems', 'news-feed', 'Design a news feed'], ['playbook', 'recommendations', 'Recommendation systems']],
+  },
+
+  {
+    id: 'recommendation-engine', cat: 'ai', icon: '🎁', title: 'Recommendation engine (“For you”)', tagline: 'From a hundred million items to the right twenty in 200 milliseconds.',
+    freq: 'Very common', level: 'Senior', minutes: 45,
+    prompt: 'Design the service behind “Recommended for you” on a video or shopping platform. It returns a personal list for each visit, reacts to what the person did a minute ago, and learns from what people watch or buy.',
+    req: {
+      functional: ['A personal list on the home page', '“Similar to this item”', 'Reacts to recent actions within a minute', 'Hide items and “not interested”'],
+      nonfunctional: ['Answer in under 200 ms', 'Always shows something, even if models are down', 'New people and new items are not forgotten', 'Changes can be compared in experiments'],
+      out: ['Search', 'Advertising', 'The mathematics of a certain model'],
+    },
+    estimate: {
+      assume: ['100M active people per day, 10 lists each', '100M items', '500 candidates are scored per list', 'A vector has 128 numbers of 4 bytes', '50 events per person and day'],
+      rows: [
+        ['Lists', '~12K/s average, ~35K/s peak', '1B ÷ 86,400'],
+        ['Scores', '~5.8M/s average', '11.6K × 500'],
+        ['Scoring everything instead', '~1.2 trillion per second', '11.6K × 100M items: impossible'],
+        ['Item vectors', '~51 GB', '100M × 512 bytes'],
+        ['Events', '~58K/s', '5B ÷ 86,400'],
+        ['Values read per list', '~50,000', '500 items × 100 features'],
+      ],
+      takeaway: 'Nobody can score 100 million items per request. So the design is a **funnel**: 100M → 500 → 20. The surprising cost is reading features: 50,000 values per list, which must arrive in a few bundled reads.',
+    },
+    api: [
+      { m: 'GET', p: '/v1/home?cursor=', d: 'A list with a `listId`. All later events carry this id, so that we know what was shown.' },
+      { m: 'GET', p: '/v1/items/{id}/similar', d: 'Mostly prepared and cached.' },
+      { m: 'POST', p: '/v1/events', d: 'Bundles of `shown`, `clicked`, `watched 80%`, `bought`, `hidden`.' },
+    ],
+    data: [
+      { name: 'item vectors', store: 'ANN index in memory (HNSW), several copies', fields: 'item_id → vector, filters', why: 'Finds similar items in a few milliseconds.' },
+      { name: 'features, live', store: 'Key-value store / Redis', fields: 'user → last items, interests; item → clicks in the last hour', why: 'Hundreds of values in one quick read.' },
+      { name: 'features, history', store: 'Column store / data lake', fields: 'the same values with time', why: 'Training must see the values **as they were** at that moment.' },
+      { name: 'shown lists', store: 'Event stream → data lake', fields: 'list_id, items, positions, model version, features', why: 'Without what was shown but not clicked, no model can learn.' },
+      { name: 'fallback lists', store: 'Redis', fields: 'country, category → popular items', why: 'If something fails, there is still a decent page.' },
+    ],
+    arch: {
+      intro: 'Live: several **sources** deliver candidates in parallel, a **ranking model** scores a few hundred with fresh features, and rules mix the final list. Learning: events flow into a stream, update features within seconds and train new models every day.',
+      tiers: [
+        { n: 'Clients', nodes: [['app', 'App']] },
+        { n: 'Live', nodes: [['svc', 'Recommendation service'], ['src', 'Candidate sources', 'vectors, similar, popular, followed'], ['rank', 'Ranking model'], ['mix', 'Rules + variety']] },
+        { n: 'Fast data', nodes: [['ann', 'Vector index'], ['fs', 'Feature store', 'live part'], ['pop', 'Fallback lists']] },
+        { n: 'Learning', nodes: [['bus', 'Event stream'], ['strm', 'Stream job'], ['lake', 'Data lake'], ['train', 'Daily training'], ['reg', 'Model registry']] },
+      ],
+      paths: [
+        { name: 'Serve a list', steps: [
+          { nodes: ['app', 'svc', 'fs'], text: 'Load the person’s features: long-term interests and the last 50 actions. (10 ms)' },
+          { nodes: ['svc', 'src', 'ann'], text: 'Five sources deliver about 1,000 candidates in parallel. Who needs more than 50 ms is ignored.' },
+          { nodes: ['svc', 'fs', 'rank'], text: 'Remove seen and hidden items, load the features of the best 500 in bundles, score them. (60 ms)' },
+          { nodes: ['rank', 'mix', 'app'], text: 'Not three of the same author in a row, some new items, some exploration. Then the first 20 are sent.' },
+        ] },
+        { name: 'React within a minute', steps: [
+          { nodes: ['app', 'bus', 'strm', 'fs'], text: 'Three cooking videos watched: the stream job updates “last actions”, and the next list already knows it.' },
+        ] },
+        { name: 'Learn every day', steps: [
+          { nodes: ['bus', 'lake', 'train', 'reg'], text: 'Shown lists and reactions become training examples. The new model is compared with the old one on yesterday’s data.' },
+          { nodes: ['reg', 'rank'], text: 'First 1% of the people, then an A/B test, then everybody.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Where do candidates come from?', body: ['One source alone makes the page boring or breaks for new people.'], options: [
+        ['Two-tower vectors', 'Personal; finds things nobody linked before', 'Needs history; popular items tend to dominate'],
+        ['Similar to the last items', 'Reacts at once; can be prepared', 'Stays close to what is known'],
+        ['Followed channels, unfinished items', 'Highly relevant', 'Not enough for a page'],
+        ['Popular in the country', 'Always works, also for new people', 'The same for everybody'],
+      ], pick: 'All of them in parallel, with a share for each. The ranking model does not need to know where a candidate came from, but we record it to see which source is useful.' },
+      { t: 'What should the model predict?', body: ['If you optimise **clicks**, you get clickbait. Predict several things: click, watched to the end, bought, hidden. Combine them into one value, for example `0.2 × click + 1.0 × finished − 5 × hidden`. These weights are a **product decision**. Check with a long-term number such as returning after four weeks.'] },
+      { t: 'The same values in training and live', body: ['The most frequent silent error. Example: “clicks in the last hour” is calculated in training from complete data, but live it is five minutes behind. The model relies on something that does not exist in this form. Remedy: **record the values at the moment of showing** and train with exactly those, and use one definition for both worlds (feature store).'] },
+      { t: 'New people and new items', body: ['New people: popular items from different topics, then react after each click. New items: a vector from title, picture and category, and a guaranteed number of views, for example 200 places on suitable pages. If it does well, normal ranking takes over. Without this guarantee old items win for ever, because they have numbers and new ones do not.'] },
+      { t: 'If a part fails', body: ['A chain of steps with a time limit: ranking model down → sort by the simple score of the sources; feature store down → use a cached list from yesterday; everything down → popular items. The person sees a slightly worse page and not an error. Record which stage was used, otherwise nobody notices that the good model has been off for a week.'] },
+    ],
+    failures: [
+      ['The new model is worse', 'Fewer views', 'Small share first, automatic comparison, old model still loaded'],
+      ['Events are lost', 'The model learns nonsense', 'Watch the number of events per hour; do not train on days with gaps'],
+      ['A feedback loop', 'The page narrows to one topic', 'Limits per topic, exploration, measure variety'],
+      ['The vector index is old', 'New items are missing', 'Add new items continuously, build it completely each night'],
+    ],
+    tradeoffs: [
+      ['Two steps', 'One model for all', 'Precision only where it is affordable'],
+      ['Calculate per visit', 'Prepare lists at night', 'Reacts to the last action; for mails the nightly list is fine'],
+      ['Several goals', 'Clicks only', 'More to tune, but no clickbait'],
+      ['Some exploration', 'Always the best guess', 'Costs a little today, brings knowledge for tomorrow'],
+    ],
+    evolve: [
+      ['Start', '“Popular in your category” and “bought together” from a nightly SQL query. Hard to beat for its price.'],
+      ['Growth', 'Vectors, a simple ranking model, recorded lists, A/B tests.'],
+      ['Scale', 'Feature store with a stream, several goals, daily training, guaranteed views for new items.'],
+    ],
+    answer: [
+      'Scoring 100 million items per visit is impossible, so I build a **funnel**. Several sources deliver about 1,000 candidates in parallel within 50 ms: vector search, similar to recent items, followed channels, popular ones. A ranking model scores the best 500 with fresh features, and rules take care of variety and new items.',
+      'The engineering problem is **data**. A feature store gives training and the live service the same values, and I record what was shown together with the values at that moment. A stream job updates the last actions within seconds, so the next list reacts. Models are trained daily and go live through a small share and an A/B test.',
+      'I predict several goals, not just clicks, to avoid clickbait, and reserve some places for exploration and new items. If a part fails or is late, there are fallbacks down to a **popular list**, so the page is never empty.',
+    ],
+    mistakes: ['Scoring all items with the best model', 'Optimising for clicks only', 'Not recording what was shown but ignored', 'Features that use knowledge from the future', 'No fallback when the model is down'],
+    followups: [
+      { q: 'How do you compare two models?', hint: 'Offline on past data to sort out bad ideas, then an A/B test with people split at random, one main number, some guard numbers, and enough time (at least one or two full weeks).' },
+      { q: 'How do you avoid showing the same items again?', hint: 'Keep the ids of the last few hundred shown items per person, or a Bloom filter for longer histories, and remove them before ranking.' },
+      { q: 'How would you explain a recommendation?', hint: 'Keep the source of the candidate: “because you watched X”. Honest, simple, and it raises trust.' },
+      { q: 'How do you react to “not interested”?', hint: 'Remove the item at once on the device, save it as a strong negative signal, and lower similar items from the next list on.' },
+    ],
+    quiz: { q: 'Why must the system record items that were shown but not clicked?', options: ['To pay the authors', 'Without them, the model has no negative examples and cannot learn what people ignore', 'To fill the cache', 'Because the vector index needs them'], answer: 1, why: 'A click only means something compared with what else was on the page. Not clicking is information too.' },
+    canvas: { needs: [['app', 'Recommendation service, ranking and rules'], ['search', 'Vector index for candidates'], ['cache', 'Live features and fallback lists'], ['stream', 'Events and shown lists'], ['worker', 'Stream job for fresh features'], ['batch', 'Daily training'], ['blob', 'Data lake']], good: ['client', 'gateway', 'lb', 'nosql', 'monitor', 'cdn', 'sched', 'replica', 'shard'] },
+    related: [['playbook', 'recommendations', 'Recommendation systems'], ['playbook', 'vector-search', 'Vector search & HNSW'], ['playbook', 'ml-serving', 'ML serving'], ['systems', 'spotify', 'Spotify: recommendation'], ['playbook', 'feature-flags', 'Feature flags & experiments']],
+  },
+
+  {
+    id: 'llm-chat', cat: 'ai', icon: '🤖', title: 'AI chat assistant (ChatGPT-style)', tagline: 'Millions of conversations, answers that appear word by word, and very expensive machines.',
+    freq: 'Very common', level: 'SDE-2 to Senior', minutes: 45,
+    prompt: 'Design a chat product on top of large language models. People have conversations, answers appear word by word, old chats can be continued, and there are free and paid plans. The models run on your own GPU servers.',
+    req: {
+      functional: ['Chat with a model; the answer appears as it is written', 'Stop an answer', 'History of conversations on all devices', 'Free and paid plans with different limits', 'Several models of different size'],
+      nonfunctional: ['First word in under 1 second for most requests', 'Then faster than people read (at least 20 tokens per second)', 'GPUs are the main cost, so use them well', 'No conversation is lost; private data stays private', 'Orderly behaviour under overload'],
+      out: ['Training the model', 'Tools and web search (only mentioned)', 'Pictures and speech'],
+    },
+    estimate: {
+      assume: ['10M active people per day, 10 messages each', 'A request has 1,500 tokens of input (history included) and 400 tokens of answer', 'A GPU server produces 2,500 answer tokens per second for all its users together', 'Peak 3× the average'],
+      rows: [
+        ['Requests', '~1,160/s average, ~3,500/s peak', '100M ÷ 86,400'],
+        ['Answer tokens at the peak', '~1.4M/s', '3,470 × 400'],
+        ['GPU servers at the peak', '~560, plus spare ones', '1.39M ÷ 2,500'],
+        ['Requests at the same time', '~56,000', '3,470/s × 16 s (400 tokens at 25/s)'],
+        ['Text stored', '~800 GB per day', '100M × 8 KB'],
+        ['Web servers', 'a few dozen', 'they only pass text on'],
+      ],
+      takeaway: 'Everything around the model is an ordinary web app. **The GPUs decide** about cost and speed: about 560 servers at the peak. Each percent of better use saves real money, and a request occupies its place for 16 seconds and not for 50 milliseconds.',
+    },
+    api: [
+      { m: 'POST', p: '/v1/chats/{id}/messages', d: '`{ text, model }` with `Idempotency-Key`. The answer is a stream (server-sent events) of small text pieces, with a number for each.' },
+      { m: 'POST', p: '/v1/messages/{id}/stop', d: 'Ends the calculation at once and frees the place on the GPU.' },
+      { m: 'GET', p: '/v1/messages/{id}/stream?after=120', d: 'Continue after a lost connection.' },
+      { m: 'GET', p: '/v1/chats?cursor=', d: 'The list of conversations.' },
+    ],
+    data: [
+      { name: 'chats, messages', store: 'Sharded SQL or wide-column store, by user', fields: 'user_id, chat_id, message_id, role, text, model, tokens, status', why: 'Always read for one chat, in order of time.' },
+      { name: 'running answers', store: 'Redis stream, short-lived', fields: 'message_id → pieces of text', why: 'The answer survives when the browser or a web server disappears.' },
+      { name: 'limits', store: 'Redis', fields: 'user → tokens left in the window, running requests', why: 'Limits in **tokens**, because requests differ by a factor of a thousand.' },
+      { name: 'usage', store: 'Event stream → warehouse', fields: 'user, model, input tokens, output tokens, waiting time', why: 'Billing, cost per customer and planning.' },
+    ],
+    arch: {
+      intro: 'A normal web layer handles login, limits and history. A **model gateway** chooses the model and a GPU server, preferably one that has the beginning of this conversation still in memory. The server handles many requests in one running batch and writes the pieces into a short-lived stream, from which the browser reads.',
+      tiers: [
+        { n: 'Clients', nodes: [['web', 'Browser, app']] },
+        { n: 'Web', nodes: [['gw', 'API gateway', 'login, limits'], ['chat', 'Chat service'], ['safe', 'Safety check']] },
+        { n: 'Models', nodes: [['router', 'Model gateway', 'queue, choice'], ['gpu', 'GPU servers', 'continuous batching'], ['small', 'Small model']] },
+        { n: 'Data', nodes: [['db', 'Chats', 'by user'], ['redis', 'Redis', 'limits, running answers'], ['bus', 'Usage events']] },
+      ],
+      paths: [
+        { name: 'Send a message', steps: [
+          { nodes: ['web', 'gw', 'redis'], text: 'Check login and limits. Estimate the tokens and reserve them; the difference is returned at the end.' },
+          { nodes: ['chat', 'db'], text: 'Save the question. Build the input: instructions, summary of older parts, the last messages.' },
+          { nodes: ['chat', 'router', 'gpu'], text: 'The gateway sends it to the server that still holds the beginning of this chat in its **KV cache**, if that server is not overloaded.' },
+          { nodes: ['gpu', 'redis', 'chat', 'web'], text: 'The request joins the running batch. Every new piece goes into the stream and from there to the browser.' },
+          { nodes: ['chat', 'db', 'bus'], text: 'At the end the complete answer and the real number of tokens are saved.' },
+        ] },
+        { name: 'Connection lost', steps: [
+          { nodes: ['web', 'chat', 'redis'], text: 'The browser connects again and says “after piece 120”. The rest comes from the stream; the model did not have to start again.' },
+        ] },
+        { name: 'Overload', steps: [
+          { nodes: ['router', 'small'], text: 'The queue grows: paid plans first, free ones get the small model or a shorter answer, then an honest “please try again in a minute”.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Using the GPU well', body: ['A model writes one token per step. Alone, a request uses only a small part of the chip.'], options: [
+        ['One request at a time', 'Best speed for one person', 'Most of the expensive chip is idle'],
+        ['Fixed batches', 'Simple', 'Everybody waits for the longest answer'],
+        ['Continuous batching', 'New requests join at every step; many times the throughput', 'More complicated; memory for the KV cache is the limit'],
+      ], pick: 'Continuous batching (lesson 130). The number of requests per server is limited by memory, so scale by queue length and used cache memory and not by CPU.' },
+      { t: 'The first word', body: ['The wait consists of the queue and of reading the input. Three helpers: **reuse the beginning**. The instructions are the same for all, and the history of a chat has just been calculated on this server. Send the chat to the same server, unless it is overloaded. Second, split very long inputs into parts, so that they do not stop the others. Third, keep some reserve, because starting a GPU server takes minutes.'] },
+      { t: 'Long conversations', body: ['Models remember nothing. Each time, the whole history is sent again, so a chat becomes more and more expensive. When it gets too long: keep the last messages word for word, replace older ones by a **summary** that a small model writes in the background, and look up facts when needed. Tell the person that older parts are shortened.'] },
+      { t: 'Fair limits', body: ['Count **tokens**, not requests: one can be a thousand times larger than another. Give each plan a budget per hour and a number of simultaneous answers. Free users share a separate part of the capacity, so that they can never push out paying ones. Stopping an answer must stop the calculation too, otherwise the GPU works for nobody.'] },
+      { t: 'Safety and privacy', body: ['Check input and output with a small, quick model. Check the output **while it is being written**, some words behind, so that you can stop. Text from the user or from documents may contain hidden instructions (prompt injection), so the model must never get rights that the person does not have. Encrypt chats, delete them completely on request, and do not write them into logs.'] },
+    ],
+    failures: [
+      ['A GPU server dies in the middle of an answer', 'The stream stops', 'Start again on another server with the text written so far as the beginning'],
+      ['The browser is closed', 'The GPU keeps working for nobody', 'Let it finish in the background for a short time or stop it, as a deliberate rule'],
+      ['Many more requests than planned', 'All answers get slow', 'Limit the queue, use smaller models, turn away free requests first'],
+      ['A new model version behaves worse', 'Annoyed users', 'Test with fixed questions, start with 1%, compare the ratings, keep the old version loaded'],
+    ],
+    tradeoffs: [
+      ['Streaming', 'Complete answer at the end', 'Sixteen seconds of waiting feel like one'],
+      ['Same server for a chat', 'Even distribution', 'Saves reading the history again; under overload even distribution wins'],
+      ['Several model sizes', 'Only the best one', 'Simple questions cost a tenth'],
+      ['Server-sent events', 'WebSocket', 'Only one direction is needed, and normal HTTP tools work'],
+    ],
+    evolve: [
+      ['Start', 'An API of a model provider, a chat table, streaming. No own GPU.'],
+      ['Growth', 'Gateway with limits in tokens, a second provider as reserve, reuse of repeated beginnings.'],
+      ['Scale', 'Own GPU servers with continuous batching, several regions, choice of model by difficulty, separate servers for reading and writing.'],
+    ],
+    answer: [
+      'Around the model it is an ordinary web app; **the GPUs are the bottleneck**. At the peak we need about 1.4 million answer tokens per second, which is about 560 servers. So the design is about using them well and about the feeling of speed.',
+      'A message is saved, checked against a **token budget** and sent through a model gateway to a GPU server with **continuous batching**. I prefer the server that still has the chat’s beginning in its KV cache, because then the first word comes quickly. The pieces go into a short-lived Redis stream and from there by server-sent events to the browser, so a lost connection can continue.',
+      'Under overload the queue has a limit: paid plans first, then a smaller model, then an honest message. I scale by queue length and cache memory. Long chats are shortened with a summary. Input and output are checked, and stopping an answer also frees the GPU.',
+    ],
+    mistakes: ['Limits per request instead of per token', 'Waiting for the whole answer before showing something', 'Scaling GPU servers by CPU load', 'Continuing to calculate after the person pressed stop', 'Sending the complete history without limit'],
+    followups: [
+      { q: 'How would you add web search or tools?', hint: 'The model answers with a request for a tool. Our service checks it, runs it with the person’s rights and a time limit, and gives the result back to the model. Limit the number of rounds.' },
+      { q: 'How do you lower the cost per answer?', hint: 'Small model for simple questions, reuse of common beginnings, shorter inputs, quantised models, work that can wait in quiet hours, and limits for the length of answers.' },
+      { q: 'Can you cache answers?', hint: 'Only for equal, impersonal questions, for example suggestions on the start page. Personal chats almost never repeat exactly. Caching the calculated beginning helps much more.' },
+      { q: 'How do you measure quality?', hint: 'A fixed set of tasks with known answers before each release, ratings by people, and online signals such as “try again”, copied answers and returning users.' },
+    ],
+    quiz: { q: 'Which value shows best that more GPU servers are needed?', options: ['CPU load of the web servers', 'Length of the model queue and used KV-cache memory', 'Number of stored chats', 'Size of the model file'], answer: 1, why: 'Web servers are nearly idle even when the GPUs are full. Queue and cache memory show directly that no place is free.' },
+    canvas: { needs: [['gateway', 'Login, limits in tokens'], ['app', 'Chat service that streams answers'], ['queue', 'Waiting requests for the models'], ['worker', 'GPU servers with batching'], ['cache', 'Limits and running answers'], ['shard', 'Chats by user'], ['nosql', 'Conversations']], good: ['client', 'lb', 'ratelimit', 'monitor', 'stream', 'sqldb', 'cdn', 'blob', 'ws', 'batch', 'replica'] },
+    related: [['playbook', 'llm-serving', 'Serving LLMs'], ['playbook', 'llm-rag', 'LLM & RAG'], ['playbook', 'realtime', 'Real-time & streaming'], ['playbook', 'rate-limit-algos', 'Rate-limit algorithms'], ['problems', 'enterprise-rag', 'Design company search with AI']],
+  },
+
+  {
+    id: 'enterprise-rag', cat: 'ai', icon: '📚', title: 'Company search with AI answers (RAG)', tagline: 'Ask your company’s documents, get an answer with sources, and never see what you may not see.',
+    freq: 'Common', level: 'SDE-2 to Senior', minutes: 45,
+    prompt: 'Design an assistant for a company with 50,000 employees. It answers questions from millions of internal documents (wiki, drive, tickets, chat) and shows its sources. Everybody may only get answers from documents they are allowed to open.',
+    req: {
+      functional: ['Connect several sources and keep them up to date', 'Ask in normal language; get an answer with links to the sources', 'Say “I do not know” when nothing fits', 'Ratings to improve it'],
+      nonfunctional: ['Rights are respected without exception', 'First words in under 3 seconds', 'A changed document is found within 10 minutes; lost rights take effect within a minute', 'Answers rest on documents, not on imagination'],
+      out: ['Training an own model', 'Changing documents', 'Questions about the whole internet'],
+    },
+    estimate: {
+      assume: ['10M documents with 2,000 tokens each', 'Pieces (chunks) of 500 tokens', 'A vector has 1,024 numbers of 4 bytes', '50,000 people ask 10 questions per day, mostly within 8 hours', '1% of the documents change per day'],
+      rows: [
+        ['Pieces', '40M', '10M × 4'],
+        ['Vectors', '~160 GB', '40M × 4 KB'],
+        ['The same, compressed to 1 byte per number', '~40 GB', 'fits on one or two machines'],
+        ['Questions', '~17/s, ~50/s at the peak', '500K ÷ 28,800'],
+        ['Changed pieces', '~5/s', '400K ÷ 86,400'],
+        ['First full import', '~20B tokens', '10M × 2,000: plan days for it'],
+      ],
+      takeaway: 'The load is tiny: 17 questions per second. The hard parts are **rights, freshness and quality of the found pieces**. If the right piece is not found, even the best model cannot answer.',
+    },
+    api: [
+      { m: 'POST', p: '/v1/ask', d: '`{ question, chatId }`. Stream with text and, at the end, `sources: [{ docId, title, url, quote }]`.' },
+      { m: 'POST', p: '/v1/search', d: 'Only the list of found pieces, without an answer. Useful and much cheaper.' },
+      { m: 'POST', p: '/v1/feedback', d: '`{ answerId, good, reason }`' },
+      { m: 'HOOK', p: '/v1/sources/{id}/events', d: 'The sources report changed documents and changed rights.' },
+    ],
+    data: [
+      { name: 'documents', store: 'Relational DB', fields: 'doc_id, source, url, title, content_hash, updated_at, acl (groups, people)', why: 'The hash shows whether the content has really changed.' },
+      { name: 'pieces', store: 'Search engine with word index **and** vector index', fields: 'chunk_id, doc_id, heading path, text, vector, acl', why: 'One system for both kinds of search, with a filter for rights.' },
+      { name: 'groups', store: 'Cache in front of the company directory', fields: 'person → groups', why: 'Needed for each question. A short lifetime, so that lost rights take effect.' },
+      { name: 'answers', store: 'Relational DB / data lake', fields: 'question, pieces used, answer, rating, model version', why: 'The only way to find out why an answer was bad.' },
+    ],
+    arch: {
+      intro: 'Two pipelines. **Import**: connectors fetch changed documents, cut them into pieces, calculate vectors and store them with their rights. **Answer**: find pieces by words and by meaning (only allowed ones), sort them again, and let the model write an answer from the best few.',
+      tiers: [
+        { n: 'People', nodes: [['user', 'Employee']] },
+        { n: 'Answering', nodes: [['api', 'Ask service'], ['rew', 'Question rewriter'], ['rer', 'Re-ranker'], ['llm', 'Language model'], ['chk', 'Source checker']] },
+        { n: 'Finding', nodes: [['idx', 'Search index', 'words + vectors'], ['grp', 'Groups', 'who may see what']] },
+        { n: 'Import', nodes: [['con', 'Connectors'], ['q', 'Queue'], ['cut', 'Cutter + vectors']] },
+        { n: 'Sources', nodes: [['src', 'Wiki, drive, tickets'], ['db', 'Document DB']] },
+      ],
+      paths: [
+        { name: 'Import a changed document', steps: [
+          { nodes: ['src', 'con', 'q'], text: 'A webhook reports the change. In addition, a complete comparison runs every night, because webhooks get lost.' },
+          { nodes: ['q', 'cut', 'db'], text: 'Extract the text. Same hash as before? Then only the rights are updated.' },
+          { nodes: ['cut', 'idx'], text: 'Cut along headings, put title and heading in front of each piece, calculate vectors, and replace all old pieces of this document.' },
+        ] },
+        { name: 'Answer a question', steps: [
+          { nodes: ['user', 'api', 'grp'], text: 'Who is asking, and in which groups?' },
+          { nodes: ['api', 'rew'], text: '“And for Germany?” becomes “How many holidays do employees in Germany have?”.' },
+          { nodes: ['api', 'idx'], text: 'Search by words and by vectors, **with the rights as a filter inside the search**. 50 results each, then merged.' },
+          { nodes: ['api', 'rer'], text: 'A stronger model reads question and piece together and picks the best 5 to 8.' },
+          { nodes: ['api', 'llm', 'chk', 'user'], text: 'The model answers only from these pieces and names a source for each statement. The checker verifies that the sources exist.' },
+        ] },
+      ],
+    },
+    deep: [
+      { t: 'Rights', body: ['The most important question in this design. Where is it decided what a person may see?'], options: [
+        ['The model is told to keep secrets', 'No work', '**Never**: a clever question gets around it'],
+        ['Filter after the search', 'Simple', 'If the best 50 are all forbidden, nothing is left; the number of hits can reveal secrets'],
+        ['Filter inside the search', 'Only allowed pieces are ever found', 'Rights must be stored with each piece and kept fresh'],
+      ], pick: 'Filter inside the search with groups, **plus** a second check of the 5 to 8 final documents at the source, just before the model sees them. That closes the gap when rights changed a moment ago.' },
+      { t: 'Cutting documents', body: ['Too small: “This only applies while the seal is unbroken” means nothing without the sentence before it. Too large: one good sentence disappears among many. Cut along **headings and paragraphs**, 300 to 800 tokens with some overlap, and write the path in front: “Handbook › Holidays › Germany”. Tables stay together with their header.'] },
+      { t: 'Words and meaning', body: ['Vectors find “time off” when somebody asks for “holidays”, but fail with “error E-4711” or names of products. A word index is the opposite. So use **both** and merge by position: `score = Σ 1 / (60 + rank)`, known as reciprocal rank fusion. This simple formula works surprisingly well without tuning.'] },
+      { t: 'Against invented answers', body: ['Three measures. If the best piece is not good enough, answer “I found nothing about this” **without** asking the model. Tell the model to use only the given pieces and to quote a source for each statement. Afterwards check that each quote really exists in the piece. An honest gap costs less trust than a wrong answer.'] },
+      { t: 'Is it getting better?', body: ['Collect 200 real questions with the right document and measure two things separately: **was the right piece among the first 8?** (search) and **is the answer supported by the pieces?** (model). Most bad answers turn out to be search errors, so improve that part first. Run these tests before each change.'] },
+    ],
+    failures: [
+      ['A person leaves a group', 'Could still see old answers', 'Short lifetime of the group cache, check at the source, and do not share cached answers between people'],
+      ['A document contains hidden instructions for the model', 'The model does something unwanted', 'Treat text as data, give the model no dangerous tools, check links in the answer'],
+      ['The model provider is down', 'No answers', 'Show the found pieces as a normal result list; second provider'],
+      ['Old and new version of a rule are both found', 'Contradictory answers', 'Prefer newer documents, show the date, mark replaced documents'],
+    ],
+    tradeoffs: [
+      ['RAG', 'Training the model with the documents', 'Current within minutes, sources, and rights per person'],
+      ['Words plus vectors', 'Vectors only', 'Product numbers and names need exact words'],
+      ['Re-ranker', 'Directly the first 8', '100 to 200 ms more, clearly better pieces'],
+      ['“I do not know”', 'Always an answer', 'Trust is the product'],
+    ],
+    evolve: [
+      ['Start', 'One source, PostgreSQL with pgvector and full-text search, a model by API, 50 test questions.'],
+      ['Growth', 'Several connectors, rights as a filter, re-ranker, ratings.'],
+      ['Scale', 'Own search cluster, questions over several steps, tools for live data such as open tickets.'],
+    ],
+    answer: [
+      'With 17 questions per second, load is no problem. **Rights and quality** are. I build two pipelines. The import takes changed documents by webhook, cuts them along headings, adds the heading path, calculates vectors and stores each piece **with its rights**. A nightly comparison catches missed changes.',
+      'For a question I load the person’s groups, make the question complete with the chat history, and search **by words and by vectors with the rights as a filter inside the search**. Both lists are merged, a re-ranker picks the best 5 to 8, and these are checked at the source once more. The model answers only from them and quotes a source for each statement.',
+      'If nothing fits well enough, the system says so. To improve it, I measure search and answer **separately** with real questions, because most bad answers are really search errors. The model itself never decides about rights.',
+    ],
+    mistakes: ['Leaving rights to the model', 'Filtering only after the search', 'Cutting every 500 characters without looking at the structure', 'Vectors only', 'Changing the prompt for weeks although the right piece is never found'],
+    followups: [
+      { q: 'How do you handle questions such as “How many tickets are open?”', hint: 'Not with text search. The model chooses a tool that runs a prepared query with the person’s rights. Counting is a job for a database.' },
+      { q: 'What do you do with scanned PDFs and pictures?', hint: 'Recognise the text (OCR), keep the page number for the source, describe diagrams with a model, and mark uncertain text.' },
+      { q: 'You want to change the vector model. How?', hint: 'All 40 million pieces need new vectors. Build a second index beside the first, compare both with the test questions, then switch.' },
+      { q: 'Can you cache answers?', hint: 'Only with the exact set of rights and document versions in the key. Often it is not worth the risk. Cache vectors of questions and groups instead.' },
+    ],
+    quiz: { q: 'Where must access rights be enforced in a RAG system?', options: ['In the instructions for the language model', 'Inside the search, before any text reaches the model', 'In the browser, by hiding sources', 'In the monthly report'], answer: 1, why: 'What the model never sees, it cannot tell. Instructions can be talked around, filters in the search cannot.' },
+    canvas: { needs: [['app', 'Ask service'], ['search', 'Word and vector index with rights'], ['queue', 'Changed documents'], ['worker', 'Cutting and vectors'], ['sqldb', 'Documents and rights'], ['cache', 'Groups of a person']], good: ['client', 'gateway', 'lb', 'blob', 'sched', 'monitor', 'ratelimit', 'batch', 'nosql', 'stream', 'replica'] },
+    related: [['playbook', 'llm-rag', 'LLM & RAG'], ['playbook', 'vector-search', 'Vector search & HNSW'], ['playbook', 'search', 'Search & the inverted index'], ['playbook', 'authn-authz', 'Authentication & authorisation'], ['problems', 'llm-chat', 'Design an AI chat assistant']],
+  },
+];

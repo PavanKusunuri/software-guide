@@ -35,7 +35,7 @@ export const DATA = [
     use: ['Data with relationships, joins and transactions.', 'Existing apps that expect a SQL database.'],
     skip: [{ when: 'Huge or spiky traffic that only looks items up by a key', instead: 'Use DynamoDB', to: 'dynamodb' }, { when: 'You are storing images, videos or other large files', instead: 'Use S3', to: 's3' }, { when: 'You need full control of the database server itself', instead: 'Run the database on EC2', to: 'ec2' }],
     watch: ['The standby in a Multi-AZ instance deployment does not serve reads.', 'Your app must reconnect after a failover.', 'Schema design, indexes and slow queries are still yours.'],
-    quiz: { q: 'Which RDS feature is mainly for surviving a server or zone failure?', options: ['Read replica', 'Multi-AZ', 'A bigger disk', 'An index'], answer: 1, why: 'Multi-AZ keeps a synchronous standby and fails over to it; read replicas are for read scaling.' },
+    quiz: { q: 'Which RDS feature is mainly for surviving a server or zone failure?', options: ['Multi-AZ', 'Read replicas', 'Automated backups'], answer: 0, why: 'Multi-AZ keeps a synchronous standby and fails over to it; read replicas are for read scaling.', notes: ['', 'Mainly for read scaling. Copies can lag, and you usually promote one yourself.', 'They protect against data loss, but restoring takes much longer than a failover.'] },
     docs: docs('AmazonRDS/latest/UserGuide/Welcome.html'),
   },
   {
@@ -70,7 +70,7 @@ export const DATA = [
     use: ['Known access patterns: carts, sessions, profiles, game state, IoT.', 'Serverless apps with spiky traffic.'],
     skip: [{ when: 'You need joins or flexible reports', instead: 'Use RDS', to: 'rds' }, { when: 'You do not yet know how you will look the data up', instead: 'Start with RDS; SQL lets you ask new questions later', to: 'rds' }, { when: 'You are storing large files', instead: 'Put them in S3 and keep only their names in the table', to: 's3' }],
     watch: ['Design the keys around your queries first; there are no joins.', 'A `Scan` reads the whole table. Prefer `Query`.', 'A single very popular key can become a hot spot.'],
-    quiz: { q: 'What decides where DynamoDB stores an item?', options: ['The time it was written', 'Its partition key', 'The item size', 'A SQL join'], answer: 1, why: 'The partition key is hashed to choose the partition, which is why a well-spread key matters.' },
+    quiz: { q: 'What decides where DynamoDB stores an item?', options: ['Its partition key', 'Its sort key', 'The order in which items are written'], answer: 0, why: 'The partition key is hashed to choose the partition, which is why a well-spread key matters.', notes: ['', 'It orders items that share a partition key. It does not choose the partition.', 'Items are placed by a hash of the partition key, not by time.'] },
     docs: docs('amazondynamodb/latest/developerguide/Introduction.html'),
   },
   {
@@ -104,7 +104,7 @@ export const DATA = [
     use: ['Read-heavy data that is asked for again and again.', 'Sessions, leaderboards, rate-limit counters.'],
     skip: [{ when: 'Your database is not busy and pages are already fast', instead: 'Skip the cache; it is one more thing to keep correct' }, { when: 'A value must be exactly up to date, such as a balance at payment time', instead: 'Read it from the database', to: 'rds' }, { when: 'You need the main home for your records', instead: 'Use RDS or DynamoDB', to: 'rds' }],
     watch: ['Cached data can be stale; pick TTLs and invalidation on purpose.', 'The app should still work if the cache is empty.', 'Do not treat a cache as your only copy of important data.'],
-    quiz: { q: 'On a cache miss in cache-aside, what does the app do?', options: ['Returns an error', 'Reads the database and stores the result in the cache', 'Deletes the database row', 'Waits for the TTL'], answer: 1, why: 'The miss fills the cache so the next request is a hit.' },
+    quiz: { q: 'On a cache miss in cache-aside, what does the app do?', options: ['Reads the database, then fills the cache', 'Waits while the cache loads the row itself', 'Reads the database and leaves the cache alone'], answer: 0, why: 'The miss fills the cache so the next request is a hit.', notes: ['', 'That is read-through. In cache-aside, the app does the work.', 'Then every later request would miss too.'] },
     docs: docs('AmazonElastiCache/latest/dg/WhatIs.html'),
   },
 ];

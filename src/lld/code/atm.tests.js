@@ -1,0 +1,16 @@
+const bank = new Bank(); bank.open('c1', '1234', 1000); bank.open('c2', '0000', 500);
+const atm = new ATM(bank, new CashDispenser({ 500: 1, 100: 3, 50: 4 }));
+const err = (f) => { try { f(); return null; } catch (e) { return e.message; } };
+check('cannot withdraw without a card', err(() => atm.withdraw(100)) === 'not authenticated');
+atm.insertCard('c1');
+check('cannot read balance before the PIN', err(() => atm.balance()) === 'not authenticated');
+check('wrong pin is rejected', err(() => atm.enterPin('9999')) === 'wrong pin');
+atm.enterPin('1234');
+const plan = atm.withdraw(650);
+check('dispenses largest notes first', plan[500] === 1 && plan[100] === 1 && plan[50] === 1);
+check('balance is debited', atm.balance() === 350);
+check('overdraft is refused', err(() => atm.withdraw(400)) === 'insufficient funds');
+check('amount not a multiple of 10 is invalid', err(() => atm.withdraw(335)) === 'invalid amount');
+check('amount the notes cannot make is refused', err(() => atm.withdraw(330)) === 'cannot dispense that amount');
+check('three wrong PINs lock the card', (() => { atm.insertCard('c2'); err(() => atm.enterPin('1')); err(() => atm.enterPin('2')); return err(() => atm.enterPin('3')); })() === 'card locked');
+check('locked card cannot be reinserted', err(() => atm.insertCard('c2')) === 'card locked');
