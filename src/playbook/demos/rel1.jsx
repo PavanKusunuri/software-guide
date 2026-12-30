@@ -252,7 +252,7 @@ export function BreakerDemo() {
         else {
           const good = Math.random() >= p.fail / 100;
           result = good ? 'ok' : 'fail';
-          if (!good) s.held.push(s.now + 4);
+          if (!good) s.held.push(s.now + 8);
           s.st.down += 1;
         }
         if (p.on && (result === 'ok' || result === 'fail')) {
@@ -266,7 +266,7 @@ export function BreakerDemo() {
         }
       }
       if (result === 'rej') s.st.saved += 1; else if (result === 'fail') s.st.fail += 1; else if (result === 'ok') s.st.ok += 1; else s.st.exh += 1;
-      s.lat = s.lat * 0.95 + (result === 'fail' ? 1000 : result === 'ok' ? 50 : 1) * 0.05;
+      s.lat = s.lat * 0.95 + (result === 'fail' ? 2000 : result === 'ok' ? 50 : 1) * 0.05;
       s.calls.push(result); if (s.calls.length > 40) s.calls.shift();
     }
     force((x) => x + 1);
@@ -291,7 +291,7 @@ export function BreakerDemo() {
               ) : <div className="pb-bstate cur"><b>no breaker</b><small>every call goes downstream</small></div>}
             </div>
             <i>→</i>
-            <div className={`pb-qbox ${fail > 50 ? 'danger' : ''}`}><b>🛰️ Downstream</b><small>{fail}% of calls fail (each ties up a thread for 1 s)</small></div>
+            <div className={`pb-qbox ${fail > 50 ? 'danger' : ''}`}><b>🛰️ Downstream</b><small>{fail}% of calls fail (each one holds a thread for 2 s)</small></div>
           </div>
           <div className="pb-ctl-head"><span>Recent calls</span><span className="pb-dim small">✓ ok · ✗ failed downstream · ⚡ rejected instantly · 💥 no free thread</span></div>
           <div className="pb-calls">{s.calls.map((c, i) => <i key={i} className={c}>{c === 'ok' ? '✓' : c === 'fail' ? '✗' : c === 'rej' ? '⚡' : '💥'}</i>)}</div>

@@ -79,7 +79,7 @@ function restFrames(m, prob, retry) {
     f.push({ from: 'a', to: 'd', label: 'UPDATE #42 SET total=35', say: 'PUT replaces the whole resource with the representation you sent.' });
     if (missing) {
       f.push({ from: 'd', to: 'a', label: '0 rows', tone: 'warn' });
-      f.push({ from: 'a', to: 'c', label: '404 Not Found', tone: 'bad', say: 'There is nothing at that URL to replace.', flag: { c: 'bad' } });
+      f.push({ from: 'a', to: 'c', label: '404 Not Found', tone: 'bad', say: 'This API does not let clients create orders with PUT, so there is nothing to replace. (An API that did would create it and return 201.)', flag: { c: 'bad' } });
       return f;
     }
     f.push({ from: 'd', to: 'a', label: '1 row', tone: 'ok', state: { d: ['order #42  total=35'] } });
@@ -159,7 +159,7 @@ function lockFrames(sc, fence) {
   }
   if (sc === 'lock') {
     f.push({ from: 'a', to: 'l', label: 'SET lock NX PX 10000', say: 'A asks the lock service for the lock, atomically: set only if absent, with a 10 s lease.', state: { s: ['balance = 100'] } });
-    f.push({ from: 'l', to: 'a', label: 'OK  token 33', tone: 'ok', say: 'A wins and gets fencing token 33.', state: { l: ['held by A (token 33)'], a: ['holds lock'] }, flag: { a: 'ok' } });
+    f.push({ from: 'l', to: 'a', label: 'OK  token 33', tone: 'ok', say: 'A wins and gets fencing token 33: a number the lock service raises on every grant. Plain Redis SET NX does not give you one.', state: { l: ['held by A (token 33)'], a: ['holds lock'] }, flag: { a: 'ok' } });
     f.push({ from: 'b', to: 'l', label: 'SET lock NX …', say: 'B tries at the same moment.' });
     f.push({ from: 'l', to: 'b', label: 'FAIL: held by A', tone: 'warn', say: 'Only one worker is let in. B must wait and try again.', state: { b: ['waiting'] } });
     f.push({ from: 'a', to: 's', label: 'read, write 110 (t=33)', state: { s: ['balance = 110'] } });
@@ -223,7 +223,7 @@ function cdcFrames(mode, crash) {
     return f;
   }
   f.push({ from: 'app', to: 'db', label: 'INSERT order #7', say: 'The app only writes to its own database. It knows nothing about search.', state: { db: ['(empty)', 'WAL offset: 1040'], cn: ['saved offset: 1040'], ix: ['(empty)'] } });
-  f.push({ from: 'db', to: 'db', label: 'append to WAL @1041', tone: 'ok', say: 'Every committed change is already written to the write-ahead log (lesson 94), in commit order.', state: { db: ['order #7 ✓', 'WAL offset: 1041'] }, flag: { db: 'ok' } });
+  f.push({ from: 'db', to: 'db', label: 'append to WAL @1041', tone: 'ok', say: 'Every committed change is already in the write-ahead log (lesson 94), and log-based CDC hands changes out in commit order.', state: { db: ['order #7 ✓', 'WAL offset: 1041'] }, flag: { db: 'ok' } });
   f.push({ from: 'db', to: 'app', label: 'COMMIT ok', tone: 'ok', state: { app: ['done — unaware of consumers'] } });
   f.push({ from: 'cn', to: 'db', label: 'read WAL after 1040', say: 'The connector tails the log from its saved offset. This adds almost no load on the tables.', dashed: true });
   f.push({ from: 'db', to: 'cn', label: 'change @1041: INSERT order #7', state: { cn: ['read @1041, not saved yet'] } });
@@ -407,7 +407,7 @@ export function BackoffDemo() {
         <Stat label="Served so far" value={`${servedSoFar} / ${clients}`} tone={doneAll && servedSoFar === clients ? 'ok' : ''} />
         <Stat label="Everyone served by" value={sim.finished < clients ? `only ${sim.finished}/${clients} in 40 s` : `${sim.last.toFixed(1)} s`} tone={sim.finished < clients ? 'bad' : sim.last < 15 ? 'ok' : 'warn'} sub={`total calls ${sim.attempts}`} />
       </>}
-      note="Fixed delays bring every client back together: the highest peak and the most rejected (wasted) calls. Exponential backoff alone retreats in synchronised waves, leaving capacity idle in between, so many clients are still waiting after 40 s. Jitter spreads the retries, so the peak drops, far fewer calls are wasted and everyone gets through."
+      note="Fixed delays bring every client back together, again and again, so calls are wasted on every round. Exponential backoff alone retreats in synchronised waves, leaving capacity idle in between. Jitter spreads the retries: lower peaks, far fewer wasted calls and no long idle gaps. A fixed delay can still finish sooner here, but only by hammering the service."
     />
   );
 }

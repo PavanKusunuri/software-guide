@@ -206,9 +206,9 @@ export default {
   },
   'kafka-internals': {
     q: [
-      "It avoids the slow things: no jumping around on disk, no copying of data into the program and out again, and no answer for every single message. Batching has the greatest effect and is adjustable: `linger.ms=10` waits briefly and collects more, which costs 10 ms and multiplies throughput.",
+      "It avoids the slow things: no jumping around on disk, no copying of data into the program and out again, and no answer for every single message. Batching has the greatest effect and is adjustable: `linger.ms=10` waits briefly and collects more, which costs up to 10 ms and can raise throughput a lot.",
       "Use the order id as the key, and 'created', 'paid' and 'shipped' stay in order. Between different orders the sequence does not matter. Be careful when adding partitions: the same key then lands somewhere else, and the order is broken during the change. So plan enough at the beginning.",
-      "Normal topics delete everything older than, say, seven days. With compaction, a topic 'customer addresses' always keeps the current address of each customer, and a new service can read the entire state from it. To delete a key, send it with an empty value, called a tombstone.",
+      "Normal topics delete everything older than, say, seven days. With compaction, a topic 'customer addresses' always keeps the current address of each customer, and a new service can read the entire state from it. To delete a key, send it with a null value, called a tombstone.",
     ],
     t: [
       "Each group stores its own, so billing can be at 9,000 while statistics is at 4,000. The distance to the end is the *lag*, the most important number to watch.",
@@ -219,7 +219,7 @@ export default {
   gossip: {
     q: [
       "Like a rumour in an office: each person tells two others, they each tell two more, and soon everybody knows. With 1,000 nodes about ten rounds are enough, often under ten seconds. No central place is needed, so there is nothing whose failure stops the news.",
-      "Example: in a Cassandra cluster each node knows which others are alive and which data they hold, without a master. If a node does not answer, others are asked to try as well before it counts as dead, so that one bad cable does not cause a false alarm.",
+      "Example: in a Cassandra cluster each node knows which others are alive and which data they hold, without a master. Each node judges its peers from how regularly their heartbeats arrive, not from one missed message, so a brief hiccup does not cause a false alarm.",
       "For some seconds two nodes may have different opinions about who is alive. That is acceptable for 'who is a member?' and wrong for 'who is the leader?' or 'is the seat sold?'. For those use Raft. Many systems use both, such as Consul: gossip for membership, Raft for data.",
     ],
     t: [

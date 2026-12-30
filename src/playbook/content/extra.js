@@ -26,7 +26,7 @@ SELECT email FROM users WHERE lower(email) = 'ann@x.io';
 --  Execution Time: 412.3 ms
 
 CREATE INDEX CONCURRENTLY users_lower_email_idx ON users (lower(email));
---  Index Only Scan using users_lower_email_idx … Execution Time: 0.05 ms` },
+--  Index Scan using users_lower_email_idx … Execution Time: 0.05 ms` },
     real: 'Postgres, MySQL 8 (`EXPLAIN ANALYZE`), SQL Server (execution plans) and Oracle all expose plans. Tools like pgMustard and explain.depesz.com visualise them.',
     quiz: { q: 'WHERE LOWER(email) = ? is a Seq Scan even though email is indexed. What’s the best fix?', options: ['Index LOWER(email), or store emails in lower case', 'Rebuild the existing index on email', 'Add a second index on (email, id)'], answer: 0, why: 'The function hides the plain index. An expression index (or normalised data) makes the predicate sargable.', notes: ['', 'A fresh index still holds the original values, not the lower-case ones.', 'It also starts with the plain email, so LOWER(email) cannot use it for a lookup.'] },
   },
@@ -59,7 +59,7 @@ CREATE INDEX ON orders (user_id);            -- FK columns need their own index
 
 -- in app code, handle the violation:
 -- catch (e) { if (e.code === '23505') return res.status(409).send('Email already registered'); }` },
-    real: 'Stripe’s idempotency keys, GitHub’s unique usernames and virtually every bank ledger rely on database constraints rather than application checks alone.',
+    real: 'Unique usernames, idempotency keys and one-booking-per-seat rules are typically enforced by a database constraint, not by an application check alone.',
     quiz: { q: 'Why is a UNIQUE constraint better than “SELECT to check, then INSERT”?', options: ['The check is atomic, so two requests cannot both pass', 'It checks sooner, so it finishes before the other request', 'It locks the whole table, so inserts run one at a time'], answer: 0, why: 'Two requests can both pass the SELECT before either inserts. The constraint is enforced atomically by the database.', notes: ['', 'Speed only makes the gap smaller. The constraint removes it.', 'Only inserts with the same key wait for each other.'] },
   },
   {
@@ -77,7 +77,7 @@ CREATE INDEX ON orders (user_id);            -- FK columns need their own index
       { t: 'Prune', d: 'Planner touches only relevant partitions.' },
       { t: 'Roll', d: 'Create next month’s partition, drop the oldest.' },
     ],
-    tryIt: ['Range + filter by “a month”: 1 of 12 partitions read.', 'Switch the filter to “a user”: all 12 are scanned — wrong key!', 'Try Hash with “a user” and List with “a region”.', 'Compare the two archive buttons: DROP PARTITION vs DELETE.'],
+    tryIt: ['Range + filter by “a month”: 1 of 12 partitions read.', 'Switch the filter to “a user”: all 12 are scanned — wrong key!', 'Try Hash with “a user” and List with “a region”.', 'Compare the two archive buttons: dropping the partition vs DELETE.'],
     terms: [{ t: 'Partition pruning', d: 'Skipping partitions that can’t match the filter.' }, { t: 'Partition key', d: 'Column deciding which partition a row lives in.' }, { t: 'Detach / drop', d: 'Remove a partition as a metadata operation.' }],
     use: ['Time-series, logs, events, orders with retention policies.', 'Multi-tenant tables by tenant id.', 'Very large tables where indexes outgrow memory.'],
     watch: ['Queries missing the partition key scan everything.', 'Too many tiny partitions slow planning.', 'Unique constraints must include the partition key.'],
@@ -91,7 +91,7 @@ CREATE TABLE orders_2024_01 PARTITION OF orders
 
 -- retention in milliseconds, not hours:
 ALTER TABLE orders DETACH PARTITION orders_2024_01;  DROP TABLE orders_2024_01;` },
-    real: 'Postgres declarative partitioning, MySQL partitions, BigQuery date-partitioned tables, and Kafka/Cassandra partitions all follow the same idea. pg_partman automates partition creation.',
+    real: 'Postgres declarative partitioning, MySQL partitions and BigQuery date-partitioned tables all follow this idea. (Kafka and Cassandra also say “partition”, but there it means spreading data across servers.) pg_partman automates partition creation.',
     quiz: { q: 'What’s the biggest operational win of range-partitioning a log table by month?', options: ['Old data goes by dropping a partition, not by deleting rows', 'Every query becomes faster, whatever it filters on', 'Writes are spread over several servers'], answer: 0, why: 'Dropping a partition is a near-instant metadata operation; deleting millions of rows is slow and bloats the table.', notes: ['', 'Only queries that filter on the month can skip partitions.', 'That is sharding. Partitions normally stay in one database.'] },
   },
   {
@@ -116,9 +116,15 @@ ALTER TABLE orders DETACH PARTITION orders_2024_01;  DROP TABLE orders_2024_01;`
     code: { title: 'nginx reverse proxy with caching', lang: 'nginx', src: `proxy_cache_path /var/cache/nginx keys_zone=static:50m max_size=2g inactive=1h;
 
 server {
-  listen 443 ssl http2;                        # TLS terminated here
+  listen 443 ssl;                              # TLS terminated here
+  http2 on;
+  ssl_certificate     /etc/nginx/tls/fullchain.pem;
+  ssl_certificate_key /etc/nginx/tls/privkey.pem;
+  proxy_http_version 1.1;                      # these two lines let the
+  proxy_set_header Connection "";              # backend keep-alive work
   location /static/ { proxy_cache static; proxy_cache_valid 200 1h; proxy_pass http://app; }
   location /api/    { proxy_pass http://app; proxy_buffering on;      # absorbs slow clients
+                      proxy_set_header Connection "";
                       proxy_set_header X-Forwarded-For $remote_addr; }
 }
 upstream app { server 10.0.0.11:3000; server 10.0.0.12:3000; keepalive 64; }` },
@@ -172,17 +178,18 @@ upstream app { server 10.0.0.11:3000; server 10.0.0.12:3000; keepalive 64; }` },
     terms: [{ t: 'HMAC', d: 'Keyed hash proving integrity and authenticity.' }, { t: 'Replay attack', d: 'Resending a valid captured message.' }, { t: 'Constant-time compare', d: 'Equality check that doesn’t leak timing.' }],
     use: ['Every webhook receiver — payments, Git hosts, messaging, SaaS.', 'Any callback from a third party that triggers money or data changes.', 'Your own outgoing webhooks: sign them too.'],
     watch: ['Parsing then re-stringifying JSON changes the bytes and breaks the signature.', 'Never log the secret or full auth headers.', 'Respond 2xx quickly and do the work asynchronously.'],
-    code: { title: 'Verifying a signed webhook (Node.js / Express)', lang: 'js', src: `app.post('/webhooks/payments', express.raw({ type: 'application/json' }), (req, res) => {
+    code: { title: 'Verifying a signed webhook (Node.js / Express)', lang: 'js', src: `app.post('/webhooks/payments', express.raw({ type: 'application/json' }), async (req, res) => {
   const ts = req.header('X-Timestamp');
   const sig = req.header('X-Signature');
   const expected = crypto.createHmac('sha256', process.env.WEBHOOK_SECRET)
     .update(\`\${ts}.\${req.body}\`).digest('hex');           // raw body, not re-serialised
 
-  const ok = sig && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+  const a = Buffer.from(sig || ''), b = Buffer.from(expected);
+  const ok = a.length === b.length && crypto.timingSafeEqual(a, b); // lengths must match
   if (!ok) return res.status(401).end();
   if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return res.status(400).end(); // replay window
 
-  queue.add('handle-webhook', JSON.parse(req.body));          // process async, de-dupe by event id
+  await queue.add('handle-webhook', JSON.parse(req.body));    // saved first; de-dupe by event id
   res.status(200).end();
 });` },
     real: 'Stripe (Stripe-Signature), GitHub (X-Hub-Signature-256), Slack (X-Slack-Signature + timestamp) and Shopify all sign webhooks with HMAC-SHA256.',
@@ -207,18 +214,18 @@ upstream app { server 10.0.0.11:3000; server 10.0.0.12:3000; keepalive 64; }` },
     terms: [{ t: 'At-least-once', d: 'May deliver more than once, never silently drops.' }, { t: 'Lost ack', d: 'Processed, but the success response was lost.' }, { t: 'Replay', d: 'Manually resending past events.' }],
     use: ['Payments, shipping, CI, chat and SaaS integrations.', 'Accept → enqueue → 200, then process.', 'Event-id tables with a unique constraint.'],
     watch: ['Slow handlers cause timeouts and therefore duplicates.', 'Don’t depend on delivery order.', 'Endpoints that stay down get auto-disabled by providers.'],
-    code: { title: 'Fast ack + idempotent processing (Node.js)', lang: 'js', src: `app.post('/webhooks', async (req, res) => {
+    code: { title: 'Fast ack + idempotent processing (Node.js)', lang: 'js', src: `app.post('/webhooks', express.raw({ type: 'application/json' }), async (req, res) => {
+  // verify the signature first (lesson 109)
   const evt = JSON.parse(req.body);
-  try {
-    await db.none('INSERT INTO webhook_events (id, payload) VALUES ($1, $2)', [evt.id, evt]);
-  } catch (e) {
-    if (e.code === '23505') return res.status(200).end();   // duplicate id → already have it
-    throw e;
-  }
-  queue.add('process-webhook', { id: evt.id });             // heavy work happens later
+  // The table is also the work queue, so saving and queueing cannot come apart
+  await db.none(
+    'INSERT INTO webhook_events (id, payload) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING',
+    [evt.id, evt]);
   res.status(200).end();                                     // ack within a second
-});` },
-    real: 'Stripe retries for up to 3 days with exponential backoff; GitHub, Shopify, Twilio and Slack each publish their own retry schedules and disable chronically failing endpoints.',
+});
+// A worker picks up rows where processed_at IS NULL (FOR UPDATE SKIP LOCKED),
+// does the work, and sets processed_at in the same transaction.` },
+    real: 'Stripe retries for up to 3 days with exponential backoff; Shopify and Slack publish their own retry schedules and can switch off a chronically failing endpoint. GitHub does not retry automatically: you redeliver failed events yourself.',
     quiz: { q: 'Why can a webhook be delivered twice even if your server processed it successfully?', options: ['Your 200 response may be lost, so the sender retries', 'Your server returned 200 before it finished the work', 'TCP can deliver the same request to your app twice'], answer: 0, why: 'The sender can’t tell “processed but ack lost” from “never received”, so it retries — your handler must be idempotent.', notes: ['', 'The sender saw a 200, so it has no reason to retry.', 'TCP removes duplicate packets. The repeat comes from the sender.'] },
   },
 ];

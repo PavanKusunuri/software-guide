@@ -46,8 +46,8 @@ export function IndexDemo() {
 
   const hit = matchedCells(q);
   const plan = usable
-    ? `Index Scan using idx_users_${q.col}\n  Index Cond: (${q.col} …)\n  rows=${fmtN(matches)}  pages≈${levels + (q.frac ? Math.ceil(matches / 100) : 1)}`
-    : `Seq Scan on users\n  Filter: (${q.col} …)${q.sort ? '\n  Sort: created DESC (external)' : ''}\n  rows scanned=${fmtN(N)}`;
+    ? `${q.sort ? 'Index Scan Backward' : 'Index Scan'} using idx_users_${q.col}${q.sort ? ' (stops after 10 rows)' : `\n  Index Cond: (${q.col} …)`}\n  rows=${fmtN(matches)}  pages≈${levels + (q.frac ? Math.ceil(matches / 100) : 1)}`
+    : `${q.sort ? 'Sort: created DESC, keep the top 10 (heapsort)\n  -> Seq Scan on users' : `Seq Scan on users\n  Filter: (${q.col} …)`}\n  rows scanned=${fmtN(N)}`;
 
   return (
     <Demo
@@ -74,7 +74,7 @@ export function IndexDemo() {
           <pre className={`pb-code ${usable ? 'good' : 'bad'}`}>{plan}</pre>
           {idx[q.col] && q.bad && <p className="pb-flag bad">⚠ You have the index, but the query can't use it. {q.bad}</p>}
           {!idx[q.col] && <p className="pb-flag">💡 Tick the <b>{q.col}</b> index on the right and watch this query change.</p>}
-          {usable && q.frac && <p className="pb-flag warn">Low selectivity: this matches {Math.round(q.frac * 100)}% of the table, so the index only helps a little — real planners often pick a full scan here.</p>}
+          {usable && q.frac && <p className="pb-flag warn">Low selectivity: this matches {Math.round(q.frac * 100)}% of the table, so the index helps less. PostgreSQL would likely use a bitmap scan here, and a full scan once the share gets large.</p>}
         </>
       }
       controls={
@@ -167,7 +167,7 @@ export function PoolDemo() {
               <b>🗄️ Database <small>max_connections = {DBMAX}</small></b>
               <div className="pb-slots db">{Array.from({ length: DBMAX }, (_, k) => <i key={k} className={k < open ? 'busy' : 'idle'} />)}</div>
               <Meter value={open} max={DBMAX} right={`${open} / ${DBMAX} connections`} />
-              {view.refused && <p className="pb-flag bad">Apps × pool size = {inst * pool} &gt; {DBMAX}. The database refuses the extras — those app instances can't serve anything.</p>}
+              {view.refused && <p className="pb-flag bad">Apps × pool size = {inst * pool} &gt; {DBMAX}. The database refuses the extras, so some app instances get fewer connections or none.</p>}
               {mode === 'none' && <p className="pb-dim small">Every request: TCP + TLS + auth handshake (+40 ms), then query (80 ms), then disconnect.</p>}
             </div>
           </div>

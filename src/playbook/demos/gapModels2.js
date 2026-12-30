@@ -36,7 +36,7 @@ export function detector({ interval, timeout, jitter, pause }, beats = 2000) {
     if (at - last > timeout) falseAlarms += 1;
     last = at;
   }
-  return { falseAlarms, detect: timeout + interval / 2 };
+  return { falseAlarms, detect: timeout };
 }
 
 /* materialized-views: rows read and written per hour for an aggregate over `rows` rows. */

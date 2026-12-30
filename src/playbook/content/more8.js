@@ -96,9 +96,15 @@ resource "aws_sqs_queue" "orders" {
   })
 }
 resource "aws_cloudwatch_metric_alarm" "dlq_not_empty" {
-  alarm_name = "orders-dlq-not-empty"  namespace = "AWS/SQS"  metric_name = "ApproximateNumberOfMessagesVisible"
-  dimensions = { QueueName = "orders-dlq" }  statistic = "Maximum"  period = 60  evaluation_periods = 1
-  threshold = 0  comparison_operator = "GreaterThanThreshold"
+  alarm_name          = "orders-dlq-not-empty"
+  namespace           = "AWS/SQS"
+  metric_name         = "ApproximateNumberOfMessagesVisible"
+  dimensions          = { QueueName = "orders-dlq" }
+  statistic           = "Maximum"
+  period              = 60
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
 }` },
     real: 'AWS SQS and SNS, RabbitMQ (dead-letter exchanges), Azure Service Bus and Google Pub/Sub provide native DLQs; Uber’s Kafka platform popularised retry + dead-letter topics to avoid blocking partitions.',
     quiz: { q: 'What is the main purpose of a dead letter queue?', options: ['To move aside messages that keep failing', 'To keep a copy of every message for auditing', 'To retry failed messages faster than the main queue'], answer: 0, why: 'It parks poison messages for inspection and later redrive, preventing endless retries and head-of-line blocking.', notes: ['', 'Successful messages never go there. Use a log or an archive for that.', 'Messages arrive after their retries have run out. They wait there for someone to look.'] },
@@ -110,7 +116,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_not_empty" {
     idea: [
       "**Write-ahead logging** has one rule: **a change must be written to the log on durable storage before the data pages are modified on disk.** The log is **sequential append-only** — much faster than random page writes — and on `COMMIT` the database only needs to `fsync` the log. The modified pages stay in memory (the buffer pool) and are written lazily in the background.",
       "On a crash, **recovery** replays the log: **redo** committed changes whose pages never reached disk and **undo** (or ignore) work from transactions that never committed (this is the ARIES family of algorithms). **Checkpoints** periodically flush dirty pages and record a point from which recovery can start, letting old log segments be recycled. This is how **atomicity and durability** (lesson 87) are implemented.",
-      "The same log powers more than recovery: **replication** (ship WAL to replicas — lesson 11), **point-in-time recovery** (base backup + archived WAL — lesson 14) and **CDC** (lesson 49). Append-only logs also underlie Kafka, LSM-tree stores and event sourcing (lesson 58).",
+      "The same log powers more than recovery: **replication** (ship WAL to replicas — lesson 11), **point-in-time recovery** (base backup + archived WAL — lesson 14) and **CDC** (lesson 49). Append-only logs also underlie Kafka, LSM-tree stores and event sourcing (lesson 59).",
     ],
     steps: [
       { t: 'Append to the log', d: 'Record the change sequentially.' },
@@ -123,7 +129,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_not_empty" {
     use: ['Understanding durability trade-offs (synchronous_commit).', 'Replication and point-in-time recovery.', 'Designing storage engines and queues.'],
     watch: ['Disabling fsync trades safety for speed.', 'Huge WAL from long transactions or idle replication slots.', 'Slow log disks throttle every commit.'],
     code: { title: 'PostgreSQL WAL settings that matter', lang: 'sql', src: `-- durability knob: wait for the WAL flush before acknowledging COMMIT
-SHOW synchronous_commit;            -- on (default). 'off' = faster, may lose last ms of commits on crash
+SHOW synchronous_commit;            -- on (default). 'off' = faster, a crash may lose the last fraction of a second of commits
 
 -- how often to checkpoint (flush dirty pages, bound recovery time)
 ALTER SYSTEM SET checkpoint_timeout = '5min';
@@ -131,6 +137,7 @@ ALTER SYSTEM SET max_wal_size = '4GB';
 
 -- physical/streaming replication is just shipping WAL to replicas
 ALTER SYSTEM SET wal_level = 'replica';
+-- wal_level needs a restart; the two settings above need SELECT pg_reload_conf();
 SELECT pg_current_wal_lsn();        -- the current position in the log` },
     real: 'Every serious database (PostgreSQL, MySQL redo log, SQLite WAL mode, Oracle, SQL Server) uses WAL; ARIES (IBM, 1992) is the classic recovery algorithm, and Kafka is essentially a distributed commit log.',
     quiz: { q: 'Why must the log be written to disk before the data pages are changed?', options: ['So a crash can be repaired from the log', 'So other transactions can read the new values sooner', 'So data pages never have to be written'], answer: 0, why: 'If a page changes without a log record, recovery has no way to know what to redo or undo.', notes: ['', 'Visibility does not depend on the log. Recovery does.', 'They are still written, just later and in batches.'] },
@@ -140,7 +147,7 @@ SELECT pg_current_wal_lsn();        -- the current position in the log` },
     tagline: 'Readers don’t block writers: each transaction sees its own snapshot.',
     problem: "A long report query reads millions of rows while orders keep being updated. With plain locking either the report blocks all writes, or writes block the report. Neither is acceptable for a busy system.",
     idea: [
-      "**MVCC** keeps **multiple versions** of each row. A write doesn't overwrite in place; it creates a **new version** stamped with the writer's transaction ID, leaving the old one for transactions that started earlier. Each transaction reads from a **snapshot**: it sees only versions committed before it began. So **readers never block writers and writers never block readers** — only writer-vs-writer conflicts on the same row need to wait.",
+      "**MVCC** keeps **multiple versions** of each row. A write doesn't overwrite in place; it creates a **new version** stamped with the writer's transaction ID, leaving the old one for transactions that started earlier. Reads come from a **snapshot** of what was committed when it was taken: at the start of each statement in Read Committed (PostgreSQL’s default), or once per transaction in Repeatable Read. So **readers never block writers and writers never block readers** — only writer-vs-writer conflicts on the same row need to wait.",
       "In PostgreSQL each row version has `xmin` (the creating transaction) and `xmax` (the deleting/updating one); visibility is decided by comparing them against the snapshot. Old versions that no active snapshot can see are *dead* and must be reclaimed — by **VACUUM** in PostgreSQL, or **purge** of the undo log in MySQL/InnoDB and Oracle. Long-running transactions pin old versions, causing **bloat**.",
       "MVCC is how Repeatable Read / snapshot isolation (lesson 88) is implemented cheaply, and why consistent backups and analytics queries can run beside OLTP traffic. Trade-offs: extra storage, vacuum/purge overhead, and **write skew** possible under snapshot isolation unless you use Serializable.",
     ],
@@ -150,7 +157,7 @@ SELECT pg_current_wal_lsn();        -- the current position in the log` },
       { t: 'Reads pick the visible version', d: 'Newest version committed before my snapshot.' },
       { t: 'Vacuum dead versions', d: 'Reclaim versions no snapshot can see.' },
     ],
-    tryIt: ['Start a reader, then run two writer updates: the reader still sees the old value.', 'Start a new reader: it sees the latest.', 'Press Vacuum: dead versions held by the old reader can’t be removed — bloat.', 'Tick “Locking (no MVCC)”: the writer now blocks while a reader is open.'],
+    tryIt: ['Start a reader, then run two writer updates: the reader still sees the old value.', 'Start a new reader: it sees the latest.', 'Press Vacuum: dead versions held by the old reader can’t be removed — bloat.', 'Tick “Locking instead of MVCC”: the writer now blocks while a reader is open.'],
     terms: [{ t: 'Snapshot', d: 'A consistent view of committed data at a point in time.' }, { t: 'xmin / xmax', d: 'PostgreSQL’s creating and expiring transaction IDs per row version.' }, { t: 'Vacuum', d: 'Cleanup of row versions invisible to everyone.' }],
     use: ['Mixed OLTP + reporting workloads.', 'Understanding why long transactions hurt.', 'Consistent backups and exports.'],
     watch: ['Long-running transactions cause table bloat.', 'Snapshot isolation allows write skew.', 'Heavy update workloads need autovacuum tuning.'],
@@ -230,6 +237,7 @@ await producer.send({ topic: 'orders.placed', messages: [{ key: String(order.id)
 const email = kafka.consumer({ groupId: 'email-service' });
 const loyalty = kafka.consumer({ groupId: 'loyalty-service' });   // add later, no publisher change
 for (const c of [email, loyalty]) {
+  await c.connect();
   await c.subscribe({ topic: 'orders.placed' });
   await c.run({ eachMessage: async ({ message }) => handle(JSON.parse(message.value)) });
 }
@@ -252,7 +260,7 @@ for (const c of [email, loyalty]) {
       { t: 'Retry policy decides', d: 'None → at-most-once. Retry → at-least-once.' },
       { t: 'Deduplicate', d: 'Idempotent handling turns duplicates into one effect.' },
     ],
-    tryIt: ['At-most-once with 20% loss: messages vanish.', 'At-least-once: nothing lost, but duplicates appear.', 'Tick “Idempotent consumer”: duplicates have no extra effect.', 'Raise the loss rate and compare the three columns.'],
+    tryIt: ['At-most-once with 20% loss: messages vanish.', 'At-least-once: nothing lost, but duplicates appear.', 'Compare the “At-least-once + idempotent consumer” row: duplicates have no extra effect.', 'Raise the loss rate and compare the three columns.'],
     terms: [{ t: 'Ack', d: 'Acknowledgement that a message was processed.' }, { t: 'Deduplication', d: 'Ignoring a message whose ID was already handled.' }, { t: 'Two generals problem', d: 'Why certainty over an unreliable channel is impossible.' }],
     use: ['Choosing queue/stream consumer settings.', 'Payments, orders and anything with side effects.', 'Metrics/logging (at-most-once is fine).'],
     watch: ['Acking before processing loses messages on crash.', 'Assuming “exactly-once” covers external side effects.', 'Dedup stores growing without bounds (use TTL).'],

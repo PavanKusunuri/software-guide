@@ -22,7 +22,7 @@ export function ExplainDemo() {
   const [sweep, setSweep] = useState(0);
   const f = FORMS[form];
   const usable = (form === 'exact' || form === 'prefix') && idx || (form === 'func' && fx);
-  const covering = usable && !star && idx;
+  const covering = usable && !star && idx && form !== 'func'; // an index on lower(email) cannot return email
   const scanned = usable ? f.match : rows;
   const ms = usable ? 0.04 + f.match * (covering ? 0.002 : 0.012) : rows * 0.00035 + 0.1;
   const node = usable ? (covering ? 'Index Only Scan' : 'Index Scan') : 'Seq Scan';
@@ -31,7 +31,8 @@ export function ExplainDemo() {
   useTick(() => setSweep((x) => Math.min(100, x + (usable ? 50 : 4))), 50, sweep < 100);
   const cells = 100;
   const plan = `${node} on users${usable ? ` using ${form === 'func' ? 'users_lower_email_idx' : 'users_email_idx'}` : ''}  (actual rows=${fmtN(f.match)})\n  ${usable ? `Index Cond: (${f.sql.replace('WHERE ', '')})` : `Filter: (${f.sql.replace('WHERE ', '')})\n  Rows Removed by Filter: ${fmtN(Math.max(0, rows - f.match))}`}\nRows examined: ${fmtN(scanned)}\nExecution Time: ${ms < 10 ? ms.toFixed(2) : Math.round(ms)} ms`;
-  const tip = usable ? (covering ? '✅ Index-only scan: the answer is in the index, the table is never touched.' : '✅ The planner uses the index.') : form === 'func' ? '⚠ Wrapping the column in a function hides it from a plain index. Add an expression index on LOWER(email), or store it lower-cased.' : form === 'like' ? '⚠ A leading wildcard can’t use a B-tree — it can’t know where to start. Consider trigram / full-text search.' : '⚠ No usable index → every row is read. Add one on the filtered column.';
+  const note = form === 'prefix' ? ' In PostgreSQL, LIKE \'x%\' needs a text_pattern_ops index unless the column uses the C collation.' : '';
+  const tip = usable ? (covering ? '✅ Index-only scan: the answer is in the index, so the table is not read (while PostgreSQL’s visibility map is up to date).' : '✅ The planner uses the index.') + note : form === 'func' ? '⚠ Wrapping the column in a function hides it from a plain index. Add an expression index on LOWER(email), or store it lower-cased.' : form === 'like' ? '⚠ A leading wildcard can’t use a B-tree — it can’t know where to start. Consider trigram / full-text search.' : '⚠ No usable index → every row is read. Add one on the filtered column.';
   return (
     <Demo
       stage={
@@ -117,7 +118,7 @@ export function ConstraintDemo() {
           </div>
         </>
       }
-      note="Application code has bugs, races and other services writing to the same tables; the database is the last line of defence. Constraints make invalid states impossible instead of merely unlikely — and a UNIQUE constraint is the only race-proof way to enforce uniqueness."
+      note="Application code has bugs, races and other services writing to the same tables; the database is the last line of defence. Constraints make invalid states impossible instead of merely unlikely — and a UNIQUE constraint is the simplest race-proof way to enforce uniqueness."
     />
   );
 }
@@ -147,7 +148,7 @@ export function PartitionDemo() {
   useEffect(() => { setFlash(0); }, [scheme, q, target]);
   useTick(() => setFlash((x) => x + 1), 120, flash < sc.n + 1);
   const lit = (i) => (pruned ? i === t : i < flash);
-  const archive = (how) => setMsg(how === 'drop' ? `DROP PARTITION orders_2024_01 → metadata change, ~1 ms. ${rowsM / 12}M rows gone instantly.` : `DELETE … WHERE month = 1 → scans and logs ${rowsM / 12}M rows: ~${Math.round((rowsM / 12) * 4)} s, bloats the table, needs VACUUM.`);
+  const archive = (how) => setMsg(how === 'drop' ? (scheme !== 'range' ? 'January rows are spread across the partitions, so there is no January partition to drop: you would have to DELETE them.' : `DROP TABLE orders_2024_01 (the January partition) → a metadata change that takes milliseconds. ${rowsM / 12}M rows gone at once.`) : `DELETE … WHERE month = 1 → scans and logs ${rowsM / 12}M rows: ~${Math.round((rowsM / 12) * 4)} s, bloats the table, needs VACUUM.`);
   return (
     <Demo
       stage={
@@ -158,7 +159,7 @@ export function PartitionDemo() {
               <button key={i} onClick={() => setTarget(i)} className="pb-btn small" style={{ aspectRatio: 'auto', padding: '14px 0', background: lit(i) ? (pruned ? 'rgba(61,220,132,.35)' : 'rgba(76,201,240,.35)') : undefined, outline: i === t ? '2px solid #ffb347' : 'none' }}>{sc.label(i)}</button>
             ))}
           </div>
-          <pre className="x-mono">SELECT … FROM orders{'\n'}{q === 'none' ? '-- no WHERE on the partition key' : `WHERE ${q === 'date' ? "created_at >= '2024-" + String(t + 1).padStart(2, '0') + "-01'" : q === 'user' ? 'user_id = 42' : "region = 'EU'"};`}</pre>
+          <pre className="x-mono">SELECT … FROM orders{'\n'}{q === 'none' ? '-- no WHERE on the partition key' : `WHERE ${q === 'date' ? `created_at >= '2024-${String(t + 1).padStart(2, '0')}-01' AND created_at < '${t === 11 ? '2025-01' : `2024-${String(t + 2).padStart(2, '0')}`}-01'` : q === 'user' ? 'user_id = 42' : `region = '${scheme === 'list' ? sc.label(t) : 'EU'}'`};`}</pre>
           <p className={`pb-verdict ${pruned ? 'ok' : 'warn'}`}>{pruned ? `✅ Partition pruning: only 1 of ${sc.n} partitions is read.` : `⚠ The filter doesn’t use the partition key (${sc.key}) — all ${sc.n} partitions are scanned.`}</p>
           {msg && <p className="pb-note">{msg}</p>}
         </>
@@ -168,7 +169,7 @@ export function PartitionDemo() {
           <Seg label="Partition scheme" value={scheme} onChange={(v) => { setScheme(v); setMsg(''); }} options={Object.entries(SCHEMES).map(([v, s]) => ({ v, l: s.l.split(' ')[0] }))} />
           <Seg label="Query filters by" value={q} onChange={setQ} options={QUERIES} />
           <Slider label="Table size" value={rowsM} min={24} max={960} step={24} onChange={setRowsM} fmt={(v) => `${v}M rows`} />
-          <Btn onClick={() => archive('drop')}>🗃 Archive Jan: DROP PARTITION</Btn>
+          <Btn onClick={() => archive('drop')}>🗃 Archive Jan: drop the partition</Btn>
           <Btn onClick={() => archive('del')}>🐌 Archive Jan: DELETE rows</Btn>
         </>
       }
@@ -337,8 +338,8 @@ export function WebhookVerifyDemo() {
     if (verify && ev.sig !== sign(SECRET, ev.ts, ev.body)) res = { ok: false, why: 'signature mismatch — not from the provider' };
     else if (fresh && s.clock - ev.ts > 5) res = { ok: false, why: `timestamp is ${s.clock - ev.ts} min old (tolerance 5) — replay` };
     else if (dedupe && s.seen.has(ev.id)) res = { ok: true, why: `event ${ev.id} already processed — acknowledged, not re-applied`, skip: true };
-    else { s.seen.add(ev.id); res = { ok: true, why: 'accepted → order marked PAID' }; setPaid((p) => (kind === 'genuine' || kind === 'replay' ? { ...p, real: p.real + 1 } : { ...p, fake: p.fake + 1 })); }
-    setLast(ev); setLog((l) => [{ id: ++lid.current, tone: res.ok ? (kind === 'forged' || kind === 'tamper' ? 'bad' : '') : 'ok', text: `${{ genuine: 'Genuine', forged: 'Forged', replay: 'Replayed', tamper: 'Tampered' }[kind]} event → ${res.ok ? '200' : '401'}: ${res.why}${res.ok && (kind === 'forged' || kind === 'tamper') ? ' ⚠ ATTACK SUCCEEDED' : ''}` }, ...l].slice(0, 6));
+    else { s.seen.add(ev.id); res = { ok: true, why: 'accepted → order marked PAID' }; setPaid((p) => (kind === 'genuine' ? { ...p, real: p.real + 1 } : { ...p, fake: p.fake + 1 })); }
+    setLast(ev); setLog((l) => [{ id: ++lid.current, tone: res.ok ? (res.skip || kind === 'genuine' ? '' : 'bad') : 'ok', text: `${{ genuine: 'Genuine', forged: 'Forged', replay: 'Replayed', tamper: 'Tampered' }[kind]} event → ${res.ok ? '200' : '401'}: ${res.why}${res.ok && !res.skip && kind !== 'genuine' ? ' ⚠ ATTACK SUCCEEDED' : ''}` }, ...l].slice(0, 6));
   };
   const mk = (amount) => { const s = S.current; s.id += 1; const ts = s.clock; const body = JSON.stringify({ id: `evt_${s.id}`, type: 'payment.succeeded', amount }); return { id: `evt_${s.id}`, ts, body, sig: sign(SECRET, ts, body) }; };
   const genuine = () => { const e = mk(10); S.current.captured = e; handle(e, 'genuine'); };
@@ -443,7 +444,7 @@ export function WebhookRetryDemo() {
         <Stat label="Duplicate processing" value={d.dupes} tone={d.dupes ? 'bad' : 'ok'} sub="double shipments, double emails" />
         <Stat label="Avg attempts / event" value={d.avg.toFixed(1)} />
       </>}
-      note="Delivery is at-least-once: senders retry on any non-2xx or timeout with exponential backoff (plus jitter), then give up and disable the endpoint. Retries fix lost events but create duplicates — so respond 2xx fast, queue the real work, and de-duplicate by event id."
+      note="Delivery is at-least-once: most senders retry a non-2xx or timeout with exponential backoff (plus jitter), then give up on that event, and some disable an endpoint that keeps failing. Retries fix lost events but create duplicates — so respond 2xx fast, queue the real work, and de-duplicate by event id."
     />
   );
 }

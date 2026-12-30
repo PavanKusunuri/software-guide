@@ -43,19 +43,22 @@ export function KafkaDemo() {
   const part = (k) => Number(k.slice(-1)) % PARTS;
   const send = () => {
     const k = keys[Math.floor(Math.random() * keys.length)];
-    setEvents((e) => [...e, { k, v: e.length + 1, p: part(k) }].slice(-14));
+    setEvents((e) => [...e, { k, v: (e.reduce((m, x) => Math.max(m, x.v || 0), 0)) + 1, p: part(k) }].slice(-14));
   };
-  const shown = compact ? Object.values(events.reduce((a, e) => ({ ...a, [e.k]: e }), {})) : events;
+  // compaction keeps the latest value per key; a null value (tombstone) removes the key
+  const shown = compact ? Object.values(events.reduce((a, e) => ({ ...a, [e.k]: e }), {})).filter((e) => e.v !== null) : events;
+  const tombstone = () => setEvents((e) => (e.length ? [...e, { k: e[e.length - 1].k, v: null, p: e[e.length - 1].p }].slice(-14) : e));
   const idle = Math.max(0, consumers - PARTS);
+  const owned = (i) => Array.from({ length: PARTS }, (_, p) => p).filter((p) => p % consumers === i).map((p) => `P${p}`).join(', ');
   return (
     <Demo
       stage={<>
         <p className="pb-hintline">Topic with <b>{PARTS} partitions</b>. Same key → same partition → ordered.</p>
-        <Btn onClick={send} tone="primary">Produce event</Btn> <Btn onClick={() => setEvents([])}>Clear</Btn>
+        <Btn onClick={send} tone="primary">Produce event</Btn> <Btn onClick={tombstone} disabled={!events.length}>Send tombstone for last key</Btn> <Btn onClick={() => setEvents([])}>Clear</Btn>
         {Array.from({ length: PARTS }, (_, p) => (
-          <div key={p} className="pb-stages"><span className="lit">P{p}</span>{shown.filter((e) => e.p === p).map((e, i) => <span key={i}>{e.k}:v{e.v}</span>)}</div>
+          <div key={p} className="pb-stages"><span className="lit">P{p}</span>{shown.filter((e) => e.p === p).map((e, i) => <span key={i}>{e.k}:{e.v === null ? '🪦 null' : `v${e.v}`}</span>)}</div>
         ))}
-        <div className="pb-stages">{Array.from({ length: consumers }, (_, i) => <span key={i} className={i < PARTS ? 'lit' : 'off'}>{i < PARTS ? `C${i + 1} reads P${i}` : `C${i + 1} idle`}</span>)}</div>
+        <div className="pb-stages">{Array.from({ length: consumers }, (_, i) => <span key={i} className={i < PARTS ? 'lit' : 'off'}>{i < PARTS ? `C${i + 1} reads ${owned(i)}` : `C${i + 1} idle`}</span>)}</div>
       </>}
       controls={<>
         <Slider label="Consumers in group" value={consumers} min={1} max={6} onChange={setConsumers} />
@@ -102,7 +105,7 @@ export function GossipDemo() {
       stats={<>
         <Stat label="Round" value={round} />
         <Stat label="Coverage" value={`${Math.round((inf / n) * 100)}%`} tone={inf >= n ? 'ok' : ''} />
-        <Stat label="≈ log₂ N" value={Math.log2(n).toFixed(1)} sub="ideal rounds" />
+        <Stat label="Best case rounds" value={(Math.log(n) / Math.log(fan + 1)).toFixed(1)} sub={`log of N, base ${fan + 1}`} />
       </>}
       note="Spread is exponential, so doubling the cluster adds only about one round. Lost messages slow it slightly but never stop it."
     />
@@ -118,7 +121,7 @@ export function RateAlgoDemo() {
     const LIMIT = 10; const out = [];
     let tokens = cap; let q = 0; let prev = 0; let cur = 0; let win = 0;
     for (let t = 0; t < 40; t += 1) {
-      const burst = t >= 18 && t < 22 ? 5 : t < 3 ? 2 : 1;       // burst straddling the 20s window edge
+      const burst = t >= 18 && t < 22 ? 5 : t % 10 === 5 ? 1 : 0; // quiet traffic, then a burst straddling the 20s window edge
       let ok = 0;
       if (t % 20 === 0) { win += 1; prev = cur; cur = 0; }
       tokens = Math.min(cap, tokens + 0.5);
@@ -226,7 +229,7 @@ export function EdgeDemo() {
   const [rps, setRps] = useState(5);
   const net = where === 'origin' ? dist * 2 : 15;
   const coldMs = where === 'edge' ? 5 : 600;
-  const p95 = Math.round(net + 30 + (prov ? 0 : (cold / 100) * coldMs * 1.2));
+  const avg = Math.round(net + 30 + (prov ? 0 : (cold / 100) * coldMs));
   const lambda = rps * 2592000 * 0.0000002 * 5;       // rough per-request pricing
   const box = 70;
   return (
@@ -234,7 +237,7 @@ export function EdgeDemo() {
       stage={<>
         <p className="pb-hintline">User is <b>{dist} ms</b> from the origin region. Code runs {where === 'edge' ? 'at the nearest edge location' : 'in the origin region as a serverless function'}.</p>
         <Meter value={net} max={400} label="Network round trip" right={`${net} ms`} />
-        <Meter value={p95} max={1200} label="p95 total latency" right={`${p95} ms`} />
+        <Meter value={avg} max={1200} label="Average total latency" right={`${avg} ms`} />
         <p className="pb-note">Monthly cost at {rps} req/s: serverless ≈ <b>${Math.round(lambda)}</b> vs one container ≈ <b>${box}</b>. {lambda > box ? 'Constant load favours containers.' : 'Spiky or low load favours serverless.'}</p>
       </>}
       controls={<>
@@ -245,7 +248,7 @@ export function EdgeDemo() {
         <Slider label="Steady traffic" value={rps} min={1} max={100} onChange={setRps} fmt={(v) => `${v} req/s`} />
       </>}
       stats={<>
-        <Stat label="p95" value={`${p95} ms`} tone={p95 > 500 ? 'bad' : 'ok'} />
+        <Stat label="Average latency" value={`${avg} ms`} tone={avg > 500 ? 'bad' : 'ok'} />
         <Stat label="Cold starts" value={prov ? 'none' : `${cold}%`} tone={prov ? 'ok' : cold > 30 ? 'warn' : ''} />
         <Stat label="Serverless $/mo" value={`$${Math.round(lambda)}`} />
       </>}
@@ -260,7 +263,7 @@ export function HttpDemo() {
   const [rtt, setRtt] = useState(100);
   const [res, setRes] = useState(null);
   const model = (proto) => {
-    const hs = proto === 'h3' ? 1 : 3;
+    const hs = proto === 'h3' ? 1 : 2; // TCP then TLS 1.3, or QUIC's combined handshake
     const conns = proto === 'h1' ? 6 : 1;
     const rounds = proto === 'h1' ? Math.ceil(80 / conns) : 80 / 40;
     const stall = loss * (proto === 'h2' ? 14 : proto === 'h1' ? 5 : 1.5) * (rtt / 100) * 10;
@@ -280,8 +283,8 @@ export function HttpDemo() {
         <Slider label="Round-trip time" value={rtt} min={20} max={300} step={10} onChange={(v) => { setRtt(v); setRes(null); }} fmt={(v) => `${v} ms`} />
       </>}
       stats={<>
-        <Stat label="Handshake RTTs" value="3 / 3 / 1" sub="h1 / h2 / h3" />
-        <Stat label="Loss impact" value="all / all / one" sub="streams stalled" />
+        <Stat label="Handshake RTTs" value="2 / 2 / 1" sub="h1 / h2 / h3, with TLS 1.3" />
+        <Stat label="A lost packet stalls" value="1 conn / all / 1" sub="h1 connection · h2 streams · h3 stream" />
       </>}
       note="Multiplexing fixes HTTP-level queueing; QUIC fixes TCP-level head-of-line blocking and shortens the handshake. Gains grow with loss and latency."
     />
@@ -296,7 +299,7 @@ export function EventSourcingDemo() {
   const add = (t, a) => { setEvents((e) => [...e, { t, a }]); setAt(null); };
   const upto = at === null ? events.length : at;
   const bal = events.slice(0, upto).reduce((s, e) => s + (e.t === 'Deposited' ? e.a : e.t === 'Withdrawn' ? -e.a : 0), 0);
-  const replay = snap ? Math.max(1, upto - 5) : upto;
+  const replay = snap ? upto % 5 : upto;
   return (
     <Demo
       stage={<>

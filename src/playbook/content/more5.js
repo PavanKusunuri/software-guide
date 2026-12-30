@@ -21,7 +21,7 @@ export const MORE5 = [
     code: { title: 'Read a secret by workload identity (AWS, Node.js)', lang: 'js', src: `import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 
 const sm = new SecretsManagerClient({});          // credentials come from the pod/task IAM role
-let cache;                                        // in memory only, refreshed on a timer
+let cache;                                        // in memory only, re-read after 5 minutes
 
 export async function dbPassword() {
   if (cache && Date.now() - cache.at < 5 * 60_000) return cache.value;
@@ -39,7 +39,7 @@ export async function dbPassword() {
     idea: [
       "**RPO** (recovery point objective) is the maximum acceptable **data loss**, measured in time: an RPO of 5 minutes means you may lose the last 5 minutes. **RTO** (recovery time objective) is the maximum acceptable **downtime**. Smaller numbers cost far more, so set them per system from business impact, not from habit.",
       "Four common strategies, cheapest to most expensive: **backup and restore** (RPO hours, RTO hours), **pilot light** (core data replicated, servers off), **warm standby** (scaled-down copy running), and **active-active** multi-region (lesson 30; RPO and RTO near zero). Backups protect against deletion and corruption; replication protects against hardware and region loss, but replicates mistakes too.",
-      "A plan you have never run is a hope. Automate the infrastructure (lesson 31 style IaC), keep **immutable, off-account backups**, test restores on a schedule, run **game days** (lesson 40), and write a **runbook**. Measure real RTO during exercises, not the one on the slide.",
+      "A plan you have never run is a hope. Automate the infrastructure (lesson 79 style IaC), keep **immutable, off-account backups**, test restores on a schedule, run **game days** (lesson 39), and write a **runbook**. Measure real RTO during exercises, not the one on the slide.",
     ],
     steps: [
       { t: 'Classify systems', d: 'Business impact sets the RPO and RTO.' },
@@ -56,15 +56,17 @@ export async function dbPassword() {
   provider = aws.eu_west_1                       # different region from production
 }
 resource "aws_backup_vault_lock_configuration" "dr" {
-  backup_vault_name  = aws_backup_vault.dr.name
-  min_retention_days = 30                        # cannot be deleted early, even by admins
+  provider            = aws.eu_west_1
+  backup_vault_name   = aws_backup_vault.dr.name
+  min_retention_days  = 30                       # no backup can be deleted before this
+  changeable_for_days = 3                        # compliance mode: permanent after 3 days, even for root
 }
 resource "aws_backup_plan" "orders" {
   name = "orders"
   rule {
-    rule_name         = "every-15-min"           # RPO about 15 minutes
+    rule_name         = "hourly"                 # the shortest schedule; use PITR for minutes
     target_vault_name = aws_backup_vault.prod.name
-    schedule          = "cron(0/15 * * * ? *)"
+    schedule          = "cron(0 * * * ? *)"
     copy_action { destination_vault_arn = aws_backup_vault.dr.arn }
   }
 }` },
@@ -76,9 +78,9 @@ resource "aws_backup_plan" "orders" {
     tagline: 'Pick the data model that fits the access pattern, not the trend.',
     problem: "A team picks a document database because it is \"web scale\", then spends a year hand-writing joins and fighting inconsistent data. Another forces everything into SQL and cannot handle a firehose of sensor readings.",
     idea: [
-      "**Relational (SQL)** databases give a flexible schema-on-write, **joins**, constraints and strong **ACID transactions** (lesson 41). They are the right default for most business data, and Postgres scales a long way with indexes (lesson 9), replicas (lesson 11) and sharding when needed.",
-      "NoSQL is a family, each optimised for one access pattern. **Key-value** (Redis, DynamoDB): fastest lookups by key. **Document** (MongoDB): nested, self-contained records with varied shape. **Wide-column** (Cassandra): huge write volume, queries designed up front. **Graph** (Neo4j): relationships and traversals. **Time-series** (Timescale, InfluxDB): metrics and sensor data. **Search** (Elasticsearch, lesson 37) for text relevance.",
-      "Decide by questions: what are the **access patterns**, how much **consistency** do you need (lesson 24), how big will it be, and how will you query it tomorrow? NoSQL often means **denormalising** and designing around queries; you give up ad-hoc joins. Many systems use **polyglot persistence**: SQL as the source of truth, with Redis, search and analytics stores fed from it (lesson 49).",
+      "**Relational (SQL)** databases give a schema enforced on write, flexible **joins**, constraints and strong **ACID transactions** (lesson 41). They are the right default for most business data, and Postgres scales a long way with indexes (lesson 9), replicas (lesson 11) and sharding when needed.",
+      "NoSQL is a family, each optimised for one access pattern. **Key-value** (Redis, DynamoDB): fastest lookups by key. **Document** (MongoDB): nested, self-contained records with varied shape. **Wide-column** (Cassandra): huge write volume, queries designed up front. **Graph** (Neo4j): relationships and traversals. **Time-series** (Timescale, InfluxDB): metrics and sensor data. **Search** (Elasticsearch, lesson 36) for text relevance.",
+      "Decide by questions: what are the **access patterns**, how much **consistency** do you need (lesson 23), how big will it be, and how will you query it tomorrow? NoSQL often means **denormalising** and designing around queries; you give up ad-hoc joins. Many systems use **polyglot persistence**: SQL as the source of truth, with Redis, search and analytics stores fed from it (lesson 49).",
     ],
     steps: [
       { t: 'List access patterns', d: 'Reads, writes, joins, scale.' },
@@ -118,7 +120,7 @@ const order = await ddb.query({ TableName: 'shop', KeyConditionExpression: 'pk =
       { t: 'Receive', d: 'Merge: take max, then advance.' },
       { t: 'Compare', d: 'Before, after or concurrent?' },
     ],
-    tryIt: ['Skew server B\'s clock and watch last-write-wins pick the wrong edit.', 'Switch to vector clocks: the real conflict is detected.', 'Send messages between nodes and watch Lamport values merge.', 'Remove skew and see wall clocks agree again.'],
+    tryIt: ['Skew server B\'s clock and watch last-write-wins pick the wrong edit.', 'Switch to vector clocks: the real conflict is detected.', 'Switch to a single sequencer and see every replica agree on one order.', 'Remove skew and see wall clocks agree again.'],
     terms: [{ t: 'Happens-before', d: 'A causal relationship between events.' }, { t: 'Vector clock', d: 'A per-node counter vector that detects concurrency.' }, { t: 'Clock skew', d: 'Difference between two machines\' clocks.' }],
     use: ['Conflict detection in replicated stores.', 'Ordering events and logs.', 'Cache and version validation.'],
     watch: ['Wall-clock last-write-wins silently loses data.', 'Use monotonic clocks to measure elapsed time.', 'Vector clocks grow with node count.'],
@@ -138,7 +140,7 @@ export function compare(a, b) {                          // 'before' | 'after' |
   return le && ge ? 'equal' : le ? 'before' : ge ? 'after' : 'concurrent';
 }` },
     real: 'Amazon Dynamo used vector clocks; Cassandra’s last-write-wins relies on timestamps, a known data-loss risk; Spanner uses atomic clocks and GPS; CockroachDB uses hybrid logical clocks.',
-    quiz: { q: 'What can a vector clock detect that a Lamport clock cannot?', options: ['That two events were concurrent', 'Which of two events happened first in real time', 'That one event happened before another it caused'], answer: 0, why: 'Per-node counters reveal when neither event causally precedes the other.', notes: ['', 'No logical clock measures real time.', 'Lamport clocks also give the cause a smaller number.'] },
+    quiz: { q: 'What can a vector clock detect that a Lamport clock cannot?', options: ['That two events were concurrent', 'Which of two events happened first in real time', 'That a message between two nodes was lost'], answer: 0, why: 'Per-node counters reveal when neither event causally precedes the other.', notes: ['', 'No logical clock measures real time.', 'Neither clock tracks delivery. Lost messages need sequence numbers or acknowledgements.'] },
   },
   {
     id: 'observability', n: 65, cat: 'reliability', icon: '🔭', title: 'Observability: logs, metrics & traces',
@@ -155,7 +157,7 @@ export function compare(a, b) {                          // 'before' | 'after' |
       { t: 'Alert on symptoms', d: 'SLO burn and user-facing errors.' },
       { t: 'Investigate', d: 'Slice by version, region, tenant to find the cause.' },
     ],
-    tryIt: ['Spot the problem with only a CPU metric.', 'Add logs, then traces, and watch the culprit appear.', 'Raise label cardinality and see metric cost explode.', 'Enable trace sampling and compare cost and coverage.'],
+    tryIt: ['Spot the problem with only a CPU metric.', 'Add logs, then traces, and watch the culprit appear.', 'Raise label cardinality and see metric cost explode.', 'Lower trace sampling and decide which requests you still need to keep.'],
     terms: [{ t: 'Cardinality', d: 'The number of distinct values a label or field can take.' }, { t: 'Golden signals', d: 'Latency, traffic, errors, saturation.' }, { t: 'Sampling', d: 'Keeping only a subset of traces to control cost.' }],
     use: ['Debugging production incidents.', 'Capacity and performance work.', 'Release verification.'],
     watch: ['High-cardinality metric labels are expensive.', 'Unstructured logs are hard to query.', 'Collecting everything forever is unaffordable.'],
@@ -165,8 +167,8 @@ const log = pino();
 
 export function requestLogger(req, res, next) {
   const start = process.hrtime.bigint();
+  const span = trace.getActiveSpan()?.spanContext();   // read while the request context is active
   res.on('finish', () => {
-    const span = trace.getActiveSpan()?.spanContext();
     log.info({
       msg: 'request', method: req.method, route: req.route?.path, status: res.statusCode,
       ms: Number(process.hrtime.bigint() - start) / 1e6,
@@ -185,7 +187,7 @@ export function requestLogger(req, res, next) {
     idea: [
       "**Offline-first** apps keep a local copy, apply changes immediately (**optimistic UI**), queue them, and **sync** when a connection returns. The hard part is **conflicts**: concurrent edits to the same data on different devices.",
       "A **CRDT** (conflict-free replicated data type) is built so replicas can merge in any order and always converge, with no coordination. A **G-counter** keeps one count per replica and merges with max; a **PN-counter** adds decrements; an **OR-Set** handles add/remove; sequence CRDTs (RGA, Yjs, Automerge) power collaborative text. Merge must be **commutative, associative and idempotent**.",
-      "Alternatives: **operational transformation** (Google Docs) uses a server to order operations; **last-write-wins** is simplest but lossy (lesson 64). CRDTs trade extra metadata and memory (tombstones) for availability, matching AP choices in CAP (lesson 24). Sync should use version vectors or deltas, retry with idempotency (lesson 25), and give users visible status.",
+      "Alternatives: **operational transformation** (Google Docs) uses a server to order operations; **last-write-wins** is simplest but lossy (lesson 64). CRDTs trade extra metadata and memory (tombstones) for availability, matching AP choices in CAP (lesson 23). Sync should use version vectors or deltas, retry with idempotency (lesson 25), and give users visible status.",
     ],
     steps: [
       { t: 'Write locally', d: 'Instant, works with no network.' },
@@ -193,7 +195,7 @@ export function requestLogger(req, res, next) {
       { t: 'Exchange state', d: 'Peers or server send deltas.' },
       { t: 'Merge deterministically', d: 'All replicas converge to the same result.' },
     ],
-    tryIt: ['Go offline on both devices and add items.', 'Reconnect with last-write-wins: one edit is lost.', 'Switch to a CRDT set: both edits survive.', 'Increment a counter on both sides and merge.'],
+    tryIt: ['Go offline on both devices and add items.', 'Reconnect with last-write-wins: one edit is lost.', 'Switch to a CRDT set: both edits survive.', 'Watch the G-counter: each phone counts its own edits and the total is their sum.'],
     terms: [{ t: 'CRDT', d: 'A data type whose replicas always merge to the same state.' }, { t: 'Optimistic UI', d: 'Showing the result before the server confirms.' }, { t: 'Tombstone', d: 'A marker for a deleted item so deletes merge correctly.' }],
     use: ['Collaborative editors.', 'Mobile apps with poor connectivity.', 'Multi-region active-active data.'],
     watch: ['Metadata and tombstones grow over time.', 'Not every business rule is mergeable.', 'Users need clear sync and conflict feedback.'],
@@ -207,8 +209,11 @@ export const value = (c) => Object.values(c).reduce((s, n) => s + n, 0);
 export const add = (s, x, tag) => ({ ...s, adds: [...s.adds, [x, tag]] });
 export const remove = (s, x) => ({ ...s, removed: [...s.removed, ...s.adds.filter(([v]) => v === x).map(([, t]) => t)] });
 export const items = (s) => [...new Set(s.adds.filter(([, t]) => !s.removed.includes(t)).map(([v]) => v))];
-export const mergeSet = (a, b) => ({ adds: [...new Set([...a.adds, ...b.adds].map(String))].map((x) => x.split(',')), removed: [...new Set([...a.removed, ...b.removed])] });` },
-    real: 'Figma and Linear use CRDT-style sync; Yjs and Automerge power collaborative editors; Riak and Redis Enterprise offer CRDT data types; Apple Notes syncs offline edits similarly.',
+export const mergeSet = (a, b) => ({
+  adds: [...new Map([...a.adds, ...b.adds].map(([v, tag]) => [tag, [v, tag]])).values()],   // tags are unique
+  removed: [...new Set([...a.removed, ...b.removed])],
+});` },
+    real: 'Figma borrows ideas from CRDTs, with a server that decides the order; Yjs and Automerge power collaborative editors; Riak and Redis Enterprise offer CRDT data types; Apple Notes syncs offline edits similarly.',
     quiz: { q: 'What property lets CRDT replicas merge in any order and still agree?', options: ['Merging is commutative, associative and idempotent', 'Every update carries a synchronised timestamp', 'One replica is chosen to decide the final order'], answer: 0, why: 'Those algebraic properties make the result independent of message order and duplicates.', notes: ['', 'CRDTs do not need clocks that agree, and offline devices cannot guarantee that.', 'Then replicas could not merge on their own while offline.'] },
   },
   {
@@ -217,7 +222,7 @@ export const mergeSet = (a, b) => ({ adds: [...new Set([...a.adds, ...b.adds].ma
     problem: "You tell Kubernetes you want 5 replicas. A node dies and replicas vanish, yet minutes later 5 are running again. Nobody ran a command. How?",
     idea: [
       "Kubernetes is built on **declarative state and control loops**. You submit desired state (a Deployment with 5 replicas) to the **API server**, which stores it in **etcd** (a Raft-backed store, lesson 43). **Controllers** continuously compare *desired* with *actual* and act to reduce the difference: the ReplicaSet controller creates missing pods.",
-      "The **scheduler** assigns unscheduled pods to nodes by filtering (resources, taints, affinity) and scoring. On each node, the **kubelet** starts containers through the runtime, runs probes (lesson 16) and reports status; **kube-proxy** or the CNI programs networking so a **Service** gives pods a stable virtual IP and load balancing (lesson 3).",
+      "The **scheduler** assigns unscheduled pods to nodes by filtering (resources, taints, affinity) and scoring. On each node, the **kubelet** starts containers through the runtime, runs probes (lesson 15) and reports status; **kube-proxy** or the CNI programs networking so a **Service** gives a set of pods one stable virtual IP and spreads traffic across them (lesson 2).",
       "Everything talks to the API server, and everything is **eventually consistent**: watches stream changes, controllers retry. This pattern lets you extend the platform with **operators** and CRDs: encode operational knowledge as a controller. Autoscalers (lesson 4) are controllers too. Set **resource requests and limits**, spread pods across zones, and use PodDisruptionBudgets so upgrades stay safe.",
     ],
     steps: [
@@ -226,7 +231,7 @@ export const mergeSet = (a, b) => ({ adds: [...new Set([...a.adds, ...b.adds].ma
       { t: 'Schedule', d: 'Scheduler picks a node for each pod.' },
       { t: 'Reconcile forever', d: 'Controllers repair any drift.' },
     ],
-    tryIt: ['Set 5 replicas and kill a node.', 'Watch the controller recreate the missing pods.', 'Remove CPU requests and see scheduling pile onto one node.', 'Break the API server and note running pods keep serving.'],
+    tryIt: ['Set 5 replicas and kill a node.', 'Watch the controller recreate the missing pods.', 'Fail two nodes and watch every pod move to the last one.', 'Bring a node back: running pods are not moved to it.'],
     terms: [{ t: 'Controller', d: 'A loop that drives actual state toward desired state.' }, { t: 'Scheduler', d: 'Chooses a node for each pod.' }, { t: 'Operator', d: 'A custom controller encoding operational knowledge.' }],
     use: ['Running containerised services at scale.', 'Self-healing and rolling updates.', 'Platform engineering with custom resources.'],
     watch: ['Missing resource requests cause noisy neighbours.', 'Control plane outages block changes, not running pods.', 'Complexity: use managed offerings where possible.'],
@@ -255,7 +260,7 @@ spec:
     tagline: 'Choose the contract style that fits who calls it.',
     problem: "A mobile app calls 7 REST endpoints to draw one screen, over-fetching fields it never shows. Meanwhile internal services need fast, strictly typed calls, and partners need a stable public contract.",
     idea: [
-      "**REST** models resources over HTTP verbs and status codes; it is cacheable (lesson 6), simple and universal, ideal for public APIs. Design well: nouns, plural resources, correct status codes, **pagination** (lesson 13), **idempotency keys** (lesson 25), **versioning** and consistent errors. Weakness: fixed response shapes cause **over- and under-fetching**.",
+      "**REST** models resources over HTTP verbs and status codes; it is cacheable (lesson 115), simple and universal, ideal for public APIs. Design well: nouns, plural resources, correct status codes, **pagination** (lesson 13), **idempotency keys** (lesson 25), **versioning** and consistent errors. Weakness: fixed response shapes cause **over- and under-fetching**.",
       "**GraphQL** has one endpoint where the client asks for exactly the fields it needs across related objects: great for varied clients like mobile and web. Costs: harder HTTP caching, the **N+1 query** problem (fix with batching, DataLoader), and the need for **query depth/cost limits** (lesson 54) to prevent abusive queries.",
       "**gRPC** uses **Protocol Buffers** over HTTP/2 (lesson 58): compact binary, strict schemas, code generation and streaming, ideal for **service-to-service** traffic. Poor fit for browsers without a proxy. Whatever the style: evolve contracts **backwards-compatibly** (add fields, never repurpose), document with OpenAPI or schemas, and treat the API as a product.",
     ],
@@ -281,7 +286,7 @@ const { data } = await gql(\`{
 
 // gRPC (proto): strict, compact, generated clients
 // service Orders { rpc GetUserOrders (UserRef) returns (stream Order); }` },
-    real: 'Stripe and GitHub expose REST; GitHub also offers GraphQL; Google, Netflix and Square use gRPC internally; Facebook created GraphQL for its mobile apps.',
+    real: 'Stripe and GitHub expose REST; GitHub also offers GraphQL; Netflix and Square use gRPC internally, and it grew out of Google’s own internal RPC system; Facebook created GraphQL for its mobile apps.',
     quiz: { q: 'Which style best suits fast internal service-to-service calls?', options: ['gRPC with Protobuf', 'REST with JSON over HTTP/1.1', 'GraphQL with one shared schema'], answer: 0, why: 'Binary schemas, HTTP/2 multiplexing and code generation make gRPC compact and quick between services.', notes: ['', 'It works everywhere, but text payloads and HTTP/1.1 make it slower.', 'It suits clients that need flexible queries. Parsing and resolving them adds overhead.'] },
   },
   {
@@ -290,7 +295,7 @@ const { data } = await gql(\`{
     problem: "Your firewall guards the perimeter, but one phished laptop or compromised pod now sits inside. From there it can call every internal service freely, because \"internal\" meant \"trusted\".",
     idea: [
       "**Zero trust** assumes the network is hostile: no request is trusted because of where it comes from. Every call is **authenticated** (who are you?), **authorised** (may you do this?) and **encrypted**, with least privilege and continuous verification, using device, identity and context signals.",
-      "For services, the building block is **mutual TLS (mTLS)**: both sides present certificates, so each proves its identity and the channel is encrypted. Certificates are **short-lived** and issued automatically by an internal CA, often through a service mesh (lesson 31) using standards like **SPIFFE** identities. Users get SSO with MFA and short-lived tokens (lesson 39); engineers reach systems via an identity-aware proxy instead of a VPN.",
+      "For services, the building block is **mutual TLS (mTLS)**: both sides present certificates, so each proves its identity and the channel is encrypted. Certificates are **short-lived** and issued automatically by an internal CA, often through a service mesh (lesson 31) using standards like **SPIFFE** identities. Users get SSO with MFA and short-lived tokens (lesson 38); engineers reach systems via an identity-aware proxy instead of a VPN.",
       "Add **authorisation policies**: payments may be called only by checkout, not by the image service. Combine with **network segmentation**, logging every decision, and assuming breach (limit blast radius, lesson 26). It is a journey: start with identity everywhere, then tighten policies gradually.",
     ],
     steps: [
@@ -299,7 +304,7 @@ const { data } = await gql(\`{
       { t: 'Authorise per request', d: 'Policy: who may call what.' },
       { t: 'Monitor and revoke', d: 'Log decisions; rotate or revoke fast.' },
     ],
-    tryIt: ['Compromise a pod in a perimeter-only network and see how far it reaches.', 'Turn on mTLS and watch unauthenticated calls fail.', 'Add an authorisation policy and limit the reach.', 'Shorten certificate lifetime and compare exposure.'],
+    tryIt: ['Compromise a pod in a perimeter-only network and see how far it reaches.', 'Turn on mTLS alone: the hijacked pod still has a valid certificate, so it still reaches everything.', 'Add an authorisation policy and limit the reach.', 'Shorten certificate lifetime and compare exposure.'],
     terms: [{ t: 'mTLS', d: 'TLS where client and server both prove identity.' }, { t: 'SPIFFE', d: 'A standard for workload identities.' }, { t: 'Blast radius', d: 'How much a single compromise can affect.' }],
     use: ['Microservices and service meshes.', 'Remote workforce access.', 'Regulated environments.'],
     watch: ['Certificate expiry outages without automation.', 'Policies too broad to matter.', 'Complexity; roll out gradually.'],
@@ -317,7 +322,7 @@ spec:
   rules:
     - from: [{ source: { principals: ["cluster.local/ns/checkout/sa/checkout"] } }]
       to:   [{ operation: { methods: ["POST"], paths: ["/charge"] } }]` },
-    real: 'Google’s BeyondCorp pioneered zero trust for employees; SPIFFE/SPIRE and service meshes bring it to workloads; US federal guidance mandates the approach.',
+    real: 'Google’s BeyondCorp pioneered zero trust for employees; SPIFFE/SPIRE and service meshes bring it to workloads; a 2022 US government strategy (OMB M-22-09) set zero-trust goals for federal agencies.',
     quiz: { q: 'What does mTLS add beyond ordinary TLS?', options: ['The client proves its identity with a certificate too', 'The traffic is encrypted in both directions', 'The server certificate is checked on every request'], answer: 0, why: 'Normal TLS authenticates only the server; mTLS proves the caller’s identity too.', notes: ['', 'Ordinary TLS already encrypts both directions.', 'Ordinary TLS already checks the server, once per connection.'] },
   },
   {
@@ -335,7 +340,7 @@ spec:
       { t: 'Scale and protect', d: 'Autoscale, cache, timeout, fall back.' },
       { t: 'Monitor drift', d: 'Track inputs and accuracy; retrain; roll back safely.' },
     ],
-    tryIt: ['Send load with batch size 1 and note GPU idle time.', 'Enable dynamic batching: throughput climbs, latency rises slightly.', 'Raise the batch window and find the sweet spot.', 'Add a cache and a fallback and watch p99 stabilise.'],
+    tryIt: ['Run without batching and note the low capacity.', 'Enable dynamic batching: throughput climbs, latency rises slightly.', 'Raise the max wait: latency climbs while capacity stays the same.', 'Add a cache and a fallback and watch p95 and timeouts improve.'],
     terms: [{ t: 'Dynamic batching', d: 'Grouping concurrent requests into one model call.' }, { t: 'Quantisation', d: 'Using lower-precision numbers for speed and size.' }, { t: 'Feature store', d: 'Shared, consistent feature computation for training and serving.' }],
     use: ['Recommendations and ranking.', 'Fraud and risk scoring.', 'Vision, speech and language features.'],
     watch: ['Training-serving skew.', 'Cold starts for large models.', 'Unmonitored drift quietly hurts users.'],

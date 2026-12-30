@@ -7,7 +7,7 @@ export default {
       'The calculation is 1 − 0.99⁵⁰ ≈ 39%. Ways out: make fewer calls by combining several into one, load the unimportant boxes later, and set a deadline after which the page is shown without the missing part. Improving one service from p99 to p99.9 only helps if you do it for all of them.',
     ],
     t: [
-      'It is not the same as “the slowest request”: 1 in 100 is even slower. With a million requests a day, 10,000 people per day are beyond your p99.',
+      'It is not the same as “the slowest request”: 1 in 100 is even slower. With a million requests a day, 10,000 of them each day are slower than your p99.',
       'Every layer multiplies: a page calling 10 services that each call 10 more has a fan-out of 100, although nobody ever wrote “100 calls” in the code.',
       'Google reported in “The Tail at Scale” that this can cut the slowest responses dramatically for a few percent of extra requests. It works because the two copies are rarely slow for the same reason.',
     ],
@@ -39,7 +39,7 @@ export default {
   'merkle-trees': {
     q: [
       'Example: 1 TB in a million blocks, one of them wrong. One big checksum: “different”, so copy 1 TB. The tree: compare about 41 small hashes, then copy 1 MB. If nothing differs, both methods need exactly one comparison.',
-      'In databases with many writes, updating the path each time is still expensive. Cassandra therefore builds the tree only when a repair runs. DynamoDB’s paper describes one tree per key range, so that a new machine does not force every tree to be rebuilt.',
+      'In databases with many writes, updating the path each time is still expensive. Cassandra therefore builds the tree only when a repair runs. Amazon’s Dynamo paper describes one tree per key range, so that a new machine does not force every tree to be rebuilt.',
       'CRC32 is a checksum: quick, but anyone can produce a second file with the same value. SHA-256 is a cryptographic hash. An HMAC or a digital signature adds a secret or private key, so an attacker cannot simply replace both the file and its hash.',
     ],
     t: [

@@ -6,7 +6,7 @@ export const RELIABILITY = [
     idea: [
       "**Active health checks**: the load balancer (or orchestrator) calls an endpoint such as `/healthz` every few seconds. After **K consecutive failures** the server is removed from rotation; after **M successes** it is added back. Detection time ≈ `interval × K`. **Passive checks** (outlier detection) also watch real traffic for errors and eject misbehaving instances.",
       "In Kubernetes there are different questions with different consequences. **Liveness**: “is this process stuck? restart it.” **Readiness**: “can you take traffic right now?” — failing it only removes the pod from the load balancer. **Startup**: “still booting, be patient.” Gating new servers behind readiness stops users from hitting a cold instance.",
-      "Design checks carefully. A **shallow** check (process answers) is safe. A **deep** check that calls the database can turn a brief DB blip into a **fleet-wide outage** — every server reports unhealthy and the load balancer has nowhere to send traffic, or liveness restarts every pod at once. Keep liveness local and cheap; use readiness for critical dependencies the instance truly can’t work without; and support **graceful shutdown** (fail readiness, finish in-flight requests, then exit).",
+      "Design checks carefully. A **shallow** check (process answers) is safe. A **deep** check that calls the database can turn a brief DB blip into a **fleet-wide outage** — every server reports unhealthy and the load balancer has nowhere to send traffic, or liveness restarts every pod at once. Keep liveness local and cheap; put a dependency in readiness only if this instance truly can’t work without it, remembering that a shared one fails readiness everywhere at once; and support **graceful shutdown** (fail readiness, finish in-flight requests, then exit).",
     ],
     steps: [
       { t: 'Probe', d: 'Each interval the LB calls /healthz or /ready with a short timeout.' },
@@ -47,24 +47,24 @@ startupProbe:                # "I'm still booting — be patient"
     problem: "A downstream call that never returns holds a thread, then a whole thread pool, then your entire service. And the obvious fix — retry immediately — turns a small blip into a **retry storm** that keeps the dependency down.",
     idea: [
       "**Timeouts everywhere.** Every network call needs a connect timeout and a read timeout, plus an overall **deadline** for the user’s request. Set them from real latency data (a bit above p99), and make outer timeouts larger than the sum of inner ones so layers don’t give up before their dependencies finish. Many default clients have *no* timeout at all — that is a bug waiting to happen.",
-      "**Retries** rescue transient failures (a dropped packet, a restarting pod), but they multiply load exactly when the dependency is weakest. Retry only **idempotent** operations (or use idempotency keys for POSTs) and only for **transient** errors (timeouts, 502/503/429) — never for 4xx. Cap attempts (2–3), use **exponential backoff with jitter** so clients spread out instead of re-synchronising, and consider a retry **budget** (e.g. no more than 10% extra requests).",
-      "Retry at **one layer**. If A→B→C each retry 3 times, one failure at C becomes 4×4×4 = 64 calls. Also respect `Retry-After`, and combine retries with a circuit breaker (lesson 17) so you stop hammering a dead service.",
+      "**Retries** rescue transient failures (a dropped packet, a restarting pod), but they multiply load exactly when the dependency is weakest. Retry only **idempotent** operations (or use idempotency keys for POSTs) and only for **transient** errors (timeouts, 429, 502, 503, 504) — not for other 4xx errors. Cap attempts (2–3), use **exponential backoff with jitter** so clients spread out instead of re-synchronising, and consider a retry **budget** (e.g. no more than 10% extra requests).",
+      "Retry at **one layer**. If a client calls A, A calls B and B calls C, and each caller retries 3 times, one request to a failing C becomes 4×4×4 = 64 calls. Also respect `Retry-After`, and combine retries with a circuit breaker (lesson 17) so you stop hammering a dead service.",
     ],
     steps: [
       { t: 'Set a timeout', d: 'The call is abandoned after N ms; the resources are freed.' },
-      { t: 'Classify the failure', d: 'Transient and idempotent? Retry. Client error or unsafe operation? Don’t.' },
+      { t: 'Classify the failure', d: 'Transient and idempotent? Retry. Other client errors or unsafe operations? Don’t.' },
       { t: 'Back off with jitter', d: 'Wait random(0, base × 2^attempt) so retries from many clients spread out.' },
       { t: 'Give up cleanly', d: 'After the cap, fail fast, fall back (lesson 20) or queue the work (lesson 08).' },
     ],
     tryIt: ['Healthy service, retries 2: how many requests succeed vs retries 0?', 'Hung service: set timeout 3000 ms — what does the caller wait? Then shorten it.', 'Look at chart ②: retries 5 + “None” puts the service far over capacity.', 'Switch to Exp. + jitter and watch the load flatten.'],
     terms: [
-      { t: 'Idempotent', d: 'Doing it twice has the same effect as once (GET, PUT; POST only with an idempotency key).' },
+      { t: 'Idempotent', d: 'Doing it twice has the same effect as once (GET, PUT, DELETE; POST only with an idempotency key).' },
       { t: 'Backoff + jitter', d: 'Increasing, randomised waits between attempts.' },
       { t: 'Retry storm', d: 'Retries amplify load on a struggling service, preventing its recovery.' },
     ],
     use: ['Every remote call: HTTP, gRPC, database, cache, queue.', 'Idempotent reads and safe writes.'],
     watch: ['Retrying non-idempotent calls can double-charge a customer.', 'Nested retries multiply exponentially.', 'Timeouts too short cause false failures; too long exhausts threads.'],
-    code: { title: 'Retry with per-attempt timeout and full jitter', lang: 'js', src: `async function callWithRetry(fn, { retries = 3, base = 200, cap = 5000 } = {}) {
+    code: { title: 'Retry with per-attempt timeout and full jitter', lang: 'js', src: `async function callWithRetry(fn, { retries = 2, base = 200, cap = 5000 } = {}) {
   for (let attempt = 0; ; attempt++) {
     try {
       return await fn(AbortSignal.timeout(1000));        // per-attempt timeout
@@ -88,7 +88,7 @@ const isRetryable = (e) =>
     idea: [
       "A **circuit breaker** wraps calls to a dependency and tracks their outcomes in a sliding window. While **CLOSED**, calls flow normally. When failures (or slow calls) exceed a threshold, it trips to **OPEN**: calls now fail *instantly* without touching the dependency. That protects your threads and gives the dependency room to recover.",
       "After a cool-down the breaker goes **HALF-OPEN** and lets a few probe calls through. If they succeed, it closes and traffic resumes; if they fail, it opens again. While open you can return a **fallback**: cached data, a default, or “we’ll process this shortly” by queueing the work.",
-      "Breakers work best alongside the other tools: **timeouts** define what counts as slow, **retries** sit inside the breaker (and stop when it’s open), and **bulkheads** give each dependency its own pool so one can’t starve the rest. Use one breaker per dependency, require a minimum call volume before tripping, and alert when a breaker opens.",
+      "Breakers work best alongside the other tools: **timeouts** define what counts as slow, **retries** usually wrap the breaker (so every attempt is counted, and retrying stops once it is open), and **bulkheads** give each dependency its own pool so one can’t starve the rest. Use one breaker per dependency, require a minimum call volume before tripping, and alert when a breaker opens.",
     ],
     steps: [
       { t: 'Closed: observe', d: 'Record success/failure/slow results of recent calls.' },
@@ -180,7 +180,7 @@ const result = await breaker.fire(order);` },
       { t: 'Open vs closed model', d: 'Closed: fixed users who wait for responses. Open: requests arrive at a fixed rate regardless (more like the internet).' },
     ],
     use: ['Before launches, sales, migrations and major releases.', 'Regularly in CI/CD to catch performance regressions.', 'When sizing a fleet or validating autoscaling.'],
-    watch: ['A test client that’s too small becomes the bottleneck itself.', 'Unrealistic data (always the same cached user) gives flattering results.', 'Averages hide problems — always look at p95/p99.'],
+    watch: ['A test client that’s too small becomes the bottleneck itself.', 'Ramping VUs (as below) is a closed model: when the server slows, the test sends less. To hold a fixed request rate, use k6’s arrival-rate executors.', 'Unrealistic data (always the same cached user) gives flattering results.', 'Averages hide problems — always look at p95/p99.'],
     code: { title: 'k6 script with thresholds', lang: 'js', src: `import http from 'k6/http';
 import { check, sleep } from 'k6';
 

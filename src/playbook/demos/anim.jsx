@@ -43,17 +43,18 @@ function tpcFrames(mode, vote, crash) {
   f.push({ from: 'a', to: 'c', label: 'VOTE YES', tone: 'ok' });
   f.push({ from: 'b', to: 'c', label: yes ? 'VOTE YES' : 'VOTE NO', tone: yes ? 'ok' : 'bad', say: yes ? 'Everyone voted yes.' : 'One “no” is enough to abort the whole transaction.' });
   if (crash && yes) {
-    f.push({ from: 'c', to: 'c', label: '💥 coordinator crashes', tone: 'bad', flag: { c: 'bad', a: 'warn', b: 'warn' }, state: { c: ['crashed before deciding'] }, say: 'The coordinator dies after collecting the votes and before telling anyone the outcome.' });
+    f.push({ from: 'c', to: 'c', label: 'decide COMMIT (log it)', tone: 'ok', state: { c: ['decision: COMMIT'] }, say: 'Phase 2 starts: the coordinator writes its decision to durable storage.' });
+    f.push({ from: 'c', to: 'c', label: '💥 coordinator crashes', tone: 'bad', flag: { c: 'bad', a: 'warn', b: 'warn' }, state: { c: ['crashed: decision logged, not sent'] }, say: 'The coordinator dies after logging the decision and before telling anyone.' });
     f.push({ label: '🔒 A and B are “in doubt”: locked, cannot commit or abort alone', tone: 'bad', state: { a: ['🔒 IN DOUBT — waiting'], b: ['🔒 IN DOUBT — waiting'] }, say: 'This is 2PC’s big flaw: blocking. Participants promised to commit, so they must hold their row locks until the coordinator returns.' });
     f.push({ label: '⏳ every other transaction touching these rows queues up behind the locks', tone: 'bad', say: 'Availability suffers: the two accounts are frozen for minutes. This is why sagas, or consensus-backed coordinators, are preferred at scale.' });
-    f.push({ label: '♻ coordinator restarts and reads its decision log', tone: 'warn', flag: { c: 'warn' }, state: { c: ['recovered'] } });
+    f.push({ label: '♻ coordinator restarts and reads its decision log', tone: 'warn', flag: { c: 'warn' }, state: { c: ['recovered: log says COMMIT'] } });
   }
-  f.push({ from: 'c', to: 'c', label: yes ? 'decide COMMIT (log it)' : 'decide ABORT (log it)', tone: yes ? 'ok' : 'warn', flag: { c: yes ? 'ok' : 'warn' }, state: { c: [yes ? 'decision: COMMIT' : 'decision: ABORT'] }, say: 'Phase 2 — the decision is written durably first, then sent to everyone.' });
+  if (!(crash && yes)) f.push({ from: 'c', to: 'c', label: yes ? 'decide COMMIT (log it)' : 'decide ABORT (log it)', tone: yes ? 'ok' : 'warn', flag: { c: yes ? 'ok' : 'warn' }, state: { c: [yes ? 'decision: COMMIT' : 'decision: ABORT'] }, say: 'Phase 2 — the decision is written durably first, then sent to everyone.' });
   f.push({ from: 'c', to: 'a', label: yes ? 'COMMIT' : 'ABORT' });
   f.push({ from: 'c', to: 'b', label: yes ? 'COMMIT' : 'ABORT' });
   if (yes) {
     f.push({ from: 'a', to: 'a', label: 'apply 100 → 50, unlock', tone: 'ok', state: { a: ['balance = 50'] }, flag: { a: 'ok' } });
-    f.push({ from: 'b', to: 'b', label: 'apply 20 → 70, unlock', tone: 'ok', state: { b: ['balance = 70'] }, flag: { b: 'ok' }, say: 'Atomic: both banks changed together, and no one ever saw an in-between state.' });
+    f.push({ from: 'b', to: 'b', label: 'apply 20 → 70, unlock', tone: 'ok', state: { b: ['balance = 70'] }, flag: { b: 'ok' }, say: 'Atomic: both banks end up committed. A reader that queried both between the two commits could still catch only one updated: 2PC gives atomicity, not isolation across databases.' });
   } else {
     f.push({ from: 'a', to: 'a', label: 'undo, unlock', tone: 'ok', state: { a: ['balance = 100 (unchanged)'] }, flag: { a: 'ok' } });
     f.push({ from: 'b', to: 'b', label: 'undo, unlock', tone: 'ok', state: { b: ['balance = 20 (unchanged)'] }, flag: { b: 'ok' }, say: 'Rolled back everywhere: no money moved and no one saw a partial result.' });
@@ -77,7 +78,7 @@ export function TwoPcAnimated() {
       stats={<>
         <Stat label="Atomic" value={mode === '2pc' ? 'yes' : 'eventually'} tone={mode === '2pc' ? 'ok' : 'warn'} />
         <Stat label="Locks held" value={blocked ? 'indefinitely' : mode === '2pc' ? 'during 2 phases' : 'none'} tone={blocked ? 'bad' : 'ok'} />
-        <Stat label="In-between state visible" value={mode === 'saga' ? 'yes' : 'no'} tone={mode === 'saga' ? 'warn' : 'ok'} />
+        <Stat label="In-between state visible" value={mode === 'saga' ? 'yes' : 'only between the commits'} tone={mode === 'saga' ? 'warn' : 'ok'} />
       </>}
       note="2PC gives all-or-nothing atomicity but blocks if the coordinator fails after the votes. A saga stays available but exposes intermediate states and needs compensating actions."
     />

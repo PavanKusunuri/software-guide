@@ -64,7 +64,7 @@ export function ConsistentHashDemo() {
   return (
     <Demo
       stage={<>
-        <p className="pb-hintline">600 keys on <b>{n}</b> nodes. Adding a 6th node… how many keys must move?</p>
+        <p className="pb-hintline">600 keys on <b>{n}</b> nodes. Add one more… how many keys must move?</p>
         {load.map((c, i) => <Meter key={i} value={c} max={Math.max(max, 1) * 1.1} tone="ok" label={`Node N${i}`} right={`${c} keys`} />)}
       </>}
       controls={<>
@@ -217,11 +217,12 @@ const PHASES = ['Expand: add column', 'Dual-write + backfill', 'Switch reads', '
 export function MigrationDemo() {
   const [plan, setPlan] = useState('phased');
   const [rows, setRows] = useState(200);
+  const [deploy, setDeploy] = useState(10);
   const [p, setP] = useState(-1);
-  const [err, setErr] = useState(0);
-  const lock = Math.round(rows / 10);
+  // 100 req/s; during a rolling deploy about half of them hit servers still running the old code
+  const failed = Math.round((100 * deploy * 60 * 0.5) / 1000);
   useTick(() => setP((x) => { if (x < 0 || x >= 3) return x; return x + 1; }), 900, p >= 0 && plan === 'phased');
-  const start = () => { setP(0); setErr(plan === 'naive' ? Math.round(rows * 3.2) : 0); };
+  const start = () => setP(0);
   const done = plan === 'phased' ? p >= 3 : p >= 0;
   return (
     <Demo
@@ -229,17 +230,19 @@ export function MigrationDemo() {
         <p className="pb-hintline">Rename <code>fullname → name</code> on a <b>{rows}M-row</b> table while traffic keeps flowing.</p>
         {plan === 'phased'
           ? <div className="pb-stages">{PHASES.map((s, i) => <span key={s} className={i <= p ? 'lit' : 'off'}>{i <= p ? '✅' : '⚪'} {s}</span>)}</div>
-          : <div className="pb-stages"><span className={p >= 0 ? 'stop' : ''}>{p >= 0 ? '🔒' : '⚪'} ALTER TABLE … RENAME (table locked {lock} min)</span></div>}
+          : <div className="pb-stages"><span className={p >= 0 ? 'stop' : ''}>{p >= 0 ? '💥' : '⚪'} ALTER TABLE … RENAME COLUMN (instant, but old servers still ask for fullname)</span></div>}
         <Btn onClick={start} tone="primary">Run migration</Btn>
-        {p >= 0 && <p className="pb-note" style={{ color: plan === 'naive' ? '#ff8a93' : '#5fe39a' }}>{plan === 'naive' ? `💥 ~${err}k requests failed while locked; old app code breaks on the missing column.` : done ? 'Done with zero failed requests.' : 'In progress: every step works for old and new app versions.'}</p>}
+        {p >= 0 && <p className="pb-note" style={{ color: plan === 'naive' ? '#ff8a93' : '#5fe39a' }}>{plan === 'naive' ? `💥 ~${failed}k requests failed: until the deploy finished, old code asked for a column that no longer existed.` : done ? `Done with zero failed requests. The backfill ran in small batches for about ${Math.ceil(rows / 10)} min without a long lock.` : 'In progress: every step works for old and new app versions.'}</p>}
       </>}
       controls={<>
         <Seg label="Plan" value={plan} onChange={(v) => { setPlan(v); setP(-1); }} options={[{ v: 'naive', l: 'One-step ALTER' }, { v: 'phased', l: 'Expand / contract' }]} />
-        <Slider label="Table size (M rows)" value={rows} min={10} max={500} step={10} onChange={setRows} />
+        {plan === 'naive'
+          ? <Slider label="Rolling deploy takes" value={deploy} min={2} max={30} onChange={setDeploy} fmt={(v) => `${v} min`} />
+          : <Slider label="Table size (M rows)" value={rows} min={10} max={500} step={10} onChange={setRows} />}
       </>}
       stats={<>
-        <Stat label="Lock time" value={plan === 'naive' ? `${lock} min` : '~0 s'} tone={plan === 'naive' ? 'bad' : 'ok'} />
-        <Stat label="Failed requests" value={p >= 0 ? (plan === 'naive' ? `${err}k` : 0) : '—'} tone={plan === 'naive' && p >= 0 ? 'bad' : 'ok'} />
+        <Stat label="Old code broken for" value={plan === 'naive' ? `${deploy} min` : '0 min'} tone={plan === 'naive' ? 'bad' : 'ok'} />
+        <Stat label="Failed requests" value={p >= 0 ? (plan === 'naive' ? `${failed}k` : 0) : '—'} tone={plan === 'naive' && p >= 0 ? 'bad' : 'ok'} />
         <Stat label="Releases needed" value={plan === 'naive' ? 1 : 3} />
       </>}
       note="More steps, but each one is small, reversible and compatible with the app version on either side of the deploy."
@@ -339,12 +342,16 @@ export function BackpressureDemo() {
   const lat = Math.round((q / cap) * 1000);
   const shed = mode === 'none' ? 0 : Math.max(0, load - cap);
   const ok = mode === 'none' ? (lat > 5000 ? 0 : cap) : cap;
+  // checkout is 20% of traffic: random shedding drops it like everything else, priority shedding keeps it
+  const checkout = load <= cap ? 100 : mode === 'prio' ? Math.min(100, Math.round((cap / (load * 0.2)) * 100)) : mode === 'shed' ? Math.round((cap / load) * 100) : lat > 5000 ? 0 : 100;
+  // newest-first: the requests that do get served barely wait
+  const wait = mode === 'prio' && load > cap ? 100 : lat;
   return (
     <Demo
       stage={<>
         <p className="pb-hintline">Capacity is <b>{cap} req/s</b>; arrivals are <b>{load} req/s</b>. Policy: <b>{mode === 'none' ? 'unbounded queue' : mode === 'shed' ? 'bounded queue + shed' : 'LIFO + priority shed'}</b>.</p>
         <Meter value={q} max={mode === 'none' ? 2000 : 60} label="Queue length" right={Math.round(q)} />
-        <Meter value={lat} max={5000} label="Wait time" right={`${(lat / 1000).toFixed(1)} s`} />
+        <Meter value={wait} max={5000} label="Wait for served requests" right={`${(wait / 1000).toFixed(1)} s`} />
         <p className="pb-note" style={{ color: lat > 5000 ? '#ff8a93' : '#5fe39a' }}>{lat > 5000 ? '💥 Waits exceed client timeouts: you are doing work nobody wants.' : shed ? `Shedding ${shed} req/s with fast 503s; accepted work stays fast.` : 'Healthy.'}</p>
         <Btn onClick={() => { setQ(0); setT(0); }}>Reset ({t}s)</Btn>
       </>}
@@ -355,7 +362,8 @@ export function BackpressureDemo() {
       stats={<>
         <Stat label="Useful throughput" value={`${ok}/s`} tone={ok ? 'ok' : 'bad'} />
         <Stat label="Rejected fast" value={`${shed}/s`} tone={shed ? 'warn' : 'ok'} />
-        <Stat label="Wait" value={`${(lat / 1000).toFixed(1)} s`} tone={lat > 5000 ? 'bad' : 'ok'} />
+        <Stat label="Checkout served" value={`${checkout}%`} tone={checkout > 95 ? 'ok' : 'bad'} />
+        <Stat label="Wait" value={`${(wait / 1000).toFixed(1)} s`} tone={wait > 5000 ? 'bad' : 'ok'} />
       </>}
       note="Past capacity, queues only convert overload into latency. Bound them, reject early, and protect the important traffic."
     />

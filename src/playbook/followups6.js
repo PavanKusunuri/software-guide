@@ -51,7 +51,7 @@ export const FU6 = {
     ['How do you keep borders inside a monolith from dissolving?', 'Let the build fail when a module uses another one’s internals, give each module its own database schema, and name an owner for each.'],
   ],
   'vector-search': [
-    ['When do you need a special vector database?', 'Later than most people think. Up to some millions of vectors an extension such as pgvector in your normal database is usually enough.'],
+    ['When do you need a special vector database?', 'Later than most people think. Up to a few million vectors an extension such as pgvector in your normal database is usually enough.'],
     ['How do you combine a vector search with filters such as “in stock”?', 'Use an index that checks the filter while it walks the graph. Filtering afterwards can leave too few results.'],
     ['How do you measure whether the search is good?', 'Two numbers: recall compared with an exact search, and usefulness judged by people or clicks. The index only affects the first.'],
   ],

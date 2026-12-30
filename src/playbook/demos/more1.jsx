@@ -33,8 +33,8 @@ export function DnsDemo() {
     if (c && c.exp > s.now) { reg = c.reg; dns = 0; add(`💾 Cached answer (${c.exp - s.now}s of TTL left) → ${REG[reg]}  · lookup 0 ms`, 'warn'); }
     else {
       reg = mode === 'simple' ? 'use' : mode === 'geo' ? ORDER[city][0] : ORDER[city].find((r) => r !== down);
-      dns = 107;
-      add(`🔎 browser → resolver (10) → root (25) → .com TLD (30) → authoritative (40) = ${dns} ms → ${REG[reg]}`, '');
+      dns = 105;
+      add(`🔎 browser asks resolver (10), which asks root (25), .com (30) and the authoritative server (40) = ${dns} ms → ${REG[reg]}`, '');
       s.cache[city] = { reg, exp: s.now + ttl };
     }
     const dead = reg === down;
@@ -141,7 +141,7 @@ export function GatewayDemo() {
         <Stat label="Backend calls" value={s.be.users + s.be.orders + s.be.search} tone="ok" sub="work your services actually did" />
         <Stat label="Stopped at the gateway" value={s.blocked} sub="auth + rate-limit rejections" tone={s.blocked ? 'warn' : ''} />
       </>}
-      note="The gateway is the single front door: every cross-cutting concern (auth, limits, caching, logging, TLS) is done once here instead of in every service. Turn Authentication off and send the unauthenticated request — it reaches the backend."
+      note="The gateway is the single front door: every cross-cutting concern (auth, limits, caching, logging, TLS) is done once here instead of in every service (each service still checks what the caller may do). Turn Authentication off and send the unauthenticated request — it reaches the backend."
     />
   );
 }
@@ -155,27 +155,33 @@ export function CapDemo() {
   const [n, setN] = useState({ A: { v: 1, t: 0 }, B: { v: 1, t: 0 } });
   const [logs, add] = useLog(7);
   const clock = useRef(1);
+  const wrote = useRef({});
+  // t marks the last write a node has seen, so two nodes agree only if their t matches.
+  const same = n.A.t === n.B.t;
 
   const write = (id) => {
-    if (part && mode === 'cp' && id === 'B') return add(`✍️ Write on ${id}: ❌ REJECTED — ${id} is in the minority partition and cannot reach a quorum (consistent, but unavailable)`, 'bad');
+    if (part && mode === 'cp' && id === 'B') return add(`✍️ Write on ${id}: ❌ REJECTED — ${id} cannot reach a quorum (assume a tie-breaker node sits with A), so it is consistent but unavailable`, 'bad');
     const v = Math.max(n.A.v, n.B.v) + 1; clock.current += 1;
     const nv = part ? n[id].v + 1 : v;
+    if (part) wrote.current[id] = true;
     setN((s) => ({ ...s, [id]: { v: nv, t: clock.current }, ...(part ? {} : { [id === 'A' ? 'B' : 'A']: { v: nv, t: clock.current } }) }));
     add(`✍️ Write on ${id}: x = ${nv} ${part ? '(only this side knows!)' : '(replicated to both)'}`, part ? 'warn' : 'ok');
   };
   const read = (id) => {
     if (part && mode === 'cp' && id === 'B') return add('📖 Read on B: ❌ ERROR — "cannot confirm latest value during partition" (consistent, unavailable)', 'bad');
     const other = id === 'A' ? 'B' : 'A';
-    const stale = n[id].v !== n[other].v;
-    add(`📖 Read on ${id}: x = ${n[id].v}${stale ? ' ⚠ stale/diverged vs ' + other + ' = ' + n[other].v : ' ✓'}`, stale ? 'warn' : 'ok');
+    const stale = !same;
+    add(`📖 Read on ${id}: x = ${n[id].v}${stale ? ' ⚠ may be stale: ' + other + ' has x = ' + n[other].v : ' ✓'}`, stale ? 'warn' : 'ok');
   };
   const heal = () => {
     setPart(false);
-    if (n.A.v !== n.B.v) {
+    if (!same) {
       const w = n.A.t >= n.B.t ? n.A : n.B;
+      const both = wrote.current.A && wrote.current.B;
       setN({ A: { ...w }, B: { ...w } });
-      add(`🩹 Partition healed. Replicas had diverged (A=${n.A.v}, B=${n.B.v}); last-write-wins picks x = ${w.v} — the other write is silently LOST`, mode === 'ap' ? 'bad' : 'ok');
+      add(both ? `🩹 Partition healed. Both sides had written; last-write-wins keeps x = ${w.v} from ${w === n.A ? 'A' : 'B'} — the other side's writes are silently LOST` : `🩹 Partition healed. The side that missed writes catches up to x = ${w.v}. Nothing lost.`, both ? 'bad' : 'ok');
     } else add('🩹 Partition healed. Nodes agree.', 'ok');
+    wrote.current = {};
   };
   return (
     <Demo
@@ -196,15 +202,15 @@ export function CapDemo() {
             <Btn tone={part ? '' : 'danger'} onClick={() => (part ? heal() : (setPart(true), add('✂️ Network partition! A and B cannot talk to each other.', 'bad')))}>{part ? '🩹 Heal the partition' : '✂️ Cut the network between A and B'}</Btn>
             <div className="pb-row"><Btn onClick={() => write('A')}>✍️ Write on A</Btn><Btn onClick={() => write('B')}>✍️ Write on B</Btn></div>
             <div className="pb-row"><Btn onClick={() => read('A')}>📖 Read A</Btn><Btn onClick={() => read('B')}>📖 Read B</Btn></div>
-            <Btn small onClick={() => { setN({ A: { v: 1, t: 0 }, B: { v: 1, t: 0 } }); setPart(false); }}>↺ Reset</Btn>
+            <Btn small onClick={() => { setN({ A: { v: 1, t: 0 }, B: { v: 1, t: 0 } }); setPart(false); wrote.current = {}; }}>↺ Reset</Btn>
           </div>
         </>
       }
       stats={<>
-        <Stat label="Replicas agree?" value={n.A.v === n.B.v ? 'Yes' : 'DIVERGED'} tone={n.A.v === n.B.v ? 'ok' : 'bad'} />
+        <Stat label="Replicas agree?" value={same ? 'Yes' : 'DIVERGED'} tone={same ? 'ok' : 'bad'} />
         <Stat label="Your choice" value={mode === 'cp' ? 'Consistent, may refuse' : 'Available, may be stale'} tone="warn" />
       </>}
-      note="Partitions happen, so the real choice is C or A *during* a partition. Cut the network, then write on both sides: CP refuses the minority side; AP accepts both and must reconcile later — and someone's write is lost."
+      note="Partitions happen, so the real choice is C or A during a partition. Cut the network, then write on both sides: CP refuses the side without a quorum; AP accepts both and must reconcile later. With last-write-wins, someone's write is lost."
     />
   );
 }

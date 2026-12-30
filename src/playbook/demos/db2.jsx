@@ -225,6 +225,8 @@ export function BackupDemo() {
   const X = (h) => 20 + (h / 24) * 680;
   const lossStart = R.loss == null ? 0 : Math.max(0, tH - R.loss);
   const useWal = sel === 'pitr' || sel === 'both';
+  // Rewinding to just before a mistake discards what was written after it.
+  const after = type === 'human' && useWal;
 
   return (
     <Demo
@@ -234,11 +236,11 @@ export function BackupDemo() {
             <rect x={20} y={50} width={680} height={22} rx={6} className="tl-bar" />
             {Array.from({ length: 25 }, (_, h) => <g key={h}><line x1={X(h)} x2={X(h)} y1={72} y2={h % 6 === 0 ? 82 : 77} className="tl-tick" />{h % 6 === 0 && <text x={X(h)} y={96} textAnchor="middle" className="tick">{String(h).padStart(2, '0')}:00</text>}</g>)}
             {useWal && Array.from({ length: 96 }, (_, i) => i / 4).filter((h) => h <= tH).map((h) => <line key={h} x1={X(h)} x2={X(h)} y1={52} y2={70} className="tl-wal" />)}
-            {R.loss != null && <rect x={X(lossStart)} y={46} width={Math.max(2, X(tH) - X(lossStart))} height={30} className="tl-loss" />}
+            {R.loss != null && <rect x={after ? X(tH) : X(lossStart)} y={46} width={Math.max(2, after ? X(Math.min(24, tH + R.loss)) - X(tH) : X(tH) - X(lossStart))} height={30} className="tl-loss" />}
             <g><line x1={X(2)} x2={X(2)} y1={28} y2={76} className="tl-snap" /><text x={X(2) + 4} y={26} className="tick" fill="#4cc9f0">📸 02:00 snapshot</text></g>
             <g><line x1={X(tH)} x2={X(tH)} y1={20} y2={80} className="tl-crash" /><text x={X(tH)} y={14} textAnchor="middle" className="tick" fill="#ff3b4e">{type === 'hw' ? '💥 disk dies' : '🧑‍💻 DROP TABLE'} {tm(tH)}</text></g>
           </svg>
-          <p className="pb-hintline">{R.loss == null ? '☠️ The replica applied the DROP TABLE within a second, so it is wiped too. With no backups there is nothing to restore.' : <>Red zone = data written since the last recoverable point: <b>{fmtH(R.loss)}</b> of customer data gone for good.</>}</p>
+          <p className="pb-hintline">{R.loss == null ? '☠️ The replica applied the DROP TABLE within a second, so the table is gone there too. With no backups there is nothing to restore.' : after ? <>Red zone = writes made after the mistake. Rewinding the whole database to just before it loses them: <b>{fmtH(R.loss)}</b> of customer data.</> : <>Red zone = data written since the last recoverable point: <b>{fmtH(R.loss)}</b> of customer data gone for good.</>}</p>
           <div className="pb-strats">
             {STRAT.map((s) => {
               const r = res[s.v];

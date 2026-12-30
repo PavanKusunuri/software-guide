@@ -8,7 +8,7 @@ import { Demo, Slider, Seg, Btn, Stat, Meter, Check, LineChart, Legend, useTick,
 const NM = 120;
 const INCIDENTS = [
   { v: 'deploy', l: '🚀 Bad deploy', d: 'A release at 10:00 introduces a bug: errors jump immediately.', fault: 60 },
-  { v: 'leak', l: '🧠 Memory leak', d: 'Memory climbs slowly from 10:00-ish; the process dies when it hits 100%.', fault: 40 },
+  { v: 'leak', l: '🧠 Memory leak', d: 'Memory climbs slowly from 09:40; the process dies when it hits 100%.', fault: 40 },
   { v: 'db', l: '🐌 Slow database', d: 'A missing index makes queries crawl; latency balloons, then timeouts appear.', fault: 60 },
   { v: 'spike', l: '📈 Traffic spike', d: 'A viral post quadruples traffic; CPU saturates.', fault: 60 },
 ];

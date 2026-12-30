@@ -24,7 +24,7 @@ export function MeshDemo() {
         {res && <Meter value={res.ok} max={100} label="Requests that succeeded" right={`${res.ok}%`} />}
       </>}
       controls={<>
-        <Check label="Service mesh (sidecars)" checked={mesh} onChange={(v) => { setMesh(v); setRes(null); }} hint="Retries ×3, mTLS and telemetry with zero app code." />
+        <Check label="Service mesh (sidecars)" checked={mesh} onChange={(v) => { setMesh(v); setRes(null); }} hint="Up to 3 attempts, mTLS and metrics with no app code." />
         <Slider label="Payments failure rate" value={fail} min={0} max={80} onChange={(v) => { setFail(v); setRes(null); }} fmt={(v) => `${v}%`} />
       </>}
       stats={<>
@@ -33,7 +33,7 @@ export function MeshDemo() {
         <Stat label="Traffic encrypted" value={mesh ? 'mTLS ✔' : 'plain ✘'} tone={mesh ? 'ok' : 'bad'} />
         <Stat label="Per-call metrics" value={mesh ? 'automatic' : 'DIY'} tone={mesh ? 'ok' : 'warn'} />
       </>}
-      note="A mesh moves retries, encryption, timeouts and telemetry out of every codebase and into a uniform proxy layer. The price: extra hops, extra CPU/memory per pod, and a control plane to operate."
+      note="A mesh moves retries, encryption, timeouts and telemetry out of every codebase and into a uniform proxy layer. The price: extra hops, extra CPU/memory per pod, and a control plane to operate. Automatic retries are only safe for calls that can be repeated; a payment needs an idempotency key first."
     />
   );
 }
@@ -91,11 +91,13 @@ export function LeaderDemo() {
     const sides = p.part ? [[0, 1], [2, 3, 4]] : [[0, 1, 2, 3, 4]];
     const nl = {};
     sides.forEach((side, k) => {
-      const cur = s.leaders[k];
+      // whoever already leads on this side; after a heal, the one elected during the split comes first
+      const cur = Object.values(s.leaders).reverse().find((i) => side.includes(i) && p.alive[i]);
       const liveN = side.filter((i) => p.alive[i]);
-      if (cur !== undefined && side.includes(cur) && p.alive[cur]) { nl[k] = cur; s.timers[k] = 0; return; }
       const eligible = p.quorum ? liveN.length >= 3 : liveN.length >= 1;
+      // a leader that cannot reach enough nodes cannot renew its lease
       if (!eligible) { s.timers[k] = 0; return; }
+      if (cur !== undefined) { nl[k] = cur; s.timers[k] = 0; return; }
       s.timers[k] = (s.timers[k] || 0) + 1;
       if (s.timers[k] >= 12) { nl[k] = liveN[0]; s.term += 1; s.timers[k] = 0; }
     });
@@ -126,7 +128,7 @@ export function LeaderDemo() {
         <Stat label="Leaders" value={L.length} tone={L.length === 1 ? 'ok' : 'bad'} sub={L.length > 1 ? 'SPLIT BRAIN' : L.length === 0 ? 'electing / no quorum' : 'healthy'} />
         <Stat label="Term" value={v.term} sub="bumps each election" />
       </>}
-      note="A majority quorum guarantees at most one leader: the minority side of a partition simply cannot elect one. Without it, two leaders accept conflicting writes (split brain). Raft, Paxos, etcd and ZooKeeper implement this."
+      note="With a majority quorum, the minority side of a partition cannot elect a leader, and a leader stuck there must step down. A stale leader can still act briefly, so writes also carry a term or fencing token. Without it, two leaders accept conflicting writes (split brain). Raft, Paxos, etcd and ZooKeeper implement this."
     />
   );
 }
@@ -204,7 +206,7 @@ export function RealtimeDemo() {
         <Stat label="Requests / min" value={mode === 'ws' ? '~0 (idle)' : perMin} />
         <Stat label="Held connections" value={mode === 'ws' ? '1 per user' : '0'} sub="sockets cost memory at scale" />
       </>}
-      note="Polling is simple but trades latency against wasted requests. WebSockets push instantly but make connections stateful: you need sticky routing, heartbeats, reconnect-with-backoff, and a pub/sub backplane (Redis, Kafka) to fan messages across servers. Server-Sent Events are a lighter one-way option."
+      note="Polling is simple but trades latency against wasted requests. WebSockets push instantly but make connections stateful: you need a load balancer that allows long-lived connections, heartbeats, reconnect-with-backoff, and a pub/sub backplane (Redis, Kafka) to fan messages across servers. Server-Sent Events are a lighter one-way option."
     />
   );
 }
@@ -236,7 +238,7 @@ export function SearchDemo() {
         <Stat label="Docs scanned (naive)" value={DOCS.length} tone="warn" sub="grows with data" />
         <Stat label="Postings touched (index)" value={touched} tone="ok" sub="grows with matches" />
       </>}
-      note="Instead of scanning every document, a search engine precomputes term → documents. A query is a few list lookups plus an intersection. Real engines (Lucene, Elasticsearch) add tokenisation, stemming, relevance scoring (BM25), and shard the index across nodes."
+      note="Instead of scanning every document, a search engine precomputes term → documents. A query is a few list lookups plus an intersection. Real engines (Lucene) add tokenisation, stemming and relevance scoring (BM25); Elasticsearch, built on Lucene, also shards the index across nodes."
     />
   );
 }
@@ -278,15 +280,16 @@ const FLOW = [
   ['Auth server → App', 'Redirect back with a short-lived one-time ?code=…'],
   ['App → Auth server', 'Back-channel POST /token with code + code_verifier'],
   ['Auth server → App', 'Returns access_token (JWT, ~15 min) and refresh_token'],
-  ['App → API', 'Authorization: Bearer <JWT>. API verifies signature, exp and scope — no DB lookup.'],
+  ['App → API', 'Authorization: Bearer <JWT>. API checks signature, issuer, audience, expiry and scope — no DB lookup.'],
 ];
 export function AuthDemo() {
   const [step, setStep] = useState(0);
   const [role, setRole] = useState('user'); const [tamper, setTamper] = useState(false); const [ttl, setTtl] = useState(15);
-  const header = '{"alg":"HS256"}'; const payload = `{"sub":"42","role":"${role}","exp":${ttl}m}`;
+  const header = '{"alg":"HS256"}'; const iat = 1800000000; const exp = iat + ttl * 60; // exp is a time in seconds, not a duration
+  const payload = `{"sub":"42","role":"${role}","exp":${exp}}`;
   const signed = sig(`${header}.${payload}.secret`);
   const sent = tamper ? { ...{ role: 'admin' } } : { role };
-  const sentPayload = `{"sub":"42","role":"${sent.role}","exp":${ttl}m}`;
+  const sentPayload = `{"sub":"42","role":"${sent.role}","exp":${exp}}`;
   const valid = sig(`${header}.${sentPayload}.secret`) === signed;
   return (
     <Demo
@@ -320,10 +323,9 @@ export function ChaosDemo() {
   let ok = 99.9;
   if (down.api) ok = 0;
   else {
-    const dbOk = !down.db ? 1 : (fb && !down.cache ? 0.7 : 0);
+    const dbOk = !down.db ? (down.cache ? 0.97 : 1) : (fb && !down.cache ? 0.7 : 0);
     const recsOk = !down.recs || opt ? 1 : 0;
-    ok = down.cache && !down.db ? 99.9 : Math.min(99.9, 99.9 * (dbOk) * recsOk);
-    if (!down.db && down.cache) ok = 99.9 * 0.97;
+    ok = 99.9 * dbOk * recsOk;
   }
   ok = Math.round(ok * 10) / 10;
   const held = ok >= 99;

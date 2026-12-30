@@ -178,8 +178,10 @@ export function MvccDemo() {
   const startReader = () => setS((p) => ({ ...p, rid: p.rid + 1, readers: [...p.readers, { id: p.rid + 1, snap: p.tx }], msg: `Reader R${p.rid + 1} takes a snapshot at tx ${p.tx}.` }));
   const commitReader = (id) => setS((p) => ({ ...p, readers: p.readers.filter((r) => r.id !== id), msg: `Reader R${id} finished.` }));
   const vacuum = () => setS((p) => {
-    const keep = p.vers.filter((v) => v.xmax === null || p.readers.some((r) => visible(v, r.snap)));
-    return { ...p, vers: keep, msg: `VACUUM removed ${p.vers.length - keep.length} dead version(s)${keep.some((v) => v.xmax !== null) ? ' — others are still needed by an open reader (bloat).' : '.'}` };
+    // a dead version can go only once it expired before the oldest open snapshot
+    const oldest = Math.min(...p.readers.map((r) => r.snap));
+    const keep = p.vers.filter((v) => v.xmax === null || v.xmax > oldest);
+    return { ...p, vers: keep, msg: `VACUUM removed ${p.vers.length - keep.length} dead version(s)${keep.some((v) => v.xmax !== null) ? ' — the rest expired after the oldest open snapshot, so they must stay (bloat).' : '.'}` };
   });
   const dead = s.vers.filter((v) => v.xmax !== null).length;
   return (
@@ -198,7 +200,7 @@ export function MvccDemo() {
         <Stat label="Dead versions" value={dead} tone={dead > 2 ? 'warn' : 'ok'} sub="await cleanup" />
         <Stat label="Open readers" value={s.readers.length} />
       </>}
-      note="Start a reader, run two updates: the reader still sees its old value while writers never wait. Then VACUUM: the old reader pins versions it can still see (table bloat) — click it to finish."
+      note="Start a reader, run two updates: the reader still sees its old value while writers never wait. Then VACUUM: the old reader pins every version that expired after its snapshot (table bloat) — click it to finish."
     />
   );
 }
@@ -246,6 +248,7 @@ export function PubSubDemo() {
   const [subs, setSubs] = useState(mkSubs);
   const [pub, setPub] = useState(0);
   const rr = useRef(0);
+  const [backlog, setBacklog] = useState(0);
   const publish = () => {
     setPub((x) => x + 1);
     const next = subs.map((x) => ({ ...x }));
@@ -253,11 +256,16 @@ export function PubSubDemo() {
     else {
       const online = next.filter((x) => x.on);
       if (online.length) { online[rr.current % online.length].got += 1; rr.current += 1; }
+      else setBacklog((b) => b + 1);
     }
     setSubs(next);
   };
-  const toggle = (i) => setSubs((ss) => ss.map((x, k) => (k !== i ? x : x.on ? { ...x, on: false } : { ...x, on: true, got: x.got + x.pend, pend: 0 })));
-  const reset = () => { setSubs(mkSubs()); setPub(0); rr.current = 0; };
+  const toggle = (i) => {
+    const waiting = subs[i].on ? 0 : backlog;
+    if (waiting) setBacklog(0);
+    setSubs((ss) => ss.map((x, k) => (k !== i ? x : x.on ? { ...x, on: false } : { ...x, on: true, got: x.got + x.pend + waiting, pend: 0 })));
+  };
+  const reset = () => { setSubs(mkSubs()); setPub(0); setBacklog(0); rr.current = 0; };
   const hasFraud = subs.some((x) => x.name === 'Fraud');
   return (
     <Demo
@@ -269,6 +277,7 @@ export function PubSubDemo() {
             <span>received <b>{x.got}</b>{x.pend ? <> · <span style={{ color: '#f5c542' }}>{x.pend} waiting</span></> : null}</span>
             <Btn small onClick={() => toggle(i)}>{x.on ? 'Take offline' : 'Bring online'}</Btn>
           </div>))}</div>
+        {backlog > 0 && <p className="pb-note">{backlog} event{backlog > 1 ? 's' : ''} waiting in the queue for a worker.</p>}
         <div className="pb-row"><Btn tone="primary" onClick={publish}>📣 Publish an event</Btn><Btn onClick={() => setSubs((ss) => [...ss, { name: 'Fraud', on: true, got: 0, pend: 0 }])} disabled={hasFraud}>➕ Add “Fraud” subscriber</Btn><Btn small onClick={reset}>↺ Reset</Btn></div>
       </>}
       controls={<Seg label="Delivery model" value={mode} onChange={(v) => { setMode(v); reset(); }} options={[{ v: 'fanout', l: 'Pub/Sub fan-out' }, { v: 'queue', l: 'Work queue' }]} />}
@@ -277,7 +286,7 @@ export function PubSubDemo() {
         <Stat label="Total deliveries" value={sum(subs.map((x) => x.got))} sub={mode === 'fanout' ? 'one per subscriber' : 'one per event'} />
         <Stat label="Publisher changes needed" value="0" tone="ok" sub="to add a subscriber" />
       </>}
-      note="Fan-out: every subscription gets its own copy — add or remove consumers without touching the publisher. Work queue: copies are split among competing workers to share load. Real systems use both (consumer groups)."
+      note="Fan-out: every subscription gets its own copy — add or remove consumers without touching the publisher. Work queue: each event goes to just one of the competing workers, to share load. Real systems use both (consumer groups)."
     />
   );
 }

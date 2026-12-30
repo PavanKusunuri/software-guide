@@ -10,7 +10,7 @@ export const MORE2 = [
     ],
     steps: [
       { t: 'Inject sidecars', d: 'Each pod gets a proxy automatically.' },
-      { t: 'Intercept traffic', d: 'App calls localhost; the proxy forwards it.' },
+      { t: 'Intercept traffic', d: 'The app calls the service as usual; the proxy intercepts and forwards it.' },
       { t: 'Apply policy', d: 'mTLS, retries, timeouts, routing from the control plane.' },
       { t: 'Emit telemetry', d: 'Latency, errors and traces for every hop.' },
     ],
@@ -25,9 +25,9 @@ spec:
   hosts: [payments]
   http:
     - timeout: 2s
-      retries: { attempts: 3, perTryTimeout: 500ms, retryOn: 5xx,connect-failure }
+      retries: { attempts: 3, perTryTimeout: 500ms, retryOn: "5xx,connect-failure" }
       route:
-        - destination: { host: payments, subset: v1 }
+        - destination: { host: payments, subset: v1 }   # subsets come from a DestinationRule
           weight: 95
         - destination: { host: payments, subset: v2 }
           weight: 5` },
@@ -56,16 +56,18 @@ spec:
     code: { title: 'Orchestrated saga (Temporal-style)', lang: 'js', src: `async function bookTrip(order) {
   const undo = [];
   try {
-    await createOrder(order);        undo.push(() => cancelOrder(order.id));
-    await chargeCard(order);         undo.push(() => refundCard(order.id));
-    await reserveStock(order);       undo.push(() => releaseStock(order.id));
+    // Register each undo BEFORE its step: after a timeout the step may have happened.
+    // So every undo must be harmless if it did not.
+    undo.push(() => cancelOrder(order.id));   await createOrder(order);
+    undo.push(() => refundCard(order.id));    await chargeCard(order);
+    undo.push(() => releaseStock(order.id));  await reserveStock(order);
     await shipParcel(order);
   } catch (err) {
     for (const compensate of undo.reverse()) await retry(compensate); // idempotent, retried
     throw err;
   }
 }` },
-    real: 'Uber’s Cadence/Temporal, Netflix Conductor and AWS Step Functions orchestrate sagas for payments, rides and provisioning.',
+    real: 'Uber’s Cadence, its successor-in-spirit Temporal, Netflix Conductor and AWS Step Functions orchestrate sagas for payments, rides and provisioning.',
     quiz: { q: 'A saga’s payment succeeded but stock reservation failed. What happens?', options: ['A compensating action refunds the payment', 'Both services roll back in one shared transaction', 'The payment step is retried until stock is available'], answer: 0, why: 'There is no global rollback; the saga executes an explicit compensation (refund) for each completed step.', notes: ['', 'A saga exists because there is no shared transaction. Each step has already committed.', 'Payment already succeeded, so retrying it could charge the customer again.'] },
   },
   {
@@ -87,13 +89,12 @@ spec:
     terms: [{ t: 'Lease', d: 'Leadership that expires unless renewed.' }, { t: 'Term / epoch', d: 'Monotonic election counter.' }, { t: 'Fencing token', d: 'Number a resource uses to reject writes from old leaders.' }],
     use: ['Primary selection for databases and caches.', 'Singleton schedulers and consumers.', 'Shard/partition ownership.'],
     watch: ['Never let a leader act on a lease it can’t prove it still holds.', 'Clock skew and long GC pauses break naive leases.', 'Prefer a proven consensus system over a DIY algorithm.'],
-    code: { title: 'Campaigning with an etcd lease (Node.js)', lang: 'js', src: `const lease = client.lease(10);               // expires in 10s unless kept alive
-const election = client.election('scheduler');
+    code: { title: 'Campaigning with an etcd lease (Node.js)', lang: 'js', src: `const election = client.election('scheduler', 10);  // its lease expires 10 s after renewals stop
 const campaign = election.campaign(NODE_ID);
 
 campaign.on('elected', async () => {
   console.log('I am the leader — run the singleton job');
-  // lease.keepalive is automatic; if it's lost, 'error' fires and we must stop work
+  // the library renews the lease; if it is lost, 'error' fires and we must stop work
 });
 campaign.on('error', () => stopSingletonJob());` },
     real: 'Kubernetes controllers use leader election via Lease objects; Kafka uses a controller election; Raft powers etcd and Consul.',
@@ -120,10 +121,11 @@ campaign.on('error', () => stopSingletonJob());` },
     watch: ['Never use it where a false positive is unacceptable on its own.', 'Cannot remove items.', 'Under-sizing silently raises the error rate.'],
     code: { title: 'Guard a lookup with a Bloom filter', lang: 'js', src: `import { BloomFilter } from 'bloom-filters';
 const filter = BloomFilter.create(1_000_000, 0.01);   // 1M items, 1% false positives
-(await db.allIds()).forEach((id) => filter.add(id));
+(await db.allIds()).forEach((id) => filter.add(String(id)));
+// Also add every new id when it is created (on every server), or it reads as missing.
 
 async function getUser(id) {
-  if (!filter.has(id)) return null;        // definitely missing: no cache, no DB hit
+  if (!filter.has(String(id))) return null; // definitely missing: no cache, no DB hit
   return cache.get(id) ?? db.findUser(id); // "maybe": do the real work
 }` },
     real: 'Bigtable, Cassandra, RocksDB and HBase use Bloom filters to avoid disk seeks; Chrome used one for malicious-URL checks; Medium used them to avoid recommending already-read posts.',
@@ -149,7 +151,7 @@ async function getUser(id) {
     use: ['Chat, notifications, collaborative editing.', 'Live dashboards, tickers, multiplayer games.', 'Delivery/ride tracking.'],
     watch: ['Connection storms after a deploy — reconnect with jitter.', 'Per-connection memory limits capacity.', 'Messages can be lost on disconnect — design resume/replay.'],
     code: { title: 'WebSocket server with Redis fan-out (ws + ioredis)', lang: 'js', src: `const sockets = new Map();                         // userId -> socket on THIS server
-wss.on('connection', (ws, req) => { const uid = authenticate(req); sockets.set(uid, ws); ws.on('close', () => sockets.delete(uid)); });
+wss.on('connection', (ws, req) => { const uid = authenticate(req); sockets.set(uid, ws); ws.on('close', () => { if (sockets.get(uid) === ws) sockets.delete(uid); }); });
 
 sub.subscribe('events');                            // every server listens
 sub.on('message', (_, raw) => {
@@ -166,7 +168,7 @@ sub.on('message', (_, raw) => {
     problem: "`WHERE description LIKE '%fast car%'` scans every row and can't use a B-tree index. It also can't rank, stem (“cars” → “car”) or tolerate typos. It collapses at a million rows.",
     idea: [
       "Search engines flip the data structure. A normal (forward) index maps document → words. An **inverted index** maps **word → list of documents** containing it (a **posting list**). To answer “fast car” you look up two lists and **intersect** them — touching only matching entries, not the whole corpus.",
-      "Before indexing, text goes through **analysis**: lowercasing, tokenisation, stop-word removal, **stemming/lemmatisation**, synonyms. Results are then **ranked** by relevance — TF-IDF or **BM25**: rare words count more, repeated words in short fields count more — plus optional boosts (recency, popularity). Extras: prefix/autocomplete, fuzzy matching (edit distance), facets and filters.",
+      "Before indexing, text goes through **analysis**: lowercasing, tokenisation, stop-word removal, **stemming/lemmatisation**, synonyms. Results are then **ranked** by relevance — TF-IDF or **BM25**: rare words count more, repeats count more but with diminishing returns, and a match in a short field counts for more than in a long one — plus optional boosts (recency, popularity). Extras: prefix/autocomplete, fuzzy matching (edit distance), facets and filters.",
       "At scale, an index is split into **shards** (lesson 12) with **replicas** (lesson 11); queries fan out and results merge. Engines like **Elasticsearch/OpenSearch, Solr, Lucene, Typesense, Meilisearch** do this. Treat search as a **derived, eventually consistent read model** (lesson 24): your database stays the source of truth and a pipeline (CDC/events) keeps the index updated — don't use it as your primary store.",
     ],
     steps: [
@@ -189,7 +191,7 @@ sub.on('message', (_, raw) => {
   },
   size: 10,
 });` },
-    real: 'Lucene powers Elasticsearch, Solr and OpenSearch; GitHub, Netflix and Uber use them for code, catalogue and log search. Postgres full-text search suffices for modest needs.',
+    real: 'Lucene powers Elasticsearch, Solr and OpenSearch; Wikipedia, Netflix and Uber use them for site, catalogue and log search. Postgres full-text search suffices for modest needs.',
     quiz: { q: 'What does an inverted index store?', options: ['Word → documents that contain it', 'Document → words that it contains', 'Document → a relevance score'], answer: 0, why: 'Mapping each term to its posting list lets a query jump straight to matching documents.', notes: ['', 'That is a forward index. To search, you would have to scan every document.', 'Scores depend on the query, so they are calculated at search time.'] },
   },
   {
@@ -232,8 +234,8 @@ function isEnabled(flag, user) {
     problem: "A third-party app wants to read a user’s calendar. Sharing the password is insane. And once you have many services, calling the session database on every request doesn’t scale.",
     idea: [
       "**OAuth 2.0** is a delegation framework: the user authorises an app to access specific resources (**scopes**) on their behalf, and the app receives a **token** rather than credentials. The recommended web/mobile flow is **Authorization Code + PKCE**: redirect to the auth server, user logs in and consents, the app gets a one-time **code**, and exchanges it on a back channel for an **access token** (short-lived) and **refresh token** (long-lived, rotated). **OpenID Connect (OIDC)** adds an ID token saying *who* the user is — that’s “Sign in with Google”.",
-      "A **JWT** is a common access-token format: `header.payload.signature`, each Base64URL-encoded. The payload holds **claims** (`sub`, `exp`, `aud`, `iss`, `scope`). Because it's **signed** (HS256 with a shared secret, or RS256/ES256 with a private key and public JWKS), any service can verify it **locally** without calling the auth server — ideal for microservices (lesson 22).",
-      "Pitfalls: a JWT is signed, **not encrypted** — don't put secrets in it. It can't be revoked before expiry, so keep access tokens **short (5–15 min)** and rotate refresh tokens. Always verify signature, `exp`, `aud` and `iss`; reject `alg: none`; store tokens safely (HttpOnly cookies beat localStorage for XSS); and use **opaque tokens + introspection** when instant revocation matters. Don’t roll your own auth — use a proven provider/library.",
+      "A **JWT** is a common access-token format: `header.payload.signature`, each Base64URL-encoded. The payload holds **claims** (`sub`, `exp`, `aud`, `iss`, `scope`). Because it's **signed** (HS256 with a shared secret, or RS256/ES256 with a private key and public JWKS), any service can verify it **locally** without calling the auth server — ideal for microservices (lesson 22). Prefer the private/public key pair there: with a shared secret, every service that can verify a token can also forge one.",
+      "Pitfalls: a JWT is signed, **not encrypted** — don't put secrets in it. It can't be revoked before expiry, so keep access tokens **short (5–15 min)** and rotate refresh tokens. Always verify signature, `exp`, `aud` and `iss`; reject `alg: none`; store tokens safely (HttpOnly cookies beat localStorage because scripts cannot read them, but cookies then need CSRF protection); and use **opaque tokens + introspection** when instant revocation matters. Don’t roll your own auth — use a proven provider/library.",
     ],
     steps: [
       { t: 'Authorize', d: 'App redirects the user to the auth server with scopes and a PKCE challenge.' },
@@ -280,6 +282,7 @@ export async function requireAuth(req, res, next) {
     watch: ['Never experiment without monitoring and an abort switch.', 'Don’t start in production with a large blast radius.', 'Fix findings — an unfixed result is just an outage waiting.'],
     code: { title: 'AWS FIS experiment template (kill 20% of instances)', lang: 'json', src: `{
   "description": "Terminate 20% of web instances; abort if checkout success < 98%",
+  "roleArn": "arn:aws:iam::123456789012:role/fis-experiments",
   "targets": { "web": { "resourceType": "aws:ec2:instance", "selectionMode": "PERCENT(20)",
                         "resourceTags": { "role": "web" } } },
   "actions": { "kill": { "actionId": "aws:ec2:terminate-instances", "targets": { "Instances": "web" } } },
@@ -294,7 +297,7 @@ export async function requireAuth(req, res, next) {
     problem: "Traffic doubled and the cloud bill tripled. Finance asks which feature costs what, and nobody can answer. Half the servers are idle most of the day.",
     idea: [
       "Every architectural decision has a **price**: compute, storage, network egress, managed-service fees, observability data. **FinOps** treats cost as a first-class metric alongside latency and availability: measure it, attribute it, and optimise it continuously. Track **unit economics** — cost per request, per user or per order — instead of only the monthly total, so growth that is profitable looks different from growth that is wasteful.",
-      "The big levers: **right-size** instances (most run at 10–30% utilisation); **autoscale** to demand instead of provisioning for peak (lesson 4); **commit** to reserved instances/savings plans for the steady baseline; use **spot/preemptible** capacity for fault-tolerant work (batch, queues — lesson 8); **cache and CDN** to cut compute and egress (lessons 5–6); **tier storage** (hot → infrequent → archive) with lifecycle rules; and control **data transfer** — cross-AZ/region traffic and NAT gateways are classic surprises. Delete orphaned volumes, snapshots and idle load balancers.",
+      "The big levers: **right-size** instances (many sit at 10–30% utilisation); **autoscale** to demand instead of provisioning for peak (lesson 4); **commit** to reserved instances/savings plans for the steady baseline; use **spot/preemptible** capacity for fault-tolerant work (batch, queues — lesson 8); **cache and CDN** to cut compute and egress (lessons 5–6); **tier storage** (hot → infrequent → archive) with lifecycle rules; and control **data transfer** — cross-AZ/region traffic and NAT gateways are classic surprises. Delete orphaned volumes, snapshots and idle load balancers.",
       "Culture matters as much as tools: **tag** everything by team/service/environment, show teams their own cost (showback/chargeback), set **budgets and anomaly alerts**, and review regularly. And weigh engineering time: a $200/month saving isn't worth a week of work; a 40% cut on a $200k bill is. Avoid sacrificing reliability or developer productivity for pennies.",
     ],
     steps: [
@@ -312,16 +315,33 @@ export async function requireAuth(req, res, next) {
   rule {
     id     = "tier-and-expire"
     status = "Enabled"
-    transition { days = 30  storage_class = "STANDARD_IA" }
-    transition { days = 90  storage_class = "GLACIER" }
+    filter {}                       # every object
+    transition {
+      days          = 30
+      storage_class = "STANDARD_IA"
+    }
+    transition {
+      days          = 90
+      storage_class = "GLACIER"
+    }
     expiration { days = 365 }
   }
 }
 resource "aws_budgets_budget" "team_api" {
-  name = "api-monthly"  budget_type = "COST"  limit_amount = "5000"  limit_unit = "USD"  time_unit = "MONTHLY"
-  notification { comparison_operator = "GREATER_THAN" threshold = 80 threshold_type = "PERCENTAGE" notification_type = "ACTUAL" subscriber_email_addresses = ["team@example.com"] }
+  name         = "api-monthly"
+  budget_type  = "COST"
+  limit_amount = "5000"
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 80
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = ["team@example.com"]
+  }
 }` },
-    real: 'The FinOps Foundation codifies the practice; Prime Video famously cut costs ~90% by consolidating a distributed pipeline, a reminder to question architecture fashion.',
+    real: 'The FinOps Foundation codifies the practice; a Prime Video team cut the cost of one monitoring service by about 90% by consolidating a distributed pipeline, a reminder to question architecture fashion.',
     quiz: { q: 'Which metric best shows whether growth is healthy for your cloud spend?', options: ['Cost per request or per customer', 'Total monthly bill', 'Average CPU utilisation'], answer: 0, why: 'A rising bill can be fine if unit cost is falling; unit economics separates efficient growth from waste.', notes: ['', 'It rises with growth, so it cannot tell healthy growth from waste.', 'It helps you size servers, but does not link cost to business value.'] },
   },
 ];

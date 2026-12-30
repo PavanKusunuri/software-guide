@@ -5,7 +5,7 @@ export const OPTIMIZATION = [
     problem: "“The API is slow.” The team adds Redis, doubles the servers and rewrites a loop. It is still slow, because 80% of the time was one unindexed query that nobody measured.",
     idea: [
       "A response time is a **sum of parts**: network, waiting for a free worker or database connection, your code, database queries, calls to other services and sending the payload. Optimising helps only as much as that part weighs, so **measure first** with tracing (lesson 28) or even a `Server-Timing` header.",
-      "Look at **percentiles**, not averages. **p50** is the typical request; **p99** is the slowest 1 in 100. An average of 80 ms can hide a p99 of 3 s, and a page that makes 20 API calls hits at least one p99 call about 18% of the time.",
+      "Look at **percentiles**, not averages. **p50** is the typical request; **p99** is the slowest 1 in 100. An average of 80 ms can hide a p99 of 3 s, and a page that makes 20 API calls hits at least one p99 call about 18% of the time (if the calls are independent: 1 − 0.99²⁰).",
       "Set a **latency budget** (for example p95 under 300 ms), find the biggest slice, fix it, measure again. The usual order of wins: fix queries (indexes, N+1), stop doing slow work on the request path, run independent calls in parallel, cache, shrink the payload, and only then add hardware.",
     ],
     steps: [
@@ -66,7 +66,8 @@ export const OPTIMIZATION = [
 ]);
 
 const order = await db.createOrder({ user, sku, price });
-await queue.publish('order.created', { orderId: order.id }); // email, analytics
+// email, analytics. A crash right here loses the event: see the outbox, lesson 49
+await queue.publish('order.created', { orderId: order.id });
 res.status(201).json(order);` },
     real: 'Job systems such as Sidekiq, Celery and BullMQ, and queues such as SQS, take slow side effects off the request path.',
     quiz: { q: 'Three independent calls take 100, 200 and 300 ms. Roughly how long if run in parallel?', options: ['300 ms', '600 ms', '200 ms'], answer: 0, why: 'You wait only for the slowest one.', notes: ['', 'That is the time when they run one after another.', 'That is the average. You still have to wait for the slowest one.'] },
@@ -147,7 +148,7 @@ app.get('/products', async (req, res) => {
     idea: [
       "Node runs your JavaScript on **one thread**, the event loop. It is excellent at waiting for I/O, but any long synchronous work stalls everyone. Avoid `readFileSync`, the `*Sync` crypto calls and huge `JSON.parse` in request handlers.",
       "Move CPU-heavy work to **worker threads** or a job queue. Use **all the cores** by running one process per core (cluster, PM2 or several containers). File system, DNS lookup, some crypto and zlib share a small **libuv thread pool** (4 by default, set with `UV_THREADPOOL_SIZE`).",
-      "Then the everyday wins: `await` independent calls with `Promise.all`, **stream** large files and result sets instead of loading them into memory, reuse database and HTTP connections, log with an asynchronous logger such as **pino**, and set `NODE_ENV=production`.",
+      "Then the everyday wins: `await` independent calls with `Promise.all`, **stream** large files and result sets instead of loading them into memory, reuse database and HTTP connections, log with a low-overhead logger such as **pino**, and set `NODE_ENV=production`.",
     ],
     steps: [
       { t: 'Watch the loop', d: 'Measure event loop delay; a high value means something blocks.' },

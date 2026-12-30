@@ -12,13 +12,14 @@ export function MicroDemo() {
   const load = SVC.map((s) => (s.n === 'Search' ? s.base * x : s.base));
   const need = load.map((l) => Math.ceil(l / 25));
   const monoInst = Math.max(...need);
-  const inst = arch === 'mono' ? need.map(() => monoInst) : need;
-  const cost = arch === 'mono' ? monoInst * 4 : sum(need) * 1.25;
+  // every service runs at least two instances so that one can fail
+  const inst = arch === 'mono' ? need.map(() => monoInst) : need.map((k) => Math.max(2, k));
+  const cost = arch === 'mono' ? monoInst * 4 : sum(inst) * 1.25;
   const up = crash ? (arch === 'mono' ? 0 : 3) : 4;
   return (
     <Demo
       stage={<>
-        <p className="pb-hintline">{arch === 'mono' ? <>One deployable contains every feature. To add Search capacity you must clone <b>everything</b>.</> : <>Each feature is its own service with its own instances. Scale only what is hot.</>}</p>
+        <p className="pb-hintline">{arch === 'mono' ? <>One deployable contains every feature. To add Search capacity you must clone <b>everything</b>.</> : <>Each feature is its own service with at least two instances of its own. Scale only what is hot.</>}</p>
         {SVC.map((s, i) => {
           const dead = crash && (arch === 'mono' || s.n === 'Search');
           const util = load[i] / (inst[i] * 25);
@@ -143,7 +144,7 @@ export function ThreadPoolDemo() {
         <Stat label="Rejected" value={view.rej} tone={view.rej ? 'bad' : 'ok'} />
         <Stat label="Completed" value={view.done} />
       </>}
-      note="Past about one thread per core, extra runnable threads only add context-switch overhead and memory. A bounded pool + bounded queue keeps work flowing and fails fast when overloaded."
+      note="For CPU-bound work like this, threads beyond about one per core only add context-switch overhead and memory (work that waits on I/O can use more). The crash point here is illustrative. A bounded pool + bounded queue keeps work flowing and fails fast when overloaded."
     />
   );
 }

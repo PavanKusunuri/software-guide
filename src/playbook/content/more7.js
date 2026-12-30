@@ -23,8 +23,9 @@ export const MORE7 = [
   cart:      { build: ./cart,      ports: ["8002:8000"], environment: { REDIS_URL: redis://cart-cache } }
   payments:  { build: ./payments,  ports: ["8003:8000"], environment: { DB_URL: postgres://pay-db/app } }
   gateway:   { build: ./gateway,   ports: ["80:8080"],   depends_on: [catalog, cart, payments] }
-  catalog-db: { image: postgres:16 }
-  pay-db:     { image: postgres:16 }
+  # trust = no password: for local development only
+  catalog-db: { image: postgres:16, environment: { POSTGRES_DB: app, POSTGRES_HOST_AUTH_METHOD: trust } }
+  pay-db:     { image: postgres:16, environment: { POSTGRES_DB: app, POSTGRES_HOST_AUTH_METHOD: trust } }
   cart-cache: { image: redis:7 }` },
     real: 'Amazon and Netflix famously moved from monoliths to hundreds of services; Segment later merged more than 140 services back into one when the overhead outweighed the benefit, and Shopify chose a modular monolith instead of microservices.',
     quiz: { q: 'Which is the clearest sign you have a “distributed monolith”?', options: ['Services share a database and must be deployed together', 'Services are written in different languages', 'Services send each other events through a broker'], answer: 0, why: 'Shared data and lock-step deploys mean services are not independent, so you pay microservice costs without the benefits.', notes: ['', 'That is allowed, and often a sign that they are independent.', 'Events usually reduce coupling between services.'] },
@@ -44,7 +45,7 @@ export const MORE7 = [
       { t: 'Authorize the action on the resource', d: 'Role allows it? And does this user own/can access *this* object?' },
       { t: 'Respond and audit', d: '401 / 403 / 200 — and log the decision.' },
     ],
-    tryIt: ['Browse as “Anonymous” and press each action: 401 vs 200.', 'Switch to Alice (user) and try “Delete any user”: 403.', 'Tick “Target is someone else’s data”: Alice can no longer edit it, even though her role allows editing.', 'Admin can do all four — note the least-privilege risk.'],
+    tryIt: ['Browse as “Anonymous” and press each action: 401 vs 200.', 'Switch to Alice (user) and try “Delete any user”: 403.', 'Tick “Target is someone else’s data”: Alice can no longer edit it, even though her role allows editing.', 'Admin can do all of them — note the least-privilege risk.'],
     terms: [{ t: 'RBAC', d: 'Permissions granted via roles.' }, { t: 'IDOR', d: 'Accessing an object by ID without an ownership check.' }, { t: 'Least privilege', d: 'Grant the minimum access required.' }],
     use: ['Every endpoint that touches non-public data.', 'Multi-tenant SaaS needing per-tenant isolation.', 'Admin tools and sensitive operations.'],
     watch: ['Checking the role but not resource ownership (IDOR).', 'Authorizing only in the UI; the API stays open.', 'Confusing 401 and 403 or leaking existence via error messages.'],
@@ -80,7 +81,7 @@ app.get('/invoices/:id', authenticate, async (req, res) => {
       { t: 'Workers pull and run', d: 'A free worker takes the next task; busy ones keep going.' },
       { t: 'Bound and reject', d: 'A full queue triggers a rejection policy, protecting the process.' },
     ],
-    tryIt: ['Mode “Pool of 8”, tasks 0.5 s, rate 40/s: watch queue and rejects.', 'Switch to “Thread per request” at the same load.', 'Raise the rate to 120/s: unbounded threads thrash and then crash.', 'Try pool sizes 2, 8, 32 — more isn’t always better.'],
+    tryIt: ['Thread pool of size 8, task CPU time 0.50 s, arrival rate 40/s: watch queue and rejects.', 'Switch to “Thread per request” at the same load.', 'Raise the rate to 120/s: unbounded threads thrash and then crash.', 'Try pool sizes 2, 8, 32 — more isn’t always better.'],
     terms: [{ t: 'Context switch', d: 'The CPU swapping between threads, which costs time.' }, { t: 'Work queue', d: 'Buffer of tasks waiting for a free worker.' }, { t: 'Rejection policy', d: 'What to do when the queue is full.' }],
     use: ['Servers handling many short tasks.', 'Isolating slow dependencies with dedicated pools.', 'Limiting parallelism to protect a downstream system.'],
     watch: ['Unbounded queues hide overload until memory runs out.', 'Pools too small cause latency; too large cause thrashing.', 'Blocking calls inside event-loop or small pools can deadlock them.'],
@@ -122,10 +123,10 @@ const pricing = {
 const price = (cart, kind) => pricing[kind](cart);
 
 // Decorator: add behaviour without changing the function
-const withLogging = (fn) => async (...a) => { console.time(fn.name); try { return await fn(...a); } finally { console.timeEnd(fn.name); } };
+const withLogging = (fn, name) => async (...a) => { const t = Date.now(); try { return await fn(...a); } finally { console.log(name, Date.now() - t, 'ms'); } };
 const withRetry   = (fn, n = 3) => async (...a) => { for (let i = 0; ; i++) { try { return await fn(...a); } catch (e) { if (i >= n) throw e; } } };
-const getUser = withLogging(withRetry(fetchUser));` },
-    real: 'The 1994 book *Design Patterns* named 23 of them; Express/Koa middleware is a Decorator chain, Spring’s AOP and Python decorators are the same idea, and every pub/sub client is an Observer.',
+const getUser = withLogging(withRetry(fetchUser), 'getUser');` },
+    real: 'The 1994 book *Design Patterns* named 23 of them; Koa middleware wraps the next handler much like a Decorator, Spring’s AOP and Python decorators are the same idea, and every pub/sub client is an Observer.',
     quiz: { q: 'You have a long `if (provider === "stripe") … else if (provider === "paypal") …` block. Which pattern fits?', options: ['Strategy', 'Factory Method, so each provider is created in one place', 'Observer, so each provider reacts to the payment'], answer: 0, why: 'Strategy replaces branching on type with interchangeable implementations behind one interface.', notes: ['', 'A factory helps you create the object, but the varying behaviour still needs a common interface.', 'Observer notifies many listeners. Here exactly one provider must do the work.'] },
   },
   {
@@ -143,7 +144,7 @@ const getUser = withLogging(withRetry(fetchUser));` },
       { t: 'Keep subtypes honest', d: 'Substitutable without surprising callers (LSP).' },
       { t: 'Slim the interfaces', d: 'Clients depend only on what they use (ISP).' },
     ],
-    tryIt: ['Pick each letter and read the smell vs the fix.', 'Toggle “After refactor” and compare the code.', 'Press “Add a new requirement” and watch how many existing files must change.', 'Count: before vs after for every principle.'],
+    tryIt: ['Pick each letter and read the smell vs the fix.', 'Toggle “After refactor” and compare the code.', 'Press the “New requirement” button and watch how many existing files must change.', 'Count: before vs after for every principle.'],
     terms: [{ t: 'Cohesion', d: 'How strongly the things in a module belong together.' }, { t: 'Coupling', d: 'How much modules depend on each other’s details.' }, { t: 'Abstraction', d: 'An interface that hides implementation detail.' }],
     use: ['Code that changes often (pricing rules, integrations).', 'Libraries and shared modules with many consumers.', 'Designing for testability.'],
     watch: ['Over-abstracting code that never changes.', 'Inheritance used for reuse instead of substitutability.', 'Interface-per-class boilerplate with one implementation.'],
@@ -174,7 +175,7 @@ const checkout = (cart: Cart, rules: Discount[]) =>
       { t: 'Wire at the edge', d: 'A composition root picks real or fake implementations.' },
       { t: 'Test with fakes', d: 'Inject an in-memory implementation; no network, no flakiness.' },
     ],
-    tryIt: ['Choose “Hard-coded dependency” and run the unit test.', 'Switch to “Injected” with the Fake gateway: instant and deterministic.', 'Inject the Real gateway in “Production” and see the same code charge for real.', 'Toggle “Stripe is down” — only the hard-coded version breaks tests.'],
+    tryIt: ['Choose “Hard-coded” and run the unit test.', 'Switch to “Injected” with the Fake gateway: instant and deterministic.', 'Inject “Stripe (prod)” and see the same code charge for real.', 'Toggle “Stripe is down” — only the wiring that calls the real Stripe fails.'],
     terms: [{ t: 'Composition root', d: 'The one place where the object graph is assembled.' }, { t: 'IoC container', d: 'A framework that builds and injects dependencies for you.' }, { t: 'Test double', d: 'A fake, stub or mock standing in for a real dependency.' }],
     use: ['Anything with external side effects: DB, HTTP, email, time.', 'Services that need different behaviour per environment.', 'Code you want to unit-test quickly.'],
     watch: ['Service locators hide dependencies.', 'Constructors with 10 parameters: split the class.', 'Container magic can make wiring hard to trace.'],
@@ -213,7 +214,7 @@ expect(await svc.place(500, 'tok')).toEqual({ receipt: 'rcpt_test', at: new Date
       { t: 'COMMIT or ROLLBACK', d: 'Make everything permanent, or undo everything.' },
       { t: 'Recover after a crash', d: 'The log restores committed work and discards unfinished work.' },
     ],
-    tryIt: ['Transfer $30 with “Use a transaction” on and a crash mid-way: nothing is lost.', 'Turn the transaction off and repeat: money disappears.', 'Transfer $150 (more than Alice has): the consistency rule rejects it.', 'Watch the “Total money” invariant.'],
+    tryIt: ['Transfer $30 with “Wrap in a transaction” on and a crash mid-transfer: nothing is lost.', 'Turn the transaction off and repeat: money disappears.', 'Transfer $150 (more than Alice has): the consistency rule rejects it.', 'Watch the “Total money” invariant.'],
     terms: [{ t: 'Atomicity', d: 'All-or-nothing execution.' }, { t: 'Durability', d: 'Committed data survives crashes.' }, { t: 'Constraint', d: 'A rule the database enforces (CHECK, FK, UNIQUE).' }],
     use: ['Money movement, inventory, bookings.', 'Any multi-row invariant that must never break.', 'Order + line items + stock updates.'],
     watch: ['Long transactions block others and bloat storage.', 'ACID stops at the database boundary: API calls aren’t rolled back.', 'Isolation level changes what “isolated” really means.'],
@@ -234,7 +235,7 @@ COMMIT;      -- both updates become durable together
     problem: "A report reads Alice's balance twice in one transaction and gets $100 then $70. Another counts 5 orders, then 6 a moment later. Fully isolating transactions is slow, so databases let you choose — and the default may not protect you.",
     idea: [
       "**Isolation** controls what one transaction can observe of others running at the same time. Weaker isolation permits *anomalies*: **dirty read** (seeing uncommitted data that may be rolled back), **non-repeatable read** (a row changes between two reads in the same transaction) and **phantom read** (a repeated query returns new rows). The SQL standard defines four levels, each forbidding more.",
-      "**Read Uncommitted** allows all three. **Read Committed** (default in PostgreSQL and Oracle) prevents dirty reads. **Repeatable Read** (MySQL InnoDB default) also prevents non-repeatable reads, and, in practice, PostgreSQL's snapshot version blocks phantoms too. **Serializable** behaves as if transactions ran one after another, preventing everything including *write skew* — at the cost of more aborts or blocking.",
+      "**Read Uncommitted** allows all three (though PostgreSQL treats it as Read Committed). **Read Committed** (default in PostgreSQL and Oracle) prevents dirty reads. **Repeatable Read** (MySQL InnoDB default) also prevents non-repeatable reads, and, in practice, PostgreSQL's snapshot version blocks phantoms too. **Serializable** behaves as if transactions ran one after another, preventing everything including *write skew* — at the cost of more aborts or blocking.",
       "Choose the **weakest level that keeps your invariants safe**. Use Read Committed for most CRUD, Repeatable Read/snapshot for consistent reports, and Serializable (with retry logic) for tricky invariants such as “at least one doctor on call”. Remember the trade-off: stronger isolation = less concurrency.",
     ],
     steps: [
@@ -243,7 +244,7 @@ COMMIT;      -- both updates become durable together
       { t: 'Conflicts are detected', d: 'Blocking on locks or aborting with a serialization error.' },
       { t: 'Retry on failure', d: 'Serialization failures are normal at high isolation.' },
     ],
-    tryIt: ['Pick Read Uncommitted and run “Dirty read”: T1 sees a value that never existed.', 'Move to Read Committed: that’s gone, but “Non-repeatable read” appears.', 'Repeatable Read fixes it; “Phantom” may remain on classic implementations.', 'Serializable shows ✓ everywhere.'],
+    tryIt: ['Pick Read Uncommitted and read the “Dirty read” row: T1 sees a value that never existed.', 'Move to Read Committed: that’s gone, but “Non-repeatable read” appears.', 'Repeatable Read fixes it; “Phantom” may remain on classic implementations.', 'Serializable shows ✓ everywhere.'],
     terms: [{ t: 'Dirty read', d: 'Reading data another transaction hasn’t committed.' }, { t: 'Phantom read', d: 'The same query returns a different set of rows.' }, { t: 'Write skew', d: 'Two transactions each read overlapping data and write different rows, breaking an invariant.' }],
     use: ['Read Committed: most OLTP workloads.', 'Repeatable Read / snapshot: consistent reports.', 'Serializable: strict invariants, with retries.'],
     watch: ['Defaults differ between databases.', 'Higher levels increase aborts and blocking.', 'Assuming “transaction” means “fully isolated”.'],
@@ -273,7 +274,7 @@ COMMIT;   -- may fail with SQLSTATE 40001: catch it and RETRY the whole transact
       { t: 'Each wants the other’s row', d: 'T1 waits for B, T2 waits for A — a cycle.' },
       { t: 'The database breaks the tie', d: 'It aborts a victim; the survivor continues. Victim retries.' },
     ],
-    tryIt: ['Opposite order + detector OFF: step through and see both hang.', 'Turn the detector ON: one transaction is rolled back.', 'Switch to “Same order”: no deadlock ever.', 'Notice the rule: consistent order removes the cycle.'],
+    tryIt: ['Opposite order + detector OFF: step through and see both hang.', 'Turn the detector ON: one transaction is rolled back.', 'Switch to “Both: A→B”: no deadlock ever.', 'Notice the rule: consistent order removes the cycle.'],
     terms: [{ t: 'Wait-for graph', d: 'Edges from a waiting transaction to the one it waits on; a cycle means deadlock.' }, { t: 'Victim', d: 'The transaction aborted to break a deadlock.' }, { t: 'Lock ordering', d: 'Always acquiring locks in the same global order.' }],
     use: ['Any code that updates multiple rows/tables in one transaction.', 'Transfers and inventory moves between two entities.', 'Batch jobs competing with online traffic.'],
     watch: ['Retrying only the failed statement instead of the whole transaction.', 'Long transactions widening the deadlock window.', 'Missing indexes causing gap/range locks.'],

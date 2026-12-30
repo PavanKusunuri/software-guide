@@ -31,7 +31,12 @@ export function SpeedDemo() {
 
 export function IpDemo() {
   const [first, setFirst] = useState(10); const [prefix, setPrefix] = useState(24); const [hosts, setHosts] = useState(500);
-  const ip = { 10: '10.0.0.0', 172: '172.20.0.0', 192: '192.168.0.0', 8: '8.8.0.0' }[first];
+  const base = { 10: '10.0.0.0', 172: '172.20.0.0', 192: '192.168.0.0', 8: '8.8.0.0' }[first];
+  // the network address for this prefix, and whether the whole range stays inside the private block
+  const num = base.split('.').reduce((a, b) => a * 256 + Number(b), 0);
+  const start = num - (num % M.subnetSize(prefix));
+  const ip = [24, 16, 8, 0].map((s) => Math.floor(start / 2 ** s) % 256).join('.');
+  const kind = !M.isPrivate(base) ? 'Public' : prefix >= { 10: 8, 172: 12, 192: 16 }[first] ? 'Private' : 'Partly public';
   return (
     <Demo
       stage={<>
@@ -47,7 +52,7 @@ export function IpDemo() {
       </>}
       stats={<>
         <Stat label="Addresses" value={M.subnetSize(prefix).toLocaleString('en-US')} />
-        <Stat label="Kind" value={M.isPrivate(ip) ? 'Private' : 'Public'} tone={M.isPrivate(ip) ? 'ok' : 'warn'} />
+        <Stat label="Kind" value={kind} tone={kind === 'Private' ? 'ok' : 'warn'} />
       </>}
     />
   );
@@ -96,7 +101,7 @@ export function HeartbeatDemo() {
       </>}
       stats={<>
         <Stat label="False alarms" value={r.falseAlarms} tone={r.falseAlarms ? 'bad' : 'ok'} />
-        <Stat label="Time to notice a real crash" value={`~${r.detect} s`} />
+        <Stat label="Time to notice a real crash" value={`up to ~${r.detect} s`} sub="plus network delay" />
       </>}
     />
   );

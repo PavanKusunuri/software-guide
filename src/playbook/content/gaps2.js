@@ -136,7 +136,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY . .
-USER node                 # do not run as root
+# do not run as root
+USER node
 CMD ["node", "server.js"]` },
     real: 'AWS Lambda and Fargate run customer code in Firecracker micro VMs, which start in a fraction of a second. Most Kubernetes clusters themselves run on virtual machines.',
     quiz: q(
@@ -261,7 +262,7 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY daily_sales;` },
     tryIt: [
       'Add GPUs: the time per step falls, but less each time.',
       'Make communication slower and find where more GPUs stop helping.',
-      'Make the batch per GPU larger: communication matters less.',
+      'Raise the compute per batch: communication matters less.',
       'Read the efficiency figure, not only the speed.',
     ],
     terms: [
@@ -275,9 +276,13 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY daily_sales;` },
       'With many machines a failure during a long run is normal; checkpoints are required.',
       'A bigger total batch changes training behaviour; the learning rate usually has to change too.',
     ],
-    code: { title: 'Data parallelism in PyTorch', lang: 'python', src: `from torch.nn.parallel import DistributedDataParallel as DDP
+    code: { title: 'Data parallelism in PyTorch', lang: 'python', src: `import os, torch
+import torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
 
-dist.init_process_group("nccl")          # one process per GPU
+dist.init_process_group("nccl")          # one process per GPU (torchrun)
+rank = int(os.environ["LOCAL_RANK"])
+torch.cuda.set_device(rank)
 model = DDP(model.to(rank), device_ids=[rank])
 
 for batch in loader:                      # a DistributedSampler gives each

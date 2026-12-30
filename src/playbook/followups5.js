@@ -7,13 +7,13 @@ export const FU5 = {
   ],
   constraints: [
     ["Should you use ON DELETE CASCADE?", "For parts that cannot exist alone, such as order items. Use RESTRICT for anything valuable, such as invoices."],
-    ["How do you add a constraint to a huge live table?", "In two steps: add it as NOT VALID so only new rows are checked, then run VALIDATE CONSTRAINT."],
+    ["How do you add a constraint to a huge live table?", "Foreign key or CHECK: add it as NOT VALID, then run VALIDATE CONSTRAINT. UNIQUE: build the index CONCURRENTLY, then attach it."],
     ["If the app validates input, why add constraints too?", "The app gives friendly messages, but only the database sees every writer and can stop two requests racing."],
   ],
   partitioning: [
     ["Partitioning vs sharding?", "Partitions are pieces of one table on one server. Shards are spread over several servers."],
     ["When should you not partition?", "When the table still fits comfortably, or when most queries do not filter by the partition key."],
-    ["How do you move a live table to partitions?", "Create a partitioned table beside it, send new writes there, copy old rows in batches, then swap the names."],
+    ["How do you move a live table to partitions?", "Create a partitioned table beside it, copy every new change to it (a trigger works), backfill old rows in batches, check, then swap names."],
   ],
   'reverse-proxy': [
     ["Reverse proxy vs forward proxy?", "A reverse proxy stands in front of servers and hides them. A forward proxy stands in front of clients and acts for them."],

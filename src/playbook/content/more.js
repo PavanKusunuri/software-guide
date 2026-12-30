@@ -21,7 +21,7 @@ export const MORE = [
       { t: 'Anycast', d: 'One IP announced from many locations; the network routes you to the nearest.' },
     ],
     use: ['Global apps: route users to the nearest region.', 'Failover between regions or providers.', 'Blue-green or weighted traffic shifts.'],
-    watch: ['Failover is only as fast as your TTL (and some resolvers ignore low TTLs).', 'DNS itself is a SPOF — use a provider with multiple name servers, or two providers.', 'Propagation delays: changes are not instant everywhere.'],
+    watch: ['Failover is only as fast as your TTL (and some resolvers ignore low TTLs).', 'DNS itself is a SPOF — use a provider with multiple name servers, or two providers.', 'Propagation delays: changes are not instant everywhere.', 'GeoDNS locates your resolver, not you (unless the resolver passes on part of your address, called EDNS Client Subnet), so a distant resolver can send you to the wrong region.'],
     code: { title: 'Route 53 latency record with a health check (Terraform)', lang: 'hcl', src: `resource "aws_route53_record" "api_eu" {
   zone_id         = aws_route53_zone.main.zone_id
   name            = "api.example.com"
@@ -59,7 +59,8 @@ export const MORE = [
     ],
     use: ['Microservices exposed to external clients.', 'Public/partner APIs needing keys, quotas and analytics.', 'Centralising security and observability.'],
     watch: ['A fat gateway full of business logic becomes a bottleneck.', 'It is a SPOF unless clustered.', 'Extra hop adds a little latency — keep plugins lean.'],
-    code: { title: 'Kong declarative config (gateway as code)', lang: 'yaml', src: `services:
+    code: { title: 'Kong declarative config (gateway as code)', lang: 'yaml', src: `_format_version: "3.0"
+services:
   - name: orders
     url: http://orders.internal:8080
     routes:
@@ -68,9 +69,9 @@ export const MORE = [
     plugins:
       - name: jwt                    # authenticate at the edge
       - name: rate-limiting          # 100 requests/minute per consumer
-        config: { minute: 100, policy: redis }
+        config: { minute: 100, policy: redis, redis: { host: redis.internal } }
       - name: proxy-cache
-        config: { response_code: [200], request_method: [GET], ttl: 30 }` },
+        config: { strategy: memory, response_code: [200], request_method: [GET], cache_ttl: 30 }` },
     real: 'Netflix’s Zuul, Amazon API Gateway, Kong and Envoy-based gateways are widely used; many companies run a BFF per client platform.',
     quiz: { q: 'Which belongs in an API gateway?', options: ['Validating auth tokens and rate limiting', 'Calculating order totals and discounts', 'Storing the product catalogue'], answer: 0, why: 'Cross-cutting, request-level concerns fit the gateway. Business rules belong in services.', notes: ['', 'That is business logic. It belongs in the order service, which owns the rules.', 'Data belongs to a service. A gateway should hold as little state as possible.'] },
   },
@@ -80,7 +81,7 @@ export const MORE = [
     problem: "Your data lives on several machines. Someone trips over a cable and two of them can't talk. A user writes to one side and another user reads from the other. What should happen?",
     idea: [
       "The **CAP theorem** says a distributed data store can't simultaneously guarantee all three of: **Consistency** (every read sees the latest write), **Availability** (every request gets a non-error response) and **Partition tolerance** (it keeps working when the network splits nodes apart). Partitions *will* happen on real networks, so the practical choice is **C or A during a partition**.",
-      "**CP** systems refuse requests they can't guarantee are correct (e.g. a minority partition stops accepting writes) — banking ledgers, leader-elected stores like etcd, ZooKeeper, HBase. **AP** systems keep answering on both sides and reconcile later, accepting stale or conflicting data — shopping carts, social feeds, Cassandra/DynamoDB-style defaults. When the partition heals you need a **conflict resolution** rule: last-write-wins (loses data), vector clocks, or CRDTs (merge safely).",
+      "**CP** systems refuse requests they can't guarantee are correct (e.g. a minority partition stops accepting writes) — banking ledgers, leader-elected stores like etcd, ZooKeeper, HBase. **AP** systems keep answering on both sides and reconcile later, accepting stale or conflicting data — shopping carts, social feeds, Cassandra and other Dynamo-style stores. When the partition heals you need a **conflict resolution** rule: last-write-wins (loses data), vector clocks (which detect the conflict so your application can merge it), or CRDTs (merge safely).",
       "Remember: CAP only describes behaviour **during partitions**. Day to day there's the related **PACELC** trade-off — even without a partition you trade **latency vs consistency**. And it's per-operation, not per-database: you can read a feed with eventual consistency but charge a card with strong consistency.",
     ],
     steps: [
@@ -97,7 +98,8 @@ export const MORE = [
     ],
     use: ['CP: money, inventory counts, leader election, anything where wrong is worse than down.', 'AP: carts, feeds, presence, telemetry — where stale is OK but down is not.'],
     watch: ['“CA” is not a real option for distributed systems — partitions happen.', 'Last-write-wins silently drops data.', 'Choose per feature; don’t label your entire platform “CP” or “AP”.'],
-    code: { title: 'Tunable consistency in Cassandra', lang: 'sql', src: `-- Strong-ish: a majority of replicas must answer (CP-leaning)
+    code: { title: 'Tunable consistency in Cassandra', lang: 'sql', src: `-- cqlsh commands. Strong-ish: a majority of replicas must answer (CP-leaning).
+-- Reads see the latest write only if writes use QUORUM too.
 CONSISTENCY QUORUM;
 SELECT balance FROM accounts WHERE id = 42;
 
@@ -115,7 +117,7 @@ SELECT likes FROM posts WHERE id = 7;
     problem: "Your orders table is perfectly normalised for writes — but the dashboard needs a 6-table join with aggregates, and it's slow and growing. Tuning it for reads hurts writes, and vice versa.",
     idea: [
       "**CQRS (Command Query Responsibility Segregation)** separates the two jobs. The **command side** validates and stores changes in a model optimised for correctness (often normalised, transactional). The **query side** keeps one or more **read models** — denormalised views shaped exactly like your screens — so reads are a trivial lookup.",
-      "The read model is kept up to date by a **projection**: the command side publishes events (“OrderPlaced”) and a consumer updates the view (a table, Elasticsearch index, Redis hash). You can scale, store and even choose different databases for each side independently, and rebuild a read model any time by replaying events.",
+      "The read model is kept up to date by a **projection**: the command side publishes events (“OrderPlaced”) and a consumer updates the view (a table, Elasticsearch index, Redis hash). You can scale, store and even choose different databases for each side independently, and rebuild a read model from the write database, or by replaying events if you keep them all.",
       "The cost is **eventual consistency** (the view lags the write by milliseconds to seconds) and more moving parts. Don't adopt CQRS for simple CRUD apps. Use it where read and write shapes/loads differ sharply — dashboards, search, feeds. Often paired with **event sourcing**, but you don't need both.",
     ],
     steps: [
@@ -144,7 +146,7 @@ bus.subscribe('OrderPlaced', async (e) => {
 });
 
 // query side: one trivial lookup, no joins
-const row = await readDb.query('SELECT * FROM customer_dashboard WHERE customer_id=$1', [id]);` },
+const { rows: [row] } = await readDb.query('SELECT * FROM customer_dashboard WHERE customer_id=$1', [id]);` },
     real: 'Popularised by Greg Young and Martin Fowler; widely used with Kafka + Elasticsearch/Redis for search and dashboards.',
     quiz: { q: 'What is the main trade-off of CQRS?', options: ['Reads are eventually consistent, and there is more to run', 'Reads get slower because two models must be joined', 'Writes are lost when the read model is down'], answer: 0, why: 'Reads are fast and scalable, but they trail the write side and you must run/monitor the projection pipeline.', notes: ['', 'Reads get faster. The read model is already shaped for the query.', 'Writes go to the write model. The read model catches up later.'] },
   },
@@ -183,7 +185,9 @@ const row = await readDb.query('SELECT * FROM customer_dashboard WHERE customer_
     const saved = await db.query('SELECT response FROM idempotency WHERE key=$1', [key]);
     return saved.rows[0].response ? res.json(saved.rows[0].response) : res.status(409).end();
   }
-  const result = await chargeCard(req.body);                       // side effect, once
+  // Pass the key on to the provider, so a retry after a crash cannot charge twice.
+  // A key left 'processing' by a crash must be expired or checked with the provider.
+  const result = await chargeCard(req.body, { idempotencyKey: key });
   await db.query('UPDATE idempotency SET response=$2, status=\\'done\\' WHERE key=$1', [key, result]);
   res.json(result);
 });` },
@@ -221,7 +225,7 @@ Bulkhead reviewsBulkhead = Bulkhead.of("reviews", reviews);
 
 // If 6 review calls are already in flight, the 7th fails FAST (BulkheadFullException)
 Supplier<Reviews> guarded = Bulkhead.decorateSupplier(reviewsBulkhead, () -> reviewsClient.fetch(id));
-Try.ofSupplier(guarded).recover(e -> Reviews.EMPTY);   // degrade gracefully` },
+Reviews result = Try.ofSupplier(guarded).recover(e -> Reviews.EMPTY).get();   // degrade gracefully` },
     real: 'Netflix’s Hystrix popularised per-dependency thread pools; Kubernetes namespaces, quotas and priority classes apply the same idea at infrastructure level.',
     quiz: { q: 'One slow dependency exhausts your shared thread pool and unrelated features fail. Which pattern limits this blast radius?', options: ['Separate pools for each dependency', 'One larger shared pool', 'More retries for the slow calls'], answer: 0, why: 'Giving each dependency a capped pool confines the damage to that dependency’s own share.', notes: ['', 'It delays the problem. The slow dependency will fill the larger pool as well.', 'Retries hold even more threads, so the pool runs out sooner.'] },
   },
@@ -288,7 +292,9 @@ spec:
     ],
     use: ['Microservices where requests cross many hops.', 'Chasing tail-latency and N+1 problems.', 'Understanding dependencies you didn’t build.'],
     watch: ['Missing propagation at one hop breaks the trace in two.', 'Unsampled tracing of 100% traffic can be costly.', 'Don’t put personal data in span attributes.'],
-    code: { title: 'OpenTelemetry in Node.js', lang: 'js', src: `import { NodeSDK } from '@opentelemetry/sdk-node';
+    code: { title: 'OpenTelemetry in Node.js', lang: 'js', src: `// tracing.js: this must load before the libraries it instruments
+import { NodeSDK } from '@opentelemetry/sdk-node';
+import { trace } from '@opentelemetry/api';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 
@@ -297,9 +303,11 @@ new NodeSDK({
   instrumentations: [getNodeAutoInstrumentations()],   // HTTP, Express, pg, redis…
 }).start();
 
-// custom span around business logic
-const span = tracer.startSpan('reserve-stock', { attributes: { sku } });
-try { await reserve(sku); } finally { span.end(); }` },
+// custom span around business logic; spans created inside nest under it
+const tracer = trace.getTracer('checkout');
+await tracer.startActiveSpan('reserve-stock', { attributes: { sku } }, async (span) => {
+  try { await reserve(sku); } finally { span.end(); }
+});` },
     real: 'Google’s Dapper paper started it; Zipkin, Jaeger, Grafana Tempo and OpenTelemetry are the open-source staples.',
     quiz: { q: 'How do separate services know their spans belong to the same request?', options: ['A trace ID is passed along in request headers', 'Each service matches spans by timestamp', 'Each service logs the user ID'], answer: 0, why: 'The trace ID (e.g. in the traceparent header) travels with every call so spans can be stitched into one trace.', notes: ['', 'Many requests overlap in time and clocks differ, so this cannot work reliably.', 'One user can have many requests at once. It is useful for search, not for joining spans.'] },
   },
@@ -309,7 +317,7 @@ try { await reserve(sku); } finally { span.end(); }` },
     problem: "Placing an order calls email, inventory, analytics and loyalty one by one. It takes over a second, and if analytics is down, nobody can order. Every new feature means editing the order service again.",
     idea: [
       "In **event-driven architecture** services communicate by publishing **events** — facts that happened, like `OrderPlaced` — to a **broker** (Kafka, RabbitMQ, SNS/SQS, Pub/Sub). Interested services **subscribe** and react independently. The producer doesn't know who's listening, so you can add consumers without touching it (**loose coupling**).",
-      "It gives you **resilience** (a down consumer falls behind and catches up from the retained log — no lost work), **scalability** (consumers scale separately and absorb bursts), and **fast writes** (publish and return). Patterns include pub/sub fan-out, event streaming/replay, sagas for multi-step workflows, and event sourcing.",
+      "It gives you **resilience** (a down consumer falls behind and catches up from the retained log — no lost work, as long as it returns within the retention period), **scalability** (consumers scale separately and absorb bursts), and **fast writes** (publish and return). Patterns include pub/sub fan-out, event streaming/replay, sagas for multi-step workflows, and event sourcing.",
       "Trade-offs: **eventual consistency**, harder debugging (follow flows with tracing, lesson 28), duplicate/out-of-order delivery (consumers must be **idempotent**, lesson 25), schema evolution (version your events), and the broker becomes critical infrastructure. Use commands/direct calls when the caller truly needs an immediate answer; use events for notifications and reactions.",
     ],
     steps: [
@@ -369,15 +377,34 @@ await consumer.run({
     watch: ['Hidden single-region dependencies defeat the design.', 'Active-active write conflicts and cross-region latency for strong consistency.', 'Cost and operational complexity multiply — don’t over-build.'],
     code: { title: 'Global routing with health-checked failover (Terraform sketch)', lang: 'hcl', src: `# Primary / secondary failover records (active-passive)
 resource "aws_route53_record" "primary" {
-  name = "api.example.com"  type = "A"  set_identifier = "us-east"
-  failover_routing_policy { type = "PRIMARY" }
+  zone_id         = aws_route53_zone.main.zone_id
+  name            = "api.example.com"
+  type            = "A"
+  set_identifier  = "us-east"
   health_check_id = aws_route53_health_check.us_east.id
-  alias { name = aws_lb.us_east.dns_name  zone_id = aws_lb.us_east.zone_id  evaluate_target_health = true }
+
+  failover_routing_policy { type = "PRIMARY" }
+
+  alias {
+    name                   = aws_lb.us_east.dns_name
+    zone_id                = aws_lb.us_east.zone_id
+    evaluate_target_health = true
+  }
 }
+
 resource "aws_route53_record" "secondary" {
-  name = "api.example.com"  type = "A"  set_identifier = "eu-west"
+  zone_id        = aws_route53_zone.main.zone_id
+  name           = "api.example.com"
+  type           = "A"
+  set_identifier = "eu-west"
+
   failover_routing_policy { type = "SECONDARY" }
-  alias { name = aws_lb.eu_west.dns_name  zone_id = aws_lb.eu_west.zone_id  evaluate_target_health = true }
+
+  alias {
+    name                   = aws_lb.eu_west.dns_name
+    zone_id                = aws_lb.eu_west.zone_id
+    evaluate_target_health = true
+  }
 }` },
     real: 'Netflix evacuates entire AWS regions routinely using traffic-shifting tooling; DynamoDB Global Tables, Cosmos DB and Spanner provide multi-region data replication as a service.',
     quiz: { q: 'What is the main drawback of active-active compared with active-passive?', options: ['Conflicting writes, and more cost and complexity', 'Higher latency for most users', 'A slower failover when a region is lost'], answer: 0, why: 'Every region accepts writes, so concurrent updates can conflict and you pay to run (and keep consistent) full stacks everywhere.', notes: ['', 'Latency improves, because users reach a nearby region.', 'Failover is faster, because the other region already serves traffic.'] },

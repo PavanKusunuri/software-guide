@@ -21,7 +21,7 @@ export const MORE9 = [
     code: { title: 'A tiny REST resource with correct status codes', lang: 'js', src: `app.get('/orders/:id', auth, async (req, res) => {
   const order = await db.orders.find(req.params.id);
   if (!order) return res.status(404).json({ error: 'not_found' });
-  res.set('ETag', order.version).json(order);          // 200 + cache validator
+  res.set('ETag', \`"\${order.version}"\`).json(order);  // 200 + cache validator (ETags are quoted)
 });
 
 app.post('/orders', auth, async (req, res) => {
@@ -58,15 +58,17 @@ app.delete('/orders/:id', auth, async (req, res) => {
     use: ['Leader-only jobs: cron, schedulers, migrations.', 'Protecting a non-idempotent external action (sending a payout).', 'Coordinating exclusive access to a shared file or resource.'],
     watch: ['Assuming the lock is still held after a long pause.', 'Releasing with a plain DEL and removing another worker’s lock.', 'Using a lock where a conditional write or unique key would do.'],
     code: { title: 'Acquire with a lease; write with a fencing token', lang: 'js', src: `// acquire: atomic set-if-absent with expiry (10 s), returns a fencing token
-const token = await lockService.acquire('job:nightly', { owner: me, ttlMs: 10_000 });
-if (!token) return;                         // someone else holds it
+async function addBonus() {
+  const token = await lockService.acquire('job:nightly', { owner: me, ttlMs: 10_000 });
+  if (!token) return;                         // someone else holds it
 
-try {
-  const balance = await storage.read('acct:7');
-  // the storage rejects the write if it has already seen a newer token
-  await storage.write('acct:7', balance + 10, { fencingToken: token });
-} finally {
-  await lockService.releaseIfOwner('job:nightly', me);   // never delete blindly
+  try {
+    const balance = await storage.read('acct:7');
+    // the storage rejects the write if it has already seen a newer token
+    await storage.write('acct:7', balance + 10, { fencingToken: token });
+  } finally {
+    await lockService.releaseIfOwner('job:nightly', me);   // never delete blindly
+  }
 }` },
     real: 'ZooKeeper and etcd expose sequential versions that work as fencing tokens; Redis-based locks (SET NX PX, Redlock) are popular but need fencing for strict safety, as Martin Kleppmann’s analysis popularised. Google’s Chubby lock service uses leases and sequencers.',
     quiz: { q: 'Worker A pauses past its lease, B acquires the lock, then A wakes and writes. What protects the data?', options: ['A fencing token checked by the storage', 'A longer lease, so A has more time', 'A checking the lock again just before it writes'], answer: 0, why: 'Timing assumptions cannot be trusted. The storage must reject the stale token, which only a fencing token allows.', notes: ['', 'A pause can always last longer than the lease.', 'A can pause again between that check and the write.'] },
@@ -90,15 +92,14 @@ try {
     terms: [{ t: 'WAL / binlog', d: 'The database’s ordered log of committed changes.' }, { t: 'Log offset', d: 'The connector’s bookmark: where it has read up to.' }, { t: 'Derived data', d: 'Copies like search indexes and caches built from the source of truth.' }],
     use: ['Syncing a search index or cache from the primary database.', 'Streaming OLTP changes into a warehouse or data lake.', 'Microservices publishing events without dual writes (with an outbox).'],
     watch: ['Consumers that are not idempotent seeing replays.', 'Schema changes breaking downstream consumers.', 'Unbounded WAL retention when a connector is stopped.'],
-    code: { title: 'What a CDC change event looks like', lang: 'json', src: `{
+    code: { title: 'A CDC change event (op: c = create, u = update, d = delete)', lang: 'json', src: `{
   "source": { "db": "shop", "table": "orders", "lsn": 1041 },
-  "op": "u",                                  // c = create, u = update, d = delete
+  "op": "u",
   "before": { "id": 7, "status": "PLACED" },
   "after":  { "id": 7, "status": "PAID"   },
   "ts_ms": 1734355200000
-}
-// A consumer applies it idempotently:  UPSERT search_index SET status='PAID' WHERE id=7` },
-    real: 'Debezium streams MySQL binlog, Postgres logical replication and MongoDB oplog into Kafka. AWS DMS and DynamoDB Streams, Google Datastream and Postgres logical decoding provide the same idea as managed services.',
+}` },
+    real: 'Debezium streams MySQL binlog, Postgres logical replication and MongoDB oplog into Kafka. AWS DMS, DynamoDB Streams and Google Datastream offer the same idea as managed services.',
     quiz: { q: 'Why is reading the database log better than the app writing to both the database and a search index?', options: ['A crash cannot leave one of the two writes missing', 'Changes appear in the index before they are committed', 'Each change is delivered to the index exactly once'], answer: 0, why: 'The log is written atomically with the commit, so every committed change is captured in order; two separate writes can be interrupted between them.', notes: ['', 'Only committed changes are published, so the index is slightly behind.', 'Usually it is at least once, so the consumer must handle repeats.'] },
   },
   {
@@ -165,7 +166,7 @@ async function setPrice(id, price) {
     }
   }
 }` },
-    real: 'AWS SDKs, gRPC, Google Cloud client libraries and Kafka clients implement exponential backoff with jitter by default. The AWS Architecture Blog post “Exponential Backoff and Jitter” popularised the full-jitter variant.',
+    real: 'AWS SDKs, Google Cloud client libraries, gRPC and recent Kafka clients build in exponential backoff with jitter for their retries. The AWS Architecture Blog post “Exponential Backoff and Jitter” popularised the full-jitter variant.',
     quiz: { q: 'Why add jitter to exponential backoff?', options: ['To stop clients that failed together from retrying together', 'To make sure each client waits longer than the last time', 'To let the most important requests retry first'], answer: 0, why: 'Without randomness, clients that failed together keep retrying at the same instants. Jitter spreads their retries out.', notes: ['', 'The exponential part does that. Jitter makes the wait random.', 'Jitter is random. It knows nothing about priority.'] },
   },
 ];

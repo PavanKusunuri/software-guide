@@ -8,14 +8,14 @@ export function SecretsDemo() {
   const [leaked, setLeaked] = useState(false);
   const dyn = store === 'dynamic';
   const exposure = store === 'git' ? 'forever (in Git history)' : dyn ? `${life} min` : 'until someone rotates it';
-  const found = store === 'git' ? '< 5 min by bots' : 'only if the manager is breached';
+  const found = store === 'git' ? 'minutes, if the repo is public' : store === 'env' ? 'anyone who can read a server' : 'needs an allowed identity';
   const safe = leaked && dyn ? life : null;
   return (
     <Demo
       stage={<>
-        <p className="pb-hintline">Where does the database password live? <b>{store === 'git' ? 'config.js in the repo' : store === 'env' ? 'a shared .env file on servers' : store === 'vault' ? 'a secrets manager, fetched by identity' : 'a secrets manager issuing one-hour credentials'}</b>.</p>
+        <p className="pb-hintline">Where does the database password live? <b>{store === 'git' ? 'config.js in the repo' : store === 'env' ? 'a shared .env file on servers' : store === 'vault' ? 'a secrets manager, fetched by identity' : 'a secrets manager issuing short-lived credentials'}</b>.</p>
         <Btn onClick={() => setLeaked(true)} tone="primary">Simulate a leak</Btn> <Btn onClick={() => setLeaked(false)}>Reset</Btn>
-        {leaked && <p className="pb-note" style={{ color: dyn ? '#5fe39a' : '#ff8a93' }}>{dyn ? `Credential dies on its own within ${safe} minutes.` : store === 'git' ? '💥 Anyone with repo access, forks or bot scans keeps it. Rotate AND rewrite history.' : '💥 Valid until a human rotates it, and rotation needs redeploys.'}</p>}
+        {leaked && <p className="pb-note" style={{ color: dyn ? '#5fe39a' : '#ff8a93' }}>{dyn ? `Credential dies on its own within ${safe} minutes.` : store === 'git' ? '💥 Anyone with repo access, forks or bot scans keeps it. Rotate it, then clean the history.' : store === 'env' ? '💥 Valid until someone rotates it, and every server then needs the new file.' : '💥 Valid until rotated. The manager can rotate it without a redeploy, and its audit log shows who read it.'}</p>}
       </>}
       controls={<>
         <Seg label="Storage" value={store} onChange={(v) => { setStore(v); setLeaked(false); }} options={[{ v: 'git', l: 'In code' }, { v: 'env', l: '.env file' }, { v: 'vault', l: 'Vault' }, { v: 'dynamic', l: 'Dynamic' }]} />
@@ -23,7 +23,7 @@ export function SecretsDemo() {
       </>}
       stats={<>
         <Stat label="Exposure if leaked" value={exposure} tone={dyn ? 'ok' : 'bad'} />
-        <Stat label="Discovery risk" value={found} tone={store === 'git' ? 'bad' : 'ok'} />
+        <Stat label="Discovery risk" value={found} tone={store === 'git' ? 'bad' : store === 'env' ? 'warn' : 'ok'} />
         <Stat label="Audit log" value={store === 'vault' || dyn ? 'every read' : 'none'} tone={store === 'vault' || dyn ? 'ok' : 'bad'} />
       </>}
       note="Central storage gives access control and audit; dynamic secrets add self-expiry. Whatever you use, a leak means rotate first, investigate second."
@@ -112,7 +112,7 @@ export function ClocksDemo() {
       stage={<>
         <p className="pb-hintline">Two replicas edit the same field without seeing each other. <b>A</b> edits at real time 100 ms; <b>B</b> edits earlier (40 ms) but its clock runs <b>{skew} ms</b> fast.</p>
         <div className="pb-stages"><span className="lit">A stamps {aTs}</span><span className={bad ? 'stop' : 'lit'}>B stamps {bTs}</span><span className="lit">{mode === 'wall' ? 'last-write-wins' : mode === 'vector' ? 'vector clocks' : 'consensus order'}</span></div>
-        <p className="pb-note" style={{ color: bad ? '#ff8a93' : '#5fe39a' }}>{mode === 'vector' ? 'Vectors [A:1,B:0] and [A:0,B:1] are concurrent: surface the conflict, merge, or ask the user. Nothing silently lost.' : bad ? '💥 B’s older edit wins because of clock skew; A’s newer change is silently lost.' : `Result: ${result === 'A' ? 'A’s newer edit' : 'B'} wins — correct.`}</p>
+        <p className="pb-note" style={{ color: bad ? '#ff8a93' : '#5fe39a' }}>{mode === 'vector' ? 'Vectors [A:1,B:0] and [A:0,B:1] are concurrent: surface the conflict, merge, or ask the user. Nothing silently lost.' : bad ? '💥 B’s older edit wins because of clock skew; A’s newer change is silently lost.' : mode === 'seq' ? 'The sequencer orders writes as they reach it, so every replica agrees on one order. A arrived last, so A wins.' : `Result: ${result === 'A' ? 'A’s newer edit' : 'B'} wins — correct.`}</p>
       </>}
       controls={<>
         <Seg label="Ordering method" value={mode} onChange={setMode} options={[{ v: 'wall', l: 'Wall clock LWW' }, { v: 'vector', l: 'Vector clocks' }, { v: 'seq', l: 'Single sequencer' }]} />
@@ -123,7 +123,7 @@ export function ClocksDemo() {
         <Stat label="Data lost" value={bad ? 'yes' : 'no'} tone={bad ? 'bad' : 'ok'} />
         <Stat label="Skew breaks LWW above" value="60 ms" sub="here: 100 − 40" />
       </>}
-      note="Wall clocks only agree to within their skew. Use logical clocks to detect concurrency, or a single ordering authority when exact order matters."
+      note="Wall clocks only agree to within their skew. Use logical clocks to detect concurrency, or a single ordering authority when everyone must agree on one order."
     />
   );
 }
@@ -155,7 +155,7 @@ export function ObservabilityDemo() {
       stats={<>
         <Stat label="Time series" value={series.toLocaleString()} tone={series > 20000 ? 'bad' : 'ok'} />
         <Stat label="Metric bill" value={`$${cost.toLocaleString()}/mo`} tone={cost > 800 ? 'bad' : 'ok'} />
-        <Stat label="Trace coverage" value={`${sample}% (+ all errors)`} />
+        <Stat label="Trace coverage" value={`${sample}%`} sub="keeping every error needs tail sampling" />
       </>}
       note="Metrics say something is wrong, logs say what happened, traces say where. Keep metric labels bounded and put high-cardinality detail in events and traces."
     />
@@ -170,24 +170,32 @@ export function CrdtDemo() {
   const [online, setOnline] = useState(true);
   const [ca, setCa] = useState(0);
   const [cb, setCb] = useState(0);
-  const addA = () => { setA((x) => [...x, 'eggs']); setCa((c) => c + 1); };
-  const addB = () => { setB((x) => [...x, 'bread']); setCb((c) => c + 1); };
-  const merged = mode === 'lww' ? b : [...new Set([...a, ...b])];
-  const view = online ? merged : null;
-  const lost = online && mode === 'lww' ? a.filter((i) => !merged.includes(i)) : [];
+  const [last, setLast] = useState('a');
+  const [lost, setLost] = useState([]);
+  const put = (item) => (x) => (x.includes(item) ? x : [...x, item]);
+  // connected phones sync each edit at once; offline edits stay on the phone that made them
+  const addA = () => { setA(put('eggs')); if (online) setB(put('eggs')); setLast('a'); setCa((c) => c + 1); };
+  const addB = () => { setB(put('bread')); if (online) setA(put('bread')); setLast('b'); setCb((c) => c + 1); };
+  const connect = (on) => {
+    setOnline(on);
+    if (!on) return;
+    const union = [...new Set([...a, ...b])];
+    const merged = mode === 'crdt' ? union : last === 'a' ? a : b;
+    setA(merged); setB(merged); setLost(union.filter((i) => !merged.includes(i)));
+  };
   return (
     <Demo
       stage={<>
         <p className="pb-hintline">Two phones edit a shopping list. {online ? 'Online: they sync.' : 'Offline: edits queue locally.'}</p>
-        <div className="pb-stages"><span className="lit">📱 A: {(online ? view : a).join(', ')}</span><span className="lit">📱 B: {(online ? view : b).join(', ')}</span></div>
-        <Btn onClick={addA}>A adds “eggs”</Btn> <Btn onClick={addB}>B adds “bread”</Btn> <Btn onClick={() => { setA(['milk']); setB(['milk']); setCa(0); setCb(0); }}>Reset</Btn>
+        <div className="pb-stages"><span className="lit">📱 A: {a.join(', ')}</span><span className="lit">📱 B: {b.join(', ')}</span></div>
+        <Btn onClick={addA}>A adds “eggs”</Btn> <Btn onClick={addB}>B adds “bread”</Btn> <Btn onClick={() => { setA(['milk']); setB(['milk']); setCa(0); setCb(0); setLost([]); setOnline(true); }}>Reset</Btn>
         {lost.length > 0 && <p className="pb-note" style={{ color: '#ff8a93' }}>💥 Last-write-wins discarded: {lost.join(', ')}</p>}
         {online && mode === 'crdt' && a.length + b.length > 2 && <p className="pb-note" style={{ color: '#5fe39a' }}>Merged by set union: nothing lost, order irrelevant.</p>}
         <p className="pb-note">Counter (G-counter): A+{ca} · B+{cb} → merged total <b>{ca + cb}</b></p>
       </>}
       controls={<>
-        <Seg label="Merge strategy" value={mode} onChange={setMode} options={[{ v: 'lww', l: 'Last write wins' }, { v: 'crdt', l: 'CRDT (OR-set)' }]} />
-        <Check label="Network connected" checked={online} onChange={setOnline} hint="Turn off, edit on both, then turn on." />
+        <Seg label="Merge strategy" value={mode} onChange={(v) => { setMode(v); setLost([]); }} options={[{ v: 'lww', l: 'Last write wins' }, { v: 'crdt', l: 'CRDT (OR-set)' }]} />
+        <Check label="Network connected" checked={online} onChange={connect} hint="Turn off, edit on both, then turn on." />
       </>}
       stats={<>
         <Stat label="Edits lost" value={lost.length} tone={lost.length ? 'bad' : 'ok'} />
@@ -239,7 +247,7 @@ export function K8sDemo() {
         <Stat label="Running" value={`${running}/${desired}`} tone={running === desired ? 'ok' : 'warn'} />
         <Stat label="Nodes up" value={`${nodes.filter(Boolean).length}/3`} tone={nodes.every(Boolean) ? 'ok' : 'warn'} />
       </>}
-      note="Nobody issues a repair command: the control loop notices the gap between desired and actual state and closes it, the same pattern behind autoscalers and operators."
+      note="Nobody issues a repair command: the control loop notices the gap between desired and actual state and closes it, the same pattern behind autoscalers and operators. Timing is sped up: a real cluster waits a few minutes before replacing pods from a dead node."
     />
   );
 }
@@ -271,7 +279,7 @@ export function ApiDemo() {
         <Stat label="Over-fetch" value={style === 'rest' ? `${Math.round(((fields - need) / fields) * 100)}%` : '0%'} tone={style === 'rest' ? 'warn' : 'ok'} />
         <Stat label="Best for" value={style === 'rest' ? 'public APIs' : style === 'graphql' ? 'varied clients' : 'internal calls'} />
       </>}
-      note="REST wins on simplicity and caching, GraphQL on client-shaped queries, gRPC on compact typed service calls. Pick by consumer, not fashion."
+      note="REST wins on simplicity and caching, GraphQL on client-shaped queries, gRPC on compact typed service calls. Pick by consumer, not fashion. The gRPC figure assumes one method built for this screen; a general message returns all its fields, like REST."
     />
   );
 }
@@ -282,8 +290,8 @@ export function ZeroTrustDemo() {
   const [policy, setPolicy] = useState(false);
   const [life, setLife] = useState(24);
   const svcs = ['checkout', 'payments', 'inventory', 'users', 'admin'];
-  const reach = svcs.filter((s) => (!mtls && !policy ? true : policy ? s === 'inventory' : false));
-  const calls = (s) => (!mtls && !policy ? 'allowed' : policy ? (s === 'inventory' ? 'allowed (policy)' : 'denied (policy)') : 'denied (no certificate)');
+  const reach = svcs.filter((s) => (policy ? s === 'inventory' : true));
+  const calls = (s) => (policy ? (s === 'inventory' ? 'allowed (policy)' : 'denied (policy)') : mtls ? 'allowed (the pod has a valid certificate)' : 'allowed');
   return (
     <Demo
       stage={<>
@@ -292,7 +300,7 @@ export function ZeroTrustDemo() {
         <p className="pb-note" style={{ color: reach.length > 1 ? '#ff8a93' : '#5fe39a' }}>{reach.length > 1 ? `💥 Lateral movement: ${reach.length} services reachable.` : 'Blast radius contained to the compromised service.'}</p>
       </>}
       controls={<>
-        <Check label="mTLS: every call proves identity" checked={mtls} onChange={setMtls} hint="Unauthenticated pods are rejected." />
+        <Check label="mTLS: every call proves identity" checked={mtls} onChange={setMtls} hint="Pods without a certificate are rejected. A hijacked pod still has one." />
         <Check label="Authorisation policy: least privilege" checked={policy} onChange={(v) => { setPolicy(v); if (v) setMtls(true); }} hint="Inventory may only call what it needs." />
         <Slider label="Certificate lifetime" value={life} min={1} max={720} onChange={setLife} fmt={(v) => `${v} h`} />
       </>}
@@ -341,7 +349,7 @@ export function MlServeDemo() {
       stats={<>
         <Stat label="Capacity" value={`${cap}/s`} tone={cap >= eff ? 'ok' : 'bad'} />
         <Stat label="Timeouts" value={`${fallback ? 0 : timeouts}%`} tone={timeouts && !fallback ? 'bad' : 'ok'} />
-        <Stat label="GPU cost" value={`$${cost * Math.ceil(eff / cap)}/h`} sub="at $30/GPU-hour" />
+        <Stat label="GPU cost" value={`$${cost * Math.ceil(eff / cap)}/h`} sub="enough GPUs for this load, $30/h each" />
       </>}
       note="Batching multiplies throughput for a small latency tax; caching and fallbacks protect the tail. Monitor drift, because model quality decays silently."
     />

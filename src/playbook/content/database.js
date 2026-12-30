@@ -5,12 +5,12 @@ export const DATABASE = [
     problem: "`WHERE email = ?` was instant with 1,000 users. At 10 million it takes seconds and your database CPU looks like a wall. The database is reading every single row just to find one.",
     idea: [
       "An **index** is a separate, sorted structure — usually a **B-tree** — that maps column values to the location of rows. Instead of scanning the whole table (O(n)), the database walks a tree three or four levels deep (O(log n)). Ten million rows or ten billion: still a handful of page reads.",
-      "Indexes are not free. Every `INSERT`/`UPDATE`/`DELETE` must also maintain each index, and indexes use disk and memory. So index what you **filter, join and sort on**, not everything. A **composite index** on `(country, city)` follows the **leftmost-prefix rule**: it helps `WHERE country = ?` and `country = ? AND city = ?`, but not `WHERE city = ?` alone.",
-      "An index can exist and still go unused. Queries must be **sargable**: wrapping the column in a function (`LOWER(email)`), a leading wildcard (`LIKE '%x'`), or a type mismatch hides the sorted order from the planner. Low-selectivity columns (e.g. a boolean) rarely benefit. Always check the plan with `EXPLAIN ANALYZE`.",
+      "Indexes are not free. Every `INSERT`/`UPDATE`/`DELETE` must also maintain each index, and indexes use disk and memory. So index what you **filter, join and sort on**, not everything. A **composite index** on `(country, city)` follows the **leftmost-prefix rule**: it helps `WHERE country = ?` and `country = ? AND city = ?`, but it cannot seek straight to `WHERE city = ?` alone. (Newer engines such as PostgreSQL 18 and MySQL 8 can sometimes “skip scan” when the first column has few distinct values.)",
+      "An index can exist and still go unused. Queries must be **sargable**: wrapping the column in a function (`LOWER(email)`), a leading wildcard (`LIKE '%x'`), or a type mismatch hides the sorted order from the planner (unless you index the expression itself). Low-selectivity columns (e.g. a boolean) rarely benefit. Always check the plan with `EXPLAIN ANALYZE`.",
     ],
     steps: [
       { t: 'Find the slow query', d: 'Use slow-query logs or pg_stat_statements; measure, don’t guess.' },
-      { t: 'Read the plan', d: 'EXPLAIN ANALYZE: “Seq Scan” over a big table with a selective filter is the classic red flag.' },
+      { t: 'Read the plan', d: 'EXPLAIN ANALYZE: “Seq Scan” over a big table with a selective filter is the classic red flag. It really runs the query, so take care with writes.' },
       { t: 'Create the matching index', d: 'Column order matters: equality columns first, then range/sort columns.' },
       { t: 'Verify and watch the cost', d: 'Confirm the plan changed; keep an eye on write latency and index size.' },
     ],
@@ -33,7 +33,7 @@ ORDER BY created_at DESC
 LIMIT 20;
 -- Want: "Index Scan using idx_orders_user_created"
 -- Red flag: "Seq Scan on orders"` },
-    real: 'Missing indexes are one of the most common causes of production slowdowns; “add the right index” is often a 1000× improvement for a one-line change.',
+    real: 'Missing indexes are one of the most common causes of production slowdowns; a one-line index can turn a scan of millions of rows into a few page reads.',
     quiz: { q: 'You have an index on (country, city). Which query can NOT use it efficiently?', options: ['WHERE city = \'Pune\'', 'WHERE country = \'IN\' AND city = \'Pune\'', 'WHERE country = \'IN\' ORDER BY city'], answer: 0, why: 'The index is sorted by country first. Without a country condition, the database cannot jump to a position — the leftmost-prefix rule.', notes: ['', 'This uses both columns of the index, which is the best case.', 'Rows for one country are already sorted by city, so the index helps twice.'] },
   },
   {
@@ -42,7 +42,7 @@ LIMIT 20;
     problem: "Opening a database connection costs a TCP + TLS + authentication handshake (tens of ms) and a process or thread on the server (a few MB in Postgres). A busy API that opens one per request wastes time and slams into `max_connections`, producing “too many connections” errors.",
     idea: [
       "A **connection pool** keeps a set of connections open. A request **borrows** one, runs its queries and **returns** it. You pay the handshake once, and the database sees a small, stable number of connections no matter how spiky the traffic.",
-      "**Sizing is counter-intuitive**: a database can only do real work on about as many queries at once as it has CPU cores and disks. Dozens of connections per app instance is usually too many. A decent starting point is a pool size near `throughput × average query time` (Little’s Law), plus headroom — often 10–20 per instance.",
+      "**Sizing is counter-intuitive**: a database can only do real work on about as many queries at once as it has CPU cores and disks. Dozens of connections per app instance is usually too many. A decent starting point, per app instance, is `queries per second × average query time` (Little’s Law), plus headroom: 500 queries/s × 0.02 s = 10 busy connections. Then load-test.",
       "The number that really matters is the **total**: instances × pool size must fit under the database’s `max_connections` (minus admin and replication needs). With many instances or serverless functions, put a pooler such as **PgBouncer** or **RDS Proxy** between apps and the database. Always release connections (in `finally`), set an acquire timeout, and watch for leaks.",
     ],
     steps: [
@@ -58,7 +58,7 @@ LIMIT 20;
       { t: 'PgBouncer', d: 'Lightweight Postgres connection pooler that multiplexes many clients onto few server connections.' },
     ],
     use: ['Essentially every app that talks to a database.', 'Serverless / many-instance deployments (via an external pooler).'],
-    watch: ['A leaked connection (never released) slowly starves the pool.', 'Autoscaling multiplies the pool: 50 pods × 20 = 1,000 connections.', 'Transaction-pooling modes break session features (prepared statements, advisory locks) — read the docs.'],
+    watch: ['A leaked connection (never released) slowly starves the pool.', 'Autoscaling multiplies the pool: 50 pods × 20 = 1,000 connections.', 'Transaction-pooling modes break session features such as SET, LISTEN and session advisory locks. Prepared statements need PgBouncer 1.21+ with max_prepared_statements set.'],
     code: { title: 'node-postgres pool', lang: 'js', src: `import { Pool } from 'pg';
 
 const pool = new Pool({
@@ -87,7 +87,7 @@ finally { client.release(); }` },
     problem: "One database server is both your single point of failure and your read-capacity ceiling. Ninety percent of your traffic is reads, yet they all compete with writes on one machine. And if its disk dies, so does the business.",
     idea: [
       "In **primary–replica** (leader–follower) replication, all writes go to the **primary**; it streams its change log (WAL/binlog) to one or more **replicas**, which apply it and serve **reads**. You gain read scalability, a standby ready for **failover**, and somewhere to run analytics and backups without hurting production.",
-      "**Asynchronous** replication acknowledges a write as soon as the primary has it — fast, but replicas lag and an unreplicated write can be lost if the primary dies. **Synchronous** replication waits for at least one replica — no loss, but every write pays the network round trip. **Semi-synchronous** is the common middle ground.",
+      "**Asynchronous** replication acknowledges a write as soon as the primary has it — fast, but replicas lag and an unreplicated write can be lost if the primary dies. **Synchronous** replication waits for at least one replica to have the change — an acknowledged write survives losing the primary, but every write pays the network round trip and stalls if no synchronous replica answers. **Semi-synchronous** (MySQL) waits for one replica to receive it, not apply it, and by default falls back to asynchronous after a timeout.",
       "The classic gotchas: **replication lag** causes stale reads (“I saved my profile but I see the old one”). Fix it with *read-your-writes*: after a write, read from the primary for a few seconds. And at **failover**, you must promote the freshest replica and **fence** the old primary so two nodes never both accept writes (split-brain). Replication scales reads, not writes — for that you need sharding (lesson 12).",
     ],
     steps: [
@@ -146,7 +146,7 @@ export const saveUser = (u) =>
 
 function shardFor(userId) {
   const h = murmur3(String(userId));     // any good hash
-  return shards[h % shards.length];      // ⚠ changing shards.length remaps ~80% of keys
+  return shards[h % shards.length];      // ⚠ going from 4 to 5 shards remaps ~80% of keys
 }
 
 const db = shardFor(order.userId);
@@ -199,7 +199,7 @@ LIMIT 21;                               -- limit + 1 to detect "has more"
     idea: [
       "Two numbers define your plan. **RPO** (Recovery Point Objective): how much recent data you can afford to lose — “5 minutes”. **RTO** (Recovery Time Objective): how long you can be down — “30 minutes”. Everything else is a cost/benefit trade-off against those targets.",
       "**Backups** protect against corruption, mistakes and disasters. Combine periodic full snapshots with continuous log archiving (WAL) for **point-in-time recovery (PITR)** — you can rewind to 14:02, just before the bad `DROP TABLE`. Follow **3-2-1**: three copies, two media, one off-site (another region/account), with immutable copies to survive ransomware.",
-      "**Failover** (hot standby + automatic promotion) protects against hardware and zone failures with seconds of downtime. But **replication is not a backup**: a standby faithfully copies your mistakes within a second. Real systems use both. Finally: **a backup you have never restored is only a hope.** Rehearse restores, time them and write the runbook.",
+      "**Failover** (hot standby + automatic promotion) protects against hardware and zone failures with seconds to a couple of minutes of downtime. But **replication is not a backup**: a standby faithfully copies your mistakes within a second. Real systems use both. Finally: **a backup you have never restored is only a hope.** Rehearse restores, time them and write the runbook.",
     ],
     steps: [
       { t: 'Set RPO and RTO', d: 'Ask the business what an hour of lost data or downtime really costs.' },
@@ -221,7 +221,9 @@ archive_command = 'aws s3 cp %p s3://prod-db-wal/%f'
 
 # Nightly base backup (cron):  pg_basebackup -D /backup/base -Ft -z
 
-# To restore to just before the mistake:
+# To restore to just before the mistake: unpack the base backup into an empty
+# data directory, set the two lines below, create an empty file named
+# recovery.signal there, then start Postgres (12 or later).
 restore_command = 'aws s3 cp s3://prod-db-wal/%f %p'
 recovery_target_time = '2026-03-14 14:02:00'` },
     real: 'In 2017 GitLab lost hours of production data and found that several of its backup methods had silently not been working — a famous argument for testing restores.',

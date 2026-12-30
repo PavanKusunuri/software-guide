@@ -30,9 +30,9 @@ await fetch('/graphql', { method: 'POST', headers: { 'content-type': 'applicatio
 // rpc TrackRider(OrderId) returns (stream Location);
 
 // Webhook (Express): the payment company calls you
-app.post('/webhooks/payments', express.raw({ type: '*/*' }), (req, res) => {
+app.post('/webhooks/payments', express.raw({ type: '*/*' }), async (req, res) => {
   if (!validSignature(req)) return res.sendStatus(401);
-  queue.add(req.body); res.sendStatus(200);          // answer fast, work later
+  await queue.add(req.body); res.sendStatus(200);    // save, answer, work later
 });
 
 // SSE: server -> browser

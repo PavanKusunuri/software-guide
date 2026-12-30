@@ -146,7 +146,7 @@ export function TraceDemo() {
   const [seed, setSeed] = useState(1);
   const [sel, setSel] = useState(null);
   const T = useMemo(() => build(sc, rng(seed * 97 + sc.length)), [sc, seed]);
-  const trace = useMemo(() => (seed * 2654435761 >>> 0).toString(16).padStart(8, '0') + 'a91c4e7b02d5f368', [seed]);
+  const trace = useMemo(() => (seed * 2654435761 >>> 0).toString(16).padStart(8, '0') + 'a91c4e7b02d5f3684b1c9e02', [seed]);
   const slowest = [...T.spans].filter((s) => s.depth > 0).sort((a, b) => b.dur - a.dur)[0];
   const COL = { gateway: '#4cc9f0', orders: '#3ddc84', inventory: '#f5c542', 'inventory-db': '#ff7a59', payment: '#b57bff' };
   const shown = sel ?? slowest;
@@ -154,7 +154,7 @@ export function TraceDemo() {
     <Demo
       stage={
         <>
-          <code className="pb-code inline small">traceparent: 00-{trace}-{(seed * 7919 >>> 0).toString(16).padStart(8, '0')}b3c1-01</code>
+          <code className="pb-code inline small">traceparent: 00-{trace}-{(seed * 7919 >>> 0).toString(16).padStart(8, '0')}b3c1d4e6-01</code>
           <div className="pb-wf">
             {T.spans.map((s, i) => (
               <button key={i} className={`pb-wfrow ${s === slowest ? 'slow' : ''} ${shown === s ? 'sel' : ''}`} onClick={() => setSel(s)}>

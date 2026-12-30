@@ -8,7 +8,7 @@ export default {
     ],
     t: [
       "It takes only a few microseconds, but afterwards the processor caches contain the wrong data. With thousands of active threads this becomes a noticeable part of the time.",
-      "In Java the default of `newFixedThreadPool` is unlimited, so overload appears as memory running out hours later. Always set a size and decide what happens at the limit.",
+      "In Java `newFixedThreadPool` uses a queue with no limit, so overload appears as memory running out hours later. Always set a size and decide what happens at the limit.",
       "Options are an error, discarding the oldest, or letting the caller do the work itself, which slows the caller down and so gives you natural backpressure.",
     ],
   },
@@ -80,7 +80,7 @@ export default {
     ],
     t: [
       "The search costs time with thousands of waiting transactions, so some large systems switch it off and rely on a short waiting time limit.",
-      "Usually it is the one with the least work so far. Your user should not notice anything, if the code catches the error and simply tries again.",
+      "MySQL picks the one that changed the fewest rows; PostgreSQL usually cancels the one that ran the check. Either way, the code should try again.",
       "It must hold in *all* places of the program, including scripts. Write it down as a rule, such as 'customers before orders, and smaller id first'.",
     ],
   },
@@ -426,7 +426,7 @@ export default {
       "The task runs in the same process after the response, so a restart or deployment ends it without a trace, and there are no retries by default. A heavy one also slows down other requests. Writing an audit note is fine. Charging a card, sending an invoice or converting a video belongs in a queue that stores the job.",
     ],
     t: [
-      "Its predecessor WSGI handles one request per worker at a time. With ASGI one worker can wait for hundreds of answers at once, and WebSockets become possible as well.",
+      "With its predecessor WSGI, each worker thread handles one request at a time. With ASGI one worker can wait for hundreds of answers at once, and WebSockets become possible as well.",
       "Functions with a plain `def` run there automatically, 40 at a time by default. A blocking call within `async def`, such as `requests.get`, stops everybody, a very frequent mistake.",
       "Create the database pool and HTTP clients here once, and close them at the end. Creating them in every request wastes 20–50 ms each time.",
     ],

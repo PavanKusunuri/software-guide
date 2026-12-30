@@ -53,7 +53,7 @@ export const SCALE = [
     terms: [
       { t: 'L4 / L7', d: 'Transport layer (TCP) vs application layer (HTTP) load balancing.' },
       { t: 'Sticky session', d: 'Routing a user to the same backend every time (cookie or IP hash).' },
-      { t: 'TLS termination', d: 'The LB decrypts HTTPS so backends speak plain, faster HTTP.' },
+      { t: 'TLS termination', d: 'The LB holds the certificate and decrypts HTTPS, so each backend does not have to. If the internal network is not trusted, the LB re-encrypts traffic to the backends.' },
     ],
     use: ['Any time you run more than one copy of a service.', 'To roll out new versions gradually (canary) or drain servers for maintenance.', 'To centralise TLS certificates, compression and request limits.'],
     watch: ['Round robin plus uneven request cost = hot servers. Prefer least-connections for long or variable requests.', 'The LB is a bottleneck and a SPOF unless it is itself redundant.', 'Sticky sessions hide state problems and unbalance load (lesson 03).'],
@@ -141,17 +141,17 @@ spec:
     - type: Resource
       resource:
         name: cpu
-        target: { type: Utilization, averageUtilization: 60 }
+        target: { type: Utilization, averageUtilization: 60 }   # % of the CPU *request*
   behavior:
     scaleDown:
-      stabilizationWindowSeconds: 300   # scale in slowly` },
+      stabilizationWindowSeconds: 300   # wait before scaling in (300 is the default)` },
     real: 'AWS Auto Scaling Groups, Google Managed Instance Groups and the Kubernetes HPA/KEDA all implement this loop. Streaming and ticketing platforms also pre-scale ahead of announced events.',
     quiz: { q: 'A flash sale starts at exactly 12:00 and new instances take 3 minutes to become ready. What is the best approach?', options: ['Scale out on a schedule before 12:00', 'Lower the CPU threshold so scaling starts sooner', 'Shorten the cooldown between scaling steps'], answer: 0, why: 'Reactive scaling always lags the traffic. For predictable events, add capacity ahead of time and let autoscaling handle the remainder.', notes: ['', 'It still reacts after traffic arrives, and new servers need 3 minutes.', 'Steps come faster, but the first new server is still 3 minutes late.'] },
   },
   {
     id: 'cdn', n: 5, icon: '🌍', title: 'CDN',
     tagline: 'Serve content from a server near the user.',
-    problem: "Light in fibre covers roughly 200,000 km per second. A user in Tokyo reaching a server in Virginia pays ~200 ms round trip *before your code even runs* — for every image, script and video chunk. And your origin pays the bandwidth bill for each byte.",
+    problem: "Light in fibre covers roughly 200,000 km per second. Tokyo to Virginia is about 11,000 km, so a round trip cannot beat 22,000 km ÷ 200,000 km/s = 110 ms, and real routes take about 150 ms or more. A user there pays that *before your code even runs*, on every request (more while a new connection is being set up). And your origin pays the bandwidth bill for each byte.",
     idea: [
       "A **Content Delivery Network (CDN)** is a global fleet of cache servers (**edges** or **PoPs**). Users are routed to the nearest one. On a **cache hit** the edge answers immediately from a few ms away. On a **miss** it fetches the file from your **origin**, stores it according to your `Cache-Control` headers, and serves the next user from cache.",
       "Benefits: lower latency, far less origin load and bandwidth, protection from traffic floods (the edge absorbs them), and TLS terminated close to the user. CDNs are ideal for static assets, images, video and downloads — and even for public API responses with short TTLs.",
@@ -207,13 +207,14 @@ Cache-Control: public, max-age=30, stale-while-revalidate=300` },
       { t: 'Cache stampede', d: 'Many requests miss the same hot key simultaneously and all hit the database.' },
     ],
     use: ['Read-heavy data that changes rarely: product pages, profiles, config, permissions.', 'Results of expensive computations or aggregations.', 'Rate limits, sessions, leaderboards (Redis data structures shine here).'],
-    watch: ['“There are only two hard things: cache invalidation and naming things.” Decide your staleness budget up front.', 'Never treat the cache as the source of truth unless you configure persistence deliberately.', 'Cold starts and flushes can overload the database — warm caches or add jitter.'],
+    watch: ['“There are only two hard things: cache invalidation and naming things.” Decide your staleness budget up front.', 'Deleting on write still leaves a small race: a slow reader can put the old value back just after the delete. The TTL limits how long it lasts.', 'Never treat the cache as the source of truth unless you configure persistence deliberately.', 'Cold starts and flushes can overload the database — warm caches or add jitter.'],
     code: { title: 'Cache-aside with TTL jitter', lang: 'js', src: `async function getProduct(id) {
   const key = 'product:' + id;
   const cached = await redis.get(key);
   if (cached) return JSON.parse(cached);              // hit
 
   const { rows } = await db.query('SELECT * FROM products WHERE id = $1', [id]);
+  if (!rows[0]) return null;                          // nothing to cache
   const ttl = 300 + Math.floor(Math.random() * 60);   // jitter avoids synchronized expiry
   await redis.set(key, JSON.stringify(rows[0]), 'EX', ttl);
   return rows[0];
@@ -223,7 +224,7 @@ async function updateProduct(id, patch) {
   await db.query('UPDATE products SET ... WHERE id = $1', [id]);
   await redis.del('product:' + id);                   // invalidate on write
 }` },
-    real: 'Twitter, GitHub, Instagram and countless others use Redis or Memcached as a read-through layer; Netflix built EVCache on Memcached for the same purpose.',
+    real: 'Twitter, GitHub, Instagram and countless others use Redis or Memcached as a caching layer; Netflix built EVCache on Memcached for the same purpose.',
     quiz: { q: 'A very popular key expires and 5,000 simultaneous requests all miss and hit the database. What is this called?', options: ['Cache stampede', 'Cache penetration', 'Cache eviction'], answer: 0, why: 'Fix it with jittered TTLs, locks so only one request rebuilds the value, or by refreshing hot keys before they expire.', notes: ['', 'That is repeated requests for keys that do not exist anywhere, so they always miss.', 'That is removing entries to free memory. Here a key simply expired while popular.'] },
   },
   {
@@ -245,7 +246,7 @@ async function updateProduct(id, patch) {
     terms: [
       { t: '429', d: 'The HTTP status meaning “slow down”.' },
       { t: 'Burst', d: 'A short spike above the average rate.' },
-      { t: 'Throttling vs limiting', d: 'Limiting rejects; throttling delays/queues. Both protect capacity.' },
+      { t: 'Throttling vs limiting', d: 'Often used for the same thing (AWS calls rejecting with 429 “throttling”). Where people separate them, limiting rejects and throttling slows or queues.' },
     ],
     use: ['Public and partner APIs, login/OTP endpoints, search, expensive reports.', 'Fairness between tenants in a multi-tenant system.', 'First line of defence against scraping and brute force.'],
     watch: ['Limiting by IP punishes offices and mobile carriers sharing an address.', 'Per-server in-memory counters give an N× larger effective limit.', 'Rate limiting is not a full DDoS defence — pair it with a CDN/WAF.'],
@@ -259,7 +260,8 @@ async function updateProduct(id, patch) {
 
 app.use(async (req, res, next) => {
   if (await allow(req.user?.id ?? req.ip)) return next();
-  res.set('Retry-After', '30').status(429).json({ error: 'rate_limited' });
+  const retryAfter = 60 - Math.floor(Date.now() / 1000) % 60;   // seconds left in the window
+  res.set('Retry-After', String(retryAfter)).status(429).json({ error: 'rate_limited' });
 });` },
     real: 'Stripe, GitHub, Twitter/X and Cloudflare all publish rate limits, return 429s and document back-off behaviour.',
     quiz: { q: 'Which algorithm lets clients burst briefly while still enforcing a long-run average rate?', options: ['Token bucket', 'Fixed window', 'Leaky bucket'], answer: 0, why: 'A token bucket can save up tokens (burst size = bucket capacity) and refills at a constant rate, which caps the average.', notes: ['', 'It allows bursts at window edges by accident, up to twice the limit.', 'It smooths traffic to a constant output rate, so bursts wait or are dropped.'] },
@@ -297,8 +299,9 @@ res.status(201).json({ ok: true });            // returns immediately
 // separate process (worker)
 new Worker('email', async (job) => {
   await sendWelcomeEmail(job.data.userId);     // must be safe to run twice
+  // after 5 failed attempts the job stays in BullMQ's "failed" set: review it like a dead-letter queue
 }, { connection: redis, concurrency: 10 });` },
     real: 'Shopify, GitHub and Uber run huge fleets of background workers (Sidekiq, Resque, Kafka consumers). SQS and RabbitMQ are common managed/OSS choices.',
-    quiz: { q: 'A worker crashes after sending the email but before acknowledging the job, so the job runs again. What design property saves you from sending two emails?', options: ['Idempotent jobs', 'A dead-letter queue', 'A longer visibility timeout'], answer: 0, why: 'With at-least-once delivery duplicates are normal. Record that the email was sent (idempotency key) so the second run becomes a no-op.', notes: ['', 'It stores jobs that keep failing. This job succeeded, so it would still run twice.', 'It helps slow workers. After a crash the job still comes back and runs again.'] },
+    quiz: { q: 'A worker crashes after sending the email but before acknowledging the job, so the job runs again. What design property saves you from sending two emails?', options: ['Idempotent jobs', 'A dead-letter queue', 'A longer visibility timeout'], answer: 0, why: 'With at-least-once delivery duplicates are normal. Record each send under an idempotency key so a rerun skips it. A crash between sending and recording can still duplicate, unless the email provider also accepts the key.', notes: ['', 'It stores jobs that keep failing. This job succeeded, so it would still run twice.', 'It helps slow workers. After a crash the job still comes back and runs again.'] },
   },
 ];

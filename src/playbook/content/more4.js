@@ -5,7 +5,7 @@ export const MORE4 = [
     problem: "A transfer debits an account in database A and credits one in database B. If A commits and B crashes, money vanishes. You need both to commit, or neither.",
     idea: [
       "**Two-phase commit (2PC)** uses a **coordinator**. Phase 1, **prepare**: it asks every participant, \"can you commit?\" Each one durably logs its yes and holds its locks. Phase 2, **commit**: if all said yes, the coordinator tells everyone to commit; any no means abort.",
-      "The weakness is **blocking**: if the coordinator dies after prepare, participants must keep their locks until it returns. That is why 2PC is rare across services and sagas (lesson 32) are preferred. It still lives inside databases, XA transactions and systems like Spanner (which replicates the coordinator with Raft, lesson 43).",
+      "The weakness is **blocking**: if the coordinator dies after prepare, participants must keep their locks until it returns. That is why 2PC is rare across services and sagas (lesson 32) are preferred. It still lives inside databases, XA transactions and systems like Spanner (which replicates the coordinator with Paxos, a consensus protocol like Raft, lesson 43).",
       "A **distributed lock** gives mutual exclusion across machines (Redis `SET NX PX`, etcd, ZooKeeper). Locks need an expiry so a crashed holder cannot block forever, but expiry creates a danger: a paused holder wakes up after its lease ended. A **fencing token** (a number that grows with each lock grant) lets the storage layer reject writes from the stale holder.",
     ],
     steps: [
@@ -25,8 +25,9 @@ export async function withLock(name, work) {
   const lock = etcd.lock(name).ttl(10);          // lease expires if we crash
   await lock.acquire();
   try {
-    // etcd revision of the lock key only ever increases: use it as the fencing token
-    const token = (await etcd.get(lock.key)).mod_revision;
+    // The lock is the key called name. etcd revisions only increase: use it as the fencing token.
+    const { kvs } = await etcd.get(name).exec();  // exec() returns the key's metadata
+    const token = Number(kvs[0].mod_revision);
     return await work(token);                    // storage rejects writes with an older token
   } finally { await lock.release(); }
 }
@@ -39,9 +40,9 @@ export async function withLock(name, work) {
     tagline: 'An append-only log that thousands of consumers can replay.',
     problem: "A queue deletes a message once read. But analytics, search and billing all need the same events, and a new service wants to replay last month. Queues cannot do that.",
     idea: [
-      "Kafka stores events in a **topic**, split into **partitions**. Each partition is an **append-only log** on disk; every record has an **offset**. Producers append (keyed records always land in the same partition, preserving order per key). Writing is sequential disk I/O, which is why it is so fast.",
-      "Consumers **pull** and track their own offset, so many independent **consumer groups** read the same data at their own pace, and can **rewind** to replay. Within a group, each partition is read by one consumer, so partitions set the maximum parallelism. Each partition is **replicated** to followers (in-sync replicas) and a leader is elected on failure (lesson 43).",
-      "Retention can be time- or size-based, or **log compaction**: Kafka keeps only the **latest record per key**, turning the topic into a changelog of current state (a table). A **tombstone** (null value) deletes a key. Delivery is at-least-once by default; **idempotent producers** and **transactions** give effectively-once processing.",
+      "Kafka stores events in a **topic**, split into **partitions**. Each partition is an **append-only log** on disk; every record has an **offset**. Producers append (records with the same key land in the same partition, preserving order per key, as long as the partition count stays the same). Writing is sequential disk I/O, which is why it is so fast.",
+      "Consumers **pull** and track their own offset, so many independent **consumer groups** read the same data at their own pace, and can **rewind** to replay. Within a group, each partition is read by one consumer, so partitions set the maximum parallelism. Each partition is **replicated** to follower brokers; if its leader fails, the controller picks a new one from the **in-sync replicas**.",
+      "Retention can be time- or size-based, or **log compaction**: Kafka keeps at least the **latest record per key** and cleans up older ones in the background, turning the topic into a changelog of current state (a table). A **tombstone** (null value) deletes a key. Delivery is at-least-once by default; **idempotent producers** and **transactions** give exactly-once processing for pipelines that read from Kafka and write back to Kafka.",
     ],
     steps: [
       { t: 'Produce', d: 'Key hash picks the partition; record gets an offset.' },
@@ -50,7 +51,7 @@ export async function withLock(name, work) {
       { t: 'Compact', d: 'Old values of the same key are dropped.' },
     ],
     tryIt: ['Produce 12 keyed events and see them spread across partitions.', 'Add consumers beyond the partition count: extras sit idle.', 'Turn on compaction: only the latest value per key remains.', 'Send a tombstone and watch the key disappear.'],
-    terms: [{ t: 'Offset', d: 'A record position inside a partition.' }, { t: 'Consumer group', d: 'Consumers that share a topic, one per partition.' }, { t: 'Compaction', d: 'Keeping only the latest record per key.' }],
+    terms: [{ t: 'Offset', d: 'A record position inside a partition.' }, { t: 'Consumer group', d: 'Consumers that share the work of a topic: each partition goes to exactly one of them.' }, { t: 'Compaction', d: 'Keeping only the latest record per key.' }],
     use: ['Event streaming and pipelines.', 'Change logs and rebuildable state.', 'Decoupling many consumers from one producer.'],
     watch: ['Ordering is only per partition.', 'Too few partitions caps throughput; too many costs memory.', 'Consumer lag is the metric to alert on.'],
     code: { title: 'Compacted topic and keyed producer (kafkajs)', lang: 'js', src: `await admin.createTopics({ topics: [{
@@ -76,7 +77,7 @@ await producer.send({ topic: 'user-profile', messages: [{ key: 'user-42', value:
     problem: "A 1,000-node cluster must know who is alive and share small updates. Having every node tell every other node is a million messages per round, and a central registry is a single point of failure.",
     idea: [
       "In **gossip** (epidemic) protocols, each node periodically picks a few random peers and exchanges what it knows. Information spreads exponentially: reaching all N nodes takes about **log N rounds**, with constant work per node and no single point of failure.",
-      "Common uses: **membership and failure detection** (SWIM, used by Consul and Cassandra: ping a random peer, ask others to probe if it is silent, mark it suspect, then dead), **state sharing** such as load and schema versions, and **anti-entropy** (compare checksums or Merkle trees and repair differences, lesson 24).",
+      "Common uses: **membership and failure detection** (SWIM, used by Consul and Nomad: ping a random peer, ask others to probe it if it is silent, mark it suspect, then dead; Cassandra gossips too, with its own failure detector), **state sharing** such as load and schema versions, and **anti-entropy** (compare checksums or Merkle trees and repair differences, lesson 122).",
       "Gossip is **eventually consistent** and probabilistic: views differ briefly, and false suspicion is possible, so protocols add a **suspicion** stage. Combine it with **CRDTs** to merge values without coordination. It scales beautifully but is wrong for anything needing strong consistency.",
     ],
     steps: [
@@ -138,7 +139,7 @@ return ok and 1 or 0\`;
 
 export const allow = async (id) =>
   (await redis.eval(lua, 1, 'rl:' + id, 5 / 1000, 20, Date.now())) === 1;  // 5 req/s, burst 20` },
-    real: 'Stripe uses token buckets; NGINX limit_req is a leaky bucket; Cloudflare and GitHub publish sliding-window style limits with X-RateLimit headers.',
+    real: 'Stripe uses token buckets; NGINX limit_req is a leaky bucket; Cloudflare has described its sliding-window counter; GitHub reports a window that resets on a schedule, in x-ratelimit headers.',
     quiz: { q: 'Which algorithm allows short bursts while enforcing an average rate?', options: ['Token bucket', 'Leaky bucket', 'Sliding window log'], answer: 0, why: 'Accumulated tokens can be spent at once, up to the bucket capacity, while refill caps the average.', notes: ['', 'It drains at a constant rate, so bursts are smoothed out.', 'It enforces a strict limit in every window. There are no saved-up tokens to spend.'] },
   },
   {
@@ -148,7 +149,7 @@ export const allow = async (id) =>
     idea: [
       "Keep the **OLTP** database (fast small transactions) separate from **OLAP** analytics. A **data warehouse** (BigQuery, Snowflake, Redshift) stores structured data in **columnar** format, so a query reading 3 of 50 columns reads only those. A **data lake** holds raw files (Parquet, JSON) cheaply on object storage; a **lakehouse** (Delta, Iceberg) adds tables and transactions on top.",
       "Data arrives by **ETL/ELT** pipelines: extract from sources (often via CDC, lesson 49), transform, load. **Batch** jobs (Spark) process large windows hourly or daily; **stream processing** (Flink, Kafka Streams) computes continuously over events using **windows** (tumbling, sliding, session) and handles **late data** with watermarks.",
-      "The classic **Lambda** architecture runs batch and streaming paths side by side; the simpler **Kappa** uses streaming (with replay, lesson 52) for both. Partition by date, keep schemas versioned, and mind cost: scanning is billed by bytes, so partition and cluster tables.",
+      "The classic **Lambda** architecture runs batch and streaming paths side by side; the simpler **Kappa** uses streaming (with replay, lesson 52) for both. Partition by date, keep schemas versioned, and mind cost: some warehouses bill by bytes scanned and others by compute time, and partitioning and clustering tables cuts both.",
     ],
     steps: [
       { t: 'Ingest', d: 'CDC and events flow into the lake.' },
@@ -156,19 +157,21 @@ export const allow = async (id) =>
       { t: 'Serve', d: 'Warehouse tables and dashboards.' },
       { t: 'Govern', d: 'Schemas, lineage, access control.' },
     ],
-    tryIt: ['Run the query row-wise, then columnar, and compare bytes read.', 'Add a date partition filter: scan drops further.', 'Switch from batch to stream and see freshness improve.', 'Shrink the window and watch result frequency rise.'],
+    tryIt: ['Run the query row-wise, then columnar, and compare bytes read.', 'Add a date partition filter: scan drops further.', 'Switch from batch to stream and see freshness improve.', 'Select more columns and watch the columnar advantage shrink.'],
     terms: [{ t: 'Columnar', d: 'Storing each column together for fast scans.' }, { t: 'Watermark', d: 'A marker saying events older than this are late.' }, { t: 'Parquet', d: 'A compressed columnar file format.' }],
     use: ['Business intelligence and reports.', 'ML training data.', 'Real-time metrics and fraud signals.'],
     watch: ['Lakes become swamps without governance.', 'Late and duplicate events skew results.', 'Unpartitioned scans are expensive.'],
     code: { title: 'Tumbling-window aggregation (Flink SQL)', lang: 'sql', src: `CREATE TABLE orders (
   order_id STRING, amount DECIMAL(10,2), ts TIMESTAMP(3),
   WATERMARK FOR ts AS ts - INTERVAL '30' SECOND            -- tolerate 30s of late events
-) WITH ('connector' = 'kafka', 'topic' = 'orders', 'format' = 'json');
+) WITH ('connector' = 'kafka', 'topic' = 'orders', 'format' = 'json',
+        'properties.bootstrap.servers' = 'kafka:9092',
+        'properties.group.id' = 'analytics', 'scan.startup.mode' = 'earliest-offset');
 
 SELECT window_start, COUNT(*) AS orders, SUM(amount) AS revenue
 FROM TABLE(TUMBLE(TABLE orders, DESCRIPTOR(ts), INTERVAL '1' MINUTE))
 GROUP BY window_start, window_end;                          -- one result row per minute` },
-    real: 'Netflix, Uber and Airbnb run lakehouses on S3 with Iceberg or Hudi; Snowflake and BigQuery popularised cloud warehouses; Flink powers real-time pipelines at Alibaba and Uber.',
+    real: 'Netflix, Uber and Airbnb have built lakehouses with Iceberg or Hudi; Snowflake and BigQuery popularised cloud warehouses; Flink powers real-time pipelines at Alibaba and Uber.',
     quiz: { q: 'Why do warehouses use columnar storage?', options: ['Queries read only the columns they need', 'Whole rows can be read with a single disk seek', 'Single-row updates touch fewer files'], answer: 0, why: 'Analytic queries touch few columns across many rows, so storing columns together minimises data read.', notes: ['', 'That describes row storage, which suits transactional systems.', 'Updating one row is slower, because its values are spread over many column chunks.'] },
   },
   {
@@ -177,7 +180,7 @@ GROUP BY window_start, window_end;                          -- one result row pe
     problem: "Your SaaS has 5,000 customers. One runs a huge export and everyone slows down. Another reports seeing a stranger's invoice. A third wants their own region.",
     idea: [
       "**Multi-tenancy** serves many customers (tenants) from shared infrastructure. Data isolation models: **shared tables** with a `tenant_id` column (cheapest, highest leak risk), **schema per tenant**, or **database per tenant** (strongest isolation, costly at scale). Many products mix them: pooled for small customers, dedicated for large or regulated ones.",
-      "Enforce isolation in depth: put `tenant_id` into every query via a data-access layer and **row-level security** in the database, so one forgotten `WHERE` cannot leak data. Carry the tenant in the auth token (lesson 39) and log it on every request.",
+      "Enforce isolation in depth: put `tenant_id` into every query via a data-access layer and **row-level security** in the database, so one forgotten `WHERE` cannot leak data. Carry the tenant in the auth token (lesson 38) and log it on every request.",
       "The **noisy neighbour** problem is solved with per-tenant **rate limits**, quotas, queues with fair scheduling (lesson 8) and bulkheads (lesson 26). Plan for **tenant-aware sharding** (move a big tenant to its own shard), per-tenant encryption keys, and per-tenant cost metrics (lesson 40).",
     ],
     steps: [
@@ -192,6 +195,7 @@ GROUP BY window_start, window_end;                          -- one result row pe
     watch: ['One missing tenant filter is a breach.', 'Per-tenant databases are hard to migrate at scale.', 'Shared caches need tenant-prefixed keys.'],
     code: { title: 'Row-level security in PostgreSQL', lang: 'sql', src: `ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE invoices FORCE ROW LEVEL SECURITY;
+-- Connect as an ordinary role: superusers and BYPASSRLS roles skip every policy.
 
 CREATE POLICY tenant_isolation ON invoices
   USING (tenant_id = current_setting('app.tenant_id')::uuid);   -- applies to every query
@@ -200,7 +204,7 @@ CREATE POLICY tenant_isolation ON invoices
 -- SET LOCAL app.tenant_id = '8f1c...';
 -- SELECT * FROM invoices;   -- can only ever return this tenant's rows
 -- cache keys: tenant:8f1c:invoice:42   (never a bare invoice:42)` },
-    real: 'Salesforce pioneered pooled multi-tenancy; Slack shards by workspace; Shopify uses pods with tenant-aware routing; AWS offers SaaS tenant isolation guidance.',
+    real: 'Salesforce pioneered pooled multi-tenancy; Slack first sharded by workspace and later re-sharded by finer keys with Vitess; Shopify uses pods with tenant-aware routing; AWS offers SaaS tenant isolation guidance.',
     quiz: { q: 'What protects against a developer forgetting a tenant filter in a query?', options: ['Row-level security in the database', 'A code review checklist for every query', 'An index that starts with tenant_id'], answer: 0, why: 'The database applies the policy to every query, making isolation independent of application code.', notes: ['', 'It helps, but people still miss things. Nothing enforces it at run time.', 'It makes tenant queries faster. A query without the filter still returns every tenant.'] },
   },
   {
@@ -209,8 +213,8 @@ CREATE POLICY tenant_isolation ON invoices
     problem: "Your users are worldwide, your traffic is spiky, and you do not want to pay for idle servers at 3 a.m. — yet every request to one region adds 200 ms for far-away users.",
     idea: [
       "**Serverless functions** (Lambda, Cloud Functions) run your code on demand, scale to zero and bill per execution. The catch is the **cold start**: a new instance must start before it can serve, adding anywhere from tens of milliseconds to seconds. Mitigate with smaller bundles, lighter runtimes, **provisioned concurrency** or keeping instances warm.",
-      "**Edge computing** runs code in hundreds of locations near users (Cloudflare Workers, Vercel Edge, CloudFront Functions). It cuts latency (lesson 21) and suits auth checks, redirects, A/B tests (lesson 38), personalisation and caching logic. Edge runtimes use lightweight isolates, so cold starts are tiny, but limits apply: little CPU time, no long connections, restricted APIs.",
-      "The hard part is **state**: functions are stateless (lesson 3) and edge databases are distant or eventually consistent (lesson 24). Keep data close with replicated stores, key-value edge caches or regional databases. Watch **concurrency limits**, downstream connection storms (lesson 10) and cost: at steady high load, containers can be cheaper than per-request pricing.",
+      "**Edge computing** runs code in hundreds of locations near users (Cloudflare Workers, CloudFront Functions, Lambda@Edge). It cuts latency (lesson 5) and suits auth checks, redirects, A/B tests (lesson 37), personalisation and caching logic. Edge runtimes use lightweight isolates, so cold starts are tiny, but limits apply: tight CPU time and memory, and fewer APIs than a full server runtime.",
+      "The hard part is **state**: functions are stateless (lesson 3) and edge databases are distant or eventually consistent (lesson 92). Keep data close with replicated stores, key-value edge caches or regional databases. Watch **concurrency limits**, downstream connection storms (lesson 10) and cost: at steady high load, containers can be cheaper than per-request pricing.",
     ],
     steps: [
       { t: 'Request arrives', d: 'Nearest edge location or region.' },
@@ -218,7 +222,7 @@ CREATE POLICY tenant_isolation ON invoices
       { t: 'Run and respond', d: 'Short, stateless code.' },
       { t: 'Scale to zero', d: 'No traffic, no charge.' },
     ],
-    tryIt: ['Choose a far-away user: compare origin vs edge latency.', 'Raise cold-start rate and watch p95 grow.', 'Add provisioned concurrency to flatten it.', 'Increase steady traffic and compare cost with containers.'],
+    tryIt: ['Choose a far-away user: compare origin vs edge latency.', 'Run at the origin, raise the cold-start rate and watch average latency grow.', 'Add provisioned concurrency to flatten it.', 'Increase steady traffic and compare cost with containers.'],
     terms: [{ t: 'Cold start', d: 'Delay while a new function instance initialises.' }, { t: 'Isolate', d: 'A lightweight sandbox used by edge runtimes.' }, { t: 'Provisioned concurrency', d: 'Pre-warmed instances kept ready.' }],
     use: ['Bursty or unpredictable APIs.', 'Auth, redirects and personalisation at the edge.', 'Glue code and event handlers.'],
     watch: ['Cold starts hurt latency-sensitive paths.', 'Per-request billing gets expensive at constant high load.', 'Database connections can explode.'],
@@ -228,13 +232,17 @@ CREATE POLICY tenant_isolation ON invoices
     const url = new URL(request.url);
     if (url.pathname === '/' && country === 'DE') return Response.redirect(url.origin + '/de/', 302);
 
+    if (request.method !== 'GET') return fetch(request);          // only GETs can be cached
+
     const cache = caches.default;
     let res = await cache.match(request);
     if (!res) {
       res = await fetch(request);                                  // go to origin only on a miss
-      res = new Response(res.body, res);
-      res.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-      ctx.waitUntil(cache.put(request, res.clone()));
+      if (res.ok) {                                                // do not cache errors
+        res = new Response(res.body, res);
+        res.headers.set('Cache-Control', 'public, s-maxage=60');   // only for pages equal for everyone
+        ctx.waitUntil(cache.put(request, res.clone()));
+      }
     }
     return res;
   },
@@ -245,11 +253,11 @@ CREATE POLICY tenant_isolation ON invoices
   {
     id: 'http-quic', n: 58, cat: 'scale', icon: '⚡', title: 'HTTP/2, HTTP/3 & QUIC',
     tagline: 'Why the same page loads faster on a newer protocol.',
-    problem: "A page needs 80 resources. With HTTP/1.1, browsers open six connections and requests queue behind each other. One lost packet on a mobile network stalls everything.",
+    problem: "A page needs 80 resources. With HTTP/1.1, browsers open six connections and requests queue behind each other. HTTP/2 removes that queue, but then one lost packet on a mobile network stalls everything at once.",
     idea: [
       "**HTTP/1.1** handles one request at a time per connection (head-of-line blocking at the HTTP level). **HTTP/2** multiplexes many **streams** over one TCP connection, compresses headers (HPACK) and removes the need for tricks like domain sharding and sprite sheets. But TCP still delivers bytes in order, so one lost packet stalls **all** streams (TCP head-of-line blocking).",
-      "**HTTP/3** runs over **QUIC**, built on UDP. Streams are independent, so a lost packet delays only its own stream. QUIC also merges the transport and TLS 1.3 handshakes (1 round trip, or 0 for returning clients) and supports **connection migration**: switching from Wi-Fi to cellular keeps the connection alive thanks to connection IDs.",
-      "Practical advice: enable HTTP/2 and HTTP/3 at your CDN or load balancer (lessons 5-6) and keep HTTP/1.1 as a fallback; advertise HTTP/3 with the `Alt-Svc` header. Gains are largest on lossy, high-latency mobile networks. Keep using **compression**, caching and fewer, smaller assets either way.",
+      "**HTTP/3** runs over **QUIC**, built on UDP. Streams are independent, so a lost packet delays only its own stream. QUIC also merges the transport and TLS 1.3 handshakes (1 round trip, or 0 for returning clients, though 0-RTT data can be replayed, so it suits only safe requests) and supports **connection migration**: switching from Wi-Fi to cellular keeps the connection alive thanks to connection IDs.",
+      "Practical advice: enable HTTP/2 and HTTP/3 at your CDN or load balancer (lessons 2 and 5) and keep HTTP/1.1 as a fallback; advertise HTTP/3 with the `Alt-Svc` header. Gains are largest on lossy, high-latency mobile networks. Keep using **compression**, caching and fewer, smaller assets either way.",
     ],
     steps: [
       { t: 'Handshake', d: 'TCP + TLS (2-3 RTT) vs QUIC (1 or 0 RTT).' },
@@ -267,10 +275,10 @@ CREATE POLICY tenant_isolation ON invoices
   http2 on;
   ssl_certificate     /etc/ssl/site.pem;
   ssl_certificate_key /etc/ssl/site.key;
-  ssl_protocols TLSv1.3;
+  ssl_protocols TLSv1.2 TLSv1.3;       # QUIC itself always uses 1.3
 
   add_header Alt-Svc 'h3=":443"; ma=86400' always;   # tell browsers HTTP/3 is available
-  gzip on; brotli on;                                # still compress responses
+  gzip on; brotli on;                                # brotli needs the ngx_brotli module
 }` },
     real: 'Google developed QUIC; Cloudflare, Google, Facebook and Fastly serve large shares of traffic over HTTP/3, and all major browsers support it.',
     quiz: { q: 'What problem does HTTP/3 over QUIC solve compared with HTTP/2 over TCP?', options: ['One lost packet stalling every stream', 'Having to open one connection for each request', 'Headers being sent as uncompressed text'], answer: 0, why: 'QUIC streams are independent, so loss on one stream does not block the others.', notes: ['', 'HTTP/2 already sends many requests over one connection.', 'HTTP/2 already compresses headers with HPACK.'] },
@@ -312,7 +320,7 @@ export async function withdraw(id, amount) {
   if (state.balance < amount) throw new Error('insufficient funds');
   await store.append(id, [{ type: 'MoneyWithdrawn', amount }], { expectedVersion: version }); // optimistic lock
 }` },
-    real: 'EventStoreDB and Axon are built for it; banks and trading systems keep ledgers as events; Git itself and database write-ahead logs are event logs at heart.',
+    real: 'KurrentDB (formerly EventStoreDB) and Axon are built for it; banks and trading systems keep ledgers as events; database write-ahead logs are event logs at heart.',
     quiz: { q: 'How do you correct a wrong entry in an event-sourced system?', options: ['Append a compensating event', 'Update the old event and rebuild the read models', 'Fix the current state in the read model directly'], answer: 0, why: 'Events are immutable facts; corrections are new events that offset earlier ones.', notes: ['', 'Events are immutable. Editing one destroys the audit trail.', 'The next rebuild from events brings the wrong value back.'] },
   },
   {
@@ -321,8 +329,8 @@ export async function withdraw(id, amount) {
     problem: "A support bot built on a plain language model invents refund policies and knows nothing about your docs. Fine-tuning for every document change is slow and expensive.",
     idea: [
       "**Retrieval-Augmented Generation (RAG)** fetches relevant knowledge at question time and puts it in the prompt. Pipeline: **chunk** documents (200-800 tokens, with overlap), turn each chunk into an **embedding** vector, and store it in a **vector database** (pgvector, Pinecone, Qdrant). At query time embed the question, find the **nearest neighbours** (approximate search such as HNSW), optionally **rerank**, and ask the model to answer from those passages with citations.",
-      "Quality levers: good chunking, **hybrid search** (keyword BM25 plus vectors, lesson 37), metadata filters (tenant, date, permissions, lesson 56), a reranker, and a prompt that says \"answer only from the context, otherwise say you do not know\". Enforce **access control at retrieval time**, never trust the model to hide data.",
-      "System concerns mirror the rest of this guide: **cache** answers and embeddings (lessons 6, 46), **stream** tokens to the user (lesson 36), set **timeouts, retries and fallbacks** (lesson 17), apply **rate limits and budgets** per user (lessons 54, 40), and watch **latency and cost per request**. Evaluate with a test set (retrieval recall, answer faithfulness), and defend against **prompt injection** by treating retrieved text as untrusted data.",
+      "Quality levers: good chunking, **hybrid search** (keyword BM25 plus vectors, lesson 36), metadata filters (tenant, date, permissions, lesson 56), a reranker, and a prompt that says \"answer only from the context, otherwise say you do not know\". Enforce **access control at retrieval time**, never trust the model to hide data.",
+      "System concerns mirror the rest of this guide: **cache** answers and embeddings (lessons 6, 46), **stream** tokens to the user (lesson 35), set **timeouts, retries and fallbacks** (lessons 16 and 17), apply **rate limits and budgets** per user (lessons 54, 40), and watch **latency and cost per request**. Evaluate with a test set (retrieval recall, answer faithfulness), and defend against **prompt injection** by treating retrieved text as untrusted data.",
     ],
     steps: [
       { t: 'Ingest', d: 'Chunk, embed, store with metadata.' },
@@ -330,7 +338,7 @@ export async function withdraw(id, amount) {
       { t: 'Augment', d: 'Build a prompt with the passages.' },
       { t: 'Generate and check', d: 'Answer with citations; log and evaluate.' },
     ],
-    tryIt: ['Ask a question with retrieval off: see a made-up answer.', 'Turn retrieval on and see grounded citations.', 'Change chunk size and watch relevance shift.', 'Enable the permission filter and see restricted docs vanish.'],
+    tryIt: ['Ask a question with retrieval off: see a made-up answer.', 'Turn retrieval on and see grounded citations.', 'Ask the restricted question as a user, then as an admin.', 'Enable the permission filter and see restricted docs vanish.'],
     terms: [{ t: 'Embedding', d: 'A vector capturing the meaning of text.' }, { t: 'Top-k', d: 'The k most similar chunks returned.' }, { t: 'Prompt injection', d: 'Hostile text that tries to steer the model.' }],
     use: ['Support and internal knowledge assistants.', 'Search over private documents.', 'Question answering with citations.'],
     watch: ['Bad chunking gives bad answers.', 'Retrieved text can contain injected instructions.', 'Costs scale with context size; cache and trim.'],
@@ -339,7 +347,8 @@ export async function withdraw(id, amount) {
   const { rows } = await pg.query(
     \`SELECT text, source FROM chunks
       WHERE tenant_id = $1 AND $2 = ANY(allowed_roles)                 -- access control in the query
-      ORDER BY embedding <=> $3 LIMIT 5\`,                             -- cosine distance, HNSW index
+      ORDER BY embedding <=> $3 LIMIT 5\`,                             // cosine distance, uses an HNSW index
+    // (with a strict filter an HNSW index can return fewer rows than LIMIT)
     [user.tenantId, user.role, JSON.stringify(qvec)],
   );
   const context = rows.map((r, i) => \`[\${i + 1}] \${r.text}\`).join('\\n');

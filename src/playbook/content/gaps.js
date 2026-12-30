@@ -155,10 +155,10 @@ const downtimeHours = (1 - total) * 365 * 24;` },
     code: { title: 'Consistency per query in Cassandra', lang: 'sql', src: `CREATE KEYSPACE shop WITH replication =
   {'class': 'NetworkTopologyStrategy', 'eu': 3, 'us': 3};
 
-CONSISTENCY LOCAL_QUORUM;      -- 2 of 3, in the nearest region only
+CONSISTENCY LOCAL_QUORUM;      -- 2 of 3, in the local region only
 INSERT INTO shop.carts (user_id, items) VALUES (42, ['A1']);
 
-CONSISTENCY LOCAL_QUORUM;      -- 2 + 2 > 3, so this read sees the write
+CONSISTENCY LOCAL_QUORUM;      -- 2 + 2 > 3: a read in the same region sees it
 SELECT items FROM shop.carts WHERE user_id = 42;
 
 CONSISTENCY ONE;               -- faster, may be old: fine for "last seen"
@@ -203,7 +203,7 @@ SELECT last_seen FROM shop.users WHERE id = 42;` },
       { t: 'Anti-entropy', d: 'Comparing and repairing replicas in the background.' },
     ],
     use: [
-      'Repairing replicas: Cassandra, DynamoDB.',
+      'Repairing replicas: Cassandra, Riak and other Dynamo-style stores.',
       'File sync and version control: Git, backup tools.',
       'Proving that a record belongs to a public log: certificate transparency, blockchains.',
     ],
@@ -225,7 +225,9 @@ function build(blocks) {
 function diff(a, b, path = '') {
   if (a.hash === b.hash) return [];              // whole part is equal
   if (!a.l) return [path];                       // found a bad block
-  return [...diff(a.l, b.l, path + '0'), ...diff(a.r, b.r, path + '1')];
+  const left = diff(a.l, b.l, path + '0');
+  return a.r === a.l ? left                      // odd count: child was paired with itself
+    : [...left, ...diff(a.r, b.r, path + '1')];
 }` },
     real: 'Git is built on this idea: each commit points to a tree of hashes, so two versions of a huge project can be compared by looking only at the folders whose hash changed.',
     quiz: {
@@ -273,7 +275,7 @@ function diff(a, b, path = '') {
     ],
     watch: [
       'Write-behind is wrong for money.',
-      'Delete the cache key after a write rather than updating it: two writers can otherwise leave an old value behind.',
+      'With cache-aside, delete the key after a write rather than updating it: two writers can otherwise leave an old value behind.',
       'Redis does not evict by default (`noeviction`): when full, it returns errors on writes.',
     ],
     code: { title: 'Policies in code and in Redis', lang: 'js', src: `// write-through: the slowest store decides the speed
@@ -292,7 +294,8 @@ setInterval(async () => {
 
 // redis.conf
 // maxmemory 4gb
-// maxmemory-policy allkeys-lfu     # or allkeys-lru` },
+// # or allkeys-lru
+// maxmemory-policy allkeys-lfu` },
     real: 'Your computer’s processor uses the same ideas: most CPU caches are write-back, and pick lines to evict with an approximation of LRU.',
     quiz: {
       q: 'You count video views and may lose one second of counts in a crash. Which policy gives the least load on the database?',
@@ -384,7 +387,7 @@ app.post('/uploads', requireLogin, async (req, res) => {
       { t: 'Publish and clean up', d: 'Then decide what happens to later arrivals.' },
     ],
     tryIt: [
-      'Count by processing time with many late events: the bars are wrong.',
+      'Count by arrival (processing) time with many late events: the bars are wrong.',
       'Switch to event time with a wait of 0: late events are dropped.',
       'Raise the wait until nothing is lost, and see the cost: results come later.',
       'Turn on corrections: fast first results, right in the end.',
@@ -511,7 +514,7 @@ def reduce_fn(word, counts):
       'Fixed addresses: move an instance and watch the calls fail.',
       'Turn on the registry and move again: calls continue.',
       'Crash an instance: some calls fail until its entry expires. Shorten the time limit.',
-      'Compare a crash with a clean shutdown.',
+      'Compare a Crash with a Move, where the instance signs off first.',
     ],
     terms: [
       { t: 'Registry', d: 'The live list of healthy instances.' },
@@ -650,7 +653,7 @@ server {
     watch: [
       'A new embedding model means calculating **all** vectors again. Old and new cannot be mixed.',
       'Filtering after the search can leave you with no results. Use an index that filters while searching.',
-      'Up to some hundred thousand items `pgvector` in your normal database is enough.',
+      'Up to a few million vectors, `pgvector` in your normal database is usually enough.',
     ],
     code: { title: 'Vector search in PostgreSQL', lang: 'sql', src: `CREATE EXTENSION vector;
 ALTER TABLE products ADD COLUMN embedding vector(1024);

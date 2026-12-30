@@ -24,7 +24,7 @@ export function QuorumDemo() {
       </>}
       controls={<><Seg label="Copies (N)" value={N} onChange={resize} options={[3, 5].map((v) => ({ v, l: v }))} /><Slider label="Write confirmations (W)" value={W} min={1} max={N} onChange={setW} /><Slider label="Read answers (R)" value={R} min={1} max={N} onChange={setR} /></>}
       stats={<><Stat label="W + R > N ?" value={`${W} + ${R} ${good ? '>' : '≤'} ${N}`} tone={good ? 'ok' : 'bad'} sub={good ? 'always meets the newest write' : 'may read old data'} /><Stat label="Writes survive" value={`${N - W} broken`} /><Stat label="Reads survive" value={`${N - R} broken`} /></>}
-      note="Try to find old data with W + R > N. You will not: the group that wrote and the group you ask always share a machine."
+      note="Try to find old data with W + R > N. For writes made with those settings you will not: the group that wrote and the group you ask always share a machine."
     />
   );
 }

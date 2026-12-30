@@ -5,7 +5,7 @@ export const MORE3 = [
     problem: "Two customers buy the last concert ticket at the same instant. Both read “1 left”, both write “0 left”, and you have sold one ticket twice.",
     idea: [
       "A **transaction** groups statements into one unit with **ACID** guarantees: **A**tomic (all or nothing), **C**onsistent (constraints hold), **I**solated (concurrent transactions don't see each other's half-finished work) and **D**urable (committed data survives a crash).",
-      "Perfect isolation (**serializable**) is slow, so databases offer weaker **isolation levels**. *Read committed* blocks **dirty reads**. *Repeatable read* also blocks **non-repeatable reads**. *Serializable* also blocks **phantoms** and the **lost update** above. Most engines use **MVCC** (multi-version concurrency control): readers see a snapshot, so they never block writers.",
+      "Perfect isolation (**serializable**) is slow, so databases offer weaker **isolation levels**. *Read committed* blocks **dirty reads**. *Repeatable read* also blocks **non-repeatable reads**. *Serializable* also blocks **phantoms**. Whether the **lost update** above is caught below serializable depends on the engine: PostgreSQL’s repeatable read aborts one writer, MySQL’s does not. Most engines use **MVCC** (multi-version concurrency control): plain reads see a snapshot, so they normally do not block writers.",
       "Fixes for the ticket race: an **atomic update** (`UPDATE ... SET stock = stock - 1 WHERE stock > 0`), **pessimistic locking** (`SELECT ... FOR UPDATE`), or **optimistic locking** (a version column; retry if it changed). Keep transactions short — long ones hold locks, bloat MVCC history and cause **deadlocks**, which the DB resolves by aborting one transaction; your code must retry.",
     ],
     steps: [
@@ -14,7 +14,7 @@ export const MORE3 = [
       { t: 'Write', d: 'Lock, version-check or use an atomic statement.' },
       { t: 'Commit or retry', d: 'On conflict or deadlock, roll back and try again.' },
     ],
-    tryIt: ['Run with the naive read-then-write strategy and count oversold tickets.', 'Switch to an atomic update: oversell drops to zero.', 'Try optimistic locking and watch the retry count climb.', 'Raise concurrency and see which strategy keeps throughput.'],
+    tryIt: ['Run with the naive read-then-write strategy and count oversold tickets.', 'Switch to an atomic update: oversell drops to zero.', 'Try optimistic locking and watch the retry count climb.', 'Raise concurrency: only read-then-write oversells more.'],
     terms: [{ t: 'MVCC', d: 'Keeping row versions so readers and writers do not block each other.' }, { t: 'Lost update', d: 'Two writers overwrite each other based on the same stale read.' }, { t: 'Deadlock', d: 'Two transactions each wait for a lock the other holds.' }],
     use: ['Payments, inventory and bookings.', 'Any read-modify-write on shared rows.', 'Multi-row invariants such as double-entry ledgers.'],
     watch: ['Default isolation differs per database; check yours.', 'Long transactions hurt everyone.', 'Always retry on serialization failure or deadlock.'],
@@ -37,7 +37,7 @@ WHERE event_id = 42 AND version = 17;        -- 0 rows => reload and retry` },
   {
     id: 'consistent-hashing', n: 42, cat: 'database', icon: '💍', title: 'Consistent hashing',
     tagline: 'Add or remove a node and move only a sliver of the data.',
-    problem: "With `hash(key) % N` routing (lesson 14), going from 4 to 5 nodes remaps about 80% of keys. Your cache goes cold and the database behind it drowns.",
+    problem: "With `hash(key) % N` routing (lesson 12), going from 4 to 5 nodes remaps about 80% of keys. Your cache goes cold and the database behind it drowns.",
     idea: [
       "**Consistent hashing** places both nodes and keys on a circular hash space (a **ring**). A key belongs to the first node found clockwise from its position. Adding a node steals keys only from its neighbour; removing one hands its keys to the next node. On average only **K/N** keys move, not nearly all of them.",
       "Plain rings can be lopsided. The fix is **virtual nodes**: each physical server owns many points (100–256) on the ring, which evens out load and lets stronger machines own more points. For replication, a key is stored on the next **R distinct nodes** clockwise.",
@@ -49,7 +49,7 @@ WHERE event_id = 42 AND version = 17;        -- 0 rows => reload and retry` },
       { t: 'Walk clockwise', d: 'First node point you meet owns the key.' },
       { t: 'Resize', d: 'Only keys between the changed point and its predecessor move.' },
     ],
-    tryIt: ['Add a node with modulo routing: note the % of keys moved.', 'Switch to a ring with 1 point per node and compare.', 'Raise virtual nodes to 100 and watch balance even out.', 'Remove a node and see where its keys go.'],
+    tryIt: ['Add a node with modulo routing: note the % of keys moved.', 'Switch to a ring with 1 point per node and compare.', 'Raise virtual nodes to 100 and watch balance even out.', 'Lower the node count and watch the load spread over the nodes left.'],
     terms: [{ t: 'Ring', d: 'The circular hash space, wrapping at the top.' }, { t: 'Virtual node', d: 'One of many ring positions owned by a physical server.' }, { t: 'Rebalancing', d: 'Moving data when membership changes.' }],
     use: ['Distributed caches.', 'Sharded and partitioned databases.', 'Load balancing with sticky keys.'],
     watch: ['Too few virtual nodes causes hot spots.', 'Hot keys are not solved by hashing.', 'Moved keys still need a data migration.'],
@@ -79,8 +79,8 @@ export class Ring {
     problem: "Three database replicas must agree on the order of writes. If the leader crashes mid-write, how do the survivors decide what was committed — without two of them each claiming leadership?",
     idea: [
       "**Consensus** lets a cluster agree on a single value or an ordered **log**, tolerating minority failures. **Raft** (and Paxos before it) is the algorithm behind etcd, Consul, CockroachDB and Kafka's KRaft. It needs a **majority quorum**: 3 nodes tolerate 1 failure, 5 tolerate 2.",
-      "Raft splits the problem. **Leader election**: nodes start as followers; if one hears no heartbeat for a random timeout it becomes a **candidate**, bumps the **term** and asks for votes; a majority makes it leader (lesson 34). **Log replication**: clients write to the leader, which appends the entry and sends it to followers; once a **majority** has stored it, the entry is **committed** and applied.",
-      "Safety rule: a candidate can only win if its log is at least as up to date as a majority's, so committed entries are never lost. A partitioned minority can't commit anything — it chooses **consistency over availability** (CAP, lesson 24). More nodes mean more fault tolerance but slower writes, because the quorum grows.",
+      "Raft splits the problem. **Leader election**: nodes start as followers; if one hears no heartbeat for a random timeout it becomes a **candidate**, bumps the **term** and asks for votes; a majority makes it leader (lesson 33). **Log replication**: clients write to the leader, which appends the entry and sends it to followers; once a **majority** has stored it, the entry is **committed** and applied.",
+      "Safety rule: a candidate can only win if its log is at least as up to date as a majority's, so committed entries are never lost. A partitioned minority can't commit anything — it chooses **consistency over availability** (CAP, lesson 23). More nodes mean more fault tolerance but slower writes, because the quorum grows.",
     ],
     steps: [
       { t: 'Elect a leader', d: 'Randomised timeouts avoid split votes.' },
@@ -102,7 +102,7 @@ await client.put('config/feature-x').value('on');
 const v = await client.get('config/feature-x').string();
 
 // Compare-and-swap built on the replicated log
-const ok = await client.if('config/owner', 'Create', '==', 0)
+const { succeeded } = await client.if('config/owner', 'Create', '==', 0)
   .then(client.put('config/owner').value(process.env.POD_NAME)).commit();` },
     real: 'etcd (Kubernetes’ brain), Consul, TiKV, CockroachDB and Kafka’s KRaft all run Raft; Google Chubby and ZooKeeper (ZAB) solve the same problem.',
     quiz: { q: 'In a 5-node Raft cluster, how many nodes can fail while writes still commit?', options: ['2', '1', '3'], answer: 0, why: 'A majority of 5 is 3, so up to 2 nodes can be down and the remaining 3 can still commit.', notes: ['', 'That is the limit for a 3-node cluster.', 'Only 2 nodes would remain. That is not a majority of 5, so nothing can commit.'] },
@@ -155,7 +155,7 @@ const ok = await client.if('config/owner', 'Create', '==', 0)
       { t: 'Harden defaults', d: 'Headers, least privilege, no debug in prod.' },
       { t: 'Monitor and patch', d: 'Scan dependencies; alert on abuse.' },
     ],
-    tryIt: ['Submit the classic `\' OR 1=1 --` login against the vulnerable query.', 'Switch to parameterised queries and retry.', 'Change the order id in the URL with and without an ownership check.', 'Try an internal URL against the allow-listed fetcher.'],
+    tryIt: ['Submit the classic `\' OR 1=1 --` login against the vulnerable query.', 'Switch to parameterised queries and retry.', 'Change the order id in the URL with and without an ownership check.', 'Look at the query text: with parameters, what you type never becomes part of the SQL.'],
     terms: [{ t: 'Injection', d: 'Input interpreted as commands rather than data.' }, { t: 'IDOR', d: 'Insecure direct object reference: guessing ids to reach others’ data.' }, { t: 'SSRF', d: 'Tricking the server into making requests for the attacker.' }],
     use: ['Every public-facing endpoint.', 'Code review checklists.', 'Compliance and penetration-test prep.'],
     watch: ['Client-side checks are not security.', 'Verbose errors leak internals.', 'New features reintroduce old bugs; test them.'],
@@ -178,7 +178,7 @@ const ok = await client.if('config/owner', 'Create', '==', 0)
     problem: "A hot product page is cached for 60 seconds. The instant it expires, 5,000 concurrent requests all miss, all hit the database and all rebuild the same value. The database falls over.",
     idea: [
       "A **cache stampede** (thundering herd) happens when many requests miss the same key at once. Defences: **request coalescing / single-flight** (one request rebuilds, the others wait for it), a **lock or lease** on rebuild, **TTL jitter** so keys don't expire together, and **stale-while-revalidate** (serve the old value while one worker refreshes in the background).",
-      "Related failures: **cache penetration** (requests for keys that never exist bypass the cache every time — cache the “not found” result briefly or use a Bloom filter, lesson 35) and **cache avalanche** (many keys expiring together or the cache dying — add jitter and warm replicas).",
+      "Related failures: **cache penetration** (requests for keys that never exist bypass the cache every time — cache the “not found” result briefly or use a Bloom filter, lesson 34) and **cache avalanche** (many keys expiring together or the cache dying — add jitter and warm replicas).",
       "**Invalidation** is the hard part: pick TTLs for tolerable staleness, **delete on write** (cache-aside), or publish **change events** to evict keys. Prefer deleting over updating the cache from the write path to avoid race conditions.",
     ],
     steps: [
@@ -191,7 +191,8 @@ const ok = await client.if('config/owner', 'Create', '==', 0)
     terms: [{ t: 'Single-flight', d: 'Collapsing concurrent identical requests into one.' }, { t: 'Stale-while-revalidate', d: 'Serve old data while refreshing it asynchronously.' }, { t: 'Negative caching', d: 'Caching “does not exist” answers.' }],
     use: ['Hot keys: home pages, product pages, leaderboards.', 'Expensive computed values.', 'Any cache in front of a database.'],
     watch: ['Locks need timeouts so a crashed rebuilder does not block everyone.', 'Stale data must be acceptable for the use case.', 'Jitter every TTL, not just some.'],
-    code: { title: 'Single-flight cache fill with stale fallback (Node.js)', lang: 'js', src: `const inflight = new Map();                       // key -> Promise
+    code: { title: 'Single-flight cache fill with stale fallback (Node.js)', lang: 'js', src: `// Coalesces within ONE server process. With many servers, add a lock in Redis too.
+const inflight = new Map();                       // key -> Promise
 
 export async function getCached(key, load, ttl = 60) {
   const hit = await redis.get(key);
@@ -220,11 +221,11 @@ export async function getCached(key, load, ttl = 60) {
   {
     id: 'zero-downtime-migrations', n: 47, cat: 'database', icon: '🚚', title: 'Zero-downtime migrations',
     tagline: 'Change the schema while the application keeps serving traffic.',
-    problem: "You need to rename a column on a 500-million-row table. `ALTER TABLE` locks it for 20 minutes — and old and new app versions run side by side during every deploy.",
+    problem: "You need to change a column on a 500-million-row table. Some `ALTER TABLE` operations, such as changing its type, rewrite the table and lock it for many minutes. Even an instant rename breaks things, because old and new app versions run side by side during every deploy.",
     idea: [
       "Safe migrations follow **expand → migrate → contract**. **Expand**: add the new column or table (nullable, no default rewrite) — old code ignores it. **Migrate**: deploy code that **writes to both**, **backfill** old rows in small batches, then switch reads to the new column. **Contract**: once nothing uses the old one, drop it in a later release.",
       "Every step must be compatible with the **previous** and **next** app version, because deploys are rolling (lesson 27). Never rename or drop in one step; avoid operations that take long locks (adding an index → `CREATE INDEX CONCURRENTLY`; adding a constraint → add `NOT VALID`, then validate).",
-      "Backfill with small batches and pauses to protect replicas and replication lag (lesson 12). Use tools such as gh-ost or pt-online-schema-change for huge MySQL tables. Keep migrations in version control, run them separately from code deploys, and always have a rollback plan.",
+      "Backfill with small batches and pauses to protect replicas and replication lag (lesson 11). Use tools such as gh-ost or pt-online-schema-change for huge MySQL tables. Keep migrations in version control, run them separately from code deploys, and always have a rollback plan.",
     ],
     steps: [
       { t: 'Expand', d: 'Add the new structure alongside the old.' },
@@ -232,7 +233,7 @@ export async function getCached(key, load, ttl = 60) {
       { t: 'Switch reads', d: 'Verify, then flip with a flag.' },
       { t: 'Contract', d: 'Remove the old column in a later release.' },
     ],
-    tryIt: ['Run the naive one-step rename and watch requests fail.', 'Run the 4-phase plan and see errors stay at zero.', 'Raise table size: the naive lock grows, the phased plan does not.', 'Roll back after the switch phase.'],
+    tryIt: ['Run the naive one-step rename and watch requests fail.', 'Run the 4-phase plan and see errors stay at zero.', 'Make the rolling deploy longer: the one-step rename fails more requests. A bigger table in the phased plan still fails none.', 'Say which of the four phases you could still roll back, and why.'],
     terms: [{ t: 'Expand/contract', d: 'Add new, move traffic, then remove old.' }, { t: 'Backfill', d: 'Copying historical data into the new structure.' }, { t: 'Online schema change', d: 'Altering a table without blocking reads or writes.' }],
     use: ['Renaming or splitting columns.', 'Changing data types.', 'Adding constraints and indexes to big tables.'],
     watch: ['Never combine schema change and dependent code in one deploy.', 'Backfills can spike load; throttle them.', 'Remember to actually do the contract step.'],
@@ -243,11 +244,11 @@ ALTER TABLE users ADD COLUMN name text;
 UPDATE users SET name = fullname
 WHERE id BETWEEN 1 AND 10000 AND name IS NULL;   -- repeat per range, sleep between
 
--- Release 2: reads switch to "name" behind a feature flag (lesson 38)
+-- Release 2: reads switch to "name" behind a feature flag (lesson 37)
 ALTER TABLE users ADD CONSTRAINT name_nn CHECK (name IS NOT NULL) NOT VALID;
 ALTER TABLE users VALIDATE CONSTRAINT name_nn;   -- scans without blocking writes
 
--- Release 3 (contract): nothing reads fullname any more
+-- Release 3 (contract): first deploy code that no longer reads OR writes fullname, then:
 ALTER TABLE users DROP COLUMN fullname;` },
     real: 'GitHub’s gh-ost, Stripe’s online migrations and Shopify’s Ghostferry all exist because large tables cannot be locked; Rails’ strong_migrations gem blocks unsafe changes.',
     quiz: { q: 'Why must a column rename be done in several releases?', options: ['Old and new app versions run side by side during rollout', 'A rename rewrites every row, so it has to be done in batches', 'A rename cannot be rolled back once it has been committed'], answer: 0, why: 'During a rolling deploy both code versions are live, so each schema state must work for both.', notes: ['', 'In most databases a rename only changes metadata and is almost instant.', 'You can rename it back. The problem is the running code that still uses the other name.'] },
@@ -267,7 +268,7 @@ ALTER TABLE users DROP COLUMN fullname;` },
       { t: 'Read', d: 'Fetch the feed list plus celebrity posts.' },
       { t: 'Hydrate and rank', d: 'Load post bodies from cache and order them.' },
     ],
-    tryIt: ['Set followers to 200 and compare write and read cost per strategy.', 'Raise followers to 5 million: push write cost explodes.', 'Switch to hybrid with a celebrity threshold.', 'Increase feed reads per user and see pull get expensive.'],
+    tryIt: ['Set followers to 200 and compare write and read cost per strategy.', 'Raise followers to 5 million: push write cost explodes.', 'Switch to hybrid and take followers past 100,000.', 'Increase feed reads per user and see pull get expensive.'],
     terms: [{ t: 'Fan-out', d: 'Delivering one event to many recipients.' }, { t: 'Hydration', d: 'Turning ids into full post objects.' }, { t: 'Hybrid model', d: 'Push for most, pull for outliers.' }],
     use: ['Social timelines and activity feeds.', 'Notification inboxes.', 'Any one-to-many delivery.'],
     watch: ['Celebrity writes can swamp the queue.', 'Inactive users: skip pre-building their feeds.', 'Deletes and blocks must propagate to precomputed feeds.'],
@@ -302,7 +303,7 @@ export async function readFeed(uid) {
     idea: [
       "You can't atomically update a database and a message broker (no shared transaction — lesson 32). The **transactional outbox** fixes this: in the **same local transaction** that writes the order, insert an event row into an **outbox** table. Commit makes both durable together.",
       "A separate **relay** publishes outbox rows to the broker and marks them sent. Either it **polls** the table or, better, uses **change data capture (CDC)** — tools like Debezium read the database's write-ahead log and stream changes with low latency and no extra queries.",
-      "Delivery is **at-least-once**: the relay may publish twice after a crash, so consumers must be **idempotent** (lesson 25) — dedupe on the event id. Order is preserved per aggregate if you partition by key. CDC is also how you keep search indexes (lesson 37), caches and warehouses in sync without dual writes.",
+      "Delivery is **at-least-once**: the relay may publish twice after a crash, so consumers must be **idempotent** (lesson 25) — dedupe on the event id. Order is preserved per aggregate if you partition by key. CDC is also how you keep search indexes (lesson 36), caches and warehouses in sync without dual writes.",
     ],
     steps: [
       { t: 'Write business row + outbox row', d: 'One atomic transaction.' },
@@ -322,13 +323,17 @@ await db.tx(async (t) => {
 });
 
 // 2. Relay (or let Debezium tail the WAL instead of polling)
-setInterval(async () => {
-  const rows = await db.any('SELECT * FROM outbox WHERE sent_at IS NULL ORDER BY created_at LIMIT 100 FOR UPDATE SKIP LOCKED');
-  for (const r of rows) {
-    await producer.send({ topic: r.topic, messages: [{ key: r.key, value: r.payload, headers: { id: r.id } }] });
-    await db.none('UPDATE outbox SET sent_at = now() WHERE id = $1', [r.id]);   // crash before this => duplicate, so dedupe downstream
-  }
-}, 500);` },
+// Run one relay if the order of events with the same key matters.
+for (;;) {
+  await db.tx(async (t) => {                          // row locks last until commit
+    const rows = await t.any('SELECT * FROM outbox WHERE sent_at IS NULL ORDER BY created_at LIMIT 100 FOR UPDATE SKIP LOCKED');
+    for (const r of rows) {
+      await producer.send({ topic: r.topic, messages: [{ key: r.key, value: r.payload, headers: { id: r.id } }] });
+      await t.none('UPDATE outbox SET sent_at = now() WHERE id = $1', [r.id]);
+    }
+  });                                                 // crash before commit => sent again, so dedupe downstream
+  await new Promise((done) => setTimeout(done, 500));
+}` },
     real: 'Debezium streams MySQL/Postgres changes into Kafka; Uber, Shopify and many banks use outbox patterns for reliable events; DynamoDB Streams offers the same idea natively.',
     quiz: { q: 'Why does the outbox pattern still require idempotent consumers?', options: ['The relay can crash after publishing and publish again', 'The outbox row and the business row can commit separately', 'The relay may publish events that were later rolled back'], answer: 0, why: 'A crash after publish but before marking sent causes a resend, so consumers must tolerate duplicates.', notes: ['', 'They commit in one transaction. That is the guarantee the pattern gives.', 'Rolled-back rows never become visible in the outbox, so they are never sent.'] },
   },
@@ -337,8 +342,8 @@ setInterval(async () => {
     tagline: 'When work arrives faster than you can finish it, say no early.',
     problem: "Traffic spikes to 3× capacity. Queues grow without bound, latency climbs to minutes, memory runs out and the service crashes — after wasting effort on requests whose users already gave up.",
     idea: [
-      "A system is stable only when average input ≤ throughput. Beyond that, **queues grow without limit** (Little's law: latency = queue length ÷ throughput). **Backpressure** pushes the pressure back to producers: bounded queues, blocking or slowing writers, TCP windows, `429` / `503` with `Retry-After`, consumer-driven pull (lesson 8) and reactive streams.",
-      "**Load shedding** deliberately drops work to protect the rest: reject the excess immediately, prefer **LIFO** (newest first, because older requests are likely abandoned), drop **low-priority** traffic first and enforce **deadlines** (don't process a request whose timeout has passed — lesson 17). A fast “no” is better than a slow “yes”.",
+      "A system is stable only when work arrives more slowly, on average, than it can be finished. Otherwise, **queues grow without limit** (Little's law: latency = queue length ÷ throughput). **Backpressure** pushes the pressure back to producers: bounded queues, blocking or slowing writers, TCP windows, `429` / `503` with `Retry-After`, consumer-driven pull (lesson 8) and reactive streams.",
+      "**Load shedding** deliberately drops work to protect the rest: reject the excess immediately, prefer **LIFO** (newest first, because older requests are likely abandoned), drop **low-priority** traffic first and enforce **deadlines** (don't process a request whose timeout has passed — lesson 16). A fast “no” is better than a slow “yes”.",
       "Pair it with **admission control** (limit concurrency per server — bulkheads, lesson 26), **autoscaling** (lesson 4, which is slow, so shedding covers the gap), and **client retries with jitter** so the shed traffic doesn't return as a storm. Monitor queue depth and age, not just CPU.",
     ],
     steps: [
@@ -347,7 +352,7 @@ setInterval(async () => {
       { t: 'Shed or push back', d: 'Reject fast, lowest priority first.' },
       { t: 'Recover', d: 'Scale out; clients back off with jitter.' },
     ],
-    tryIt: ['Send 3× capacity with an unbounded queue: latency explodes.', 'Bound the queue and shed the excess: latency stays flat.', 'Switch the policy to LIFO and compare the useful work done.', 'Enable priority shedding and see checkout survive.'],
+    tryIt: ['Send 3× capacity with an unbounded queue: latency explodes.', 'Bound the queue and shed the excess: latency stays flat.', 'Switch the policy to LIFO + priority and compare the wait for served requests.', 'Still on LIFO + priority, check that checkout is served when other traffic is shed.'],
     terms: [{ t: 'Backpressure', d: 'A signal that slows producers to match consumers.' }, { t: 'Load shedding', d: 'Intentionally rejecting work to stay healthy.' }, { t: 'Admission control', d: 'Deciding at the door whether to accept work.' }],
     use: ['Spiky public APIs.', 'Queue consumers and stream pipelines.', 'Protecting databases from upstream surges.'],
     watch: ['Unbounded queues hide the problem until the crash.', 'Shedding the wrong traffic hurts revenue; prioritise.', 'Aggressive client retries can undo your protection.'],

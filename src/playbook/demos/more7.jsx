@@ -88,6 +88,7 @@ export function TimeSeriesDemo() {
         <p className="pb-hintline">10,000 sensors report every second. Dashboard: <b>average per minute over {days} days</b>.</p>
         <Meter value={Math.log10(rows)} max={11} tone={rows > 1e9 ? 'bad' : 'ok'} label="Rows scanned (log scale)" right={rows.toLocaleString()} />
         <Meter value={sec} max={8} tone={sec > 2 ? 'bad' : 'ok'} label="Query time" right={`${sec.toFixed(2)} s`} />
+        {src === 'raw' && days > ret && <p className="pb-note" style={{ color: '#ffb454' }}>Raw points older than {ret} days are already deleted, so this range needs the rollup.</p>}
         <p className="pb-note">Distinct series (hosts × tags): <b>{series.toLocaleString()}</b> {series > 100000 ? '— cardinality explosion.' : ''}</p>
       </>}
       controls={<>
@@ -112,11 +113,13 @@ const EDGES = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 4], [2, 5], [3, 6], [4, 6], [
 export function GraphDemo() {
   const [hops, setHops] = useState(2);
   const [rows, setRows] = useState(1000000);
+  const [index, setIndex] = useState(true);
   const dist = NODES.map(() => 99); dist[0] = 0;
   for (let h = 1; h <= 5; h += 1) EDGES.forEach(([a, b]) => { if (dist[a] === h - 1 && dist[b] > h) dist[b] = h; if (dist[b] === h - 1 && dist[a] > h) dist[a] = h; });
   const reach = NODES.map((n, i) => ({ n, d: dist[i] })).filter((x) => x.d > 0 && x.d <= hops);
-  const joinCost = rows * Math.pow(6, hops - 1);
   const travCost = 6 ** hops;
+  // indexed: each row followed costs a B-tree lookup; no index: each hop scans the table once
+  const joinCost = index ? travCost * (Math.ceil(Math.log(rows) / Math.log(200)) + 1) : rows * hops;
   return (
     <Demo
       stage={<>
@@ -128,13 +131,14 @@ export function GraphDemo() {
       </>}
       controls={<>
         <Slider label="Hops" value={hops} min={1} max={5} onChange={setHops} />
+        <Check label="Index on the edges table" checked={index} onChange={setIndex} />
         <Slider label="Rows in edges table" value={Math.log10(rows) * 10} min={40} max={90} onChange={(v) => setRows(Math.round(10 ** (v / 10)))} fmt={() => rows.toLocaleString()} />
       </>}
       stats={<>
         <Stat label="Join work" value={joinCost >= 1e9 ? `${(joinCost / 1e9).toFixed(0)}B` : joinCost.toLocaleString()} tone={joinCost > 1e9 ? 'bad' : 'ok'} />
         <Stat label="Traversal work" value={travCost.toLocaleString()} tone="ok" />
       </>}
-      note="Joins pay for table size on every hop; traversals pay only for the neighbours they actually touch. Watch out for supernodes with huge degree."
+      note="With an index, each join step is a lookup that gets slightly dearer as the table grows; without one, every hop scans the table. A native graph follows pointers, so it pays only for the neighbours it touches. Watch out for supernodes with huge degree."
     />
   );
 }
@@ -145,7 +149,7 @@ export function PaymentDemo() {
   const [state, setState] = useState({ charges: 0, attempts: 0 });
   const [ledger, setLedger] = useState(true);
   const attempt = () => setState((s) => ({ attempts: s.attempts + 1, charges: key ? Math.min(1, s.charges + 1) : s.charges + 1 }));
-  const imbalance = ledger ? 0 : 25;
+  const imbalance = ledger ? 0 : state.charges * 25;
   return (
     <Demo
       stage={<>
@@ -153,7 +157,7 @@ export function PaymentDemo() {
         <Btn onClick={attempt} tone="primary">Send “charge $25”</Btn> <Btn onClick={() => setState({ charges: 0, attempts: 0 })}>Reset</Btn>
         <p className="pb-note" style={{ color: state.charges > 1 ? '#ff8a93' : '#5fe39a' }}>{state.attempts} attempts → customer charged <b>{state.charges}×</b> (${state.charges * 25}).{state.charges > 1 ? ' 💥 Double charge.' : ''}</p>
         <div className="pb-stages"><span className="lit">DEBIT cust:42 ${ledger ? 25 : 25}</span><span className={ledger ? 'lit' : 'stop'}>{ledger ? 'CREDIT merchant:9 $25' : 'credit never posted ✘'}</span></div>
-        <p className="pb-note" style={{ color: ledger ? '#5fe39a' : '#ff8a93' }}>{ledger ? 'Entries net to zero: books balance.' : `Unbalanced by $${imbalance}: reconciliation will flag it.`}</p>
+        <p className="pb-note" style={{ color: imbalance ? '#ff8a93' : '#5fe39a' }}>{!imbalance ? 'Entries net to zero: books balance.' : `Unbalanced by $${imbalance}: reconciliation will flag it.`}</p>
       </>}
       controls={<>
         <Check label="Idempotency key on the request" checked={key} onChange={(v) => { setKey(v); setState({ charges: 0, attempts: 0 }); }} />
@@ -212,14 +216,15 @@ export function GeoDemo() {
   const perCell = grid ? drivers / ((100 / cell) ** 2) : drivers;
   const cells = nb ? 9 : 1;
   const checks = Math.round(grid ? perCell * cells : drivers);
-  const missed = grid && !nb ? 22 : 0;
+  // a 3×3 block only covers the whole circle when a cell is at least as wide as the radius
+  const missed = !grid ? 0 : cell < 2 ? 30 : nb ? 0 : 22;
   return (
     <Demo
       stage={<>
         <p className="pb-hintline">Find drivers within 2 km among <b>{drivers.toLocaleString()}</b>. Grid cell is <b>{cell} km</b> wide.</p>
         {grid && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 2, maxWidth: 220 }}>{Array.from({ length: 25 }, (_, i) => { const mid = i === 12; const nbr = [6, 7, 8, 11, 13, 16, 17, 18].includes(i); return <i key={i} style={{ height: 30, borderRadius: 4, background: mid ? '#ff7a59' : nbr && nb ? '#4cc9f0' : '#333' }} />; })}</div>}
         <Meter value={Math.log10(Math.max(checks, 1))} max={7} tone={checks > 100000 ? 'bad' : 'ok'} label="Distance calculations (log10)" right={checks.toLocaleString()} />
-        {missed > 0 && <p className="pb-note" style={{ color: '#ff8a93' }}>⚠ Rider near a cell edge: ~{missed}% of true nearby drivers are in the neighbouring cell and are missed.</p>}
+        {missed > 0 && <p className="pb-note" style={{ color: '#ff8a93' }}>{cell < 2 ? `⚠ Cells are narrower than the 2 km radius: the cells searched do not cover the circle, so about ${missed}% of nearby drivers are missed.` : `⚠ Rider near a cell edge: about ${missed}% of true nearby drivers are in a neighbouring cell and are missed.`}</p>}
       </>}
       controls={<>
         <Check label="Spatial grid index" checked={grid} onChange={setGrid} />
@@ -231,7 +236,7 @@ export function GeoDemo() {
         <Stat label="Est. latency" value={`${Math.max(2, Math.round(checks / 4000))} ms`} tone={checks > 100000 ? 'bad' : 'ok'} />
         <Stat label="Missed drivers" value={`${missed}%`} tone={missed ? 'bad' : 'ok'} />
       </>}
-      note="Cells shrink the candidate set from millions to hundreds. Match the cell size to the search radius and always include the neighbours."
+      note="Cells shrink the candidate set from millions to thousands. Make cells about as wide as the search radius, not narrower, and always include the neighbours."
     />
   );
 }
@@ -299,7 +304,7 @@ export function IacDemo() {
       </>}
       stats={<>
         <Stat label="Reproducible" value={mode === 'manual' ? 'no' : 'yes'} tone={mode === 'manual' ? 'bad' : 'ok'} />
-        <Stat label="Audit trail" value={mode === 'manual' ? 'none' : 'Git history'} tone={mode === 'manual' ? 'bad' : 'ok'} />
+        <Stat label="Audit trail" value={mode === 'manual' ? 'cloud logs only' : 'Git history'} tone={mode === 'manual' ? 'bad' : 'ok'} />
         <Stat label="Drift" value={drift} tone={drift ? 'bad' : 'ok'} />
       </>}
       note="Code in Git gives review, history and rebuilds; a reconciling controller removes drift; policy checks stop mistakes before they exist."

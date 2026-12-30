@@ -75,7 +75,7 @@ export default {
   'kubernetes-internals': {
     q: [
       "Follow `replicas: 3`: the API server stores the wish. A controller sees 0 of 3 and creates three pods. The scheduler chooses a machine for each. The kubelet there starts the containers. Nobody gives orders to anybody; each part compares wish and reality and does its own small job.",
-      "It takes longer than many think: about 40 seconds until the node is considered unreachable, and by default another five minutes until its pods are replaced. So always run several copies on different nodes, using topology spread rules, and users will not notice the loss of a machine.",
+      "It takes longer than many think: under a minute until the node is considered unreachable, and by default another five minutes until its pods are replaced. So always run several copies on different nodes, using topology spread rules, and users will not notice the loss of a machine.",
       "Example: request 0.25 CPU and limit 1. The scheduler reserves a quarter, and the app may use up to one full core if it is free. With memory the limit is hard: one byte too many and the container is killed (`OOMKilled`). Without requests, the scheduler fills machines blindly.",
     ],
     t: [
