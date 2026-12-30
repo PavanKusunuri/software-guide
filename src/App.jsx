@@ -5,7 +5,7 @@ import Footer from './components/Footer.jsx';
 import Navbar from './nav/Navbar.jsx';
 import SectionBar from './nav/SectionBar.jsx';
 import { NavContext } from './nav/NavContext.jsx';
-import { hrefFor, readRoute, canonicalise } from './nav/routes.js';
+import { SECTIONS, hrefFor, readRoute, canonicalise } from './nav/routes.js';
 import { applyMeta } from './nav/meta.js';
 import { PAGES, preloadPage } from './pages.jsx';
 import { reloadOnce } from './nav/lazyPage.jsx';
@@ -76,7 +76,7 @@ export default function App() {
         <Navbar ep={route.ep} openSearch={ctx.openSearch} />
         <SectionBar ep={route.ep} />
         <main id="main">
-          {Page ? <Page key={`${route.ep}:${route.item || ''}:${nonce}`} /> : <Home key="home" />}
+          {Page ? <Page key={`${route.ep}:${route.item || ''}:${nonce}`} section={SECTIONS[route.ep]} /> : <Home key="home" />}
         </main>
         <Footer />
         {searchOpen && (Search ? <Search open onClose={() => setSearchOpen(false)} /> : <div className="sp-back"><div className="sp" role="status"><p className="sp-empty page-wait-msg">Loading search…</p></div></div>)}

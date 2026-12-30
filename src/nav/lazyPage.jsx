@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import PageLoader from '../components/PageLoader.jsx';
 
 /* A file can be missing when a new version was deployed while this tab was open. Reloading gets the new version.
    At most once a minute, and never offline, so it cannot loop. Returns false when it did not reload. */
@@ -25,7 +26,7 @@ export function lazyPage(loaders, pick = (m) => m.default) {
     return pending;
   };
 
-  function Page() {
+  function Page({ section }) {
     const [failed, setFailed] = useState(false);
     const [, setReady] = useState(false);
     useEffect(() => {
@@ -39,7 +40,7 @@ export function lazyPage(loaders, pick = (m) => m.default) {
       <section className="section page-wait" role="status">
         {failed
           ? <><h2>This page could not be loaded</h2><p>Check your connection, then try again.</p><button className="btn primary" onClick={() => location.reload()}>Try again</button></>
-          : <p className="page-wait-msg">Loading…</p>}
+          : <PageLoader icon={section?.icon} name={section?.short} />}
       </section>
     );
   }
