@@ -129,3 +129,5 @@ a.btn.primary, a.btn.primary:hover { color: #fff; }
 
 /* the generated light theme mutes the accent word; keep it a clear red */
 :root[data-theme='light'] .hero h1 span { color: #c8101a; }
+
+.hero-note a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

@@ -3,6 +3,7 @@ import { TRACK_INFO as TRACKS } from 'virtual:tracks';
 
 export const SECTIONS = {
   labs: { id: 'labs', icon: '🧪', name: 'Engineering Labs', short: 'Labs', blurb: 'Interactive engineering simulators: scale a system, break a service, retry a payment and see why it fails.' },
+  basics: { id: 'basics', icon: '🌱', name: 'Start Here: CS Basics', short: 'Start Here', param: 't', blurb: 'For people who build software but never studied computer science: short lessons on the ideas every other page assumes, each with an everyday picture and a quick check.' },
   cheatsheet: { id: 'cheatsheet', icon: '🖨️', name: 'Cheat Sheets', short: 'Cheat sheets', blurb: 'Printable revision sheets: every key term and likely interview question, by section.' },
   progress: { id: 'progress', icon: '🔄', name: 'Progress & Sync', short: 'Progress', blurb: 'Export, import and clear your saved progress. No account needed.' },
   about: { id: 'about', icon: 'ℹ️', name: 'About & Accuracy', short: 'About', blurb: 'What ScaleLab is, how accurate it is, how your data is handled and how to report a mistake.' },
@@ -96,7 +97,7 @@ export const GROUPS = [
     ] },
   ] },
   { id: 'design', label: 'System Design', icon: '🏛️', blurb: 'Distributed systems, scale, data and reliability.', columns: [
-    { heading: 'Learn', items: ['playbook', 'foundations', 'arch', 'patterns'] },
+    { heading: 'Learn', items: ['basics', 'playbook', 'foundations', 'arch', 'patterns'] },
     { heading: 'Study real designs', items: ['problems', 'systems', 'library'] },
   ] },
   { id: 'fullstack', label: 'Full-Stack', icon: '🧰', blurb: 'The language, the frameworks, the database and the deploy.', columns: [

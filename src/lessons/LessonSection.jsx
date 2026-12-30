@@ -4,6 +4,10 @@ import { Sec, Bullets, Table, Followups, Callout, Related, rich } from '../learn
 import { Quiz, Code } from '../playbook/kit.jsx';
 import { useNav } from '../nav/NavContext.jsx';
 import { WIDGETS } from './widgets.jsx';
+import PlainWords from '../basics/PlainWords.jsx';
+import CS_WORDS from '../basics/plain/cs.js';
+
+const WORDS = { cs: CS_WORDS };
 
 /* Generic, data-driven lesson page used by Behavioral, Core CS, Frontend, Career and Foundations,
    and by the method lessons of Machine Coding.
@@ -62,7 +66,7 @@ export default function LessonSection({ def }) {
     <Shell
       ep={def.id} param={def.param} storeKey={`scalelab.${def.id}.done`} groups={groups}
       eyebrow={def.eyebrow} heading={def.heading.replace('{n}', def.lessons.length)} intro={def.intro}
-      render={(l, ctx) => <Lesson l={l} ctx={ctx} />}
+      render={(l, ctx) => <><PlainWords entry={WORDS[def.id]?.[l.id]} /><Lesson l={l} ctx={ctx} /></>}
     />
   );
 }

@@ -11,6 +11,8 @@ import '../aws/aws.css';
 import './patterns.css';
 import { getParam, replaceItem } from '../nav/routes.js';
 import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import PlainWords from '../basics/PlainWords.jsx';
+import PLAIN from '../basics/plain/patterns.js';
 
 /* inline formatter: **bold**, `code`, *italic* */
 function rich(text) {
@@ -95,6 +97,8 @@ function Pattern({ p, go }) {
           <p className="pbl-tag">{p.tagline}</p>
         </div>
       </header>
+
+      <PlainWords entry={PLAIN[p.id]} />
 
       <section className="pbl-callout">
         <b>👃 You need it when…</b>

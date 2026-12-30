@@ -13,6 +13,8 @@ import './security.css';
 import { getParam, replaceItem } from '../nav/routes.js';
 import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 import LessonList from '../components/LessonList.jsx';
+import PlainWords from '../basics/PlainWords.jsx';
+import PLAIN from '../basics/plain/security.js';
 
 const SCENES = { ...SCENES1, ...SCENES2 };
 // ids match the red/green styles of the shared player
@@ -50,6 +52,8 @@ function SecLesson({ lesson, done, onPass, go }) {
           <p className="pbl-tag">{lesson.tagline}</p>
         </div>
       </header>
+
+      <PlainWords entry={PLAIN[lesson.id]} />
 
       <section className="pbl-callout">
         <b>😖 The problem</b>

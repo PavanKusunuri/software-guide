@@ -14,7 +14,7 @@ export default function Hero() {
           <Link ep="labs" className="btn primary" onClick={cta('explore-labs')}>Explore Engineering Labs</Link>
           <Link ep="interview" className="btn" onClick={cta('prepare-interviews')}>Prepare for Interviews</Link>
         </div>
-        <p className="hero-note">No account needed. Your progress is saved in this browser.</p>
+        <p className="hero-note">No account needed. Your progress is saved in this browser. No CS degree? <Link ep="basics">Start here</Link>.</p>
       </div>
       <HeroLab />
     </header>

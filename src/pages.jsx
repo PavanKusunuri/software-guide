@@ -13,6 +13,7 @@ const dev = (name) => lazyPage([() => import('./devstack/DevStack.jsx')], (m) =>
 
 export const PAGES = {
   labs: page(() => import('./labs/Labs.jsx')),
+  basics: page(() => import('./basics/Basics.jsx')),
   checkout: study(() => import('./studies/cases/checkout.js')),
   flashsale: study(() => import('./studies/cases/flashsale.js')),
   rail: study(() => import('./studies/cases/rail.js')),

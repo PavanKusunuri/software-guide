@@ -1,16 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Home from './components/Home.jsx';
 import Footer from './components/Footer.jsx';
 import Navbar from './nav/Navbar.jsx';
 import SectionBar from './nav/SectionBar.jsx';
 import { NavContext } from './nav/NavContext.jsx';
-import { SECTIONS, hrefFor, readRoute, canonicalise } from './nav/routes.js';
+import { SECTIONS, CASE_IDS, hrefFor, readRoute, canonicalise } from './nav/routes.js';
 import { applyMeta } from './nav/meta.js';
 import { PAGES, preloadPage } from './pages.jsx';
 import { reloadOnce } from './nav/lazyPage.jsx';
 import './nav/nav.css';
 
 const loadSearch = () => import('./nav/SearchPalette.jsx');
+const loadWords = () => import('./basics/GlossaryLayer.jsx');
+const CaseWords = lazy(() => import('./basics/CaseWords.jsx').catch(() => ({ default: () => null })));
 
 const toTop = () => { try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); } };
 
@@ -19,6 +21,7 @@ export default function App() {
   const [nonce, setNonce] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
   const [Search, setSearch] = useState(null);
+  const [Words, setWords] = useState(null);
   const cur = useRef(route);
   cur.current = route;
 
@@ -55,6 +58,8 @@ export default function App() {
     loadSearch().then((m) => setSearch(() => m.default), () => { if (!reloadOnce()) setSearchOpen(false); });
   }, [searchOpen, Search]);
 
+  useEffect(() => { loadWords().then((m) => setWords(() => m.default), () => {}); }, []);
+
   useEffect(() => { canonicalise(); }, []);
   useEffect(() => { window.dispatchEvent(new Event('sl:route')); }, [route.ep, route.item]);
   /* Read the URL, not `route`: a section may already have replaced it with its first lesson. */
@@ -75,9 +80,11 @@ export default function App() {
         <Navbar ep={route.ep} openSearch={ctx.openSearch} />
         <SectionBar ep={route.ep} />
         <main id="main">
+          {CASE_IDS.includes(route.ep) && <Suspense fallback={null}><CaseWords key={route.ep} id={route.ep} /></Suspense>}
           {Page ? <Page key={`${route.ep}:${route.item || ''}:${nonce}`} section={SECTIONS[route.ep]} /> : <Home key="home" />}
         </main>
         <Footer />
+        {Words && <Words />}
         {searchOpen && (Search ? <Search open onClose={() => setSearchOpen(false)} /> : <div className="sp-back"><div className="sp" role="status"><p className="sp-empty page-wait-msg">Loading search…</p></div></div>)}
       </div>
     </NavContext.Provider>

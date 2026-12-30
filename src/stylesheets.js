@@ -47,6 +47,7 @@ import './labs/hub.css';
 import './components/home.css';
 import './node/flow/flow.css';
 import './node/node.css';
+import './basics/basics.css';
 import './nav/nav.css';
 import './styles.css';
 import './js/js.css';

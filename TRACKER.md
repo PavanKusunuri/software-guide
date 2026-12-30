@@ -3,6 +3,11 @@
 > Read THIS file first. Do not scan `src/` to find out what exists.
 > Update it in the same commit as any lesson change. Last updated: 2026-12-29 (core interview rounds).
 
+## Beginner layer (`src/basics/`) — added 2026-12-30
+- For engineers without a computer science background. Plan, coverage and gaps: `docs/PLAIN-ENGLISH-PLAN.md`.
+- Start Here (`basics`, param `t`, 19 lessons), "In plain words" blocks (`plain/*.js`, one file per section) and a tappable glossary (`glossary.js`).
+- When adding a lesson to a covered section, add its entry in `plain/`. Checks: `src/__tests__/basics.test.js`.
+
 ## Full-Stack Skills (`fullstack` section) — added 2026-12-29
 - 5 framework-neutral lessons in `src/fullstack/` (content.js, demos.jsx, logic.js, fullstack.css), rendered by `learn/Shell.jsx`: ORM basics, unit testing, UI component testing, coverage, where to deploy.
 - N+1, locking, migrations, mocks, the test pyramid, Docker and CI/CD already have pages, so lessons link to them (`related`) instead of repeating them.

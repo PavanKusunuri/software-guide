@@ -12,6 +12,8 @@ import './aws.css';
 import { getParam, replaceItem } from '../nav/routes.js';
 import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 import LessonList from '../components/LessonList.jsx';
+import PlainWords from '../basics/PlainWords.jsx';
+import PLAIN from '../basics/plain/aws.js';
 
 const KEY = 'scalelab.aws.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -49,6 +51,8 @@ function Topic({ topic, done, onPass, go }) {
           <p className="pbl-tag">{topic.tagline}</p>
         </div>
       </header>
+
+      <PlainWords entry={PLAIN[topic.id]} />
 
       <section className="pbl-callout">
         <b>🤔 Why do we need it?</b>

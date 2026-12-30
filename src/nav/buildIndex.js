@@ -29,6 +29,7 @@ import { TRACKS } from '../learn/tracks.js';
 import { LESSONS as SQL_LAB } from '../sql/lessons.js';
 import { SECTIONS, CASE_IDS } from './routes.js';
 import { PATHS } from '../components/paths.js';
+import { BASICS } from '../basics/index.js';
 
 export { TRACK_INFO } from '../learn/tracks.js';
 
@@ -39,6 +40,7 @@ const secCat = (id) => (Array.isArray(SEC_CATS) ? SEC_CATS.find((c) => c.id === 
 const items = [];
 const add = (ep, item, title, sub, icon, keywords, badge) => items.push({ key: `${ep}:${item || ''}`, ep, item, title, sub: sub || '', icon, keywords: kw(title, keywords), badge });
 
+BASICS.forEach((l) => add('basics', l.id, l.title, l.q, l.icon, [nice(l.id), l.short, 'computer science basics beginner'], `Start Here · ${String(l.n).padStart(2, '0')}`));
 LESSONS.forEach((l) => add('playbook', l.id, l.title, l.tagline, l.icon, [nice(l.id), CATS[l.cat]?.label, l.terms?.map((t) => t.t)], `Playbook · ${String(l.n).padStart(2, '0')}`));
 PATTERNS.forEach((p) => add('patterns', p.id, p.title, p.tagline, p.icon, [nice(p.id), PCATS[p.cat]?.label, p.smell], 'Design pattern'));
 SEC_LESSONS.forEach((l) => add('security', l.id, l.title, l.tagline, l.icon, [nice(l.id), secCat(l.cat)?.label], `Security · ${String(l.n).padStart(2, '0')}`));
@@ -88,6 +90,7 @@ export const INDEX = items;
 const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
 
 export const COUNTS = {
+  basics: BASICS.length,
   playbook: LESSONS.length,
   arch: ARCHS.length,
   systems: SYSTEMS.length,
@@ -120,6 +123,7 @@ COUNTS.total = Object.values(COUNTS).reduce((a, b) => a + b, 0);
 
 /* Section-level counts shown in menus ("98 lessons"). */
 export const COUNT_LABEL = {
+  basics: `${COUNTS.basics} lessons`,
   interview: '3 tools',
   playbook: `${COUNTS.playbook} lessons`,
   arch: `${COUNTS.arch} styles`,

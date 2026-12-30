@@ -10,6 +10,8 @@ import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 import LessonList from '../components/LessonList.jsx';
 import { Link } from '../nav/NavContext.jsx';
 import { RELATED } from 'virtual:site-related';
+import PlainWords from '../basics/PlainWords.jsx';
+import PLAIN from '../basics/plain/playbook.js';
 
 /* Interviewer follow-up questions with a revealable answer (own copy to avoid an import cycle with learn/parts). */
 function FollowUps({ items }) {
@@ -68,6 +70,8 @@ function Lesson({ lesson, done, onPass, go }) {
           <p className="pbl-tag">{lesson.tagline}</p>
         </div>
       </header>
+
+      <PlainWords entry={PLAIN[lesson.id]} />
 
       <section className="pbl-callout">
         <b>😖 The problem</b>
@@ -158,7 +162,7 @@ export default function Playbook() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">📘 Scaling Playbook</span>
           <PageTitle>{LESSONS.length} ideas every backend engineer should be able to draw on a whiteboard</PageTitle>
-          <p>Each topic is a short story: <b>the problem</b>, a <b>live simulator</b> you can break, a plain-English <b>explanation</b>, real <b>code</b> and a <b>quick check</b>. Written for developers with a couple of years of experience.</p>
+          <p>Each topic is a short story: <b>the problem</b>, a <b>live simulator</b> you can break, a plain-English <b>explanation</b>, real <b>code</b> and a <b>quick check</b>. No computer science degree needed: each topic opens <b>in plain words</b>, and dotted words explain themselves when tapped.</p>
         </motion.div>
         <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={LESSONS.length}>
           <i style={{ width: `${(done.length / LESSONS.length) * 100}%` }} />
