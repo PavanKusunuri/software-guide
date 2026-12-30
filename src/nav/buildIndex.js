@@ -158,8 +158,13 @@ export const HOME_STEPS = Object.fromEntries(PATHS.flatMap((p) => p.steps).map((
 }));
 export const PLAYBOOK = LESSONS.map(({ id, title }) => ({ id, title }));
 
-/* Browser-tab titles and descriptions for lesson pages. */
-export const META = Object.fromEntries(INDEX.filter((i) => i.item).map((i) => [i.key, [i.title, i.sub || '']]));
+/* A section's own page (/aws) opens its first lesson, so that lesson's address (/aws/cloud-fundamentals) shows the
+   same content. It is flagged here so pageMeta() can name the section page as the canonical one. */
+const firstItem = {};
+INDEX.forEach((i) => { if (i.item) firstItem[i.ep] ||= i.key; });
+
+/* Browser-tab titles and descriptions for lesson pages: [title, subtitle, 1 if it repeats the section page]. */
+export const META = Object.fromEntries(INDEX.filter((i) => i.item).map((i) => [i.key, [i.title, i.sub || '', ...(firstItem[i.ep] === i.key ? [1] : [])]]));
 
 /* Titles for the study plan. */
 const titles = (list, name = (x) => x.title) => Object.fromEntries(list.map((x) => [x.id, name(x)]));

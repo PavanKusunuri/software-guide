@@ -7,13 +7,14 @@ export const HOME_DESC = 'Interactive lessons, simulators, runnable machine-codi
 
 const clip = (s, n = 160) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : s);
 
-/* `lessons` maps "section:lesson" to [title, subtitle]; without it a lesson page gets its section's title. */
+/* `lessons` maps "section:lesson" to [title, subtitle, isFirst]; without it a lesson page gets its section's title.
+   `path` is the canonical address: a section's first lesson is a copy of the section page, so it points there. */
 export function pageMeta(ep, item, lessons) {
   if (!ep || ep === 'home') return { title: HOME_TITLE, description: HOME_DESC, path: '/', heading: SITE_NAME, kind: 'home' };
   const sec = SECTIONS[ep];
   if (!sec) return { title: HOME_TITLE, description: HOME_DESC, path: '/', heading: SITE_NAME, kind: 'home' };
-  const [title, sub] = (item && lessons?.[`${ep}:${item}`]) || [];
-  if (title) return { title: `${title} · ${sec.short} · ${SITE_NAME}`, description: clip(sub || sec.blurb), path: hrefFor(ep, item), heading: title, kind: 'item', section: sec.name };
+  const [title, sub, isFirst] = (item && lessons?.[`${ep}:${item}`]) || [];
+  if (title) return { title: `${title} · ${sec.short} · ${SITE_NAME}`, description: clip(sub || sec.blurb), path: hrefFor(ep, isFirst ? null : item), heading: title, kind: 'item', section: sec.name };
   return { title: `${sec.name} · ${SITE_NAME}`, description: clip(sec.blurb), path: hrefFor(ep), heading: sec.name, kind: 'section', section: sec.name };
 }
 

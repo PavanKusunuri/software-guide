@@ -101,7 +101,9 @@ function render(ep, item, extraBody = '') {
   if (app) rendered++; else fellBack++;
   const body = app ? `<div class="app"><main id="main">${app}</main></div>` : `<div class="prerender" style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;color:#dfe3ff"><p><a href="/" style="color:#9fb0ff">${esc(SITE_NAME)}</a>${m.section && m.kind === 'item' ? ` / <a href="${hrefFor(ep)}" style="color:#9fb0ff">${esc(m.section)}</a>` : ''}</p><h1>${esc(m.heading)}</h1><p>${esc(m.description)}</p>${extraBody}</div>`;
   h = h.replace('<!--prerender-body-->', () => body).replace('</body>', () => `${preloads(ep)}\n  </body>`);
-  return { html: h, path: m.path };
+  /* `file` is where this page is written; `canonical` is false when it points at another page as the original. */
+  const file = hrefFor(ep, item);
+  return { html: h, path: file, canonical: m.path === file };
 }
 
 const write = (path, html) => {
@@ -125,7 +127,8 @@ for (const s of Object.values(SECTIONS)) {
     const i = byEp[s.id].indexOf(it);
     const near = [byEp[s.id][i - 1], byEp[s.id][i + 1]].filter(Boolean);
     const page = render(s.id, it.item, near.length ? `<h2>Next in ${esc(s.name)}</h2>${list(near)}` : '');
-    write(page.path, page.html); urls.push(page.path);
+    write(page.path, page.html);
+    if (page.canonical) urls.push(page.path);
   }
 }
 
@@ -135,4 +138,4 @@ if (base) {
   writeFileSync(join(dist, 'sitemap.xml'), xml);
 }
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`);
-console.log(`prerender: ${rendered} pages server-rendered, ${fellBack} summary-only; ${urls.length} pages${base ? ', sitemap.xml written' : ' (no SITE_URL / VERCEL_PROJECT_PRODUCTION_URL, so no sitemap or canonical URLs)'}`);
+console.log(`prerender: ${rendered} pages server-rendered, ${fellBack} summary-only; ${urls.length} canonical pages${base ? ', sitemap.xml written' : ' (no SITE_URL / VERCEL_PROJECT_PRODUCTION_URL, so no sitemap or canonical URLs)'}`);
