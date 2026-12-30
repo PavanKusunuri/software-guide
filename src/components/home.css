@@ -50,6 +50,19 @@ a.btn.primary, a.btn.primary:hover { color: #fff; }
 .hm-head p { color: var(--muted); max-width: 620px; }
 .hm-more { margin-top: 14px; font-weight: 600; }
 
+/* your learning */
+.hm-you { padding: 18px 22px; border-radius: 14px; border: 1px solid rgba(46, 204, 113, .4); background: rgba(46, 204, 113, .05); }
+.hm-you-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.hm-you-top > div { flex: 1; min-width: 240px; }
+.hm-you h2 { font-size: 18px; }
+.hm-you-top p { color: var(--muted); font-size: 15px; margin: 2px 0 10px; }
+.hm-you strong { color: var(--text); }
+.hm-bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+.hm-bar i { display: block; height: 100%; background: var(--green); }
+.hm-you-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 14px; }
+.hm-you h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.hm-you-all { margin-top: 10px; font-size: 14.5px; font-weight: 600; }
+
 /* learning journeys */
 .jn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .jn { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }

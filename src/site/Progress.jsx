@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
 import './site.css';
 import { PageTitle } from '../components/Heading.jsx';
+import PageList from '../components/PageList.jsx';
+import { SECTIONS } from '../nav/routes.js';
+import { toggleBookmark, clearRecent, doneCounts } from '../nav/store.js';
+import { usePageLabels, useSaved } from '../nav/useStore.js';
+import { COUNTS } from 'virtual:site-summary';
+import { doneRows } from './doneRows.js';
 
 const PREFIX = 'scalelab.';
 const MAX = 1_500_000;
@@ -35,7 +41,9 @@ export default function Progress() {
   const [msg, setMsg] = useState(null);
   const data = useMemo(readAll, [tick]);
   const keys = Object.keys(data);
-  const done = keys.filter((k) => k.endsWith('.done')).map((k) => [k.slice(PREFIX.length, -5), (() => { try { return JSON.parse(data[k]).length; } catch { return 0; } })()]);
+  const { bookmarks, recent } = useSaved();
+  const label = usePageLabels(bookmarks.length + recent.length > 0);
+  const done = doneRows(doneCounts(), SECTIONS, COUNTS);
   const mine = useMemo(() => toCode(data), [data]);
 
   const copy = async () => { try { await navigator.clipboard.writeText(mine); setMsg({ ok: true, t: 'Sync code copied. Paste it on your other device.' }); } catch { setMsg({ ok: false, t: 'Could not copy automatically. Select the code and copy it.' }); } };
@@ -69,23 +77,38 @@ export default function Progress() {
       <p>ScaleLab has no accounts. Your progress (completed lessons, flashcard schedule, drill stats, story bank, mock history) is saved <b>only in this browser</b>. To move it to another device, or to keep a backup, export a sync code and import it elsewhere.</p>
 
       <div className="st-card">
-        <h3 style={{ marginTop: 0 }}>Stored here now</h3>
+        <h2>Saved pages</h2>
+        {bookmarks.length
+          ? <PageList keys={bookmarks} label={label} onRemove={toggleBookmark} />
+          : <p className="st-note">Nothing saved yet. Use <b>☆ Save</b> at the top of any lesson to keep it here.</p>}
+      </div>
+
+      {recent.length > 0 && (
+        <div className="st-card">
+          <h2>Recently viewed</h2>
+          <PageList keys={recent} label={label} />
+          <button type="button" className="btn small" onClick={clearRecent}>Clear this list</button>
+        </div>
+      )}
+
+      <div className="st-card">
+        <h2>Completed</h2>
         {keys.length === 0 ? <p className="st-note">Nothing saved yet. Complete a lesson or answer a drill question and it appears here.</p> : (
-          <table className="st-table"><thead><tr><th>Section</th><th>Lessons completed</th></tr></thead><tbody>
-            {done.map(([ep, n]) => <tr key={ep}><td>{ep}</td><td>{n}</td></tr>)}
+          <table className="st-table"><thead><tr><th>Section</th><th>Completed</th></tr></thead><tbody>
+            {done.map((r) => <tr key={r.key}><td>{r.name}</td><td>{r.total ? `${r.n} of ${r.total}` : r.n}</td></tr>)}
             <tr><td>All saved items</td><td>{keys.length}</td></tr>
           </tbody></table>
         )}
       </div>
 
       <div className="st-card">
-        <h3 style={{ marginTop: 0 }}>Export</h3>
+        <h2>Export</h2>
         <textarea className="st-area" readOnly value={mine} aria-label="Your sync code" onFocus={(e) => e.target.select()} />
         <div className="st-row"><button className="st-btn pri" onClick={copy}>Copy sync code</button><button className="st-btn" onClick={download}>Download as file</button></div>
       </div>
 
       <div className="st-card">
-        <h3 style={{ marginTop: 0 }}>Import</h3>
+        <h2>Import</h2>
         <textarea className="st-area" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Paste a sync code that starts with SL1." aria-label="Sync code to import" />
         <div className="st-row">
           <label className="st-note"><input type="radio" name="m" checked={mode === 'merge'} onChange={() => setMode('merge')} /> Merge (keep both: completed lessons are combined; other local data wins)</label>

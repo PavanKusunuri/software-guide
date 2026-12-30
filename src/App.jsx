@@ -56,6 +56,7 @@ export default function App() {
   }, [searchOpen, Search]);
 
   useEffect(() => { canonicalise(); }, []);
+  useEffect(() => { window.dispatchEvent(new Event('sl:route')); }, [route.ep, route.item]);
   /* Read the URL, not `route`: a section may already have replaced it with its first lesson. */
   useEffect(() => { const r = readRoute(); applyMeta(r.ep, r.item); }, [route.ep, route.item]);
   useEffect(() => {

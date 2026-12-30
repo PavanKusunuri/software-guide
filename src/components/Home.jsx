@@ -1,11 +1,11 @@
-import { useMemo } from 'react';
 import Hero from './Hero.jsx';
 import { GROUPS, SECTIONS } from '../nav/routes.js';
-import { COUNT_LABEL, COUNTS, HOME_STEPS, PLAYBOOK } from 'virtual:site-summary';
+import { COUNT_LABEL, COUNTS, HOME_STEPS } from 'virtual:site-summary';
 import { Link } from '../nav/NavContext.jsx';
 import { track } from '../analytics.js';
 import { PATHS } from './paths.js';
 import { JOURNEYS } from './journeys.js';
+import YourLearning from './YourLearning.jsx';
 import LabCard from '../labs/LabCard.jsx';
 import { FEATURED, LABS } from '../labs/data.js';
 import '../labs/hub.css';
@@ -30,25 +30,6 @@ const RESOURCES = [
   ['cheatsheet', 'Cheat sheets', 'Printable revision pages for the key terms and likely questions.'],
   ['library', 'Library', 'Landmark papers and systems in plain English.'],
 ];
-
-const readDone = () => { try { return JSON.parse(localStorage.getItem('scalelab.playbook.done') || '[]'); } catch { return []; } };
-
-function Progress() {
-  const done = useMemo(readDone, []);
-  if (!done.length) return null;
-  const next = PLAYBOOK.find((l) => !done.includes(l.id));
-  const pct = Math.round((done.length / PLAYBOOK.length) * 100);
-  return (
-    <section className="hm-progress" aria-label="Your progress">
-      <div>
-        <b>Welcome back</b>
-        <p>You have passed <strong>{done.length}</strong> of {PLAYBOOK.length} Playbook quick checks.</p>
-        <div className="hm-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>
-      </div>
-      {next && <Link ep="playbook" item={next.id} className="btn primary">Continue: {next.title} →</Link>}
-    </section>
-  );
-}
 
 const Head = ({ id, eyebrow, title, children }) => (
   <div className="hm-head">
@@ -122,7 +103,7 @@ export default function Home() {
       <Hero />
 
       <div className="hm">
-        <Progress />
+        <YourLearning />
 
         <Journeys />
 

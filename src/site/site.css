@@ -4,6 +4,8 @@
 .st p, .st li { color: var(--muted); line-height: 1.65; }
 .st p b, .st li b { color: var(--text); }
 .st-card { border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+.st-card h2 { font-size: 18px; letter-spacing: 0; margin: 0 0 8px; }
+.st-card .btn.small { margin-top: 8px; }
 .st-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
 .st-btn { font: inherit; font-weight: 600; font-size: 15px; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--text); cursor: pointer; }
 .st-btn:hover { background: rgba(255,255,255,.1); }

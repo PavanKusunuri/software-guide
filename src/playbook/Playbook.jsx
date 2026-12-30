@@ -8,6 +8,8 @@ import '../learn/learn.css';
 import { getParam, replaceItem } from '../nav/routes.js';
 import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 import LessonList from '../components/LessonList.jsx';
+import { Link } from '../nav/NavContext.jsx';
+import { RELATED } from 'virtual:site-related';
 
 /* Interviewer follow-up questions with a revealable answer (own copy to avoid an import cycle with learn/parts). */
 function FollowUps({ items }) {
@@ -35,6 +37,20 @@ function readTopic() {
     if (!t) return LESSONS[0].id;
     return (LESSONS.find((l) => l.id === t || String(l.n) === t) || LESSONS[0]).id;
   } catch { return LESSONS[0].id; }
+}
+
+/* Neighbours from the same topic, and the design problems that use this idea. */
+function Related({ lesson, skip }) {
+  const lessons = LESSONS.filter((l) => l.cat === lesson.cat && l.id !== lesson.id && !skip.includes(l.id))
+    .sort((a, b) => Math.abs(a.n - lesson.n) - Math.abs(b.n - lesson.n)).slice(0, 4);
+  const problems = (RELATED[lesson.id] || []).slice(0, 4);
+  if (!lessons.length && !problems.length) return null;
+  return (
+    <section className="pbl-sec pbl-related" aria-label="Related">
+      {lessons.length > 0 && <div><h3>Related lessons</h3><ul>{lessons.map((l) => <li key={l.id}><Link ep="playbook" item={l.id}>{l.icon} {l.title}</Link></li>)}</ul></div>}
+      {problems.length > 0 && <div><h3>Used in these design problems</h3><ul>{problems.map(([id, title]) => <li key={id}><Link ep="problems" item={id}>{title}</Link></li>)}</ul></div>}
+    </section>
+  );
 }
 
 function Lesson({ lesson, done, onPass, go }) {
@@ -105,6 +121,8 @@ function Lesson({ lesson, done, onPass, go }) {
         <h3><span>🧠</span> Quick check</h3>
         <Quiz key={lesson.id} lesson={lesson} passed={done.includes(lesson.id)} onPass={onPass} />
       </section>
+
+      <Related lesson={lesson} skip={[prev?.id, next?.id]} />
 
       <nav className="pbl-nav">
         {prev ? <button onClick={() => go(prev.id)}><small>← Previous</small><b>{pad(prev.n)} · {prev.title}</b></button> : <span />}

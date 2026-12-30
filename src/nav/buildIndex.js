@@ -183,3 +183,7 @@ export const TITLES = {
   sqlcourse: titles(SQL_LESSONS),
   ...Object.fromEntries(Object.values(LDEFS).map((d) => [d.id, titles(d.lessons)])),
 };
+
+/* Which design problems lean on each Playbook lesson, so a lesson can link back to them: lesson id -> [[id, title]]. */
+export const RELATED = {};
+PROBLEMS.forEach((p) => (p.related || []).forEach(([ep, item]) => { if (ep === 'playbook') (RELATED[item] ||= []).push([p.id, p.title]); }));

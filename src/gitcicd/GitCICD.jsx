@@ -28,7 +28,7 @@ function rich(text) {
     return p;
   });
 }
-const loadDone = () => { try { return new Set(JSON.parse(localStorage.getItem('gc-done') || '[]')); } catch { return new Set(); } };
+const loadDone = () => { try { return new Set(JSON.parse(localStorage.getItem('scalelab.gitcicd.done') || '[]')); } catch { return new Set(); } };
 const readId = () => { try { const p = getParam('l'); return BY[p] ? p : ALL[0].id; } catch { return ALL[0].id; } };
 
 /* The lesson counts as done once every question has been answered correctly. */
@@ -126,7 +126,7 @@ export default function GitCICD() {
     try { replaceItem('gitcicd', to); } catch { /* ignore */ }
     requestAnimationFrame(() => document.getElementById('gc-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
-  const markDone = useCallback((lid) => setDone((d) => { if (d.has(lid)) return d; const n = new Set(d); n.add(lid); try { localStorage.setItem('gc-done', JSON.stringify([...n])); } catch { /* ignore */ } return n; }), []);
+  const markDone = useCallback((lid) => setDone((d) => { if (d.has(lid)) return d; const n = new Set(d); n.add(lid); try { localStorage.setItem('scalelab.gitcicd.done', JSON.stringify([...n])); } catch { /* ignore */ } return n; }), []);
   const l = BY[id];
   const pct = Math.round((done.size / ALL.length) * 100);
   const nCmds = useMemo(() => GIT.reduce((a, x) => a + (x.cmds?.length || 0), 0), []);

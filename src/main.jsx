@@ -4,6 +4,10 @@ import { inject } from '@vercel/analytics';
 import App from './App.jsx';
 import { PAGES, preloadPage } from './pages.jsx';
 import { readRoute } from './nav/routes.js';
+import { migrateStorage } from './nav/store.js';
+import { startMetrics } from './analytics.js';
+
+migrateStorage();
 
 /* The HTML already shows this page's content, so keep it on screen until the section's code is here. */
 const mount = () => createRoot(document.getElementById('root')).render(<App />);
@@ -13,6 +17,8 @@ Promise.resolve(PAGES[readRoute().ep]?.preload()).then(mount, mount);
 if (import.meta.env.PROD && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
   try { inject({ mode: 'production' }); } catch { /* analytics must never break the app */ }
 }
+
+startMetrics();
 
 /* Offline support. */
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

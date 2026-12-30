@@ -12,6 +12,7 @@ const MODULES = {
   'virtual:site-index': ['INDEX'],
   'virtual:site-meta': ['META'],
   'virtual:site-titles': ['TITLES'],
+  'virtual:site-related': ['RELATED'],
 };
 
 /* While the index itself is being built, `virtual:tracks` is read straight from the lessons. */

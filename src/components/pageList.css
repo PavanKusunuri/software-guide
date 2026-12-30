@@ -1,0 +1,9 @@
+/* Saved and recently viewed pages. */
+.pl { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pl li { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pl a { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; padding: 6px 0; color: var(--text); text-decoration: none; }
+.pl a:hover b { text-decoration: underline; }
+.pl b { font-weight: 600; font-size: 15px; }
+.pl small { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.pl button { font: inherit; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; flex: none; }
+.pl button:hover { color: var(--text); border-color: var(--line); }

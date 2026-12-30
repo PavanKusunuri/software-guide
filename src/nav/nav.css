@@ -72,6 +72,9 @@ kbd { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2p
 .sp-input { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
 .sp-input input { flex: 1; min-width: 0; font: inherit; font-size: 17px; color: var(--text); background: transparent; border: 0; outline: 0; }
 .sp-input button { background: none; border: 0; cursor: pointer; padding: 0; }
+.sp-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.sp-filters button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.sp-filters button.on { color: var(--text); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.45); }
 .sp-list { overflow-y: auto; padding: 6px 8px 8px; flex: 1; }
 .sp-list h5 { margin: 12px 8px 4px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .sp-row { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; color: var(--text); text-align: left; background: transparent; border: 0; border-radius: 12px; padding: 9px 10px; cursor: pointer; }
@@ -85,13 +88,7 @@ kbd { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2p
 .sp-foot { display: flex; gap: 16px; padding: 9px 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .sp-foot kbd { margin-right: 4px; }
 
-/* ---------- home progress card and shared "open" link ---------- */
-.hm-progress { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 18px 22px; margin: 0 0 22px; border-radius: 18px; border: 1px solid rgba(46, 204, 113, .4); background: linear-gradient(135deg, rgba(46, 204, 113, .1), rgba(46, 204, 113, .02)); }
-.hm-progress > div { flex: 1; min-width: 240px; }
-.hm-progress p { color: var(--muted); font-size: 15px; margin: 2px 0 10px; }
-.hm-progress strong { color: var(--text); }
-.hm-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
-.hm-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2ecc71, #7ee0d1); border-radius: 99px; }
+/* ---------- shared "open" link ---------- */
 .hm-open { font-size: 14.5px; font-weight: 700; color: #ff6b73; text-decoration: none; }
 .hm-open:hover { text-decoration: underline; }
 
@@ -142,3 +139,10 @@ kbd { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2p
 .nb-panel.compact .nb-item-icon { font-size: 17px; width: 22px; }
 .nb-panel.compact .nb-item-text b { font-size: 14.5px; flex-wrap: wrap; row-gap: 0; }
 .nb-panel.compact .nb-item-text em { font-size: 11px; }
+
+/* breadcrumb row with the save button */
+.sb-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 1; min-width: 0; }
+.sb-save { flex: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 9px; padding: 5px 11px; cursor: pointer; }
+.sb-save:hover { color: var(--text); border-color: rgba(255,255,255,.34); }
+.sb-save.on { color: var(--amber); border-color: rgba(245, 197, 66, .6); }
+.sb-tabs { flex-basis: 100%; }
