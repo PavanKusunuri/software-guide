@@ -10,6 +10,8 @@ import '../playbook/playbook.css';
 import '../learn/fund.css';
 import './aws.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const KEY = 'scalelab.aws.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -43,7 +45,7 @@ function Topic({ topic, done, onPass, go }) {
         <span className="pbl-num">{pad(topic.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{topic.icon} {topic.name} <small className="aws-full">{topic.full}</small></h2>
+          <LessonTitle>{topic.icon} {topic.name} <small className="aws-full">{topic.full}</small></LessonTitle>
           <p className="pbl-tag">{topic.tagline}</p>
         </div>
       </header>
@@ -148,7 +150,7 @@ export default function AwsGuide() {
       <section className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">☁️ AWS Visual Guide</span>
-          <h2>{TOPICS.length} AWS topics, and why each one matters</h2>
+          <PageTitle>{TOPICS.length} AWS topics, and why each one matters</PageTitle>
           <p>Every topic plays two short animations (usually <b>life without it</b>, then <b>life with it</b>), followed by how it works in depth, real code and interview questions. Follow them in order, or click any box in the map below.</p>
         </motion.div>
 
@@ -165,7 +167,7 @@ export default function AwsGuide() {
           <i style={{ width: `${(passed / TOPICS.length) * 100}%` }} />
           <span>{passed} / {TOPICS.length} quick-checks passed</span>
         </div>
-        <div className="pb-overview">
+        <LessonList count={TOPICS.length} noun="topics">
           {GROUPS.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -177,7 +179,7 @@ export default function AwsGuide() {
               </ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id="aws-topic" className="section pb-layout">

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>React interview atlas</title>
-<meta name="description" content="An interactive visual study guide to React for interviews. It has live simulations of reconciliation, keys, hooks, closures, effects, memoization, re-render trees, context, reducers, concurrent rendering and React 19, plus code snippets and a flip-card question bank. Dark blueprint look, like a cheat sheet or learning playground.">
+<meta name="description" content="An interactive visual study guide to React for interviews. It has live simulations of reconciliation, keys, hooks, closures, effects, memoization, re-render trees, context, reducers, concurrent rendering and React 19, plus code snippets and a flip-card question bank.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -284,11 +284,11 @@ setCount(c =&gt; c + 1);   // updater queue: result is 3</pre>
     .catch(e =&gt; { if (e.name !== "AbortError") setError(e); });
   return () =&gt; ctrl.abort();      // cleanup kills the stale request: no race condition
 }, [id]);                          // re-sync whenever id changes</pre>
-  <table class="scroll"><thead><tr><th>Hook</th><th>Runs</th><th>Use for</th></tr></thead><tbody>
+  <div class="scroll"><table><thead><tr><th>Hook</th><th>Runs</th><th>Use for</th></tr></thead><tbody>
     <tr><td><code>useEffect</code></td><td>After paint (async)</td><td>Fetching, subscriptions, timers, logging</td></tr>
     <tr><td><code>useLayoutEffect</code></td><td>After DOM mutation, before paint (sync)</td><td>Measuring layout, preventing flicker</td></tr>
     <tr><td><code>useInsertionEffect</code></td><td>Before layout effects</td><td>CSS-in-JS libraries injecting style tags</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <div class="trap">You might not need an effect. Deriving data from props or state (filtering a list, computing a total) belongs in render. Responding to a click belongs in the handler. Effects are for syncing with external systems.</div>
   <div class="say">Strict Mode in development mounts, unmounts and re-mounts every component once to prove your cleanup works. If something breaks, the effect was missing its cleanup. It is not a React bug and it does not happen in production.</div>
 </section>

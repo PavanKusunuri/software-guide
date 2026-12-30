@@ -15,6 +15,7 @@ const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } cat
 const readDone = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
 
 import { getParam, replaceItem } from '../nav/routes.js';
+import { PageTitle } from '../components/Heading.jsx';
 
 const CASES = { netflix: 'Netflix', whatsapp: 'WhatsApp', phonepe: 'PhonePe', booking: 'Ticket Booking', uber: 'Uber', youtube: 'YouTube', instagram: 'Instagram' };
 const TITLES = {
@@ -73,7 +74,7 @@ export default function Interview() {
     <section className="section iv" id="iv-top">
       <div className="section-head">
         <span className="eyebrow">🎯 Interview prep</span>
-        <h2>Your interview game plan</h2>
+        <PageTitle>Your interview game plan</PageTitle>
         <p>A day-by-day study plan, the framework to structure every answer, and the numbers to do estimation on the spot.</p>
       </div>
       <div className="iv-tabs" role="tablist">

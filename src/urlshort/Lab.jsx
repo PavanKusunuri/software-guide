@@ -20,9 +20,9 @@ const JUMPS = [
   ['us-design', '📐 Design sheet'],
 ];
 
-const Head = ({ n, title, children }) => (
+const Head = ({ n, title, children, as: Heading = 'h2' }) => (
   <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-    <span className="eyebrow">{n}</span><h2>{title}</h2><p>{children}</p>
+    <span className="eyebrow">{n}</span><Heading>{title}</Heading><p>{children}</p>
   </motion.div>
 );
 
@@ -33,7 +33,7 @@ function Problem() {
   const c = capacity({ perMonth: perMonth * 1e6, readRatio: ratio, years, bytes: 500, peak: 3 });
   return (
     <section id="us-problem" className="section">
-      <Head n="Chapter 1 · The problem" title="Turn a very long link into a very short one">
+      <Head as="h1" n="Chapter 1 · The problem" title="Turn a very long link into a very short one">
         Paste <code>https://example.com/articles/2024/09/some-very-long-title?utm_source=…</code>, get <code>sho.rt/00v5g</code>. Anyone who opens the short link lands on the original. The product is two endpoints. The design is about what happens when billions of people use the second one.
       </Head>
       <div className="us-promises">

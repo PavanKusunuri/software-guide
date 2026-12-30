@@ -16,7 +16,7 @@ export const BATCH7 = [
         ['Trip requests', '~230/s avg, ~1.2K/s peak', '20M ÷ 86,400, × 5'],
         ['Nearby-driver queries', '~5K/s', 'riders opening the app and requesting, each a geo lookup'],
         ['Location data in flight', '~25 MB/s', '250K × 100 B'],
-        ['Active trips at peak', '~500K', 'average 20 min × peak arrivals'],
+        ['Active trips at peak', '~500K', 'half of the 1M online drivers; 500K ÷ 1,200 s ≈ 420 new trips/s, so 1.2K/s is a short burst'],
         ['Hot data size', 'a few GB per city shard', '1M drivers × small records, mostly in memory'],
       ],
       takeaway: 'Location writes (**250K/s**) dwarf trip requests (~1K/s), but they are **tiny, short-lived and loss-tolerant**. Keep them in a **sharded in-memory geo index**, not a transactional database. The transactional part (a trip and its payment) is small and must be exact.',
@@ -120,16 +120,16 @@ export const BATCH7 = [
       out: ['Content production and licensing workflows', 'Payments and billing details', 'Recommendation model internals'],
     },
     estimate: {
-      assume: ['200M subscribers; 30M concurrent streams at the evening peak', 'Average stream 5 Mbps (a mix from 1 to 15 Mbps)', 'Catalogue of 20K titles, each stored in about 10 encoded versions', 'Each play session makes about 100 control-plane calls (manifest, licences, heartbeats, progress)'],
+      assume: ['200M subscribers; 30M concurrent streams at the evening peak', 'Average stream 5 Mbps (a mix from 1 to 15 Mbps)', 'Catalogue of 20K titles, each stored in about 10 encoded versions', 'While playing, a stream makes about 120 control-plane calls an hour, mostly a progress heartbeat every 30 s (plus manifest and licence calls at the start)'],
       rows: [
         ['Peak egress bandwidth', '~150 Tbps', '30M × 5 Mbps'],
-        ['Control-plane load', '~50K req/s', '30M streams × 100 calls ÷ ~1 hour, plus browsing'],
+        ['Control-plane load', '~1M req/s', '30M streams × 120 calls ÷ 3,600 s, plus browsing'],
         ['Catalogue storage', 'Roughly 10 to 30 PB', '20K titles × ~10 versions × ~50 to 150 GB'],
         ['Watch-progress writes', '~1M/s at peak', '30M streams ÷ ~30 s heartbeat'],
         ['Cache hit target', '> 95% from edge caches', 'popular titles are a small share of the catalogue'],
         ['Origin egress needed', 'Tiny compared with edge', 'fill edge caches off-peak'],
       ],
-      takeaway: 'Bandwidth is the problem: **150 Tbps cannot come from a data centre**. Video must be served from **caches placed close to viewers**, filled during quiet hours. The control plane (catalogue, play authorisation, progress) is small and can run in the cloud.',
+      takeaway: 'Bandwidth is the problem: **150 Tbps cannot come from a data centre**. Video must be served from **caches placed close to viewers**, filled during quiet hours. The control plane (catalogue, play authorisation, progress) moves very few bytes but many requests (progress heartbeats alone are about 1M/s), so it has to scale out; it can run in the cloud.',
     },
     api: [
       { m: 'GET', p: '/v1/home?profileId=', d: 'Personalised rows (precomputed per profile and refreshed periodically); items are IDs plus artwork URLs.' },
@@ -203,7 +203,7 @@ export const BATCH7 = [
     ],
     answer: [
       'The key number is **egress**: 30M concurrent streams at 5 Mbps is about **150 Tbps**, which no data centre can serve. So video comes from **edge caches near the viewer** (a CDN and, at huge scale, caches inside ISPs), filled during off-peak hours with the titles each region will watch. Titles are encoded once into a **ladder of renditions**, cut into short segments with a manifest, and the player adapts bitrate every few seconds.',
-      'The **control plane** is small: a playback service checks subscription and region, filters renditions by device, **steers** the client to healthy caches and hands out a DRM licence. Catalogue and personalised rows are **precomputed and cached**; watch progress goes to a **wide-column store** with last-write-wins.',
+      'The **control plane** moves little data, though heartbeats make it busy: a playback service checks subscription and region, filters renditions by device, **steers** the client to healthy caches and hands out a DRM licence. Catalogue and personalised rows are **precomputed and cached**; watch progress goes to a **wide-column store** with last-write-wins.',
       'For resilience, if the control plane degrades, **existing streams keep playing** from the edge, and every dependency has timeouts and fallbacks (popular rows, cached data). I test failures deliberately with chaos experiments.',
     ],
     mistakes: ['Serving video bytes from the application servers', 'One bitrate per title', 'Computing recommendations on every page view', 'Strong consistency for watch progress', 'No fallback when personalisation fails'],
@@ -231,7 +231,7 @@ export const BATCH7 = [
       assume: ['500 hours of video uploaded per minute', 'Source file about 3 GB per hour; 8 encoded renditions add about 2× the source size', '2B monthly viewers; 100M concurrent at peak; 5M views per minute average', 'A view event is about 200 bytes'],
       rows: [
         ['Upload ingest bandwidth', '~25 GB/s', '500 h/min × 3 GB ÷ 60 s'],
-        ['New storage per day', '~6.5 PB source, ~20 PB with renditions', '500 × 60 × 24 = 720K h × 3 GB × 3'],
+        ['New storage per day', '~2.2 PB source, ~6.5 PB with renditions', '500 × 60 × 24 = 720K h × 3 GB ≈ 2.2 PB, × 3'],
         ['Transcoding work', '~30K h of video per hour of wall time at 1× realtime', '500 h/min × 60 min'],
         ['View events', '~85K/s avg, ~250K/s peak', '5M/min ÷ 60, peak 3×'],
         ['Playback egress', 'Tens to hundreds of Tbps', '100M streams × several Mbps, nearly all from CDN'],

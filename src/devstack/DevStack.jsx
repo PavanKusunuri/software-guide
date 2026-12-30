@@ -8,6 +8,7 @@ import '../playbook/playbook.css';
 import '../security/security.css';
 import './devstack.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 const KEY = 'scalelab.devstack.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -63,7 +64,7 @@ function DevLesson({ lesson, lessons, done, onPass, go }) {
         <span className="pbl-num">{pad(idx + 1)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{lesson.icon} {lesson.title}</h2>
+          <LessonTitle>{lesson.icon} {lesson.title}</LessonTitle>
           <p className="pbl-tag">{lesson.tagline}</p>
         </div>
       </header>
@@ -138,7 +139,7 @@ function DevSection({ ep, cat: catId }) {
       <section id={ep} className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">{cat.icon} {cat.label}</span>
-          <h2>{cat.label}: {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'} interviewers actually ask</h2>
+          <PageTitle>{cat.label}: {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'} interviewers actually ask</PageTitle>
           <p>{cat.blurb} Each lesson has the <b>problem</b>, a <b>step-through tracer or live lab</b> you control, the <b>trap vs the fix</b> in code, an <b>interview angle</b> and a quick check.</p>
         </motion.div>
         <nav className="ds-track" aria-label="Python and backend topics">
@@ -181,7 +182,7 @@ export default function DevStack() {
     <section id="devstack" className="section pb-intro">
       <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
         <span className="eyebrow">🐍 Python &amp; backend</span>
-        <h2>Pick a technology</h2>
+        <PageTitle>Pick a technology</PageTitle>
         <p>Each one has its own page and lessons, so you can go deep on one thing at a time. {DEV_LESSONS.length} lessons today, and each page is built to grow.</p>
       </motion.div>
       <div className="ds-hub">

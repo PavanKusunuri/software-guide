@@ -12,7 +12,8 @@
 
 .jm-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
 .jm-card header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.jm-card h3 code { font: 700 18px ui-monospace, Menlo, monospace; color: var(--amber); overflow-wrap: anywhere; }
+.jm-sig { font-size: inherit; margin: 0; }
+.jm-sig code { font: 700 18px ui-monospace, Menlo, monospace; color: var(--amber); overflow-wrap: anywhere; }
 .jm-badge { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 99px; border: 1px solid; }
 .jm-badge.warn { color: #ffb066; border-color: rgba(255, 176, 102, .5); background: rgba(255, 176, 102, .1); }
 .jm-badge.safe { color: #6fe8a4; border-color: rgba(46, 204, 113, .5); background: rgba(46, 204, 113, .1); }

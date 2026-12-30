@@ -4,6 +4,7 @@ import Flow from './Flow.jsx';
 import { Badge, Sources } from './Badge.jsx';
 import { MODEL, fmtGbps } from './sim.js';
 import { fmt } from '../sim/netflix.js';
+import { PageTitle } from '../components/Heading.jsx';
 
 const HEADLINES = [
   { value: '500+ hours', label: 'of video uploaded every minute (2021)', level: 'documented', src: 'vcuBlog' },
@@ -70,7 +71,7 @@ export default function Problem({ onSimulate }) {
     <section id="yt-problem" className="section">
       <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
         <span className="eyebrow">💼 Chapter 1 · Episode 5 · YouTube</span>
-        <h2>Anyone can publish a video. Everyone can watch it.</h2>
+        <PageTitle>Anyone can publish a video. Everyone can watch it.</PageTitle>
         <p>That one sentence is the business problem. It is hard because uploads are <b>heavy to process</b>, watching is <b>heavy to deliver</b>, and nobody knows which video will explode tomorrow.</p>
         <div className="legend">{['documented', 'reported', 'general', 'model'].map((l) => <Badge key={l} level={l} />)}</div>
         <p className="yt-honest">This is a <b>reference design built from what YouTube and Google have published</b>. Much of how YouTube works today is not public. Every claim is tagged, and every number inside the simulator is invented for teaching.</p>

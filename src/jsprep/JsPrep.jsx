@@ -7,6 +7,8 @@ import '../playbook/playbook.css';
 import '../patterns/patterns.css';
 import './jsprep.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 /* inline formatter: **bold**, `code`, *italic* */
 function rich(text) {
@@ -65,7 +67,7 @@ function Lesson({ l, go }) {
         <span className="pbl-num">{pad(l.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{l.icon} {l.title}</h2>
+          <LessonTitle>{l.icon} {l.title}</LessonTitle>
           <p className="pbl-tag">{rich(l.tagline)}</p>
         </div>
       </header>
@@ -217,7 +219,7 @@ export default function JsPrep() {
       <section id="jsprep" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🟨 JavaScript Interview Prep</span>
-          <h2>{LESSONS.length} lessons, {PUZZLES.length} output puzzles and {QBANK.length} questions for full-stack JavaScript interviews</h2>
+          <PageTitle>{LESSONS.length} lessons, {PUZZLES.length} output puzzles and {QBANK.length} questions for full-stack JavaScript interviews</PageTitle>
           <p>From <b>closures and the event loop</b> to <b>CORS, Node streams, live-coding utilities and coding problems</b>. Each lesson says what interviewers are after, explains the idea, gives <b>runnable code</b>, lists the traps and ends with the questions you will actually be asked. Every code sample and answer is verified against a real JavaScript engine.</p>
         </motion.div>
 
@@ -240,7 +242,7 @@ export default function JsPrep() {
 
         <h3 className="dp-h">📚 All lessons</h3>
         <div className="dp-search"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search lessons… (try “closure”, “CORS”, “promise”)" aria-label="Search lessons" /></div>
-        <div className="pb-overview">
+        <LessonList count={LESSONS.length} noun="lessons">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -256,7 +258,7 @@ export default function JsPrep() {
             <p>Test yourself, then revise.</p>
             <ul>{PRACTICE.map((p) => <li key={p.id}><button className={p.id === id ? 'on' : ''} onClick={() => go(p.id)}><span>{p.icon}</span>{p.title}</button></li>)}</ul>
           </div>
-        </div>
+        </LessonList>
       </section>
 
       <section id="jsprep-top" className="section pb-layout">

@@ -5,6 +5,8 @@ import { getParam, replaceItem } from '../nav/routes.js';
 import { Link } from '../nav/NavContext.jsx';
 import '../playbook/playbook.css';
 import '../interviewqa/qa.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const load = (KEY) => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
 const save = (KEY, v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
@@ -29,7 +31,7 @@ function RdLesson({ lesson, done, onPass, go, RD_LESSONS, RD_CATS, RD_DEMOS }) {
         <span className="pbl-num">{pad(lesson.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{lesson.icon} {lesson.title}</h2>
+          <LessonTitle>{lesson.icon} {lesson.title}</LessonTitle>
           <p className="pbl-tag">{lesson.tagline}</p>
         </div>
       </header>
@@ -131,14 +133,14 @@ export default function LessonSection({ ep, lessons: RD_LESSONS, cats: RD_CATS, 
       <section id={`${ep}-intro`} className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">{eyebrow}</span>
-          <h2>{heading}</h2>
+          <PageTitle>{heading}</PageTitle>
           <p>{intro}</p>
         </motion.div>
         <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={RD_LESSONS.length}>
           <i style={{ width: `${(done.length / RD_LESSONS.length) * 100}%` }} />
           <span>{done.length} / {RD_LESSONS.length} quick-checks passed</span>
         </div>
-        <div className="pb-overview">
+        <LessonList count={RD_LESSONS.length} noun="lessons">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -150,7 +152,7 @@ export default function LessonSection({ ep, lessons: RD_LESSONS, cats: RD_CATS, 
               </ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id="rd-lesson-top" className="section pb-layout">

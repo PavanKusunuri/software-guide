@@ -7,6 +7,7 @@ import FesdAnswer from './FesdAnswer.jsx';
 import { getParam, replaceItem } from '../nav/routes.js';
 import '../playbook/playbook.css';
 import './frontend.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 const rich = (text) => text.split(/(`[^`]+`)/g).map((p, i) => (p.startsWith('`') ? <code key={i}>{p.slice(1, -1)}</code> : p));
 const pad = (n) => String(n).padStart(2, '0');
@@ -41,7 +42,7 @@ export default function Frontend() {
       <section className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🖥️ Frontend System Design</span>
-          <h2>{MODULES.length} modules, {total} topics every frontend engineer should know</h2>
+          <PageTitle>{MODULES.length} modules, {total} topics every frontend engineer should know</PageTitle>
           <p>From <b>rendering</b> and <b>performance</b> to <b>state</b>, <b>networking</b>, <b>caching</b>, <b>security</b>, <b>accessibility</b> and <b>observability</b>. Each topic says what it is and gives the practical tip you will use. Several modules include a small interactive demo.</p>
         </motion.div>
         <div className="fe-grid">
@@ -57,7 +58,7 @@ export default function Frontend() {
         <motion.div key={m.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
           <header className="fe-head">
             <span className="fe-num">{pad(m.n)}</span>
-            <div><h2>{m.icon} {m.title}</h2><p>{m.blurb}</p></div>
+            <div><LessonTitle>{m.icon} {m.title}</LessonTitle><p>{m.blurb}</p></div>
           </header>
 
           {Demo && <Demo />}

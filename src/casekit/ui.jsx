@@ -27,12 +27,12 @@ export function Sources({ keys = [] }) {
   );
 }
 
-export function Chapter({ id, eyebrow, title, lead, children }) {
+export function Chapter({ id, eyebrow, title, lead, children, as: Heading = 'h2' }) {
   return (
     <section id={`ck-${id}`} className="section ck-chapter">
       <motion.div className="section-head" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }}>
         <span className="eyebrow">{eyebrow}</span>
-        <h2>{title}</h2>
+        <Heading>{title}</Heading>
         {lead && <p>{lead}</p>}
       </motion.div>
       {children}

@@ -6,6 +6,7 @@ import Viz from './Viz.jsx';
 import { Index, readParam, rich, scrollTop, useUrlState } from './ui.jsx';
 import '../playbook/playbook.css';
 import './codelab.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 const firstSentence = (s) => (s.match(/^.*?[.!?](?=\s|$)/) || [s])[0];
@@ -54,7 +55,7 @@ export default function Methods({ ep, lang, types, title, eyebrow, lead, runtime
       <section id={ep} className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">{eyebrow}</span>
-          <h2>{title}</h2>
+          <PageTitle>{title}</PageTitle>
           <p>{lead}</p>
         </motion.div>
 
@@ -84,7 +85,7 @@ export default function Methods({ ep, lang, types, title, eyebrow, lead, runtime
             <span className="pbl-num">{pad(idx + 1)}</span>
             <div>
               <span className="pbl-cat">{type.icon} {type.label} · {grp.label}</span>
-              <h2 className="cl-mname">{item.n}{item.since && <small className="cl-since">{item.since}</small>}</h2>
+              <LessonTitle className="cl-mname">{item.n}{item.since && <small className="cl-since">{item.since}</small>}</LessonTitle>
               <code className="cl-sig">{item.sig}</code>
             </div>
           </header>

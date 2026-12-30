@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import './site.css';
+import { PageTitle } from '../components/Heading.jsx';
 
 const PREFIX = 'scalelab.';
 const MAX = 1_500_000;
@@ -64,7 +65,7 @@ export default function Progress() {
 
   return (
     <div className="st">
-      <h2>🔄 Progress &amp; sync</h2>
+      <PageTitle>🔄 Progress &amp; sync</PageTitle>
       <p>ScaleLab has no accounts. Your progress (completed lessons, flashcard schedule, drill stats, story bank, mock history) is saved <b>only in this browser</b>. To move it to another device, or to keep a backup, export a sync code and import it elsewhere.</p>
 
       <div className="st-card">

@@ -8,6 +8,7 @@ import '../arch/arch.css';
 import { Link } from '../nav/NavContext.jsx';
 import './systems.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 const bold = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith('`') ? <code key={i}>{p.slice(1, -1)}</code> : p));
 const byId = (id) => SYSTEMS.find((s) => s.id === id);
@@ -39,7 +40,7 @@ function Detail({ sys, go }) {
         <span className="ax-bigicon">{sys.icon}</span>
         <div>
           <span className="pbl-cat">{sys.name} · {sys.topic}</span>
-          <h2>{sys.name}: {sys.topic}</h2>
+          <LessonTitle>{sys.name}: {sys.topic}</LessonTitle>
           <p className="pbl-tag">{sys.tagline}</p>
         </div>
       </header>
@@ -215,7 +216,7 @@ export default function Systems() {
       <section className="section ax-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🌍 Real-World System Designs</span>
-          <h2>{SYSTEMS.length} well-known systems, one idea each.</h2>
+          <PageTitle>{SYSTEMS.length} well-known systems, one idea each.</PageTitle>
           <p>Every design is an <b>animated walkthrough</b> of the core idea. Each fact is labelled <b>published</b>, <b>reported</b>, <b>common pattern</b> or <b>our simplification</b>, so you can tell what is confirmed.</p>
         </motion.div>
         <div className="ax-gallery sy-gallery">

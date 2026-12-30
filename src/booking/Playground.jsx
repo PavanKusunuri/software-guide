@@ -7,6 +7,7 @@ import Trace, { Badge } from './Trace.jsx';
 import { simulate, missionMet, DEFAULT_CONFIG, LIMITS, CAP, MISSIONS } from './sim.js';
 import { COMPONENTS, TRACES } from './data.js';
 import { fmt } from '../sim/netflix.js';
+import { PageTitle } from '../components/Heading.jsx';
 
 const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
 const HIST = 60;
@@ -121,7 +122,7 @@ export default function Playground({ selected, onSelect }) {
     <section id="bk-playground" className="section playground">
       <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
         <span className="eyebrow">🎮 Playground · Episode 4</span>
-        <h2>Selling every seat exactly once</h2>
+        <PageTitle>Selling every seat exactly once</PageTitle>
         <p>Cyan = requests · gold = seat holds · green = bookings · pink = payments · orange = tickets. Red dots are failures. Click a box to learn about it.</p>
       </motion.div>
 

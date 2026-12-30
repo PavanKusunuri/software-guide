@@ -97,7 +97,7 @@
 
 /* Labs */
 .ck-lab-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
-.ck-lab-row .chip { flex: 0 0 auto; padding: 7px 13px; }
+.ck-lab-row .chip { flex: 0 1 auto; max-width: 100%; padding: 7px 13px; }
 .ck-verdict { margin-top: 16px; padding: 13px 16px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); font-size: 14.5px; color: #d6dbe8; }
 .ck-verdict.good { border-color: rgba(46, 204, 113, 0.5); background: rgba(46, 204, 113, 0.08); }
 .ck-verdict.warn { border-color: rgba(245, 197, 66, 0.5); background: rgba(245, 197, 66, 0.08); }

@@ -6,6 +6,7 @@ import { Index, readParam, rich, scrollTop, useUrlState } from './ui.jsx';
 import PY_DATATYPES from './data/py-datatypes.js';
 import '../playbook/playbook.css';
 import './codelab.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 const { TYPES, CONCEPTS, TYPE_GROUPS, TABLE } = PY_DATATYPES;
 const ALL = [...TYPES, ...CONCEPTS];
@@ -36,7 +37,7 @@ export default function PyTypes() {
       <section id="pytypes" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🧬 Python data types</span>
-          <h2>Every Python data type, explained with examples you can run</h2>
+          <PageTitle>Every Python data type, explained with examples you can run</PageTitle>
           <p>Python has a small set of built-in types, and every program is built from them. Learn what each one is, whether it can <b>change</b> (mutable) or not, and when to pick it, then edit the example and press <b>Run</b>.</p>
         </motion.div>
 
@@ -84,7 +85,7 @@ export default function PyTypes() {
             <span className="pbl-num">{pad(idx + 1)}</span>
             <div>
               <span className="pbl-cat">{cur.icon} {grp.label}</span>
-              <h2 className="cl-mname">{cur.title}</h2>
+              <LessonTitle className="cl-mname">{cur.title}</LessonTitle>
               {cur.tagline && <p className="pbl-tag">{cur.tagline}</p>}
             </div>
           </header>

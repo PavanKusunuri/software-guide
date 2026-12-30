@@ -8,6 +8,7 @@ import CodeTabs from '../components/CodeTabs.jsx';
 import '../playbook/playbook.css';
 import './arch.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 const bold = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
 const byId = (id) => ARCHS.find((a) => a.id === id);
@@ -30,7 +31,7 @@ function Detail({ arch, go }) {
         <span className="ax-bigicon">{arch.icon}</span>
         <div>
           <span className="pbl-cat">Architecture {i + 1} of {ARCHS.length}</span>
-          <h2>{arch.name}</h2>
+          <LessonTitle>{arch.name}</LessonTitle>
           <p className="pbl-tag">{arch.tagline}</p>
         </div>
       </header>
@@ -148,7 +149,7 @@ export default function Architectures() {
       <section className="section ax-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🏗️ Architecture Styles</span>
-          <h2>{ARCHS.length} ways to shape a system. Watch each one move.</h2>
+          <PageTitle>{ARCHS.length} ways to shape a system. Watch each one move.</PageTitle>
           <p>Every style has an <b>animated walkthrough</b>, the reasons to <b>choose it</b> (and not to), and <b>real examples</b>. They are not exclusive: real systems often combine several.</p>
         </motion.div>
         <div className="ax-gallery">

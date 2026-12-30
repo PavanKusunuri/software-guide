@@ -12,7 +12,7 @@ export default function Study({ study }) {
     <div className="cs" style={{ '--accent': study.accent }}>
       <header className="cs-hero">
         <motion.span className="cs-icon" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring' }}>{study.icon}</motion.span>
-        <motion.h2 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>{study.headline}</motion.h2>
+        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>{study.headline}</motion.h1>
         <p>{study.story}</p>
         <dl>
           {study.facts.map(([k, v], i) => (

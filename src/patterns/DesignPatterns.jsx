@@ -10,6 +10,7 @@ import '../playbook/playbook.css';
 import '../aws/aws.css';
 import './patterns.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 /* inline formatter: **bold**, `code`, *italic* */
 function rich(text) {
@@ -90,7 +91,7 @@ function Pattern({ p, go }) {
         <span className="pbl-num">{pad(p.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{p.icon} {p.title}</h2>
+          <LessonTitle>{p.icon} {p.title}</LessonTitle>
           <p className="pbl-tag">{p.tagline}</p>
         </div>
       </header>
@@ -208,7 +209,7 @@ export default function DesignPatterns() {
       <section id="patterns" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🧩 Design Patterns</span>
-          <h2>{PATTERNS.length} proven solutions to problems you will meet again</h2>
+          <PageTitle>{PATTERNS.length} proven solutions to problems you will meet again</PageTitle>
           <p><b>Watch</b> each pattern as an animation, first without it and then with it, while the matching code lights up. <b>Play</b> with a live simulation you can break. Then spot it in <b>apps you use every day</b>. All 23 classic Gang-of-Four patterns, plus the modern ones, with <b>code in JavaScript and Python</b> and honest advice on <b>when not to use them</b>.</p>
         </motion.div>
 

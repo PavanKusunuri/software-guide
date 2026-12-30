@@ -7,6 +7,7 @@ import { OOP_GROUPS, OOP_TOPICS } from './data/oop.js';
 import '../playbook/playbook.css';
 import '../patterns/patterns.css';
 import './codelab.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -57,7 +58,7 @@ export default function Oop() {
       <section id="oop" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🏛️ Object-Oriented Programming</span>
-          <h2>OOP in JavaScript and Python, topic by topic, side by side</h2>
+          <PageTitle>OOP in JavaScript and Python, topic by topic, side by side</PageTitle>
           <p>{OOP_TOPICS.length} topics. Each one has a plain-English explanation, an everyday analogy, and <b>the same idea in both languages</b> as code you can edit and run right here.</p>
         </motion.div>
 
@@ -103,7 +104,7 @@ export default function Oop() {
             <span className="pbl-num">{pad(idx + 1)}</span>
             <div>
               <span className="pbl-cat">{cur.icon} {grp.label}</span>
-              <h2>{cur.title}</h2>
+              <LessonTitle>{cur.title}</LessonTitle>
               <p className="pbl-tag">{cur.tagline}</p>
             </div>
           </header>

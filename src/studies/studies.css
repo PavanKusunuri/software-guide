@@ -3,7 +3,7 @@
 .cs-hero { text-align: center; max-width: 900px; margin: 0 auto; padding: 48px 20px 0; position: relative; isolation: isolate; }
 .cs-hero::before { content: ''; position: absolute; inset: -20px 10% 20%; z-index: -1; background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%); filter: blur(30px); }
 .cs-icon { display: inline-block; font-size: 62px; }
-.cs-hero h2 { font-size: clamp(26px, 4.6vw, 46px); letter-spacing: -0.03em; line-height: 1.12; margin: 6px 0 12px; }
+.cs-hero :is(h1, h2) { font-size: clamp(26px, 4.6vw, 46px); letter-spacing: -0.03em; line-height: 1.12; margin: 6px 0 12px; }
 .cs-hero > p { color: var(--muted); max-width: 660px; margin: 0 auto; }
 .cs-hero dl { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 22px 0 0; }
 .cs-hero dl div { padding: 10px 20px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); }

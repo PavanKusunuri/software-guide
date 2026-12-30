@@ -21,7 +21,7 @@ export function Numbers() {
 export function Problem({ onPlay }) {
   const { problem, name } = useStudy();
   return (
-    <Chapter id="problem" eyebrow={problem.eyebrow} title={problem.title} lead={problem.lead}>
+    <Chapter as="h1" id="problem" eyebrow={problem.eyebrow} title={problem.title} lead={problem.lead}>
       <Numbers />
       <div className="ck-two">
         <div className="panel"><h3 className="ck-h3">What {name} must do</h3><ul className="ck-list">{problem.needs.map((x) => <li key={x}>{x}</li>)}</ul></div>

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ATTACKS, ATTACK_CATEGORIES, MAX_TOOLS, TOOLS, WIN_THREAT } from './data.js';
 import '../incidents/incidents.css';
 import './defense.css';
+import { PageTitle } from '../components/Heading.jsx';
 
 const KEY = 'scalelab-defense-grades';
 const RANK = { S: 4, A: 3, B: 2, C: 1 };
@@ -175,7 +176,7 @@ export default function DefenseLab() {
       <section className="section">
         <div className="section-head">
           <span className="eyebrow">🛡️ Defense Lab</span>
-          <h2>The attack is live. Pick the right tools.</h2>
+          <PageTitle>The attack is live. Pick the right tools.</PageTitle>
           <p>{ATTACKS.length} real-time scenarios: floods, a viral stream, clickjacking, bots, SQL injection and more. Choose up to {MAX_TOOLS} defences from a toolbox of {Object.keys(TOOLS).length} tools. The wrong ones waste time or hurt your customers. {Object.keys(best).length > 0 && <>You have played <b>{Object.keys(best).length}</b>.</>}</p>
         </div>
         {attack ? (

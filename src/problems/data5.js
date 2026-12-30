@@ -13,7 +13,7 @@ export const BATCH5 = [
       rows: [
         ['Order rate', '~58/s average, ~210/s at the peak hour', '5M ÷ 86,400; peak = 15% ÷ 3,600'],
         ['Courier location updates', '~60K/s', '300K ÷ 5 s'],
-        ['Tracking reads', '~100K/s', 'Customers polling or streaming 2–3 live orders each'],
+        ['Tracking reads', '~100K/s at the peak', '210 orders/s × ~30 min ≈ 375K live orders, each polled every ~4 s'],
         ['Browse (search) QPS', 'Tens of thousands/s', 'Cache-heavy catalogue reads'],
       ],
       takeaway: 'Order volume is modest but **location traffic is heavy and ephemeral**: use an in-memory geo store, not the transactional DB. The interesting parts are **dispatch matching** and a reliable **order state machine**.',

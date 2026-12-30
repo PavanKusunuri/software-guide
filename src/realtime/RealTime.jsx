@@ -6,6 +6,8 @@ import { getParam, replaceItem } from '../nav/routes.js';
 import '../playbook/playbook.css';
 import '../patterns/patterns.css';
 import './realtime.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const KEY = 'scalelab.realtime.ratings';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -152,7 +154,7 @@ function Question({ x, mock, rating, onRate, go }) {
         <span className="pbl-num">{pad(x.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{x.q}</h2>
+          <LessonTitle>{x.q}</LessonTitle>
         </div>
       </header>
 
@@ -229,7 +231,7 @@ export default function RealTime() {
       <section id="realtime" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🎤 Real-Time Questions</span>
-          <h2>{QUESTIONS.length} questions I would ask a full-stack developer with 7 years of experience</h2>
+          <PageTitle>{QUESTIONS.length} questions I would ask a full-stack developer with 7 years of experience</PageTitle>
           <p>At this level nobody asks for definitions. You get a <b>situation</b>, and the interviewer watches how you think. Each question shows what is really being tested, an answer you can <b>say out loud</b>, the full explanation behind it, and the follow-up questions that come next.</p>
         </motion.div>
 
@@ -259,7 +261,7 @@ export default function RealTime() {
           <span>{good} / {QUESTIONS.length} answered confidently</span>
         </div>
 
-        <div className="pb-overview">
+        <LessonList count={QUESTIONS.length} noun="questions">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -272,7 +274,7 @@ export default function RealTime() {
               </ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id="realtime-top" className="section pb-layout">

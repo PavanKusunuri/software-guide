@@ -20,7 +20,7 @@ const LOOP = {
 function Problem() {
   return (
     <section id="ig-problem" className="section">
-      <ChapterHead n="1 · Business problem" title="Share a moment, and have it show up everywhere">
+      <ChapterHead as="h1" n="1 · Business problem" title="Share a moment, and have it show up everywhere">
         The product looks tiny: post a photo, follow people, scroll. The difficulty is that <b>one post is read by many people</b>, and the files are large.
       </ChapterHead>
 

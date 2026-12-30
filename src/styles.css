@@ -24,11 +24,12 @@ body {
 }
 a { color: var(--cyan); }
 h1, h2, h3, p { margin: 0; }
+:where(h1) { font-size: 1.5em; } /* a page or lesson title is an h1; size comes from the block it sits in */
 
 .app { min-height: 100vh; }
 .section { max-width: 1240px; margin: 0 auto; padding: 72px 20px 24px; }
 .section-head { text-align: center; margin-bottom: 28px; }
-.section-head h2 { font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.02em; margin: 8px 0; }
+.section-head :is(h1, h2) { font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.02em; margin: 8px 0; }
 .section-head p { color: var(--muted); }
 .eyebrow {
   display: inline-block; padding: 5px 12px; border-radius: 99px; font-size: 13.5px; font-weight: 600;
@@ -226,7 +227,7 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .ctl-section { text-transform: uppercase; font-size: 12px; letter-spacing: 0.1em; color: var(--cyan); font-weight: 700; margin: 6px 0 2px; }
 .ctl.compact { padding: 8px 0; }
 .knob-val { font-variant-numeric: tabular-nums; color: var(--cyan); }
-.chip.wide { flex: 0 0 auto; padding: 7px 12px; }
+.chip.wide { flex: 0 1 auto; max-width: 100%; padding: 7px 12px; }
 
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; text-transform: none; border: 1px solid; white-space: nowrap; vertical-align: middle; }
 .badge.documented { color: #3ddc84; border-color: rgba(61, 220, 132, 0.5); background: rgba(61, 220, 132, 0.1); }

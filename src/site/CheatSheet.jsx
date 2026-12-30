@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { getBank, SECTIONS as BANK_SECTIONS } from '../practice/bank.js';
 import './site.css';
+import { PageTitle } from '../components/Heading.jsx';
 
 export default function CheatSheet() {
   const bank = getBank();
@@ -19,7 +20,7 @@ export default function CheatSheet() {
 
   return (
     <div className="st" style={{ maxWidth: 1040 }}>
-      <h2>🖨️ Cheat sheets</h2>
+      <PageTitle>🖨️ Cheat sheets</PageTitle>
       <p className="no-print">Every key term and likely interview question, grouped by lesson. Pick a section and press <b>Print / save as PDF</b> for a revision sheet.</p>
       <div className="st-row no-print">
         <select className="st-input" value={ep} onChange={(e) => setEp(e.target.value)} aria-label="Section">

@@ -1,12 +1,13 @@
 import { SITE } from '../config.js';
 import { Link } from '../nav/NavContext.jsx';
 import './site.css';
+import { PageTitle } from '../components/Heading.jsx';
 
 export default function About() {
   const a = SITE.author;
   return (
     <div className="st">
-      <h2>ℹ️ About ScaleLab</h2>
+      <PageTitle>ℹ️ About ScaleLab</PageTitle>
       <p>ScaleLab is an interview-preparation site for everything around the coding round: system design, low-level design and machine coding, core CS fundamentals, frontend, behavioural rounds, offers and negotiation. Lessons are interactive, so you try the idea (a load balancer, a cache, a rate limiter, a failing node) instead of only reading about it.</p>
 
       <div className="st-card">

@@ -115,7 +115,7 @@ export const BATCH13 = [
         ['Instances', '~15', '10 for the load plus spare ones in three zones'],
         ['Requests in flight', '~5,000', '100K/s × 0.05 s'],
         ['Route table', 'a few MB', '3,000 routes: fits in memory'],
-        ['Access logs', '~4 TB per day', '8.6B × 500 bytes, sampled or compressed in practice'],
+        ['Access logs', '~4 TB per day at most', '8.6B × 500 B if the peak lasted all day; sample or compress in practice'],
       ],
       takeaway: 'The gateway is on **every** request, so it keeps everything it needs in memory and calls nothing on the way that it can avoid. It must be boring, stateless and very hard to break.',
     },

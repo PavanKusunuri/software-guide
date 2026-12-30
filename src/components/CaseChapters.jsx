@@ -22,11 +22,11 @@ export const Badge = ({ level }) => {
 
 const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
-function Head({ n, title, children }) {
+function Head({ n, title, children, as: Heading = 'h2' }) {
   return (
     <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
       <span className="eyebrow">Chapter {n}</span>
-      <h2>{title}</h2>
+      <Heading>{title}</Heading>
       <p>{children}</p>
     </motion.div>
   );
@@ -46,7 +46,7 @@ function Problem({ data }) {
   const p = data.problem;
   return (
     <section id={`${data.key}-problem`} className="section cc" style={{ '--cc': data.accent }}>
-      <Head n="1" title={p.title}>{p.intro}</Head>
+      <Head as="h1" n="1" title={p.title}>{p.intro}</Head>
       <div className="cc-promises">
         {p.promises.map((x) => (
           <div key={x.t} className="panel cc-promise"><span className="cc-ico">{x.icon}</span><b>{x.t}</b><p>{x.d}</p></div>

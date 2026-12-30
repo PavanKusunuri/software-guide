@@ -197,12 +197,12 @@ export const BATCH4 = [
       out: ['Reviews and recommendations', 'Dynamic pricing algorithms'],
     },
     estimate: {
-      assume: ['5,000 hotels, 1M rooms; 1M reservations per day', 'Search to booking ratio about 100:1', 'Peak 5× average'],
+      assume: ['5,000 hotels, 1M rooms, about 20 room types per hotel', '~250K reservations per day (about 70% occupancy with a 3-night average stay)', 'Search to booking ratio about 100:1', 'Peak 5× average', 'A reservation record is about 500 bytes'],
       rows: [
-        ['Booking TPS', '~12/s avg, ~60/s peak', '1M ÷ 86,400, × 5'],
-        ['Search QPS', '~1.2K/s avg, ~6K/s peak', '100× booking'],
-        ['Inventory rows', '~365M per year', '1M rooms × 365 days (room type per date)'],
-        ['Storage', 'Small (tens of GB)', 'Inventory rows ~100 B'],
+        ['Booking TPS', '~3/s avg, ~15/s peak', '250K ÷ 86,400, × 5'],
+        ['Search QPS', '~300/s avg, ~1.5K/s peak', '100 × booking'],
+        ['Inventory rows', '~37M per year', '5,000 hotels × 20 room types × 365 nights (one row per type per night)'],
+        ['Storage', '~50 GB a year', '37M rows × 100 B + 91M reservations × 500 B'],
       ],
       takeaway: 'Booking volume is **small enough for a relational database with transactions**. The challenge is **correctness under contention** (the last room) and **payment/hold flow**, not raw scale. Search can use a separate, cached read model.',
     },
@@ -268,7 +268,7 @@ export const BATCH4 = [
       ['Scale', 'Shard by hotel, regional deployments, event-driven index updates, overbooking and rate management service.'],
     ],
     answer: [
-      'There are two different loads: **search** (about 6K QPS at peak, tolerant of staleness) and **booking** (about 60 TPS, requires strict correctness). I split them. Search uses a **denormalised search index with a cache**, fed by inventory events.',
+      'There are two different loads: **search** (about 1.5K QPS at peak, tolerant of staleness) and **booking** (about 15 TPS, requires strict correctness). I split them. Search uses a **denormalised search index with a cache**, fed by inventory events.',
       'For booking I store inventory as **one row per room type per night** in a relational database. A reservation runs in a **transaction** that does `UPDATE … SET reserved = reserved + 1 WHERE reserved < total` for each night, locking in date order; the second of two concurrent requests updates zero rows and is told the room is sold out. The reservation is created as **PENDING with an expiry**, the user pays, and it becomes **CONFIRMED**; an **expiry worker** releases abandoned holds.',
       'An **idempotency key** protects against double submits and duplicate charges, and a reconciliation job compares payments to reservations. I would shard by hotel when one database is no longer enough.',
     ],

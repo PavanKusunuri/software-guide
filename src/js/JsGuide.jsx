@@ -6,6 +6,8 @@ import { Quiz, rich } from '../playbook/kit.jsx';
 import '../playbook/playbook.css';
 import './js.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const KEY = 'scalelab.js.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -55,7 +57,7 @@ function Topic({ topic, list, cats, done, onPass, go, part }) {
         <span className="pbl-num">{pad(topic.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}{topic.edition && ` · ${topic.edition}`}</span>
-          <h2>{topic.icon} {topic.title}</h2>
+          <LessonTitle>{topic.icon} {topic.title}</LessonTitle>
           <p className="pbl-tag">{topic.tagline}</p>
         </div>
       </header>
@@ -171,7 +173,7 @@ export default function JsGuide({ part }) {
       <section className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">{isEs ? '🕰️ ES6 → ES2026' : '🟨 JavaScript'}</span>
-          <h2>{isEs ? 'Every ECMAScript edition since 2015, with before & after' : `${list.length} topics that take you from "var" to "event loop" to classes`}</h2>
+          <PageTitle>{isEs ? 'Every ECMAScript edition since 2015, with before & after' : `${list.length} topics that take you from "var" to "event loop" to classes`}</PageTitle>
           <p>{isEs
             ? 'One lesson per edition (ES2015 is split into four). Each feature shows the old way next to the modern way, with live labs and quick checks.'
             : 'Every lesson has an animated, step-by-step picture of what the engine does, a deep dive with runnable examples, an interview corner and a quick check. Follow them in order.'}</p>
@@ -180,7 +182,7 @@ export default function JsGuide({ part }) {
           <i style={{ width: `${(finished / list.length) * 100}%` }} />
           <span>{finished} / {list.length} topics completed (all quick checks passed)</span>
         </div>
-        <div className="pb-overview">
+        <LessonList count={list.length} noun="topics">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -192,7 +194,7 @@ export default function JsGuide({ part }) {
               </ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id="js-topic" className="section pb-layout">

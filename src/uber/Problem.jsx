@@ -66,7 +66,7 @@ function Napkin() {
 
 export default function Problem({ onSimulate }) {
   return (
-    <Chapter id="ub-problem" eyebrow="💼 Chapter 1 · The business problem · Uber" title="Tap once. A car is already on its way."
+    <Chapter as="h1" id="ub-problem" eyebrow="💼 Chapter 1 · The business problem · Uber" title="Tap once. A car is already on its way."
       lead="That promise is the business. It is hard because the thing being sold is a moving person, demand is local and sudden, and money and safety are involved.">
       <div className="ub-intro">
         <div className="legend">{['documented', 'reported', 'general', 'model'].map((l) => <Badge key={l} level={l} />)}</div>

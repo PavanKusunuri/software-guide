@@ -7,7 +7,7 @@
 .fe-ico { font-size: 22px; }
 .fe-body { max-width: 900px; }
 .fe-head { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
-.fe-head h2 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 4px; }
+.fe-head :is(h1, h2) { font-size: 30px; letter-spacing: -.02em; margin: 0 0 4px; }
 .fe-head p { color: #cdd3e1; margin: 0; max-width: 70ch; }
 .fe-num { font: 800 38px ui-monospace, Menlo, monospace; color: var(--cc); opacity: .85; }
 .fe-topics { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -45,7 +45,7 @@
 .fe-colors input { vertical-align: middle; margin-left: 6px; width: 44px; height: 30px; border: 0; background: none; }
 .fe-sample { padding: 16px 18px; border-radius: 12px; font-size: 16px; border: 1px solid var(--line); }
 .fe-ratio { font: 800 28px ui-monospace, Menlo, monospace; margin: 0; }
-@media (max-width: 560px) { .fe-bar { grid-template-columns: 100px 1fr auto; } .fe-slider { grid-template-columns: 1fr; } .fe-detail { padding-left: 18px; } .fe-head h2 { font-size: 24px; } }
+@media (max-width: 560px) { .fe-bar { grid-template-columns: 100px 1fr auto; } .fe-slider { grid-template-columns: 1fr; } .fe-detail { padding-left: 18px; } .fe-head :is(h1, h2) { font-size: 24px; } }
 
 /* FESD answers: five parts per topic (plain, say, example, trade-offs, follow-ups, sources) */
 .fe-ans h4 { margin: 16px 0 4px; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--cc, #7aa2ff); }

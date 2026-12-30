@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Demo, Slider, Seg, Btn, Stat, Meter, Log, LineChart, Legend, useTick, clamp, sum, fmtN, money, rng } from '../ui.jsx';
 
@@ -10,7 +10,7 @@ const TIERS = [
   { name: 'Medium', cap: 1000, cost: 150, spec: '4 vCPU · 16 GB' },
   { name: 'Large', cap: 2000, cost: 420, spec: '16 vCPU · 64 GB' },
   { name: 'XL', cap: 3500, cost: 1300, spec: '48 vCPU · 192 GB' },
-  { name: 'Max', cap: 5000, cost: 3600, spec: '96 vCPU · 768 GB (largest they sell)' },
+  { name: 'Max', cap: 5000, cost: 3600, spec: '96 vCPU · 768 GB' },
 ];
 
 function Side({ load, title, sub, cap, cost, dead, children, onKill, onHeal, extra }) {
@@ -41,20 +41,25 @@ export function VerticalHorizontal() {
   const [deadV, setDeadV] = useState(false);
   const [deadH, setDeadH] = useState(false);
   const [resizing, setResizing] = useState(false);
+  const resizeTimer = useRef(0);
+  useEffect(() => () => clearTimeout(resizeTimer.current), []);
 
   const T = TIERS[tier];
-  const capV = deadV ? 0 : T.cap;
+  // A resize reboots the only machine, so it serves nothing until it is back.
+  const capV = deadV || resizing ? 0 : T.cap;
   const aliveH = deadH ? n - 1 : n;
   const capH = aliveH * 500;
   const costV = T.cost;
   const costH = n * 70 + (n > 1 ? 25 : 0);
+  const per1k = (cost, cap) => (cap ? money((cost / cap) * 1000) : '—');
 
   const changeTier = (i) => {
     if (i === tier) return;
     setTier(i);
     setDeadV(false);
     setResizing(true);
-    setTimeout(() => setResizing(false), 1400);
+    clearTimeout(resizeTimer.current);
+    resizeTimer.current = setTimeout(() => setResizing(false), 1400);
   };
 
   return (
@@ -69,7 +74,7 @@ export function VerticalHorizontal() {
                   <div className="pb-chips">
                     {TIERS.map((t, i) => <button key={t.name} className={i === tier ? 'on' : ''} onClick={() => changeTier(i)}>{t.name}</button>)}
                   </div>
-                  <small className="pb-dim">{T.spec} · {fmtN(T.cap)} rps · {tier === 4 ? 'no bigger size exists — you hit the ceiling' : 'resize = reboot = downtime'}</small>
+                  <small className="pb-dim">{T.spec} · {fmtN(T.cap)} rps · {tier === TIERS.length - 1 ? 'biggest size in this model: you have hit the ceiling' : 'resize = reboot = downtime'}</small>
                   {resizing && <div className="pb-flag warn">⏳ Rebooting to resize… traffic is dropped</div>}
                 </>
               }>
@@ -101,12 +106,12 @@ export function VerticalHorizontal() {
       }
       stats={
         <>
-          <Stat label="Cost per 1K rps" value={`V ${money(costV / (capV / 1000 || 1))}`} sub={`H ${money(costH / (capH / 1000 || 1))}`} />
-          <Stat label="Biggest load possible" value="V 5K rps" sub="H unlimited (add boxes)" />
+          <Stat label="Cost per 1K rps of capacity" value={`V ${per1k(costV, capV)}`} sub={`H ${per1k(costH, capH)}`} />
+          <Stat label="Biggest load possible" value="V 5K rps" sub="H no one-machine limit; a shared database usually hits first" />
           <Stat label="Survives losing a server?" value={n > 1 ? 'Horizontal ✓' : 'Neither ✗'} sub={n > 1 ? 'Vertical ✗ — it is one box' : 'add a second server to fix that'} tone={n > 1 ? 'ok' : 'bad'} />
         </>
       }
-      note="Numbers are illustrative: big machines get disproportionately expensive (you pay for the premium hardware), while many small machines scale roughly linearly."
+      note="Illustrative numbers, not a benchmark. Cloud prices usually rise in line with vCPUs within one instance family; what often does not is throughput, because locks and memory bandwidth inside one machine are shared. The very largest machines can also carry a premium. Horizontal capacity assumes a stateless app and a database that keeps up."
     />
   );
 }

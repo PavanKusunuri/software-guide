@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ARRAY_METHODS, STRING_METHODS } from './methods.js';
 import { getParam, replaceItem } from '../nav/routes.js';
 import './jsmethods.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 const GROUPS = {
   array: { label: 'Array methods', icon: '🧺', intro: 'An array is an ordered list. Watch each method act on the boxes below.', list: ARRAY_METHODS },
@@ -91,7 +92,7 @@ export default function JsMethods() {
   return (
     <section className="section jm">
       <div className="section-head">
-        <h2>JavaScript methods, animated</h2>
+        <PageTitle>JavaScript methods, animated</PageTitle>
         <p className="jm-sub">Pick a method, press play, and watch what it does to the data. No magic: just boxes moving.</p>
       </div>
 
@@ -110,7 +111,7 @@ export default function JsMethods() {
 
       <motion.article key={`${kind}-${method.id}`} className="jm-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         <header>
-          <h3><code>{method.sig}</code></h3>
+          <LessonTitle className="jm-sig"><code>{method.sig}</code></LessonTitle>
           <span className={`jm-badge ${method.mutates ? 'warn' : 'safe'}`}>
             {method.mutates ? '⚠ changes the original' : '✓ original stays safe'}
           </span>

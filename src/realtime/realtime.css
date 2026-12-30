@@ -11,7 +11,7 @@
 .pb-btn.rt-main:hover { background: rgba(245,197,66,.26); }
 
 .rt-head { align-items: flex-start; }
-.rt-head h2 { font-size: clamp(21px, 2.7vw, 30px); line-height: 1.25; margin-top: 6px; }
+.rt-head :is(h1, h2) { font-size: clamp(21px, 2.7vw, 30px); line-height: 1.25; margin-top: 6px; }
 
 .rt-say { margin: 0; padding: 20px 24px; border-radius: 6px 20px 20px 20px; font-size: 17.5px; line-height: 1.75; color: #f1f3f9; background: color-mix(in srgb, var(--cc) 8%, transparent); border: 1px solid color-mix(in srgb, var(--cc) 35%, transparent); max-width: 80ch; }
 .rt-own { margin-bottom: 12px; font-size: 14.5px; color: #ffe3a3; background: rgba(245,197,66,.08); border: 1px solid rgba(245,197,66,.4); border-radius: 12px; padding: 10px 14px; max-width: 86ch; }

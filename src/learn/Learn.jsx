@@ -9,6 +9,8 @@ import '../playbook/playbook.css';
 import { getParam, replaceItem } from '../nav/routes.js';
 import './fund.css';
 import './labs3.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const LABS = { ...BASE_LABS, ...LABS_MORE, ...CSS_LABS };
 const pad = (n) => String(n).padStart(2, '0');
@@ -25,7 +27,7 @@ function Lesson({ track, lesson, done, onPass, go }) {
         <span className="pbl-num">{pad(lesson.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{lesson.icon} {lesson.title}</h2>
+          <LessonTitle>{lesson.icon} {lesson.title}</LessonTitle>
           <p className="pbl-tag">{lesson.tagline}</p>
           <div className="lnl-covers" aria-label="Topics covered">{lesson.covers.map((c) => <span key={c}>{c}</span>)}</div>
         </div>
@@ -127,7 +129,7 @@ export default function Learn({ track }) {
       <section id={track.id} className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">{track.icon} {track.name}</span>
-          <h2>{track.headline}</h2>
+          <PageTitle>{track.headline}</PageTitle>
           <p>{track.intro}</p>
         </motion.div>
         <p className="ln-stats"><b>{lessons.length}</b> lessons · <b>{covered}</b> concepts · every lesson has an animated step-through, code, interview questions and a quick check</p>
@@ -135,7 +137,7 @@ export default function Learn({ track }) {
           <i style={{ width: `${(done.length / lessons.length) * 100}%` }} />
           <span>{done.length} / {lessons.length} quick-checks passed</span>
         </div>
-        <div className="pb-overview">
+        <LessonList count={lessons.length} noun="lessons">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -147,7 +149,7 @@ export default function Learn({ track }) {
               </ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id={`ln-top-${track.id}`} className="section pb-layout">

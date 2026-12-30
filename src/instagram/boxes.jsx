@@ -68,11 +68,11 @@ export function Flow({ steps, tone }) {
   );
 }
 
-export function ChapterHead({ n, title, children }) {
+export function ChapterHead({ n, title, children, as: Heading = 'h2' }) {
   return (
     <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
       <span className="eyebrow">Chapter {n}</span>
-      <h2>{title}</h2>
+      <Heading>{title}</Heading>
       <p>{children}</p>
     </motion.div>
   );

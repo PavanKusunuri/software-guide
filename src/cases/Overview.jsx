@@ -1,6 +1,7 @@
 import { SECTIONS } from '../nav/routes.js';
 import { Link } from '../nav/NavContext.jsx';
 import { ROWS } from './list.js';
+import { PageTitle } from '../components/Heading.jsx';
 
 const CASES = ROWS.map((r) => ({ ...SECTIONS[r.id], ...r }));
 
@@ -9,7 +10,7 @@ export default function Overview() {
     <section className="section ck-over">
       <div className="section-head">
         <span className="eyebrow">🗺️ Case studies</span>
-        <h2>{CASES.length} systems side by side</h2>
+        <PageTitle>{CASES.length} systems side by side</PageTitle>
         <p>Each one has a simulator you can break. Start with a product you use every day.</p>
       </div>
       <div className="ck-cards">

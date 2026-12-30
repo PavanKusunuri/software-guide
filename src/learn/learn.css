@@ -121,7 +121,7 @@
 @media (max-width: 640px) { .ln-pills { gap: 6px; } }
 
 @media (max-width: 980px) { .pb-layout { grid-template-columns: minmax(0, 1fr); } .pb-index { max-width: 100%; } }
-.pbl-head > div, .pbl { min-width: 0; } .pbl-head h2, .pbl-tag { overflow-wrap: anywhere; }
+.pbl-head > div, .pbl { min-width: 0; } .pbl-head :is(h1, h2), .pbl-tag { overflow-wrap: anywhere; }
 
 /* Two-paragraph answers and definitions; long inline code wraps instead of widening the page. */
 .pbl :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }

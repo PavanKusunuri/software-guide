@@ -6,6 +6,8 @@ import { FE_DEMOS } from './demos/index.js';
 import { getParam, replaceItem } from '../nav/routes.js';
 import '../playbook/playbook.css';
 import './feqa.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const KEY = 'scalelab.feqa.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -77,7 +79,7 @@ function Question({ q, done, onPass, go }) {
         <span className="pbl-num">{pad(q.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{q.icon} {q.title}</h2>
+          <LessonTitle>{q.icon} {q.title}</LessonTitle>
           <p className="fq-q">“{q.question}”</p>
         </div>
       </header>
@@ -166,7 +168,7 @@ export default function FeQa() {
       <section id="feqa" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🎬 Frontend Scenario Questions · 2026</span>
-          <h2>{FE_QUESTIONS.length} real-world questions frontend engineers are asked</h2>
+          <PageTitle>{FE_QUESTIONS.length} real-world questions frontend engineers are asked</PageTitle>
           <p>Each one has a <b>short answer</b> you can say out loud, an <b>animated simulator</b>, a <b>detailed explanation</b> with code, and the <b>follow-ups</b> that come next: {FOLLOWS} in total, all answered.</p>
         </motion.div>
         <div className="fq-frame">
@@ -177,7 +179,7 @@ export default function FeQa() {
           <i style={{ width: `${(done.length / FE_QUESTIONS.length) * 100}%` }} />
           <span>{done.length} / {FE_QUESTIONS.length} quick-checks passed</span>
         </div>
-        <div className="pb-overview">
+        <LessonList count={FE_QUESTIONS.length} noun="questions">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat fq-cc" style={{ '--c0': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -189,7 +191,7 @@ export default function FeQa() {
               </ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id="fq-top" className="section pb-layout">

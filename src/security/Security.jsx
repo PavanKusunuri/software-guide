@@ -11,6 +11,8 @@ import '../playbook/playbook.css';
 import '../aws/aws.css';
 import './security.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const SCENES = { ...SCENES1, ...SCENES2 };
 // ids match the red/green styles of the shared player
@@ -44,7 +46,7 @@ function SecLesson({ lesson, done, onPass, go }) {
         <span className="pbl-num">{pad(lesson.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{lesson.icon} {lesson.title}</h2>
+          <LessonTitle>{lesson.icon} {lesson.title}</LessonTitle>
           <p className="pbl-tag">{lesson.tagline}</p>
         </div>
       </header>
@@ -153,7 +155,7 @@ export default function Security() {
       <section id="security" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🔐 Cyber Security</span>
-          <h2>{SEC_LESSONS.length} security concepts every developer must master</h2>
+          <PageTitle>{SEC_LESSONS.length} security concepts every developer must master</PageTitle>
           <p>Each lesson answers three questions: <b>why does this matter?</b>, <b>what happens if I ignore it?</b> and <b>how do I fix it?</b> You get an animated attack, a live attack-and-defend simulator, vulnerable-vs-fixed code, a real breach and a quick check.</p>
         </motion.div>
         <p className="sx-ethics">🧭 <b>Learn to defend.</b> Every attack shown here is a safe simulation. Only test systems you own or have <b>written permission</b> to test — anything else is illegal.</p>
@@ -161,7 +163,7 @@ export default function Security() {
           <i style={{ width: `${(done.length / SEC_LESSONS.length) * 100}%` }} />
           <span>{done.length} / {SEC_LESSONS.length} quick-checks passed</span>
         </div>
-        <div className="pb-overview">
+        <LessonList count={SEC_LESSONS.length} noun="lessons">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -173,7 +175,7 @@ export default function Security() {
               </ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id="sec-lesson-top" className="section pb-layout">

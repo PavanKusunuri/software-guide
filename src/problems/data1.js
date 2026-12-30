@@ -17,7 +17,7 @@ export const BATCH1 = [
         ['URLs after 10 years', '~12 billion', '100M × 12 × 10'],
         ['Storage', '~6 TB raw, ~18 TB replicated', '12B × 500 B, three copies'],
         ['Code length needed', '7 characters', 'base62^7 ≈ 3.5 trillion combinations'],
-        ['Hot cache size', '~35 GB', '20% of one day of reads: 4K × 86,400 × 500 B × 0.2'],
+        ['Hot cache size', '~35 GB at most', '4K reads/s × 86,400 s × 20% × 500 B ≈ 34.6 GB'],
       ],
       takeaway: 'Writes are trivial (~40/s). The design is about **cheap, fast reads**: a cache in front of a key-value store absorbs almost all traffic, and the hard part is generating unique short codes without a bottleneck.',
     },
@@ -64,7 +64,7 @@ export const BATCH1 = [
         ['Random 7 chars + conditional insert', 'Simple, unguessable', 'Retry on collision; collision rate rises as space fills'],
       ], pick: 'Each create-service instance leases a **range of counter values** from a small coordination service (e.g. 1M at a time), encodes them in base62 and shuffles bits so codes are not sequential. Few coordination calls, no collisions, and a crash only wastes an unused range.' },
       { t: '301 vs 302 redirects', body: ['A **301 (permanent)** is cached by browsers, which cuts load but means later clicks never reach you, so analytics undercount and you cannot change or disable the target quickly. A **302 (temporary)** keeps every click flowing through your service.', 'Most shorteners use 302 (or 301 with short `Cache-Control`) because link control and analytics are the product.'], pick: '302 by default; offer 301 only for links the owner marks as permanent.' },
-      { t: 'Caching the hot set', body: ['Traffic is heavily skewed: a few viral links get most of the clicks. A cache-aside Redis tier with an LRU policy captures this naturally. About 35 GB covers the hot 20% of a day, which fits a small Redis cluster.', 'Protect against a **cache stampede** when a viral link expires: use request coalescing or a short lock so only one request refills the entry.'] },
+      { t: 'Caching the hot set', body: ['Traffic is heavily skewed: a few viral links get most of the clicks. A cache-aside Redis tier with an LRU policy captures this naturally. Sizing for 20% of a day\'s requests gives 4,000/s × 86,400 s × 20% × 500 B ≈ 34.6 GB. Treat it as an upper bound: it counts every one of those requests as a different link, but a popular link is stored once however often it is read. Redis adds per-key overhead on top of the 500 B, so measure before you size the nodes.', 'Protect against a **cache stampede** when a viral link expires: use request coalescing or a short lock so only one request refills the entry.'] },
       { t: 'Expiry, abuse and deletion', body: ['Store `expires_at` and check it on read; delete lazily on access and sweep expired rows with a background job. Never reuse a code immediately: a stale link in a printed flyer could redirect to a stranger\'s page.', 'Shorteners attract phishing. Scan submitted URLs against a safe-browsing list, rate-limit creation per user and IP, and support takedown that also invalidates the cache.'] },
     ],
     failures: [
@@ -87,7 +87,7 @@ export const BATCH1 = [
     answer: [
       'I will build a **read-heavy redirect service**. We create about 40 links a second and serve about 4,000 redirects a second, 12,000 at peak, so the design optimises reads.',
       'A client posts a long URL; the create service gets a unique **7-character base62 code** from range-leased counters, so there are no collisions and no per-request coordination, and writes it with a conditional put into a **sharded key-value store**.',
-      'A redirect request goes to a stateless service that checks a **Redis cache** first (about 35 GB covers the hot set), falls back to the store and returns a **302** so every click is countable. Clicks go to a stream and are aggregated asynchronously.',
+      'A redirect request goes to a stateless service that checks a **Redis cache** first (35 GB is a generous upper bound for the hot set), falls back to the store and returns a **302** so every click is countable. Clicks go to a stream and are aggregated asynchronously.',
       'The main risks are the key generator and the cache; I handle them with buffered key ranges, replicas, and a store sized to survive a cold cache. I would add abuse scanning and per-user rate limits at creation.',
     ],
     mistakes: ['Using an auto-increment ID directly as the code (guessable, hard to shard)', 'Updating a click counter in the same row on every redirect', 'Choosing 301 and then promising analytics', 'Skipping expiry and abuse handling'],
@@ -215,7 +215,7 @@ export const BATCH1 = [
         ['Post writes', '~1.2K/s avg', '100M ÷ 86,400'],
         ['Fan-out writes (push model)', '~230K/s avg', '1.2K posts/s × 200 followers'],
         ['Celebrity post (push)', '50M timeline writes', 'One post × 50M followers: unacceptable burst'],
-        ['Feed cache per user', '~1 KB × 800 IDs ≈ 6 KB', 'Store post IDs only, not full posts'],
+        ['Feed cache per user', '~6 KB', '800 post IDs × 8 B ≈ 6.4 KB; store IDs only, not full posts'],
       ],
       takeaway: 'Reads outnumber posts ~30:1, so **precompute feeds** (fan-out on write). But a push for a celebrity is a 50-million-write storm, so the standard answer is a **hybrid**: push for normal users, pull and merge for celebrities at read time.',
     },
@@ -404,7 +404,7 @@ export const BATCH1 = [
     estimate: {
       assume: ['10M daily active users, 10 searches each, ~5 keystrokes sent per search after debouncing', 'Average query 20 characters, 100M searches per day', '~50M distinct queries kept in the dictionary'],
       rows: [
-        ['Typeahead requests', '~5B/day, ~58K/s avg, ~170K/s peak', '10M × 10 × 5 ÷ 86,400'],
+        ['Typeahead requests', '~500M/day, ~5.8K/s avg, ~17K/s peak', '10M × 10 × 5 = 500M a day; ÷ 86,400 s, peak about 3×'],
         ['Dictionary size', '~1 GB raw', '50M queries × ~20 B'],
         ['Trie with top-k cached per node', '~5–10 GB', 'Compressed nodes with up to 10 suggestion ids each'],
         ['Query log ingestion', '~1.2K/s', '100M searches ÷ 86,400'],
@@ -464,7 +464,7 @@ export const BATCH1 = [
       ['Large', 'Offline pipeline, snapshot distribution, CDN caching, personalisation overlay, multi-language indexes.'],
     ],
     answer: [
-      'Autocomplete is **latency-critical and read-heavy**: about 170K requests per second at peak, but the dictionary is only a few GB, so it fits in memory.',
+      'Autocomplete is **latency-critical and read-heavy**: about 17K requests per second at peak, but the dictionary is only a few GB, so it fits in memory.',
       'I split it into a **serving path** and a **build path**. Serving: the client debounces and caches; popular short prefixes are cached at the **CDN**; a fleet of replicated suggestion servers keeps a **trie with the top 10 suggestions precomputed at every node**, so a lookup is just a walk to the prefix and reading a list.',
       'Building: search events flow into a log stream; an offline job aggregates counts with time decay, filters unsafe terms, computes top-k per prefix and publishes a versioned snapshot that servers hot-swap. A small trending overlay refreshed every few minutes keeps it fresh. If a build fails we serve the previous snapshot.',
     ],

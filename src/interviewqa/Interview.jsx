@@ -7,6 +7,8 @@ import { getParam, replaceItem } from '../nav/routes.js';
 import { Link } from '../nav/NavContext.jsx';
 import '../playbook/playbook.css';
 import './qa.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const KEY = 'scalelab.qa.done';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -32,7 +34,7 @@ function IvLesson({ lesson, done, onPass, go }) {
         <span className="pbl-num">{pad(lesson.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{lesson.icon} {lesson.title}</h2>
+          <LessonTitle>{lesson.icon} {lesson.title}</LessonTitle>
           <p className="pbl-tag">{lesson.tagline}</p>
         </div>
       </header>
@@ -134,14 +136,14 @@ export default function InterviewQa() {
       <section id="interview" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🎤 Interview Q&amp;A</span>
-          <h2>{IV_LESSONS.length} interview questions, answered</h2>
+          <PageTitle>{IV_LESSONS.length} interview questions, answered</PageTitle>
           <p>Each topic gives you the <b>exact question</b>, a <b>30-second answer</b> to say out loud, a live demo so you really understand it, the code to remember and the <b>follow-ups</b> that usually come next.</p>
         </motion.div>
         <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={IV_LESSONS.length}>
           <i style={{ width: `${(done.length / IV_LESSONS.length) * 100}%` }} />
           <span>{done.length} / {IV_LESSONS.length} quick-checks passed</span>
         </div>
-        <div className="pb-overview">
+        <LessonList count={IV_LESSONS.length} noun="questions">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -153,7 +155,7 @@ export default function InterviewQa() {
               </ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id="qa-lesson-top" className="section pb-layout">

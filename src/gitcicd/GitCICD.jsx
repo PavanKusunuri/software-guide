@@ -9,6 +9,8 @@ import { Quiz } from '../playbook/kit.jsx';
 import '../playbook/playbook.css';
 import './gitcicd.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const TRACKS = [
   { id: 'git', label: 'Git', icon: '🌿', color: '#3ddc84', blurb: 'Every everyday command, animated on a live commit graph.', lessons: GIT },
@@ -73,7 +75,7 @@ function Lesson({ l, go, done, markDone }) {
     <motion.article key={l.id} className="pbl" style={{ '--cc': tr.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
       <header className="pbl-head">
         <span className="pbl-num">{pad(l.n)}</span>
-        <div><span className="pbl-cat">{tr.icon} {tr.label} · lesson {l.track === 'git' ? l.n : l.n - GIT.length} of {tr.lessons.length}</span><h2>{l.icon} {l.title}</h2><p className="pbl-tag">{l.tagline}</p></div>
+        <div><span className="pbl-cat">{tr.icon} {tr.label} · lesson {l.track === 'git' ? l.n : l.n - GIT.length} of {tr.lessons.length}</span><LessonTitle>{l.icon} {l.title}</LessonTitle><p className="pbl-tag">{l.tagline}</p></div>
       </header>
       <section className="pbl-callout"><b>👃 You need this when…</b><p>{rich(l.why)}</p></section>
       <section className="pbl-sec"><h3><span>🧸</span> The everyday picture</h3><p className="dp-analogy" style={{ marginTop: 0 }}>{rich(l.analogy)}</p></section>
@@ -134,18 +136,18 @@ export default function GitCICD() {
       <section id="gitcicd" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🌿 Git & CI/CD</span>
-          <h2>See every Git command happen, then watch code ship itself</h2>
+          <PageTitle>See every Git command happen, then watch code ship itself</PageTitle>
           <p>{ALL.length} hands-on lessons. Type real Git commands into a safe sandbox and watch <b>commits, branches, merges and rebases animate</b> on a live graph. Then break pipelines on purpose and see how <b>CI/CD</b> catches the damage. {nCmds}+ commands explained in plain words.</p>
         </motion.div>
         <div className="pb-progress"><i style={{ width: `${pct}%` }} /><span>{done.size}/{ALL.length} lessons complete</span></div>
-        <div className="pb-overview">
+        <LessonList count={TRACKS.reduce((a, t) => a + t.lessons.length, 0)} noun="lessons">
           {TRACKS.map((t) => (
             <div key={t.id} className="pb-cat" style={{ '--cc': t.color }}>
               <h3>{t.icon} {t.label}</h3><p>{t.blurb}</p>
               <ul>{ALL.filter((x) => x.track === t.id).map((x) => <li key={x.id}><button type="button" className={x.id === id ? 'on' : ''} onClick={() => go(x.id)}><span>{pad(x.n)}</span>{x.icon} {x.title}{done.has(x.id) && <em>✓</em>}</button></li>)}</ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id="gc-top" className="section pb-layout">

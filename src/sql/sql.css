@@ -3,7 +3,7 @@
 .sql * { min-width: 0; }
 .sql button { font: inherit; color: inherit; cursor: pointer; }
 .sql code { font-family: var(--sq-mono); font-size: 0.9em; color: #bfe6ff; background: rgba(76, 201, 240, 0.08); padding: 1px 5px; border-radius: 5px; }
-.sql h2, .sql h3, .sql h4, .sql h5 { margin: 0; }
+.sql h1, .sql h2, .sql h3, .sql h4, .sql h5 { margin: 0; }
 
 /* hero + tabs */
 .sql { scroll-margin-top: var(--sq-menu, 0px); }
@@ -37,7 +37,7 @@
 .sq-card h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; }
 .sq-card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: #cdd3e1; font-size: 15.5px; }
 .sq-lesson { display: grid; gap: 16px; }
-.sq-lesson header h2 { font-size: clamp(24px, 3.4vw, 34px); letter-spacing: -0.02em; margin: 8px 0 2px; }
+.sq-lesson header :is(h1, h2) { font-size: clamp(24px, 3.4vw, 34px); letter-spacing: -0.02em; margin: 8px 0 2px; }
 .sq-badge { font-size: 13px; font-weight: 600; color: var(--sq-accent); }
 .sq-line { color: var(--muted); font-size: 16px; }
 .sq-analogy { border-color: rgba(245, 197, 66, 0.4); background: rgba(245, 197, 66, 0.07); }
@@ -191,7 +191,7 @@
 .sq-cols button:hover { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
 
 /* builder */
-.sq-b-head { text-align: center; margin-bottom: 18px; } .sq-b-head h2 { font-size: clamp(22px, 3vw, 30px); margin-bottom: 6px; } .sq-b-head p { color: var(--muted); }
+.sq-b-head { text-align: center; margin-bottom: 18px; } .sq-b-head :is(h1, h2) { font-size: clamp(22px, 3vw, 30px); margin-bottom: 6px; } .sq-b-head p { color: var(--muted); }
 .sq-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
 .sq-modes button { display: grid; gap: 1px; justify-items: center; padding: 10px 6px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
 .sq-modes button span { font-size: 20px; } .sq-modes button small { color: var(--muted); font: 11px var(--sq-mono); }

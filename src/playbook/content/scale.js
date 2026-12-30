@@ -4,8 +4,8 @@ export const SCALE = [
     tagline: 'Make one server bigger, or add more servers?',
     problem: "Your app runs on one server. Traffic doubles and CPU sits at 100%. You have exactly two moves — and once you're at real scale they behave very differently.",
     idea: [
-      "**Vertical scaling (scale up)** means giving one machine more CPU, RAM or faster disks. It is the easiest fix: no code changes and no distributed-systems problems. But it has three ceilings: the biggest machine that exists, a price that grows faster than the capacity you get, and the fact that one machine is still a **single point of failure** (SPOF).",
-      "**Horizontal scaling (scale out)** means running many identical copies of the app behind a load balancer. Capacity grows roughly linearly, you can lose a machine without an outage, and there is no hard cap. The price: your app must behave correctly when consecutive requests land on different machines (lessons 02–03), and shared data gets harder to manage.",
+      "**Vertical scaling (scale up)** means giving one machine more CPU, RAM or faster disks. It is the easiest fix: no code changes and no distributed-systems problems. But it has three limits: there is a biggest machine you can buy, returns diminish (past a point, doubling the machine does not double throughput), and one machine is still a **single point of failure** (SPOF).",
+      "**Horizontal scaling (scale out)** means running many identical copies of the app behind a load balancer. For a stateless tier, capacity grows roughly in line with the number of copies, you can lose a machine without an outage, and no single machine sets the limit (something shared, usually the database, does next). The price: your app must behave correctly when consecutive requests land on different machines (lessons 02–03), and shared data gets harder to manage.",
       "A practical rule: scale up first while it is cheap and simple (it buys months), design your app to be stateless so scaling out is possible when you need it, and keep your **database** vertical for longer than feels natural — it is the hardest layer to spread out.",
     ],
     steps: [
@@ -14,7 +14,7 @@ export const SCALE = [
       { t: 'Make the app stateless', d: 'Move sessions, uploads and caches out of the server so any copy can serve any request.' },
       { t: 'Scale out behind a load balancer', d: 'Add instances, remove single points of failure, and automate it (lesson 04).' },
     ],
-    tryIt: ['Drag traffic to 4,000 rps. Which side runs out first?', 'Press “Kill a server” on each side. Which one survives?', 'Pick tier “Max”, then raise traffic past 5,000 rps — that is the ceiling of scaling up.'],
+    tryIt: ['Drag traffic to 4,000 rps, then fix each side: a bigger tier on the left, more servers on the right. Compare the monthly costs.', 'Press “Kill a server” on each side. Which one survives?', 'Pick tier “Max”, then raise traffic past 5,000 rps — that is the ceiling of scaling up.'],
     terms: [
       { t: 'SPOF', d: 'Single point of failure: one component whose failure takes the whole system down.' },
       { t: 'rps', d: 'Requests per second — the usual unit of load.' },
@@ -22,15 +22,16 @@ export const SCALE = [
     ],
     use: ['Vertical: early-stage products, databases, legacy apps that cannot run as multiple copies.', 'Horizontal: web and API tiers, anything stateless, anything that needs high availability.'],
     watch: ['Resizing a VM usually means a reboot — plan the downtime.', 'Scaling out a stateful app without fixing the state first causes weird bugs.', 'More servers means more to deploy, monitor and pay for. Automate early.'],
-    code: { title: 'Kubernetes: scale out vs scale up', lang: 'yaml', src: `# Horizontal: more pods
-spec:
-  replicas: 6
-
-# Vertical: bigger pods
-resources:
-  requests: { cpu: "2", memory: 4Gi }
-  limits:   { cpu: "4", memory: 8Gi }` },
-    real: 'Stack Overflow is well known for serving huge traffic from a small number of powerful servers, while Netflix runs thousands of small instances. Both are valid — the right answer depends on the workload.',
+    code: { title: 'Kubernetes: scale out vs scale up (part of a Deployment)', lang: 'yaml', src: `spec:
+  replicas: 6            # horizontal: more pods
+  template:
+    spec:
+      containers:
+        - name: api
+          resources:     # vertical: bigger pods
+            requests: { cpu: "2", memory: 4Gi }
+            limits:   { cpu: "4", memory: 8Gi }` },
+    real: 'For years Stack Overflow served very large traffic from a handful of powerful servers, while Netflix runs very large fleets of cloud instances. Both can be right: the answer depends on the workload.',
     quiz: { q: 'Your stateless API is at 90% CPU on its single server. What is the main long-term weakness of “just buy a bigger machine”?', options: ['It is still one point of failure, with a size limit', 'The app must be rewritten to use more CPU cores', 'Sessions are lost each time a request arrives'], answer: 0, why: 'Scaling up is quick, but one box can still fail, and eventually there is no bigger box to buy. Scaling out removes both limits.', notes: ['', 'Usually it runs unchanged on a bigger machine. That is the appeal of scaling up.', 'One server keeps its own sessions fine. That problem appears when you scale out.'] },
   },
   {

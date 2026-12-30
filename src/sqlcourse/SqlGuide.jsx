@@ -6,6 +6,8 @@ import { freshDb, run, check } from './engine.js';
 import { getParam, replaceItem } from '../nav/routes.js';
 import '../playbook/playbook.css';
 import './sql.css';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 const store = (k) => ({
@@ -155,7 +157,7 @@ function SqlLesson({ lesson, quizDone, onQuiz, chDone, onSolve, go }) {
         <span className="pbl-num">{pad(lesson.n)}</span>
         <div>
           <span className="pbl-cat">{cat.icon} {cat.label}</span>
-          <h2>{lesson.icon} {lesson.title}</h2>
+          <LessonTitle>{lesson.icon} {lesson.title}</LessonTitle>
           <p className="pbl-tag">{lesson.tagline}</p>
         </div>
       </header>
@@ -226,14 +228,14 @@ export default function SqlGuide() {
       <section id="sql" className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🗃️ SQL Course</span>
-          <h2>Learn SQL by writing it — {SQL_LESSONS.length} interactive lessons</h2>
+          <PageTitle>Learn SQL by writing it — {SQL_LESSONS.length} interactive lessons</PageTitle>
           <p>From your first <code>SELECT</code> to joins, window functions, indexes and transactions. Every lesson runs <b>real SQLite in your browser</b>: edit the query, press Run, see the table. Then solve auto-checked practice challenges. No install, nothing to break.</p>
         </motion.div>
         <div className="pb-progress" role="progressbar" aria-valuenow={chDone.length} aria-valuemin={0} aria-valuemax={total}>
           <i style={{ width: `${(chDone.length / total) * 100}%` }} />
           <span>{chDone.length} / {total} challenges solved · {quizDone.length} / {SQL_LESSONS.length} quizzes passed</span>
         </div>
-        <div className="pb-overview">
+        <LessonList count={SQL_LESSONS.length} noun="lessons">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -241,7 +243,7 @@ export default function SqlGuide() {
               <ul>{g.items.map((l) => <li key={l.id}><button className={l.id === id ? 'on' : ''} onClick={() => go(l.id)}><span>{pad(l.n)}</span>{l.title}{lessonDone(l) && <em>✓</em>}</button></li>)}</ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
       <section id="sql-lesson-top" className="section pb-layout">
         <aside className="pb-index" aria-label="SQL lessons">

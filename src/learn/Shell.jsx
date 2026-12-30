@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import '../playbook/playbook.css';
 import './learn.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
+import LessonList from '../components/LessonList.jsx';
 
 export const pad = (n) => String(n).padStart(2, '0');
 
@@ -43,7 +45,7 @@ export default function Shell({ ep, param, eyebrow, heading, intro, groups, stor
       <section className="section pb-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">{eyebrow}</span>
-          <h2>{heading}</h2>
+          <PageTitle>{heading}</PageTitle>
           <p>{intro}</p>
         </motion.div>
         <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={flat.length}>
@@ -51,7 +53,7 @@ export default function Shell({ ep, param, eyebrow, heading, intro, groups, stor
           <span>{done.length} / {flat.length} {unit}</span>
         </div>
         {extra}
-        <div className="pb-overview">
+        <LessonList count={flat.length} noun="topics">
           {groups.map((g) => (
             <div key={g.id} className="pb-cat" style={{ '--cc': g.color }}>
               <h3>{g.icon} {g.label}</h3>
@@ -63,7 +65,7 @@ export default function Shell({ ep, param, eyebrow, heading, intro, groups, stor
               </ul>
             </div>
           ))}
-        </div>
+        </LessonList>
       </section>
 
       <section id={topId} className="section pb-layout">
@@ -80,7 +82,7 @@ export default function Shell({ ep, param, eyebrow, heading, intro, groups, stor
             <span className="pbl-num">{pad(item.n)}</span>
             <div>
               <span className="pbl-cat">{item._g.icon} {item._g.label}</span>
-              <h2>{item.icon} {item.title}</h2>
+              <LessonTitle>{item.icon} {item.title}</LessonTitle>
               <p className="pbl-tag">{item.tagline}</p>
             </div>
           </header>

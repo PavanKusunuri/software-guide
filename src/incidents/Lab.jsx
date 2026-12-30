@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CATEGORIES, EVIDENCE, GRADES, INCIDENTS } from './data.js';
 import './incidents.css';
+import { PageTitle } from '../components/Heading.jsx';
 
 const BASE = 50; // an outage is already under way when the scenario opens
 const KEY = 'scalelab-incident-grades';
@@ -152,7 +153,7 @@ export default function IncidentLab() {
       <section className="section">
         <div className="section-head">
           <span className="eyebrow">🚨 Incident Lab</span>
-          <h2>You are the engineer on call</h2>
+          <PageTitle>You are the engineer on call</PageTitle>
           <p>Real and realistic outages. Read the signals, make the call, and see what it costs. <b>{INCIDENTS.length} scenarios</b> across networks, data, deploys, capacity and security. {cleared > 0 && <>You have played <b>{cleared}</b> so far.</>}</p>
         </div>
         {incident ? (

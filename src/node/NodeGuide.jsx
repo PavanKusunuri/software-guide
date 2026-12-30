@@ -14,6 +14,7 @@ import '../arch/arch.css';
 import FlowLab from './flow/FlowLab.jsx';
 import './node.css';
 import { getParam, replaceItem } from '../nav/routes.js';
+import { LessonTitle, PageTitle } from '../components/Heading.jsx';
 
 const SCENES = { callstack, microtask, macrotask, events, modules, streams, workers, errors, middleware, jwt, cors, microservices };
 const bold = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
@@ -96,7 +97,7 @@ function Detail({ topic, go }) {
         <span className="ax-bigicon">{topic.icon}</span>
         <div>
           <span className="pbl-cat">{group.icon} {group.name} · {i + 1} of {TOPICS.length}</span>
-          <h2>{topic.name}</h2>
+          <LessonTitle>{topic.name}</LessonTitle>
           <p className="pbl-tag">{topic.tagline}</p>
         </div>
       </header>
@@ -169,7 +170,7 @@ export default function NodeGuide() {
       <section className="section ax-intro">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🟢 Node.js, Visually</span>
-          <h2>{TOPICS.length} Node.js ideas. Watch each one move.</h2>
+          <PageTitle>{TOPICS.length} Node.js ideas. Watch each one move.</PageTitle>
           <p>Every lesson has a <b>step-by-step animation</b> you can pause and scrub, a plain-English explanation, <b>code with its real output</b>, and the mistakes to avoid. Start at the top and go in order, or jump to what you need.</p>
         </motion.div>
 
