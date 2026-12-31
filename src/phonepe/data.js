@@ -29,6 +29,13 @@ export const SRC = {
   npci: { label: 'NPCI: UPI product overview (official; check for current rules)', url: 'https://www.npci.org.in/what-we-do/upi/product-overview' },
   timelines: { label: 'Angel One (press): NPCI cuts UPI response times (2025)', url: 'https://www.angelone.in/news/personal-finance/upi-gets-faster-npci-cuts-response-time-for-payments-status-checks-and-reversals' },
   volume: { label: 'Zee Business (press): UPI volume, November 2026', url: 'https://www.zeebiz.com/india/news-upi-transactions-november-2026-24-72-billion-transactions-406248' },
+  journey: { label: 'PhonePe Tech: Chronicling our technology journey (2019)', url: 'https://tech.phonepe.com/engineeringphonepe-chronicling-our-technology-journey/' },
+  drove: { label: 'Drove: PhonePe’s open-source container orchestrator (docs)', url: 'https://phonepe.github.io/drove-orchestrator/index.html' },
+  outage2025: { label: 'Outlook Money (press): UPI outage of April 2025 and the status-check surge', url: 'https://www.outlookmoney.com/banking/upi-outage-attributed-to-surge-in-api-calls-from-banks-says-npci' },
+  limits: { label: 'Angel One (press): NPCI limits on UPI API calls from August 2025', url: 'https://www.angelone.in/news/personal-finance/upi-to-get-major-api-changes-from-august-1-balance-checks-autopay-and-more' },
+  mdr: { label: 'CAclubindia (press): 0.4% UPI merchant fee deferred, December 2026', url: 'https://www.caclubindia.com/news/upi-mdr-charges-deferred-no-new-date-for-0-4-fee-above-rs-2000-27044.asp' },
+  marketCap: { label: 'Business Today (press): 30% UPI market-share cap, 30 December 2026', url: 'https://www.businesstoday.in/personal-finance/story/npci-likely-to-delay-upi-market-share-cap-to-2027-heres-what-phonepe-and-google-pay-users-should-know-576351-2026-12-30' },
+  ipo: { label: 'INDmoney: PhonePe’s draft IPO filing explained (secondary)', url: 'https://www.indmoney.com/blog/ipo/phonepe-drhp-explained' },
 };
 
 // order shown in the field guide

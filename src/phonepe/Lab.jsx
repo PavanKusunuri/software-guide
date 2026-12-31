@@ -6,11 +6,20 @@ import Metrics from './Metrics.jsx';
 import Trace, { Badge } from './Trace.jsx';
 import Definitions from './Definitions.jsx';
 import { simulate, missionMet, DEFAULT_CONFIG, LIMITS, MISSIONS } from './sim.js';
-import { COMPONENTS, TRACES } from './data.js';
+import { COMPONENTS, TRACES, EVIDENCE, SRC } from './data.js';
+import { EvidenceProvider, JumpNav, useMenuOffset, jumpTo } from '../case/ui.jsx';
+import { Problem, Story, Choices, Data, Infra, Failure, Cost, Design } from '../case/Chapters.jsx';
+import { SCENARIOS, PROBLEM, STORY, CHOICES, DATA, INFRA, FAILURE, COST, DESIGN, costModel, rupees } from './chapters.js';
+import { Napkin, PollLab, StateLab, FailoverLab } from './labs.jsx';
 import { fmt } from '../sim/netflix.js';
 
 const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
 const HIST = 60;
+const NAV = [
+  ['pp-problem', '💼 Problem'], ['pp-story', '🕰️ Scaling story'], ['pp-playground', '🎮 Simulator'], ['pp-choices', '🧰 Tech choices'],
+  ['pp-data', '🗄️ Data'], ['pp-infra', '🌍 Infrastructure'], ['pp-failures', '🧯 Failures'], ['pp-cost', '💰 Cost'],
+  ['pp-design', '📐 Design sheet'], ['pp-definitions', '📖 Definitions'],
+];
 const NODE_TO_COMPONENT = { payer: 'app', edge: 'edge', pay: 'pay', risk: 'risk', npci: 'upi', rbank: 'banks', bbank: 'banks', store: 'store', recon: 'failures', bus: 'events', notify: 'push', merchant: 'pg' };
 const KILLABLE = { edge: 'API-edge node', pay: 'payment instance', risk: 'risk-engine node', store: 'transaction-store node', bus: 'event broker', notify: 'notification worker', recon: 'status-check worker' };
 
@@ -27,6 +36,7 @@ export default function PhonePeLab() {
   const [celebrate, setCelebrate] = useState(null);
   const [traceKey, setTraceKey] = useState(null);
   const [traceStep, setTraceStep] = useState(0);
+  const root = useMenuOffset();
 
   const sim = useMemo(() => simulate(cfg, jit), [cfg, jit]);
   const simRef = useRef(sim);
@@ -124,6 +134,17 @@ export default function PhonePeLab() {
     document.getElementById('pp-playground')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const runScenario = (key) => {
+    const s = SCENARIOS[key];
+    setCfg({ ...DEFAULT_CONFIG, ...s.set });
+    setAutoscale(false);
+    setActiveMission(null);
+    setTraceKey(null);
+    setHistory({ latency: [], fail: [] });
+    showToast(s.say);
+    jumpTo('pp-playground');
+  };
+
   const stepData = traceKey ? TRACES[traceKey].steps[traceStep] : null;
   const trace = stepData ? { nodes: stepData.nodes, edges: stepData.edges } : null;
 
@@ -131,7 +152,12 @@ export default function PhonePeLab() {
   const sel = COMPONENTS[compKey];
 
   return (
-    <>
+    <EvidenceProvider evidence={EVIDENCE} src={SRC}>
+      <div className="cs" ref={root}>
+      <JumpNav items={NAV} />
+      <Problem {...PROBLEM}><Napkin /></Problem>
+      <Story {...STORY} onRun={runScenario} />
+
       <section id="pp-playground" className="section playground">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🎮 Playground · Episode 3</span>
@@ -175,7 +201,15 @@ export default function PhonePeLab() {
         <Metrics sim={sim} history={history} onApplyFix={applyFix} />
       </section>
 
+      <Choices {...CHOICES}><PollLab /></Choices>
+      <Data {...DATA}><StateLab /></Data>
+      <Infra {...INFRA}><FailoverLab /></Infra>
+      <Failure {...FAILURE} onRun={runScenario} />
+      <Cost {...COST} compute={costModel} money={rupees} />
+      <Design {...DESIGN} />
+
       <Definitions selected={selected} onSelect={setSelected} />
+      </div>
 
       <AnimatePresence>
         {toast && (
@@ -198,6 +232,6 @@ export default function PhonePeLab() {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </EvidenceProvider>
   );
 }

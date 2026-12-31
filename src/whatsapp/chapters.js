@@ -85,7 +85,6 @@ export const STORY = {
         'The following years went into rewriting it: replacing XMPP with an internally developed protocol (XMPP’s XML is verbose for a phone on a slow network), restructuring the code, and modifying the Erlang virtual machine itself.',
       ],
       lesson: 'Starting from a mature open-source server is a good way to learn a problem before rewriting it.',
-      scenario: 'oneBox',
       src: ['early'],
     },
     {
@@ -98,7 +97,6 @@ export const STORY = {
       ],
       lesson: 'Scaling up is underrated. It bought WhatsApp years before the harder distributed problems had to be solved at full size.',
       note: '2 million was a demonstrated peak, not the operating target. By 2014 production ran about 1 million per server.',
-      scenario: 'oneBox',
       src: ['blog2012', 'reed2012', 'early'],
     },
     {
@@ -114,7 +112,6 @@ export const STORY = {
       ],
       lesson: 'Partition so that one failing partition hurts only its slice, and pair nodes so a slice survives a dead machine.',
       note: 'The 2014 summary gives 147M peak connections and also “~150 million” from the chat-server count. Both are the same order of magnitude; treat them as approximate.',
-      scenario: 'healthy',
       src: ['hs', 'reed2014'],
     },
     {
@@ -126,7 +123,6 @@ export const STORY = {
         'Architecturally, the biggest change is a new service: a **key directory** holding each device’s public identity key and a stock of one-time prekeys, so you can start an encrypted chat with someone who is offline. Media changes too: the file is encrypted on the phone, uploaded as an opaque blob, and the key travels inside the chat message.',
       ],
       lesson: 'Encryption is an architecture decision, not a library. It decides what the server is able to do for the next ten years.',
-      scenario: 'healthy',
       src: ['whitepaper'],
     },
     {
@@ -138,7 +134,6 @@ export const STORY = {
         'For one-to-one chats the sending device now encrypts a **separate copy for each of the recipient’s devices and for your own other devices** (client fan-out). Groups keep using Sender Keys. When a companion is linked, the phone sends it an encrypted bundle of recent history.',
       ],
       lesson: 'When a server cannot read data, “sync it from the server” is not available. The clients have to do the work.',
-      scenario: 'multidevice',
       src: ['multidevice'],
     },
   ],
