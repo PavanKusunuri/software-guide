@@ -3,10 +3,11 @@ import { motion } from 'framer-motion';
 import Player from './engine.jsx';
 import { SCENES } from './scenes/index.js';
 import { ARCHS, PICK, SCORE_LABELS } from './content.js';
+import { DEEP } from './deep.js';
+import { rich, Code, Quiz } from '../playbook/Playbook.jsx';
 import '../playbook/playbook.css';
 import './arch.css';
 
-const bold = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p));
 const byId = (id) => ARCHS.find((a) => a.id === id);
 
 const readArch = () => {
@@ -20,6 +21,8 @@ function Detail({ arch, go }) {
   const i = ARCHS.indexOf(arch);
   const prev = ARCHS[i - 1];
   const next = ARCHS[i + 1];
+  const deep = DEEP[arch.id];
+  const [passed, setPassed] = useState(false);
   return (
     <motion.article className="pbl ax-detail" style={{ '--cc': arch.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
       <header className="pbl-head">
@@ -38,9 +41,42 @@ function Detail({ arch, go }) {
         <p>{arch.analogy}</p>
       </section>
 
+      <section className="pbl-sec">
+        <h3><span>📖</span> How it works</h3>
+        <div className="pbl-prose">{deep.plain.map((p) => <p key={p}>{rich(p)}</p>)}</div>
+        <div className="pbl-terms">{deep.terms.map((t) => <div key={t.t}><b>{t.t}</b><p>{rich(t.d)}</p></div>)}</div>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>🚶</span> {deep.flow.title}</h3>
+        <ol className="pbl-steps">
+          {deep.flow.steps.map((s, k) => <li key={s.t}><span>{k + 1}</span><div><b>{s.t}</b><p>{rich(s.d)}</p></div></li>)}
+        </ol>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>⌨️</span> The key idea in code</h3>
+        <Code code={deep.code} />
+      </section>
+
       <section className="pbl-sec pbl-two">
-        <div className="pbl-box use"><h4>✅ Why choose it</h4><ul>{arch.why.map((w) => <li key={w}>{bold(w)}</li>)}</ul></div>
-        <div className="pbl-box watch"><h4>⚠️ Think twice if</h4><ul>{arch.avoid.map((w) => <li key={w}>{bold(w)}</li>)}</ul></div>
+        <div className="pbl-box use"><h4>✅ Why choose it</h4><ul>{arch.why.map((w) => <li key={w}>{rich(w)}</li>)}</ul></div>
+        <div className="pbl-box watch"><h4>⚠️ Think twice if</h4><ul>{arch.avoid.map((w) => <li key={w}>{rich(w)}</li>)}</ul></div>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>🕳️</span> Common mistakes</h3>
+        <div className="ax-examples">
+          {deep.pitfalls.map((p) => <div key={p.t} className="ax-example ax-pitfall"><b>{p.t}</b><p>{rich(p.d)}</p></div>)}
+        </div>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>⚖️</span> How it differs from its neighbours</h3>
+        <div className="pbl-two">
+          {deep.compare.map((c) => <div key={c.with} className="pbl-box"><h4>Compared with: {c.with}</h4><p className="ax-differs">{rich(c.d)}</p></div>)}
+        </div>
+        <p className="pbl-real"><b>🧭 How to get there.</b> {rich(deep.adopt)}</p>
       </section>
 
       <section className="pbl-sec">
@@ -80,6 +116,11 @@ function Detail({ arch, go }) {
         </div>
       </section>
 
+      <section className="pbl-sec">
+        <h3><span>🧠</span> Quick check</h3>
+        <Quiz lesson={{ id: arch.id, quiz: deep.quiz }} passed={passed} onPass={() => setPassed(true)} />
+      </section>
+
       <nav className="pbl-nav">
         {prev ? <button onClick={() => go(prev.id)}><small>← Previous</small><b>{prev.icon} {prev.short}</b></button> : <span />}
         {next ? <button className="next" onClick={() => go(next.id)}><small>Next →</small><b>{next.icon} {next.short}</b></button> : <span />}
@@ -113,7 +154,7 @@ export default function Architectures() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🏗️ Architecture Styles</span>
           <h2>{ARCHS.length} ways to shape a system. Watch each one move.</h2>
-          <p>Every style has an <b>animated walkthrough</b>, the reasons to <b>choose it</b> (and not to), and <b>real examples</b>. They are not exclusive: real systems often combine several.</p>
+          <p>Every style has an <b>animated walkthrough</b>, a <b>plain explanation</b> with code, the reasons to <b>choose it</b> (and not to), common mistakes and <b>real examples</b>. They are not exclusive: real systems often combine several.</p>
         </motion.div>
         <div className="ax-gallery">
           {ARCHS.map((a, i) => (

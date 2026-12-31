@@ -91,3 +91,10 @@
   .ax-bar { flex-wrap: wrap; }
   .ax-track { order: 5; flex-basis: 100%; }
 }
+
+/* ---------- written depth ---------- */
+.ax-pitfall { border-left-color: #f5c542; }
+.ax-differs { font-size: 14.5px; color: #cdd3e1; }
+.ax-differs strong { color: #fff; }
+.ax-detail code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; color: #ffd9a8; }
+.ax-detail pre code { color: inherit; font: inherit; }

@@ -146,7 +146,7 @@ export function Flow({ id, nodes, edges, width = 760, height = 200, label }) {
     <>
       <small className="cs-swipe">Swipe the diagram sideways →</small>
       <div className="cs-flow">
-        <svg viewBox={`0 0 ${width} ${height}`} style={{ minWidth: Math.min(width, 640), maxWidth: width * 1.25 }} role="img" aria-label={label}>
+        <svg viewBox={`-2 0 ${width + 4} ${height}`} style={{ minWidth: Math.min(width, 640), maxWidth: width * 1.25 }} role="img" aria-label={label}>
           <defs>
             <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0,0 L10,5 L0,10 z" fill="#8f9bb3" />
