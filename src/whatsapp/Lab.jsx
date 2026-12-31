@@ -6,11 +6,21 @@ import Metrics from './Metrics.jsx';
 import Trace, { Badge } from './Trace.jsx';
 import Definitions from './Definitions.jsx';
 import { simulate, DEFAULT_CONFIG, LIMITS, CAP, MISSIONS } from './sim.js';
-import { COMPONENTS, TRACES } from './data.js';
+import { COMPONENTS, TRACES, EVIDENCE, SRC } from './data.js';
+import { EvidenceProvider, JumpNav, useMenuOffset, jumpTo } from '../case/ui.jsx';
+import { Problem, Story, Choices, Data, Infra, Failure, Cost, Design } from '../case/Chapters.jsx';
+import { SCENARIOS, PROBLEM, STORY, CHOICES, DATA, INFRA, FAILURE, COST, DESIGN, costModel } from './chapters.js';
+import { Napkin, GroupLab, JourneyLab, StormLab } from './labs.jsx';
+import { money } from '../playbook/ui.jsx';
 import { fmt } from '../sim/netflix.js';
 
 const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
 const HIST = 60;
+const NAV = [
+  ['wa-problem', '💼 Problem'], ['wa-story', '🕰️ Scaling story'], ['wa-playground', '🎮 Simulator'], ['wa-choices', '🧰 Tech choices'],
+  ['wa-data', '🗄️ Data'], ['wa-infra', '🌍 Infrastructure'], ['wa-failures', '🧯 Failures'], ['wa-cost', '💰 Cost'],
+  ['wa-design', '📐 Design sheet'], ['wa-definitions', '📖 Definitions'],
+];
 const NODE_TO_COMPONENT = { sender: 'phone', recipient: 'phone', chat: 'chat', keys: 'keys', offline: 'offline', push: 'push', blob: 'blob', relay: 'relay' };
 const KILLABLE = { chat: 'chat server', offline: 'offline-queue node', push: 'push gateway', keys: 'key server', blob: 'blob-store node', relay: 'call relay' };
 
@@ -27,6 +37,7 @@ export default function WhatsAppLab() {
   const [celebrate, setCelebrate] = useState(null);
   const [traceKey, setTraceKey] = useState(null);
   const [traceStep, setTraceStep] = useState(0);
+  const root = useMenuOffset();
 
   const sim = useMemo(() => simulate(cfg, jit), [cfg, jit]);
   const simRef = useRef(sim);
@@ -111,6 +122,17 @@ export default function WhatsAppLab() {
     document.getElementById('wa-playground')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const runScenario = (key) => {
+    const s = SCENARIOS[key];
+    setCfg({ ...DEFAULT_CONFIG, ...s.set });
+    setAutoscale(false);
+    setActiveMission(null);
+    setTraceKey(null);
+    setHistory({ latency: [], fail: [] });
+    showToast(s.say);
+    jumpTo('wa-playground');
+  };
+
   const stepData = traceKey ? TRACES[traceKey].steps[traceStep] : null;
   const trace = stepData ? { nodes: stepData.nodes, edges: stepData.edges } : null;
 
@@ -118,7 +140,12 @@ export default function WhatsAppLab() {
   const sel = COMPONENTS[compKey];
 
   return (
-    <>
+    <EvidenceProvider evidence={EVIDENCE} src={SRC}>
+      <div className="cs" ref={root}>
+      <JumpNav items={NAV} />
+      <Problem {...PROBLEM}><Napkin /></Problem>
+      <Story {...STORY} onRun={runScenario} />
+
       <section id="wa-playground" className="section playground">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🎮 Playground · Episode 2</span>
@@ -158,7 +185,15 @@ export default function WhatsAppLab() {
         <Metrics sim={sim} history={history} onApplyFix={applyFix} />
       </section>
 
+      <Choices {...CHOICES}><GroupLab /></Choices>
+      <Data {...DATA}><JourneyLab /></Data>
+      <Infra {...INFRA}><StormLab /></Infra>
+      <Failure {...FAILURE} onRun={runScenario} />
+      <Cost {...COST} compute={costModel} money={money} />
+      <Design {...DESIGN} />
+
       <Definitions selected={selected} onSelect={setSelected} />
+      </div>
 
       <AnimatePresence>
         {toast && (
@@ -181,6 +216,6 @@ export default function WhatsAppLab() {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </EvidenceProvider>
   );
 }
