@@ -1,7 +1,7 @@
 # Playbook Tracker (single source of truth)
 
 > Read THIS file first. Do not scan `src/` to find out what exists.
-> Update it in the same commit as any lesson change. Last updated: 2026-12-29 (core interview rounds).
+> Update it in the same commit as any lesson change. Last updated: 2026-12-31 (lessons 138-147, architecture explanations).
 
 ## Beginner layer (`src/basics/`) — added 2026-12-30
 - For engineers without a computer science background. Plan, coverage and gaps: `docs/PLAIN-ENGLISH-PLAN.md`.
@@ -45,7 +45,7 @@
 - Practice questions for new problems: `src/practice/extra/designLld2.js` (2 each; it also has those the 7 "surge" problems lacked) and `designLld3.js` for problems 50-61.
 
 ## State
-- Branch: `main` only. Lessons done: **137** (n=1..137). Next lesson number: **138**.
+- Branch: `main` only. Lessons done: **147** (n=1..147). Next lesson number: **148**.
 - Build: `npx vite build` passes. Counts shown in `src/App.jsx` (tag) and `src/components/Hero.jsx` (text).
 - Quizzes: the shared `Quiz` (`playbook/Playbook.jsx`) shuffles options. All Playbook, AWS, Security and Git & CI/CD quizzes have believable wrong options plus `notes` explaining each; new ones must too. `src/__tests__/quiz.test.js` checks the format.
 
@@ -69,6 +69,7 @@
 | 112-118 | optimization.js | see `demos/index.js` |
 | 119-131 | gaps.js (follow-ups in `followups6.js`, longer answers in `deeper/e.js`) | gaps1-3.jsx, pure logic in gapModels.js |
 | 132-137 | gaps2.js (`followups7.js`, `deeper/f.js`, questions in `practice/extra/playbookD.js`) | gaps4.jsx, pure logic in gapModels2.js |
+| 138-147 | more10.js (`followups8.js`, `deeper/g.js`, questions in `practice/extra/playbookE.js`) | more11.jsx, pure logic in models11.js |
 
 Animated sequence-diagram player used by the newest demos: `src/playbook/seq.jsx` (`<SeqPlayer actors frames />`, play/pause/step, per-actor state cards; CSS `.pq-*` in `playbook.css`). `demos/anim.jsx` holds animated replacements (registered in `demos/index.js`, they override the older static demos) for two-phase-commit, locking, race-conditions, cache-stampede, delivery-semantics and consistent-hashing; the old numeric simulations are kept below the animation as an `extra`. `demos/anim2.jsx` does the same for 12 more (wal, mvcc, isolation-levels, acid, deadlocks, event-sourcing, outbox-cdc, n-plus-one, pub-sub, eventual-consistency, cap-theorem, tracing). Follow-up questions for 99-103: `src/playbook/followups4.js`.
 
@@ -203,15 +204,27 @@ Wiring per new batch (4 edits): `content/index.js` (import + spread + NEXT_UP), 
 | 135 | failure-detection | reliability | Heartbeats & failure detection | done |
 | 136 | materialized-views | database | Materialised views & precomputed results | done |
 | 137 | distributed-training | architecture | Training on many machines | done |
+| 138 | bulk-import-export | architecture | Bulk import & export | done |
+| 139 | mobile-architecture | architecture | Mobile app architecture | done |
+| 140 | webrtc | architecture | WebRTC & peer-to-peer | done |
+| 141 | message-ordering | architecture | Message ordering & partitioning | done |
+| 142 | storage-engines | database | Database internals: B-trees & LSM | done |
+| 143 | cpu-os-caching | scale | Caching at the CPU & OS level | done |
+| 144 | api-plans | architecture | API rate plans & monetisation | done |
+| 145 | safe-rollouts | reliability | Disaster-proof deploys | done |
+| 146 | blockchain-basics | architecture | Blockchain basics | done |
+| 147 | capacity-planning | scale | Capacity planning | done |
 
 ## Backlog (pick next batch from here, 10 at a time; mirror in `NEXT_UP`)
-Bulk import/export · Mobile app architecture · WebRTC & peer-to-peer · Message ordering & partitioning · Database internals (B-trees, LSM) · Caching at CPU/OS level · API rate plans & monetisation · Blockchain basics · Capacity planning · Workflow engines
+Workflow engines
 
 Case studies (separate menu, not playbook): Uber, YouTube/Twitch, Twitter/X, Stripe, Dropbox, Ticketmaster.
 
 Shipped interactive case labs: Incident Lab (`src/incidents`, 19 on-call scenarios) and Defense Lab (`src/defense`, 17 live attacks with a tool picker). Both are registered in `src/nav/routes.js` (SECTIONS + CASE_IDS) and `PAGES` in `App.jsx`.
 
 ## Batch log
+- 138-147 · main · the ten topics that were listed as "coming next"; each has a simulator, plain-words intro, study-plan stop and extra questions · `more10.test.js` holds the simulators to the lessons’ claims · lint, tests, build + prerender, browser check in both themes and widths
+- Architecture styles · main · how it works, words to know, a request walkthrough and a quiz for all 10 (`src/arch/explain.js`)
 - Core interview rounds (no DSA) · claude/nifty-goodall-y1le27 · **Core CS** +24 (`src/lessons/csMore/`: `os.js`, `net.js`, `conc.js`, `tx.js`; new group `tx`; subnet and thread-pool simulators in `labs.jsx`, pure logic in `logic.js`). These lessons carry the longer answers inline (`more`), not in `deeperCs.js`. **SQL Course** 17-25 (`content3.js`, group `interview`; seed tables `employees`, `logins`, `signups`, plus product 13 so that "never ordered" has an answer). **Machine Coding** 27-32 (`dataE.js`) and 3 method lessons (`method.js`, rendered by the shared `Lesson`), Java for four of them. **Behavioural** +11 (`src/lessons/behavioralMore/`: `asked.js`, `company.js` with `sources`, `questions.js` + `QuestionDrill.jsx`). Extra questions in `src/practice/extra/coreRounds.js`; the SQL Course now feeds the Practice Hub. · checks: `node scripts/verify-java-lessons.mjs` (compiles and runs the Java in the lessons), `sh src/lld/java/run-tests.sh`, `sql.test.js` (every SQL Course query), `rounds.test.js`, `csMore.test.js`; transaction claims tried on PostgreSQL 16; every new page opened at 1280 and 390 px
 - Cyber Security animations · main · unprotected vs protected storyboard for all 20 lessons (`src/security/scenes1.js`, `scenes2.js`, played by `aws/Scene.jsx`) + 8 live simulations (`src/security/sims/`, registered in `sims/index.js`; the OWASP siege sits inside its demo) · lint, tests, build + prerender, every step viewed on desktop and phone
 - 132-137 + Design Problems 50-61 + 3 table sheets + Paxos page · main · second, stricter pass of the system-design comparison · lint, tests, build + prerender, browser check
