@@ -5,9 +5,12 @@ import { SEC_LESSONS } from '../security/content.js';
 import { GIT } from '../gitcicd/lessonsGit.js';
 import { CI } from '../gitcicd/lessonsCI.js';
 import { getBank } from '../practice/bank.js';
+import { ARCHS } from '../arch/content.js';
+import { EXPLAIN } from '../arch/explain.js';
 
 const all = [['playbook', LESSONS], ['aws', TOPICS], ['security', SEC_LESSONS]]
   .flatMap(([sec, list]) => list.map((l) => [`${sec}/${l.id}`, l.quiz]))
+  .concat(ARCHS.map((a) => [`arch/${a.id}`, EXPLAIN[a.id].quiz]))
   .concat([...GIT, ...CI].flatMap((l) => l.quiz.map((q, i) => [`gitcicd/${l.id}#${i + 1}`, q])));
 
 describe('lesson quizzes', () => {

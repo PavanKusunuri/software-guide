@@ -4,6 +4,8 @@ import Player from './engine.jsx';
 import { SCENES } from './scenes/index.js';
 import { ARCHS, PICK, SCORE_LABELS } from './content.js';
 import { ARCH_DEEPER } from './deeper.js';
+import { EXPLAIN } from './explain.js';
+import { rich, Quiz } from '../playbook/kit.jsx';
 import CodeTabs from '../components/CodeTabs.jsx';
 import '../playbook/playbook.css';
 import './arch.css';
@@ -27,6 +29,8 @@ function Detail({ arch, go }) {
   const prev = ARCHS[i - 1];
   const next = ARCHS[i + 1];
   const deep = ARCH_DEEPER[arch.id];
+  const explain = EXPLAIN[arch.id];
+  const [passed, setPassed] = useState(false);
   return (
     <motion.article className="pbl ax-detail" style={{ '--cc': arch.color }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
       <header className="pbl-head">
@@ -45,6 +49,19 @@ function Detail({ arch, go }) {
       <section className="pbl-callout ax-analogy">
         <b>🧠 Think of it like</b>
         <p>{arch.analogy}</p>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>📖</span> How it works</h3>
+        <div className="pbl-prose">{explain.plain.map((p) => <p key={p}>{rich(p)}</p>)}</div>
+        <div className="pbl-terms">{explain.terms.map((t) => <div key={t.t}><b>{t.t}</b><p>{rich(t.d)}</p></div>)}</div>
+      </section>
+
+      <section className="pbl-sec">
+        <h3><span>🚶</span> {explain.flow.title}</h3>
+        <ol className="pbl-steps">
+          {explain.flow.steps.map((s, k) => <li key={s.t}><span>{k + 1}</span><div><b>{s.t}</b><p>{rich(s.d)}</p></div></li>)}
+        </ol>
       </section>
 
       <section className="pbl-sec pbl-two">
@@ -124,6 +141,11 @@ function Detail({ arch, go }) {
         </section>
       )}
 
+      <section className="pbl-sec">
+        <h3><span>🧠</span> Quick check</h3>
+        <Quiz key={arch.id} lesson={{ id: arch.id, quiz: explain.quiz }} passed={passed} onPass={() => setPassed(true)} />
+      </section>
+
       <nav className="pbl-nav">
         {prev ? <button onClick={() => go(prev.id)}><small>← Previous</small><b>{prev.icon} {prev.short}</b></button> : <span />}
         {next ? <button className="next" onClick={() => go(next.id)}><small>Next →</small><b>{next.icon} {next.short}</b></button> : <span />}
@@ -154,7 +176,7 @@ export default function Architectures() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">🏗️ Architecture Styles</span>
           <PageTitle>{ARCHS.length} ways to shape a system. Watch each one move.</PageTitle>
-          <p>Every style has an <b>animated walkthrough</b>, the reasons to <b>choose it</b> (and not to), and <b>real examples</b>. They are not exclusive: real systems often combine several.</p>
+          <p>Every style has an <b>animated walkthrough</b>, a <b>plain explanation</b>, the reasons to <b>choose it</b> (and not to), and <b>real examples</b>. They are not exclusive: real systems often combine several.</p>
         </motion.div>
         <div className="ax-gallery">
           {ARCHS.map((a, i) => (
