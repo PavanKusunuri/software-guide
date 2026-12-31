@@ -44,6 +44,12 @@
 .pbl-callout { border-radius: 16px; padding: 16px 20px; margin-bottom: 8px; background: color-mix(in srgb, var(--cc) 9%, transparent); border: 1px solid color-mix(in srgb, var(--cc) 40%, transparent); }
 .pbl-callout b { color: var(--cc); }
 .pbl-callout p { margin-top: 4px; font-size: 16px; color: #e3e7f1; }
+.pbl-plain { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; margin-bottom: 12px; }
+.pbl-plain > div { border-radius: 16px; padding: 16px 20px; background: var(--panel); border: 1px solid var(--line); }
+.pbl-plain b { color: var(--cc); }
+.pbl-plain p { margin-top: 4px; font-size: 16px; color: #e3e7f1; }
+.pbl-plain ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15.5px; color: #e3e7f1; }
+@media (max-width: 900px) { .pbl-plain { grid-template-columns: 1fr; } }
 .pbl-sec { margin-top: 34px; }
 .pbl-sec > h3 { font-size: 21px; letter-spacing: -.01em; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
 .pbl-sec > h3 span { font-size: 22px; }

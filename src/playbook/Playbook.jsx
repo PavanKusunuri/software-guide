@@ -87,6 +87,13 @@ function Lesson({ lesson, done, onPass, go }) {
         </div>
       </header>
 
+      {lesson.plain && (
+        <section className="pbl-plain">
+          <div><b>🪄 Picture it</b><p>{rich(lesson.analogy)}</p></div>
+          <div><b>🗣️ In plain words</b><ul>{lesson.plain.map((x) => <li key={x}>{rich(x)}</li>)}</ul></div>
+        </section>
+      )}
+
       <section className="pbl-callout">
         <b>😖 The problem</b>
         <p>{rich(lesson.problem)}</p>
@@ -165,7 +172,7 @@ export default function Playbook() {
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <span className="eyebrow">📘 Scaling Playbook</span>
           <h2>{LESSONS.length} ideas every backend engineer should be able to draw on a whiteboard</h2>
-          <p>Each topic is a short story: <b>the problem</b>, a <b>live simulator</b> you can break, a plain-English <b>explanation</b>, real <b>code</b> and a <b>quick check</b>. Written for developers with a couple of years of experience.</p>
+          <p>Each topic is a short story: <b>the problem</b>, a <b>live simulator</b> you can break, a plain-English <b>explanation</b>, real <b>code</b> and a <b>quick check</b>. Written for developers with a couple of years of experience. New to this? Read <a href="?ep=start">Start here</a> first.</p>
         </motion.div>
         <div className="pb-progress" role="progressbar" aria-valuenow={done.length} aria-valuemin={0} aria-valuemax={LESSONS.length}>
           <i style={{ width: `${(done.length / LESSONS.length) * 100}%` }} />

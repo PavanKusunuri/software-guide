@@ -2,6 +2,12 @@ export const SCALE = [
   {
     id: 'vertical-horizontal', n: 1, icon: '↕️', title: 'Vertical vs Horizontal scaling',
     tagline: 'Make one server bigger, or add more servers?',
+    analogy: 'A busy sandwich shop. You can give your one cook a bigger, faster kitchen, or you can hire more cooks. A bigger kitchen is simple, but kitchens only get so big, and if that cook is ill you are closed.',
+    plain: [
+      'A server is a computer that answers your app. When too many people ask at once, it cannot keep up.',
+      '“Vertical” means swapping it for a stronger computer. “Horizontal” means adding more computers that do the same job.',
+      'Stronger is easier. More takes extra work to set up, but then one broken computer need not stop everything.',
+    ],
     problem: "Your app runs on one server. Traffic doubles and CPU sits at 100%. You have exactly two moves — and once you're at real scale they behave very differently.",
     idea: [
       "**Vertical scaling (scale up)** means giving one machine more CPU, RAM or faster disks. It is the easiest fix: no code changes and no distributed-systems problems. But it has three ceilings: the biggest machine that exists, a price that grows faster than the capacity you get, and the fact that one machine is still a **single point of failure** (SPOF).",
@@ -36,6 +42,12 @@ resources:
   {
     id: 'load-balancer', n: 2, icon: '🚦', title: 'Load balancer',
     tagline: 'One front door, many identical servers.',
+    analogy: 'The person at the head of a bank queue who says “counter 3 is free”. You join one queue and never choose a counter yourself.',
+    plain: [
+      'With several servers, something has to decide which one handles each request. That is the load balancer.',
+      'Your app talks to one address and never needs to know how many servers are behind it.',
+      'It keeps checking that each server is working, and stops sending people to a broken one.',
+    ],
     problem: "You added three servers, but clients only know one address. Something must accept every request, decide which server handles it, and stop sending traffic to servers that are sick.",
     idea: [
       "A **load balancer (LB)** sits between clients and your servers. Clients talk to one stable address; the LB forwards each request to a healthy backend and returns the response. That single idea unlocks horizontal scaling, zero-downtime deploys (drain one server at a time) and resilience to crashes.",
@@ -73,6 +85,12 @@ server {
   {
     id: 'multiple-servers', n: 3, icon: '🧱', title: 'Multiple servers (stateless design)',
     tagline: 'Many servers only work if none of them remember you.',
+    analogy: 'A call centre. If your story is only in one agent’s head, you must reach that same agent again. If it is written in a shared customer file, any agent can help you.',
+    plain: [
+      'With many servers, your next click may land on a different one from your last click.',
+      'If one server keeps your login or cart in its own memory, the others know nothing about it.',
+      'So servers keep nothing personal to themselves. They put it in a shared place that all of them can read. This is called being “stateless”.',
+    ],
     problem: "You scale to three servers and suddenly users get logged out at random and carts empty themselves. Each server kept the session in its own memory, and the load balancer sent the next click to a server that has never met that user.",
     idea: [
       "A server is **stateless** when any request can be handled by any server: everything it needs arrives with the request or lives in a shared store. Stateless servers are interchangeable, so you can add, remove or replace them freely — that is what makes horizontal scaling and autoscaling safe.",
@@ -109,6 +127,12 @@ app.use(session({
   {
     id: 'auto-scaling', n: 4, icon: '📈', title: 'Auto scaling',
     tagline: 'Let the fleet grow and shrink with demand.',
+    analogy: 'A supermarket opens more checkout lanes when queues grow and closes them when the shop is quiet.',
+    plain: [
+      'Busy hours and quiet hours need very different numbers of servers.',
+      'Auto scaling watches how busy the servers are, then adds or removes them by itself.',
+      'A new server can take minutes to get ready, so before a sale you know about, you add servers early.',
+    ],
     problem: "Traffic at lunchtime is ten times that at 3 a.m. A fleet sized for peak wastes money all night; one sized for average falls over at noon. Humans can't resize it fast enough.",
     idea: [
       "An **autoscaler** watches a metric (CPU, requests per instance, queue depth) and adds or removes instances to keep it near a **target** — for example “keep average CPU around 60%”. You set a **minimum** (always-on floor), a **maximum** (cost safety cap) and cool-downs so it doesn't flap.",
@@ -150,6 +174,12 @@ spec:
   {
     id: 'cdn', n: 5, icon: '🌍', title: 'CDN',
     tagline: 'Serve content from a server near the user.',
+    analogy: 'Buying milk at the corner shop. The dairy is far away, but the shop near you keeps some, so you do not travel to the dairy each time.',
+    plain: [
+      'Data takes time to travel, so a server on the other side of the world can feel slow.',
+      'A CDN (content delivery network) keeps copies of files, such as pictures and videos, on computers near users.',
+      'The first person in an area usually waits for the long trip. The people after them get the nearby copy.',
+    ],
     problem: "Light in fibre covers roughly 200,000 km per second. A user in Tokyo reaching a server in Virginia pays ~200 ms round trip *before your code even runs* — for every image, script and video chunk. And your origin pays the bandwidth bill for each byte.",
     idea: [
       "A **Content Delivery Network (CDN)** is a global fleet of cache servers (**edges** or **PoPs**). Users are routed to the nearest one. On a **cache hit** the edge answers immediately from a few ms away. On a **miss** it fetches the file from your **origin**, stores it according to your `Cache-Control` headers, and serves the next user from cache.",
@@ -187,6 +217,12 @@ Cache-Control: public, max-age=30, stale-while-revalidate=300` },
   {
     id: 'redis-cache', n: 6, icon: '⚡', title: 'Redis cache',
     tagline: 'Remember expensive answers in memory.',
+    analogy: 'A sticky note on your desk with the answers people ask for most, so you do not walk to the filing cabinet every time.',
+    plain: [
+      'Many people ask for the same thing. Looking it up in the database each time repeats slow work.',
+      'A cache keeps recent answers in fast memory. Redis is a popular program that does this.',
+      'The catch: when the real data changes, the note can be out of date, so you throw it away or give it an expiry time.',
+    ],
     problem: "Your product page runs six SQL queries and burns 40 ms of database time. Yet 90% of views are for 1% of products. You are recomputing the same answers thousands of times per second, and the database is the bottleneck.",
     idea: [
       "**Redis** is an in-memory data store: reads take about a millisecond, and a single node serves tens of thousands of operations per second. Put it in front of the database and let it remember the answers to your most common questions.",
@@ -228,6 +264,12 @@ async function updateProduct(id, patch) {
   {
     id: 'rate-limiting', n: 7, icon: '🛑', title: 'Rate limiting',
     tagline: 'Protect yourself from clients that ask too much.',
+    analogy: 'A doorman who lets only a few people in each minute, so that one huge group cannot fill the room and shut everyone else out.',
+    plain: [
+      'One person or program can send thousands of requests and crowd out everyone else.',
+      'Rate limiting sets a maximum, for example 5 login attempts a minute.',
+      'Extra requests are quickly turned away with a “slow down, try again later” reply.',
+    ],
     problem: "One buggy script — or one attacker — sends 10,000 requests per second to your login endpoint. Without limits they hog capacity from everyone else, brute-force passwords or run up your cloud bill.",
     idea: [
       "**Rate limiting** caps how many requests a client may make in a period. Over the limit, you reject quickly with **HTTP 429 Too Many Requests** and a `Retry-After` header, so well-behaved clients back off and abusive ones can't take your system down.",
@@ -266,6 +308,12 @@ app.use(async (req, res, next) => {
   {
     id: 'queues', n: 8, icon: '📬', title: 'Queue + background jobs',
     tagline: "Don't make users wait for slow work.",
+    analogy: 'Ordering coffee. You pay, get a number and step aside while it is made. The till does not wait for your coffee before serving the next person.',
+    plain: [
+      'Some jobs are slow, such as sending an email or shrinking a photo. Making the user wait for them is annoying.',
+      'The server adds the job to a to-do list (the queue) and replies straight away.',
+      'Other programs, called workers, take jobs from the list and try again if one fails.',
+    ],
     problem: "Sign-up sends a welcome email, resizes an avatar and calls a CRM — four seconds. If the email provider is down, sign-up fails. And a marketing blast adds 50,000 sign-ups in a minute: your web servers choke.",
     idea: [
       "Split the work. The web request does the **essential** part (save the user) and drops a message on a **queue** describing the rest. Separate **worker** processes pull messages and do the slow or unreliable work in the background. The user gets an instant response.",

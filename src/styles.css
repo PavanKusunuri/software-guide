@@ -287,6 +287,8 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .ep-icon { font-size: 20px; line-height: 1.2; }
   .ep-text b { font-size: 12px; line-height: 1.25; }
   .ep-text small { display: none; }
+  .episode.start { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; padding-top: 2px; padding-bottom: 2px; }
+  .episode.start .ep-icon { font-size: 16px; }
   .subnav { padding-left: 8px; padding-right: 8px; gap: 6px; }
   .subnav button { padding: 6px 12px; }
   .subnav button small { display: none; }
