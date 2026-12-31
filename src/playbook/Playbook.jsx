@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LESSONS, CATS, NEXT_UP } from './content/index.js';
+import { LESSONS, CATS } from './content/index.js';
 import { DEMOS } from './demos/index.js';
 import './playbook.css';
 
@@ -196,14 +196,6 @@ export default function Playbook() {
           ))}
         </aside>
         <Lesson lesson={lesson} done={done} onPass={pass} go={go} />
-      </section>
-
-      <section className="section pb-more">
-        <div className="pb-cat wide">
-          <h3>＋ and more… <small>coming next</small></h3>
-          <p>The playbook keeps growing. Topics on the list:</p>
-          <div className="pb-chipcloud">{NEXT_UP.map((t) => <span key={t}>{t}</span>)}</div>
-        </div>
       </section>
     </>
   );
