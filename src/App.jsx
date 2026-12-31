@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Hero from './components/Hero.jsx';
 import NetflixLab from './netflix/Lab.jsx';
@@ -45,6 +45,19 @@ export default function App() {
     try { history.replaceState(null, '', `?ep=${id}`); } catch { /* ignore */ }
   };
 
+  const menu = useRef(null);
+  // the menu stays on screen and its height varies with width, so jumps need to measure it
+  useEffect(() => {
+    const watch = new ResizeObserver(() => document.documentElement.style.setProperty('--menu-h', `${menu.current.offsetHeight}px`));
+    watch.observe(menu.current);
+    return () => watch.disconnect();
+  }, []);
+  // on phones the case study row scrolls sideways, so keep the current one in view
+  useEffect(() => {
+    const on = menu.current.querySelector('.subnav .on');
+    if (on) on.parentElement.scrollLeft = on.offsetLeft - (on.parentElement.clientWidth - on.offsetWidth) / 2;
+  }, [ep]);
+
   const isCase = CASES.some((c) => c.id === ep);
   const group = isCase ? 'cases' : ep;
   const pickGroup = (g) => pick(g === 'cases' ? (isCase ? ep : 'netflix') : g);
@@ -53,20 +66,20 @@ export default function App() {
     <div className="app">
       <Hero onStart={() => document.getElementById('episodes')?.scrollIntoView({ behavior: 'smooth' })} />
 
-      <div id="episodes" className="menu">
+      <div id="episodes" className="menu" ref={menu}>
         <nav className="episodes" aria-label="Sections">
           {MENU.map((e) => (
-            <button key={e.id} className={`episode ${group === e.id ? 'on' : ''}`} onClick={() => pickGroup(e.id)} aria-current={group === e.id}>
+            <button key={e.id} className={`episode ${group === e.id ? 'on' : ''}`} onClick={() => pickGroup(e.id)} aria-current={group === e.id} title={e.tag}>
               {group === e.id && <motion.span layoutId="ep-pill" className="ep-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
               <span className="ep-icon">{e.icon}</span>
-              <span className="ep-text"><b>{e.name}</b><small>{e.tag}</small></span>
+              <span className="ep-text"><b>{e.name}</b></span>
             </button>
           ))}
         </nav>
         {group === 'cases' && (
           <nav className="subnav" aria-label="Case studies">
             {CASES.map((c) => (
-              <button key={c.id} className={ep === c.id ? 'on' : ''} onClick={() => pick(c.id)}>{c.icon} {c.name}<small>{c.tag}</small></button>
+              <button key={c.id} className={ep === c.id ? 'on' : ''} onClick={() => pick(c.id)} title={c.tag}>{c.icon} {c.name}</button>
             ))}
           </nav>
         )}

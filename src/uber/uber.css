@@ -1,6 +1,4 @@
 /* Uber case study. Builds on the shared classes in styles.css. */
-.ub .section, .ub .def { scroll-margin-top: calc(var(--ub-menu, 140px) - 40px); } /* sections have their own top padding */
-.ub #ub-stage, .ub #ub-room { scroll-margin-top: calc(var(--ub-menu, 140px) + 10px); }
 .ub-jump { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 28px 16px 0; }
 .ub-jump button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
 .ub-jump button:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.35); }

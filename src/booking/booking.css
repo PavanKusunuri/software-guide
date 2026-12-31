@@ -1,6 +1,4 @@
 /* Ticket booking case study. Builds on the shared classes in styles.css. */
-.bk .section { scroll-margin-top: 140px; }
-#bk-stage { scroll-margin-top: 140px; }
 .bk-jump { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 28px 16px 0; }
 .bk-jump button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
 .bk-jump button:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.35); }
@@ -104,7 +102,7 @@
 .bk-switch { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .bk-switch b { color: var(--text); }
 .bk-seq { width: 100%; min-width: 700px; height: auto; display: block; }
-.bk-sticky { position: sticky; top: 140px; }
+.bk-sticky { position: sticky; top: calc(var(--menu-h, 130px) + 10px); }
 .bk-explain b { display: block; margin: 8px 0 4px; }
 .bk-explain p { color: #cdd3e1; font-size: 14px; min-height: 66px; }
 .bk-explain.bad { border-color: rgba(255, 59, 78, 0.65); background: rgba(60, 14, 22, 0.75); }

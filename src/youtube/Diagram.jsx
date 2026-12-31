@@ -85,7 +85,7 @@ function Box({ id, n, icon, label, detail, util, count, selected, onSelect, off,
         <g>
           <rect x={left + 10} y={top + n.h - 13} width={n.w - 20} height={5} rx={2.5} fill="rgba(255,255,255,.09)" />
           <motion.rect x={left + 10} y={top + n.h - 13} height={5} rx={2.5} fill={color} initial={false}
-            animate={{ width: (n.w - 20) * Math.min(1, util) }} transition={{ type: 'spring', stiffness: 90, damping: 20 }} />
+            animate={{ width: (n.w - 20) * Math.min(1, util) }} transition={{ duration: 0.45, ease: 'easeOut' }} />
         </g>
       )}
     </g>

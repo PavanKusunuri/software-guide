@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import Problem from './Problem.jsx';
 import Evolution from './Evolution.jsx';
 import Playground from './Playground.jsx';
@@ -27,15 +27,6 @@ const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'sm
 export default function NetflixLab() {
   const [selected, setSelected] = useState('api');
   const [command, setCommand] = useState(null);
-  const root = useRef(null);
-  // the site menu is sticky and its height depends on the screen width, so jumps have to measure it
-  useEffect(() => {
-    const menu = document.querySelector('.menu');
-    if (!menu) return undefined;
-    const observer = new ResizeObserver(() => root.current.style.setProperty('--nf-top', `${menu.offsetHeight}px`));
-    observer.observe(menu);
-    return () => observer.disconnect();
-  }, []);
   // chapters send scenarios to the simulator; the timestamp makes repeat clicks count
   const run = useCallback((scenario) => {
     if (scenario.jump) jump(scenario.jump);
@@ -43,7 +34,7 @@ export default function NetflixLab() {
   }, []);
 
   return (
-    <div className="nf" ref={root}>
+    <div className="nf">
       <nav className="nf-jump" aria-label="In this case study">
         {JUMPS.map(([id, label]) => <button key={id} onClick={() => jump(id)}>{label}</button>)}
       </nav>

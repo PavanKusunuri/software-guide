@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import Problem from './Problem.jsx';
 import Evolution from './Evolution.jsx';
 import Playground from './Playground.jsx';
@@ -30,18 +30,8 @@ export default function UberLab() {
   // chapters send scenarios to the simulator; the timestamp makes repeat clicks count
   const run = useCallback((id, target) => setCommand({ id, target, t: Date.now() }), []);
 
-  // The site menu above is sticky and wraps differently at each width: scroll targets must clear it.
-  const root = useRef(null);
-  useEffect(() => {
-    const menu = document.getElementById('episodes');
-    if (!menu) return undefined;
-    const watch = new ResizeObserver(() => root.current?.style.setProperty('--ub-menu', `${menu.offsetHeight}px`));
-    watch.observe(menu);
-    return () => watch.disconnect();
-  }, []);
-
   return (
-    <div className="ub" ref={root}>
+    <div className="ub">
       <nav className="ub-jump" aria-label="In this case study">
         {JUMPS.map(([id, label]) => <button key={id} onClick={() => jump(id)}>{label}</button>)}
       </nav>

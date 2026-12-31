@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import Playground from './Playground.jsx';
 import Story, { Problem } from './Story.jsx';
 import Choices from './Choices.jsx';
@@ -29,20 +29,8 @@ export default function InstagramLab() {
   const [request, setRequest] = useState(null);
   const run = useCallback((id) => setRequest({ id, t: Date.now() }), []);
 
-  // the sticky site menu wraps to different heights, so measure it for scroll targets
-  const root = useRef(null);
-  useEffect(() => {
-    const menu = document.querySelector('.menu');
-    if (!menu) return undefined;
-    const sync = () => root.current?.style.setProperty('--ig-menu', `${menu.offsetHeight}px`);
-    sync();
-    const watch = new ResizeObserver(sync);
-    watch.observe(menu);
-    return () => watch.disconnect();
-  }, []);
-
   return (
-    <div className="ig" ref={root}>
+    <div className="ig">
       <nav className="ig-jump" aria-label="In this case study">
         {JUMPS.map(([id, label]) => (
           <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}>{label}</button>

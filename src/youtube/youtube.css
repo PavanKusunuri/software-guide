@@ -1,7 +1,5 @@
 /* YouTube case study. Builds on the shared classes in styles.css.
    styles.css loads after this file, so overrides of its classes need the extra .yt specificity. */
-.yt .section { scroll-margin-top: 140px; }
-.yt #yt-stage, .yt #yt-room, .yt .yt-lab { scroll-margin-top: 140px; }
 .yt .section > .panel, .yt .section > .yt-two { margin-bottom: 18px; }
 .yt-jump { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 28px 16px 0; }
 .yt-jump button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }

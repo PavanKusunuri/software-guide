@@ -1,6 +1,5 @@
 /* Instagram case study. Builds on the shared classes in styles.css.
    styles.css loads after this file, so overrides of its classes need the extra .ig specificity. */
-.ig .section, .ig .def, .ig #ig-stage { scroll-margin-top: var(--ig-menu, 140px); }
 .ig .section > .panel, .ig .section > .ig-two, .ig-view > .panel { margin-bottom: 18px; }
 .ig-jump { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 28px 16px 0; }
 .ig-jump button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }

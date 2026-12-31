@@ -223,25 +223,23 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 
 /* ---------- Episodes / WhatsApp additions ---------- */
 .menu { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px); background: linear-gradient(var(--bg), rgba(7, 8, 15, 0.7)); padding-bottom: 6px; }
-.episodes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 8px 20px 0; }
-.subnav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 10px 20px 0; }
-.subnav button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; cursor: pointer; }
-.subnav button small { margin-left: 8px; font-weight: 400; font-size: 12px; opacity: .8; }
+.episodes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 8px 20px 0; }
+.subnav { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 8px 20px 0; }
+.subnav button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; cursor: pointer; }
 .subnav button:hover { color: var(--text); }
 .subnav button.on { color: #fff; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.1); }
-.episode { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 22px 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+.episode { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
 .episode:hover { border-color: rgba(255, 255, 255, 0.3); }
 .episode.on { border-color: transparent; }
-.ep-pill { position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(135deg, rgba(229, 9, 20, 0.35), rgba(37, 211, 102, 0.28)); border: 1px solid rgba(255, 255, 255, 0.35); z-index: 0; }
+.ep-pill { position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(135deg, rgba(229, 9, 20, 0.35), rgba(37, 211, 102, 0.28)); border: 1px solid rgba(255, 255, 255, 0.35); z-index: 0; }
 .ep-icon, .ep-text { position: relative; z-index: 1; }
-.ep-icon { font-size: 26px; }
-.ep-text b { display: block; font-size: 15px; }
-.ep-text small { color: var(--muted); font-size: 12px; }
+.ep-icon { font-size: 18px; }
+.ep-text b { display: block; font-size: 14px; }
 
 .ctl-section { text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.1em; color: var(--cyan); font-weight: 700; margin: 6px 0 2px; }
 .ctl.compact { padding: 8px 0; }
 .knob-val { font-variant-numeric: tabular-nums; color: var(--cyan); }
-.chip.wide { flex: 0 0 auto; padding: 7px 12px; }
+.chip.wide { flex: 0 0 auto; max-width: 100%; padding: 7px 12px; }
 
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: none; border: 1px solid; white-space: nowrap; vertical-align: middle; }
 .badge.documented { color: #3ddc84; border-color: rgba(61, 220, 132, 0.5); background: rgba(61, 220, 132, 0.1); }
@@ -286,10 +284,13 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .episode { min-width: 0; flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; }
   .ep-icon { font-size: 20px; line-height: 1.2; }
   .ep-text b { font-size: 12px; line-height: 1.25; }
-  .ep-text small { display: none; }
-  .subnav { padding-left: 8px; padding-right: 8px; gap: 6px; }
-  .subnav button { padding: 6px 12px; }
-  .subnav button small { display: none; }
+  .subnav { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-left: 8px; padding-right: 8px; }
+  .subnav button { flex: none; padding: 5px 12px; }
+  .subnav > :first-child { margin-left: auto; }
+  .subnav > :last-child { margin-right: auto; }
 }
 
-.section, .def { scroll-margin-top: 96px; }
+/* jumps land below the sticky menu; App.jsx measures its height into --menu-h */
+.section { scroll-margin-top: var(--menu-h, 96px); }
+.stage, #yt-room, #ub-room, .yt-lab, .nf-lab { scroll-margin-top: calc(var(--menu-h, 96px) + 10px); }
+.def { scroll-margin-top: calc(var(--menu-h, 96px) + 52px); } /* cards also slide up 40px as they appear */
