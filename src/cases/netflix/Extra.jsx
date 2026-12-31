@@ -1,6 +1,11 @@
 import { Estimate, Evolution, Failures, Honesty, Numbers, Quiz } from '../../casekit/Chapters.jsx';
 import { Chapter, StudyContext } from '../../casekit/ui.jsx';
 import RegionLab from './RegionLab.jsx';
+import PublishLab from './PublishLab.jsx';
+import DataLabs from './DataLabs.jsx';
+import DeliveryLabs from './DeliveryLabs.jsx';
+import Parts from './Parts.jsx';
+import './netflix.css';
 import study from './study.js';
 
 /** Sourced figures, dated events and a lab that follow the original Netflix chapters. */
@@ -12,6 +17,10 @@ export default function NetflixExtra() {
           <Numbers />
         </Chapter>
         <RegionLab />
+        <PublishLab />
+        <DeliveryLabs />
+        <DataLabs />
+        <Parts />
         <Evolution />
         <Failures />
         <Estimate />

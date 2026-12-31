@@ -9,6 +9,8 @@ import { COMPONENTS } from './data/definitions.js';
 import { CaseNav, CaseBefore, CaseAfter } from './components/CaseChapters.jsx';
 import { NETFLIX } from './cases/netflix.js';
 import NetflixExtra from './cases/netflix/Extra.jsx';
+import Trace from './cases/netflix/Trace.jsx';
+import { TRACES } from './cases/netflix/trace.js';
 
 const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
 const HIST = 60;
@@ -24,6 +26,9 @@ export default function NetflixLab() {
   const [activeMission, setActiveMission] = useState(null);
   const [done, setDone] = useState([]);
   const [celebrate, setCelebrate] = useState(null);
+  const [traceKey, setTraceKey] = useState(null);
+  const [traceStep, setTraceStep] = useState(0);
+  const trace = traceKey ? TRACES[traceKey].steps[traceStep] : null;
 
   const sim = useMemo(() => simulate(cfg, jit), [cfg, jit]);
 
@@ -154,7 +159,7 @@ export default function NetflixLab() {
 
         <div className="stage">
           <div className="panel diagram-wrap">
-            <Diagram cfg={cfg} sim={sim} selected={selected} onSelect={goDefinition} flash={flash} />
+            <Diagram cfg={cfg} sim={sim} selected={selected} onSelect={goDefinition} flash={flash} trace={trace} />
             <AnimatePresence mode="wait">
               <motion.div key={selected} className="selected-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
                 <span className="def-icon">{sel.icon}</span>
@@ -170,6 +175,8 @@ export default function NetflixLab() {
             <Controls cfg={cfg} setCfg={setCfg} autoscale={autoscale} setAutoscale={setAutoscale} onChaos={chaos} onReset={reset} onFocus={() => {}} />
           </div>
         </div>
+
+        <Trace active={traceKey} setActive={setTraceKey} step={traceStep} setStep={setTraceStep} />
 
         <Metrics sim={sim} history={history} onApplyFix={applyFix} />
       </section>

@@ -20,7 +20,7 @@ const EDGES = [
   { id: 'e-cdn-origin', d: 'M570,92 L784,92', color: '#f5c542', label: ['cache fill (misses)', 677, 78] },
 ];
 
-export default function Diagram({ cfg, sim, selected, onSelect, flash }) {
+export default function Diagram({ cfg, sim, selected, onSelect, flash, trace }) {
   const u = sim.util;
   const dropOf = { 'e-users-lb': sim.drops.lb, 'e-lb-api': sim.drops.api, 'e-api-cache': 0, 'e-cache-db': sim.drops.db, 'e-users-cdn': 1 - sim.videoOk, 'e-cdn-origin': sim.drops.origin };
   const flows = {
@@ -34,6 +34,15 @@ export default function Diagram({ cfg, sim, selected, onSelect, flash }) {
   // when CDN is off, route all video to origin visually
   const cdnOff = cfg.cdn === 0;
 
+  // while a request is being followed, only its path stays bright
+  const tEdges = new Set(trace?.edges);
+  const tNodes = new Set(trace?.nodes);
+  const node = (id, props) => (
+    <g opacity={trace && !tNodes.has(id) ? 0.25 : 1}>
+      <Node id={id} n={NODES[id]} selected={selected === id} active={tNodes.has(id)} onSelect={onSelect} flash={flash?.id === id ? flash.t : null} {...props} />
+    </g>
+  );
+
   return (
     <svg viewBox="0 0 1000 480" className="diagram" role="img" aria-label="Netflix-style architecture diagram">
       <defs>
@@ -43,23 +52,31 @@ export default function Diagram({ cfg, sim, selected, onSelect, flash }) {
       </defs>
       <rect width="1000" height="480" fill="url(#dots)" />
 
-      {EDGES.map((e) => (
-        <g key={e.id}>
-          <path id={e.id} d={e.d} fill="none" stroke={e.color} strokeOpacity=".28" strokeWidth="2.2" strokeDasharray="4 7" className="flow-line" />
-          <Particles edge={e} count={flows[e.id][0]} drop={dropOf[e.id]} speed={flows[e.id][1]} />
-          {e.label && (
-            <text x={e.label[1]} y={e.label[2]} fontSize="12" fill={e.color} textAnchor="middle" opacity=".85">{e.label[0]}</text>
-          )}
-        </g>
-      ))}
+      {EDGES.map((e) => {
+        const lit = tEdges.has(e.id);
+        return (
+          <g key={e.id} opacity={trace && !lit ? 0.25 : 1}>
+            <path id={e.id} d={e.d} fill="none" stroke={e.color} strokeOpacity={lit ? 0.9 : 0.28} strokeWidth={lit ? 3.4 : 2.2} strokeDasharray="4 7" className="flow-line" />
+            {!trace && <Particles edge={e} count={flows[e.id][0]} drop={dropOf[e.id]} speed={flows[e.id][1]} />}
+            {lit && (
+              <circle r="9" fill="#fff" style={{ filter: `drop-shadow(0 0 10px ${e.color})` }}>
+                <animateMotion dur="1.6s" repeatCount="indefinite"><mpath href={`#${e.id}`} /></animateMotion>
+              </circle>
+            )}
+            {e.label && (
+              <text x={e.label[1]} y={e.label[2]} fontSize="12" fill={e.color} textAnchor="middle" opacity=".85">{e.label[0]}</text>
+            )}
+          </g>
+        );
+      })}
 
-      <Node id="users" n={NODES.users} icon="👥" label="Viewers" util={null} count={null} detail={`${fmt(sim.viewers)} online`} selected={selected === 'users'} onSelect={onSelect} />
-      <Node id="lb" n={NODES.lb} icon="🚦" label="Load Balancer" util={u.lb} detail={`${fmt(sim.reqRps)} req/s`} selected={selected === 'lb'} onSelect={onSelect} />
-      <Node id="api" n={NODES.api} icon="🖥️" label="API Servers" util={u.api} count={cfg.api} detail={`${fmt(sim.apiIn)} / ${fmt(cfg.api * CAP.api)} rps`} selected={selected === 'api'} onSelect={onSelect} flash={flash?.id === 'api' ? flash.t : null} />
-      <Node id="cache" n={NODES.cache} icon="⚡" label="Cache" util={u.cache} count={cfg.cache} detail={`${Math.round(sim.hitRatio * 100)}% hit ratio`} selected={selected === 'cache'} onSelect={onSelect} flash={flash?.id === 'cache' ? flash.t : null} />
-      <Node id="db" n={NODES.db} icon="🗄️" label="Database" util={u.db} count={cfg.db} detail={`${fmt(sim.dbIn)} / ${fmt(cfg.db * CAP.db)} qps`} selected={selected === 'db'} onSelect={onSelect} flash={flash?.id === 'db' ? flash.t : null} />
-      <Node id="cdn" n={NODES.cdn} icon="🌍" label="CDN" util={cdnOff ? null : u.cdn} count={cfg.cdn} off={cdnOff} detail={cdnOff ? 'OFF — add appliances' : `${fmt(sim.cdnServed)} / ${fmt(cfg.cdn * CAP.cdn)} Gbps`} selected={selected === 'cdn'} onSelect={onSelect} flash={flash?.id === 'cdn' ? flash.t : null} />
-      <Node id="origin" n={NODES.origin} icon="📦" label="Origin (S3)" util={u.origin} detail={`${fmt(sim.originLoad)} / ${CAP.origin} Gbps`} selected={selected === 'origin'} onSelect={onSelect} />
+      {node('users', { icon: '👥', label: 'Viewers', util: null, count: null, detail: `${fmt(sim.viewers)} online` })}
+      {node('lb', { icon: '🚦', label: 'Load Balancer', util: u.lb, detail: `${fmt(sim.reqRps)} req/s` })}
+      {node('api', { icon: '🖥️', label: 'API Servers', util: u.api, count: cfg.api, detail: `${fmt(sim.apiIn)} / ${fmt(cfg.api * CAP.api)} rps` })}
+      {node('cache', { icon: '⚡', label: 'Cache', util: u.cache, count: cfg.cache, detail: `${Math.round(sim.hitRatio * 100)}% hit ratio` })}
+      {node('db', { icon: '🗄️', label: 'Database', util: u.db, count: cfg.db, detail: `${fmt(sim.dbIn)} / ${fmt(cfg.db * CAP.db)} qps` })}
+      {node('cdn', { icon: '🌍', label: 'CDN', util: cdnOff ? null : u.cdn, count: cfg.cdn, off: cdnOff, detail: cdnOff ? 'OFF — add appliances' : `${fmt(sim.cdnServed)} / ${fmt(cfg.cdn * CAP.cdn)} Gbps` })}
+      {node('origin', { icon: '📦', label: 'Origin (S3)', util: u.origin, detail: `${fmt(sim.originLoad)} / ${CAP.origin} Gbps` })}
     </svg>
   );
 }

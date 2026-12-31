@@ -10,6 +10,23 @@ const src = {
   failover: { label: 'Opensource.com: how Netflix does failovers in 7 minutes flat (2018)', url: 'https://opensource.com/article/18/4/how-netflix-does-failovers-7-minutes-flat' },
   tyson: { label: 'TechRadar: Netflix struggled through Tyson vs Paul (2024)', url: 'https://techradar.com/streaming/netflix-struggled-through-tyson-vs-paul-beyonce-could-deliver-a-knockout-punch' },
   xmas: { label: 'The Register: the Christmas Eve 2012 outage explained', url: 'https://www.theregister.co.uk/2013/01/02/netflix_amazon_christmas_eve_outage_explained/' },
+  ocOverview: { label: 'Netflix: Open Connect overview (PDF)', url: 'https://openconnect.netflix.com/Open-Connect-Overview.pdf' },
+  appliances: { label: 'Netflix Open Connect: appliances', url: 'https://openconnect.netflix.com/en/appliances/' },
+  chaos: { label: 'Netflix engineers, IEEE Software 2016: chaos engineering', url: 'https://arxiv.org/abs/1702.05843' },
+  zuul: { label: 'GitHub: Netflix/zuul', url: 'https://github.com/Netflix/zuul' },
+  eureka: { label: 'GitHub: Netflix/eureka', url: 'https://github.com/Netflix/eureka' },
+  hystrix: { label: 'GitHub: Netflix/Hystrix', url: 'https://github.com/Netflix/Hystrix' },
+  polyglot: { label: 'InfoQ: polyglot persistence powering microservices (2018)', url: 'https://www.infoq.com/articles/polyglot-persistence-microservices/' },
+  viewing: { label: 'InfoQ: moving Netflix viewing history to async events (2022)', url: 'https://www.infoq.com/articles/microservices-async-migration/' },
+  activeActive: { label: 'iTnews: Netflix flicks to active-active operations (2013)', url: 'https://www.itnews.com.au/news/netflix-flicks-to-active-active-operations-364302' },
+  encodeTalk: { label: 'InfoQ talk: video encoding efficiency at Netflix (2021)', url: 'https://www.infoq.com/presentations/video-encoding-netflix/' },
+  aom: { label: 'Alliance for Open Media: AV1 at Netflix', url: 'http://aomedia.org/av1-adoption-showcase/netflix-story/' },
+  legacy: { label: 'Netflix Research: improving our video encodes (2020)', url: 'https://research.netflix.com/publication/improving-our-video-encodes-for-legacy-devices' },
+  perTitle: { label: 'Streaming Media: per-title encoding, past and present (2021)', url: 'https://www.streamingmedia.com/Articles/Editorial/Featured-Articles/The-Past-Present-and-Future-of-Per-Title-Encoding-147705.aspx' },
+  cosmos: { label: 'InfoQ: video quality measurement with Cosmos (2022)', url: 'https://www.infoq.com/news/2022/01/netflix-cosmos-video-quality/' },
+  recs: { label: 'Netflix Help: how recommendations work', url: 'https://help.netflix.com/en/node/100639' },
+  speeds: { label: 'Netflix Help: recommended internet speeds', url: 'https://help.netflix.com/en/node/306' },
+  usage: { label: 'Netflix Help: how much data Netflix uses', url: 'https://help.netflix.com/en/node/87' },
 };
 
 export default {
@@ -60,6 +77,6 @@ export default {
     { q: 'Why does live video need a different design from films?', options: ['The files are larger', 'It cannot be copied to servers the night before', 'It needs more colours', 'Devices cannot store it'], answer: 1, why: 'Open Connect’s main strength is filling servers in quiet hours. Live has no quiet hours.' },
     { q: 'Why did the move to the cloud take seven years?', options: ['Slow internet', 'They rebuilt the system instead of copying it', 'They changed provider twice', 'DVDs had to be scanned'], answer: 1, why: 'Netflix says that copying everything as it was would have been easier, but would also have moved all its problems.' },
   ],
-  notPublic: ['How many people watch at the same time on a normal evening.', 'Netflix’s total traffic today.', 'How many servers it runs in AWS.'],
-  assumptions: ['The capacities and prices in the playground.', 'The equal split between regions in the region lab. Real regions differ in size.'],
+  notPublic: ['How many people watch at the same time on a normal evening.', 'Netflix’s total traffic today.', 'How many servers it runs in AWS.', 'How appliances are ranked for each viewer and what each one holds.', 'The encoding ladder used for any particular title today.'],
+  assumptions: ['The capacities and prices in the playground.', 'The equal split between regions in the region lab. Real regions differ in size.', 'The quality scores, ladders, traffic by hour, compression ratios and relative prices in the publishing, data and delivery labs.'],
 };

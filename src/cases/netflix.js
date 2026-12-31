@@ -7,7 +7,7 @@ export const NETFLIX = {
   key: 'nf',
   accent: '#e50914',
   playgroundId: 'playground',
-  more: [['ck-problem', '🔢 Real numbers'], ['ck-lab', '🌍 Region lab'], ['ck-story', '🕰️ Real timeline'], ['ck-failures', '🧯 Real outages'], ['ck-maths', '🧮 Maths'], ['ck-quiz', '🎯 Quiz']],
+  more: [['ck-problem', '🔢 Real numbers'], ['ck-lab', '🌍 Region lab'], ['ck-publish', '🎞️ Publishing'], ['ck-delivery', '📡 Delivery'], ['ck-state', '🗄️ Data labs'], ['ck-parts', '🧩 Under the hood'], ['ck-story', '🕰️ Real timeline'], ['ck-failures', '🧯 Real outages'], ['ck-maths', '🧮 Maths'], ['ck-quiz', '🎯 Quiz']],
 
   problem: {
     title: 'Play a video for hundreds of millions of people',
