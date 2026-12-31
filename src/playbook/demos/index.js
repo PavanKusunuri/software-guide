@@ -26,13 +26,14 @@ import { QuorumDemo, MerkleDemo, DiscoveryDemo, MonolithDemo } from './gaps2.jsx
 import { StreamDemo, MapReduceDemo, VectorDemo, LlmDemo, RecommenderDemo } from './gaps3.jsx';
 import { SpeedDemo, IpDemo, RuntimeDemo, HeartbeatDemo, ViewDemo, TrainingDemo } from './gaps4.jsx';
 import { ImportDemo, OfflineDemo, CallDemo, OrderingDemo, StorageEngineDemo, CpuCacheDemo, PlanDemo, RolloutDemo, BlockchainDemo, CapacityDemo } from './more11.jsx';
+import { WorkflowDemo } from './more12.jsx';
 
 export const DEMOS = {
   'latency-throughput': SpeedDemo, 'ip-addresses': IpDemo, 'containers-vms': RuntimeDemo, 'failure-detection': HeartbeatDemo,
   'materialized-views': ViewDemo, 'distributed-training': TrainingDemo,
   'bulk-import-export': ImportDemo, 'mobile-architecture': OfflineDemo, webrtc: CallDemo, 'message-ordering': OrderingDemo,
   'storage-engines': StorageEngineDemo, 'cpu-os-caching': CpuCacheDemo, 'api-plans': PlanDemo, 'safe-rollouts': RolloutDemo,
-  'blockchain-basics': BlockchainDemo, 'capacity-planning': CapacityDemo,
+  'blockchain-basics': BlockchainDemo, 'capacity-planning': CapacityDemo, 'workflow-engines': WorkflowDemo,
   'tail-latency': TailDemo, 'availability-math': AvailabilityDemo, 'cache-policies': CachePolicyDemo, 'storage-types': StorageDemo,
   quorum: QuorumDemo, 'merkle-trees': MerkleDemo, 'service-discovery': DiscoveryDemo, 'strangler-fig': MonolithDemo,
   'stream-windows': StreamDemo, mapreduce: MapReduceDemo, 'vector-search': VectorDemo, 'llm-serving': LlmDemo, recommendations: RecommenderDemo,

@@ -16,6 +16,7 @@ import { API_STYLES } from './apiStyles.js';
 import { GAPS } from './gaps.js';
 import { GAPS2 } from './gaps2.js';
 import { MORE10 } from './more10.js';
+import { MORE11 } from './more11.js';
 import { FU1 } from '../followups1.js';
 import { FU2 } from '../followups2.js';
 import { FU3 } from '../followups3.js';
@@ -24,6 +25,7 @@ import { FU5 } from '../followups5.js';
 import { FU6 } from '../followups6.js';
 import { FU7 } from '../followups7.js';
 import { FU8 } from '../followups8.js';
+import { FU9 } from '../followups9.js';
 import DEEP_A from '../deeper/a.js';
 import DEEP_B from '../deeper/b.js';
 import DEEP_C from '../deeper/c.js';
@@ -31,11 +33,12 @@ import DEEP_D from '../deeper/d.js';
 import DEEP_E from '../deeper/e.js';
 import DEEP_F from '../deeper/f.js';
 import DEEP_G from '../deeper/g.js';
+import DEEP_H from '../deeper/h.js';
 
-const FOLLOWUPS = { ...FU1, ...FU2, ...FU3, ...FU4, ...FU5, ...FU6, ...FU7, ...FU8 };
+const FOLLOWUPS = { ...FU1, ...FU2, ...FU3, ...FU4, ...FU5, ...FU6, ...FU7, ...FU8, ...FU9 };
 
 /* Longer explanation (`more`) for each follow-up answer (q) and term (t), by lesson id. */
-export const DEEPER = { ...DEEP_A, ...DEEP_B, ...DEEP_C, ...DEEP_D, ...DEEP_E, ...DEEP_F, ...DEEP_G };
+export const DEEPER = { ...DEEP_A, ...DEEP_B, ...DEEP_C, ...DEEP_D, ...DEEP_E, ...DEEP_F, ...DEEP_G, ...DEEP_H };
 
 export const CATS = {
   optimization: {
@@ -67,6 +70,7 @@ export const LESSONS = [
   ...GAPS,
   ...GAPS2,
   ...MORE10,
+  ...MORE11,
   ...OPTIMIZATION.map((l) => ({ ...l, cat: 'optimization' })),
 ].map((l) => ({
   ...l,
@@ -74,4 +78,5 @@ export const LESSONS = [
   terms: l.terms.map((t, i) => ({ ...t, more: DEEPER[l.id]?.t[i] })),
 })).sort((a, b) => a.n - b.n);
 
-export const NEXT_UP = ['Workflow engines'];
+/* Topics announced but not written yet. The "coming next" box is hidden while this is empty. */
+export const NEXT_UP = [];

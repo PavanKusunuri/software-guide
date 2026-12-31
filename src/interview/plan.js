@@ -328,6 +328,7 @@ const EXTRA = [
   ['playbook', 'materialized-views', 2, 'bsd', 12, 'Precomputed results and how stale they may be.'],
   ['playbook', 'distributed-training', 3, 'd', 15, 'Data and model parallelism.'],
   ['playbook', 'message-ordering', 2, 'bsd', 15, 'Ordering per key, partitions and hot keys.'],
+  ['playbook', 'workflow-engines', 3, 'bsd', 15, 'Long processes that survive crashes: history, retries and undo.'],
   ['playbook', 'bulk-import-export', 2, 'bsd', 12, 'Long-running jobs, chunks and safe retries.'],
   ['playbook', 'capacity-planning', 2, 'bsd', 15, 'From peak load to a number of machines and a date.'],
   ['playbook', 'safe-rollouts', 2, 'bsfd', 15, 'Waves, blast radius and the way back.'],

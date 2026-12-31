@@ -201,13 +201,15 @@ export default function Playbook() {
         <Lesson lesson={lesson} done={done} onPass={pass} go={go} />
       </section>
 
-      <section className="section pb-more">
-        <div className="pb-cat wide">
-          <h3>＋ and more… <small>coming next</small></h3>
-          <p>The playbook keeps growing. Topics on the list:</p>
-          <div className="pb-chipcloud">{NEXT_UP.map((t) => <span key={t}>{t}</span>)}</div>
-        </div>
-      </section>
+      {NEXT_UP.length > 0 && (
+        <section className="section pb-more">
+          <div className="pb-cat wide">
+            <h3>＋ and more… <small>coming next</small></h3>
+            <p>The playbook keeps growing. Topics on the list:</p>
+            <div className="pb-chipcloud">{NEXT_UP.map((t) => <span key={t}>{t}</span>)}</div>
+          </div>
+        </section>
+      )}
     </>
   );
 }
