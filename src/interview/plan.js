@@ -413,6 +413,15 @@ const EXTRA = [
   ['sqlcourse', 'pivot-conditional', 2, 'bsd', 20, 'An SQL interview pattern with checked practice.'],
   ['sqlcourse', 'gaps-islands', 2, 'bsd', 20, 'An SQL interview pattern with checked practice.'],
   ['sqlcourse', 'recursive-cte', 2, 'bsd', 20, 'An SQL interview pattern with checked practice.'],
+  ['cs', 'java-hashmap', 1, 'bs', 16, 'Asked in nearly every Java interview.'],
+  ['cs', 'java-language-traps', 1, 'bs', 16, 'The short “what does this print?” questions.'],
+  ['cs', 'java-collections-generics', 2, 'bs', 16, 'Java essentials, with programs you can run.'],
+  ['cs', 'java-jvm-memory', 2, 'bs', 16, 'Java essentials, with programs you can run.'],
+  ['cs', 'java-spring', 2, 'bs', 16, 'Java essentials, with programs you can run.'],
+  ['career', 'debugging-review-round', 1, 'bsfd', 14, 'A round many companies now run in place of a puzzle.'],
+  ['career', 'take-home-task', 1, 'bsfd', 14, 'How a take-home task is really judged.'],
+  ['career', 'ai-tools-questions', 1, 'bsfd', 14, 'Have one honest example ready.'],
+  ['foundations', 'llm-basics', 2, 'bsfd', 16, 'Expected from every engineer, not only from AI teams.'],
 ];
 
 export const CURRICULUM = [...BASE, ...EXTRA].sort((a, b) => a[2] - b[2]);

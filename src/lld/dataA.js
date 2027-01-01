@@ -56,6 +56,9 @@ export const OOD = [
     followups: [
       { q: 'Add a weight limit and a "full" state.', hint: 'Track load in the car; when full, skip hall stops (still serve car stops). It is a new state, not an `if` scattered around.' },
       { q: 'How would you support destination dispatch?', hint: 'The lobby panel takes the destination, so the dispatcher groups passengers with similar destinations into the same car.' },
+      { q: 'Why not simply go to the nearest request first?', hint: 'It can starve people. With steady calls on floors 4 to 6, somebody on floor 20 waits forever. From floor 5 going up, with calls 9, 2, 8, 3: arrival order travels 22 floors, SCAN 11, nearest first 10. One floor saved is not worth losing the guarantee.' },
+      { q: 'What changes in the morning rush?', hint: 'Nearly everybody starts in the lobby, so idle cars return there and wait with open doors. Put it in a dispatch strategy that is switched by time or by load, and group passengers by destination if you can.' },
+      { q: 'What happens when there is a fire alarm?', hint: 'A mode that overrides everything: drop all calls, go to the safe floor, open the doors and stay there. Only a key switch for firefighters moves the car. Model it as a state that the normal dispatcher cannot leave.' },
       { q: 'How do you handle a car going out of service?', hint: 'Mark it unavailable, reassign its pending hall calls, and exclude it from cost comparisons.' },
     ],
     mistakes: ['One giant class with all cars and stops mixed together', 'Always serving requests FIFO (the car zig-zags)', 'No concept of direction, so up and down calls are indistinguishable', 'Dispatching by "first idle car" without a cost'],

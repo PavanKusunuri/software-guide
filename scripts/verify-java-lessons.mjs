@@ -1,4 +1,4 @@
-/* Compiles and runs every Java example in the Core CS concurrency lessons, and compares what it prints with its
+/* Compiles and runs every Java example in the Core CS concurrency and Java lessons, and compares what it prints with its
    "// Output:" lines: `node scripts/verify-java-lessons.mjs` (needs JDK 21+). */
 import { execFile } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { CS_CONC2 } from '../src/lessons/csMore/conc.js';
+import { CS_JAVA } from '../src/lessons/gapFill/java.js';
 
 const run = promisify(execFile);
 let bad = 0;
@@ -26,6 +27,6 @@ async function verify(l) {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 /* Two at a time: several examples check timing, so do not overload the machine. */
-const todo = CS_CONC2.filter((l) => l.example?.code);
+const todo = [...CS_JAVA, ...CS_CONC2].filter((l) => l.example?.code);
 await Promise.all([0, 1].map(async () => { while (todo.length) await verify(todo.shift()); }));
 process.exit(bad ? 1 : 0);

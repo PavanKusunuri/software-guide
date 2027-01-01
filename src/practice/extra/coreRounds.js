@@ -31,6 +31,11 @@ export default {
     ],
   },
   cs: {
+    'java-hashmap': [['A `HashMap` with 16 buckets grows when the 13th entry arrives. Why then?', ['A bucket may hold only one entry', 'The default load factor is 0.75, and 0.75 × 16 = 12', 'Java always grows after 12 entries', 'The hash code has 13 bits'], 1, 'More than 75% full means more collisions, so the map doubles.']],
+    'java-language-traps': [['A method gets a `List` parameter and assigns a new list to it. What does the caller see?', ['The new list', 'An empty list', 'Its own list, as before', 'null'], 2, 'Java passes a copy of the reference. Assigning to the copy does not touch the original.']],
+    'java-jvm-memory': [['Which of these typically causes a memory leak in Java?', ['Two objects that point at each other', 'A static map that grows and is never cleaned', 'Many small objects with a short life', 'A missing call to System.gc()'], 1, 'The static field is a root, so everything in the map stays reachable.']],
+    'java-collections-generics': [['You need a stack in new Java code. What is the usual choice?', ['Stack', 'ArrayDeque', 'LinkedHashSet', 'PriorityQueue'], 1, '`Stack` is an old class that locks on every call. `ArrayDeque` is simpler and faster.']],
+    'java-spring': [['Why is constructor injection preferred to `@Autowired` on fields?', ['It is the only way that works', 'Fields can be final, and tests can pass a fake without Spring', 'It makes beans thread-safe', 'It avoids interfaces'], 1, 'A missing dependency also shows up at start-up and not at the first call.']],
     syscalls: [['Why does reading a file in 1-byte steps take so long?', ['The disk turns more slowly', 'Every read is a trip into the kernel', 'The file is copied each time', 'The CPU cache is switched off'], 1, 'A buffer of 8 KB turns 8,192 system calls into one.']],
     'process-lifecycle': [['A container ignores SIGTERM and is killed after 30 seconds. What is a common reason?', ['Too little memory', 'A shell is process 1 and does not pass the signal on', 'The port is still in use', 'The image is too large'], 1, 'Start the program directly, with `exec` or the JSON form of CMD, or use a small init process.']],
     ipc: [['Which way of sharing data between processes on one machine avoids copying it?', ['A pipe', 'A Unix socket', 'Shared memory', 'A signal'], 2, 'Both processes see the same pages, so they must synchronise themselves.']],
@@ -79,5 +84,13 @@ export default {
     'pivot-conditional': [['How do you count only delivered orders next to other counts in one query?', ['WHERE status = \'delivered\'', 'SUM(CASE WHEN status = \'delivered\' THEN 1 ELSE 0 END)', 'COUNT(status)', 'HAVING status = \'delivered\''], 1, 'The condition is inside the aggregate, so the other columns still see all rows.']],
     'classic-joins': [['Which form is safe when the subquery may contain NULL?', ['NOT IN', 'NOT EXISTS', '<> ALL', 'NOT LIKE'], 1, 'NOT IN and <> ALL return nothing as soon as there is a NULL.']],
     'sql-round': [['Which condition can use an index on created_at?', ['YEAR(created_at) = 2026', 'created_at >= \'2026-01-01\' AND created_at < \'2027-01-01\'', 'CAST(created_at AS TEXT) LIKE \'2026%\'', 'created_at + 1 > NOW()'], 1, 'The column stands alone. A function around it hides the sorted values.']],
+  },
+  career: {
+    'debugging-review-round': [['You are given a failing program. What do you do first?', ['Rewrite the longest function', 'Run it, read the whole error, and say what you expected', 'Add log lines everywhere', 'Look for unclear names'], 1, 'Without seeing the failure yourself, you cannot know whether you have fixed it.']],
+    'take-home-task': [['You leave out paging because of the time. What should you do about it?', ['Hope that nobody notices', 'Write in the README that it is missing, and why', 'Work all night', 'Start it and leave it half done'], 1, 'An explained gap shows judgement. An unexplained one looks like an oversight.']],
+    'ai-tools-questions': [['May you use an AI assistant in a live coding round?', ['Always', 'Never', 'Ask before the interview, since the rules differ', 'Only if nobody can see it'], 2, 'Some companies forbid it, and others want to watch you use it.']],
+  },
+  foundations: {
+    'llm-basics': [['Why does a chat with a language model cost more with every turn?', ['The model gets tired', 'The earlier messages are sent again each time', 'Prices rise during the day', 'The temperature increases'], 1, 'The model keeps nothing between calls, so the history is part of every request.']],
   },
 };

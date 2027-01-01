@@ -10,6 +10,9 @@ import { SQL3 } from '../sqlcourse/content3.js';
 import { ASKED } from '../lessons/behavioralMore/asked.js';
 import { COMPANY } from '../lessons/behavioralMore/company.js';
 import * as MORE from '../lessons/csMore/index.js';
+import { CS_JAVA } from '../lessons/gapFill/java.js';
+import { CAREER_ROUNDS } from '../lessons/gapFill/rounds.js';
+import { FOUNDATIONS_AI } from '../lessons/gapFill/ai.js';
 import EXTRA from '../practice/extra/coreRounds.js';
 import { getBank } from '../practice/bank.js';
 import { CURRICULUM } from '../interview/plan.js';
@@ -22,7 +25,8 @@ const KEYS = new Set([...INDEX.map((i) => i.key), ...TABS]);
 const dead = (links = []) => links.filter(([ep, id]) => !SECTIONS[ep] || (id && !KEYS.has(`${ep}:${id}`))).map((l) => l.join(':'));
 const words = (...s) => s.filter(Boolean).join(' ').split(/\s+/).length;
 const CS = Object.values(MORE).flat();
-const NEW = [...CS, ...METHOD, ...ASKED, ...COMPANY, ...OOD3, ...SQL3];
+const GAPS = [...CS_JAVA, ...CAREER_ROUNDS, ...FOUNDATIONS_AI];
+const NEW = [...GAPS, ...CS, ...METHOD, ...ASKED, ...COMPANY, ...OOD3, ...SQL3];
 
 describe('lessons for the core rounds', () => {
   it.each(Object.values(DEFS).flatMap((d) => d.lessons.map((l) => [`${d.id}/${l.id}`, l])))('%s links lead somewhere', (_, l) => { expect(dead(l.related)).toEqual([]); });
@@ -32,7 +36,7 @@ describe('lessons for the core rounds', () => {
     notes.forEach((n, i) => expect(Boolean(n), `note ${i}`).toBe(i !== answer));
     expect(dead(l.related)).toEqual([]);
   });
-  it.each([...CS, ...METHOD, ...ASKED, ...COMPANY, ...OOD3, ...SQL3].map((l) => [l.id, l]))('%s answers its follow-up questions fully', (_, l) => {
+  it.each([...GAPS, ...CS, ...METHOD, ...ASKED, ...COMPANY, ...OOD3, ...SQL3].map((l) => [l.id, l]))('%s answers its follow-up questions fully', (_, l) => {
     const qs = l.followups || l.interview;
     expect(qs.length).toBeGreaterThanOrEqual(2);
     qs.forEach((f) => expect(words(f.hint, f.more, f.a), f.q).toBeGreaterThanOrEqual(40));

@@ -1,6 +1,6 @@
 const L = (o) => ({ level: 'Mid to senior', minutes: 12, terms: [], mistakes: [], related: [], ...o });
 export const CS_OS = [
-  L({ id: 'process-thread', cat: 'os', icon: '🧵', title: 'Processes vs threads', tagline: 'Isolation, cost and what actually gets shared.',
+  L({ id: 'process-thread', widget: 'workers', widgetTitle: 'Crash a worker, then add more', cat: 'os', icon: '🧵', title: 'Processes vs threads', tagline: 'Isolation, cost and what actually gets shared.',
     intro: 'A **process** is an isolated program with its own memory; **threads** are lightweight execution paths that share a process\'s memory.',
     points: [
       { t: 'Process', d: 'Own virtual address space, file descriptors and security context. A crash stays inside it. Starting one and switching between them is relatively expensive.' },
@@ -81,7 +81,7 @@ export const CS_NET = [
     followups: [{ q: 'How does a CDN change this?', hint: 'DNS (or anycast) points the user to a nearby edge; TLS terminates close by, and cached content avoids the origin.' }, { q: 'What does HTTP/3 improve?', hint: 'QUIC runs over UDP, merges transport and TLS handshakes, and removes TCP head-of-line blocking across streams.' }],
     quiz: { q: 'In what order do these happen for a first visit over HTTPS?', options: ['TLS, DNS, TCP, HTTP', 'DNS, TCP, TLS, HTTP', 'HTTP, DNS, TLS, TCP', 'TCP, DNS, HTTP, TLS'], answer: 1, why: 'Resolve the name, connect, secure the channel, then send the request.' },
     related: [['playbook', 'cdn', 'CDN']] }),
-  L({ id: 'tcp-udp', widget: 'tcp', widgetTitle: 'TCP lab: why a small file takes many round trips', cat: 'net', icon: '📡', title: 'TCP vs UDP', tagline: 'Reliability, ordering and when to give them up.',
+  L({ id: 'tcp-udp', widget: 'tcp', widgetTitle: 'Lose a packet in a call, then send a file', cat: 'net', icon: '📡', title: 'TCP vs UDP', tagline: 'Reliability, ordering and when to give them up.',
     intro: '**TCP** gives a reliable, ordered byte stream; **UDP** gives fast, unordered datagrams with no guarantees.',
     points: [
       { t: 'TCP features', d: 'Handshake, sequence numbers, acknowledgements, retransmission, flow control (receive window) and congestion control.' },
@@ -105,7 +105,8 @@ export const CS_NET = [
     table: { head: ['', '1.1', '2', '3'], rows: [['Transport', 'TCP', 'TCP', 'QUIC/UDP'], ['Multiplexing', 'No', 'Yes', 'Yes'], ['HOL blocking', 'Per connection', 'At TCP level', 'None across streams'], ['Handshake', 'TCP + TLS', 'TCP + TLS', 'QUIC (combined)']] },
     terms: [['Multiplexing', 'Many requests interleaved on one connection.'], ['HPACK', 'HTTP/2 header compression.'], ['Domain sharding', 'An HTTP/1.1 workaround that is counterproductive on HTTP/2.']],
     mistakes: ['Thinking HTTP/2 removes all head-of-line blocking', 'Still bundling and sharding everything for HTTP/2'],
-    followups: [{ q: 'Why is HTTP/2 still affected by packet loss?', hint: 'All streams share one TCP connection, so a lost packet stalls them all until retransmitted.' }, { q: 'Is server push worth using?', hint: 'Rarely; it was hard to use correctly and was removed by Chrome. Prefer preload hints and 103 Early Hints.' }],
+    followups: [{ q: 'Why is HTTP/2 still affected by packet loss?', hint: 'All streams share one TCP connection, so a lost packet stalls them all until retransmitted.' }, { q: 'Is server push worth using?', hint: 'Rarely; it was hard to use correctly and was removed by Chrome. Prefer preload hints and 103 Early Hints.' }, { q: 'Should you still bundle JavaScript with HTTP/2?', hint: 'Yes, but into a moderate number of chunks, not one huge file.', more: 'Hundreds of tiny files still cost: each has headers, compresses worse alone, and the browser finds the next import only after reading the previous file. One big file is bad too, because a small change empties the whole cache. Split by page and keep libraries apart.' }, { q: 'Should services inside one data centre talk HTTP/3?', hint: 'Usually not. HTTP/3 helps with loss, distance and changing networks, and a data centre has little of these.', more: 'gRPC runs on HTTP/2, which already sends many calls over one connection. HTTP/3 often needs more processor time, because much of the work is done outside the kernel. Use it at the edge, for phones on mobile networks.' }],
+    related: [['playbook', 'http-quic', 'Compare page loads with a simulator'], ['cs', 'tcp-congestion', 'TCP in depth']],
     quiz: { q: 'What problem does HTTP/3 fix that HTTP/2 does not?', options: ['Text vs binary', 'TCP-level head-of-line blocking across streams', 'Methods', 'Cookies'], answer: 1, why: 'By moving to QUIC over UDP each stream has independent loss recovery.' } }),
   L({ id: 'tls', cat: 'net', icon: '🔒', title: 'TLS and HTTPS', tagline: 'Certificates, handshakes and what encryption protects.',
     intro: 'TLS gives **confidentiality, integrity and server authentication**. A certificate binds a domain name to a public key, vouched for by a trusted authority.',

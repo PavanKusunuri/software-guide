@@ -1,6 +1,6 @@
 const L = (o) => ({ level: 'Mid to senior', minutes: 12, terms: [], mistakes: [], related: [], ...o });
 export const CAREER = [
-  L({ id: 'resume-deep-dive', cat: 'prep', icon: '📄', title: 'Resume and project deep dives', tagline: 'Every line on your resume is a question. Prepare for the next five.',
+  L({ id: 'resume-deep-dive', widget: 'projectdrill', widgetTitle: 'The questions your project will trigger', cat: 'prep', icon: '📄', title: 'Resume and project deep dives', tagline: 'Every line on your resume is a question. Prepare for the next five.',
     intro: 'Interviewers pick a project and **keep asking why** until they find the edge of your knowledge. Prepare each project to depth, not breadth.',
     points: [
       { t: 'The resume line', d: 'Verb, scope, technology, measurable result: "Cut p95 checkout latency from 4.2s to 1.1s by parallelising pricing calls and adding a cache."' },

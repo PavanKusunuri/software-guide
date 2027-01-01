@@ -35,7 +35,7 @@ import XDL2 from './extra/designLld2.js';
 import XCS from './extra/csEtc.js';
 import XCORE from './extra/coreRounds.js';
 
-const EXTRA = { playbook: { ...XA, ...XB, ...XC, ...XD, ...XE, ...XF }, ...XSJ, problems: { ...XDL.problems, ...XDL2.problems, ...XDL3 }, lld: { ...XDL.lld, ...XDL2.lld, ...XCORE.lld }, ...XCS, cs: { ...XCS.cs, ...XCORE.cs }, behavioral: { ...XCS.behavioral, ...XCORE.behavioral }, sqlcourse: XCORE.sqlcourse };
+const EXTRA = { playbook: { ...XA, ...XB, ...XC, ...XD, ...XE, ...XF }, ...XSJ, problems: { ...XDL.problems, ...XDL2.problems, ...XDL3 }, lld: { ...XDL.lld, ...XDL2.lld, ...XCORE.lld }, ...XCS, cs: { ...XCS.cs, ...XCORE.cs }, career: { ...XCS.career, ...XCORE.career }, foundations: { ...XCS.foundations, ...XCORE.foundations }, behavioral: { ...XCS.behavioral, ...XCORE.behavioral }, sqlcourse: XCORE.sqlcourse };
 /* Deterministic shuffle so correct answers are not always in the same slot, and keys stay stable. */
 const seeded = (str) => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; }; };
 function extraMcq(ep, l) {

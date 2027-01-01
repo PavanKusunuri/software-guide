@@ -23,12 +23,18 @@
 - Interview Prep: new "Sample interview" tab (`interview/Sample.jsx`, text in `interview/sample.js`). Story bank: live checks in `lessons/storyChecks.js`.
 - Checks: `src/__tests__/labs.test.js`.
 
+## Interview gaps (`src/lessons/gapFill/`) — added 2027-01-01
+
+- Found by comparing about 100 interview points with the site. New lessons: 5 on Java (group `java` in Core CS), 3 interview rounds in Career (debugging and code review, take-home, AI tools), and `llm-basics` in Foundations (group `ai`).
+- New simulators on existing pages: `process-thread`, `tcp-udp` (TCP next to UDP), `normalisation`, `resume-deep-dive`. New follow-ups: `normalisation`, `http-evolution`, `lld/elevator`.
+- `logic.js` is pure and held to the lessons by `gapFill.test.js`; `labs.jsx` draws it. The Java programs are checked by `node scripts/verify-java-lessons.mjs`.
+
 ## JavaScript coding rounds (`jsprep`) — added 2026-12-26
 
 - 7 new lessons, 49 in total: strings/arrays, bitwise, and a sixth group "Coding problems" in `src/jsprep/content/dsa.js` (sliding window, heaps, intervals, graphs, DP).
 - Fixed: the `deepEqual` sample now handles cycles, Dates, Maps and Sets.
 - Check outputs with `node scripts/verify-jsprep.mjs` (93 checks).
-- Not covered from the screenshots: the Java/JVM questions.
+- The Java/JVM questions are in Core CS, group “Java essentials” (`src/lessons/gapFill/java.js`).
 
 ## React Machine Coding (`reactbuild` section) — added 2026-12-25
 - 15 lessons in `src/reactbuild/` (content.js, demos.jsx, logic.js, vanillaTodo.js, rb.css), same lesson shape as React Deep Dive and rendered by `reactdive/LessonSection.jsx`.

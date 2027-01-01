@@ -1,0 +1,38 @@
+/* Simulators of src/lessons/gapFill (prefix gf-). */
+.pb-flag.ok { background: rgba(46,204,113,.09); border-color: rgba(46,204,113,.45); }
+.gf-buckets { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.gf-buckets > div { min-height: 54px; min-width: 0; padding: 4px 5px; border-radius: 8px; border: 1px dashed var(--line); display: grid; gap: 2px; align-content: start; }
+.gf-buckets > .one { border: 1px solid rgba(46,204,113,.6); background: rgba(46,204,113,.1); }
+.gf-buckets > .many { border: 1px solid rgba(245,197,66,.7); background: rgba(245,197,66,.12); }
+.gf-buckets small { color: var(--muted); font-size: 11px; }
+.gf-buckets span { font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.25; }
+.gf-workers { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: 14px; border: 1px solid transparent; }
+.gf-workers.shared { border-color: var(--cyan); background: rgba(76,201,240,.07); }
+.gf-workers b { flex-basis: 100%; font-size: 13.5px; }
+.gf-workers span { padding: 3px 9px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.06); font: 600 13px ui-monospace, Menlo, monospace; }
+.gf-workers .bad { border-color: #ff3b4e; background: rgba(255,59,78,.14); }
+.gf-packets { display: grid; gap: 5px; }
+.gf-packets > div { display: grid; grid-template-columns: 62px minmax(0, 1fr) 58px; gap: 8px; align-items: center; }
+.gf-packets > div > span { text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gf-track { position: relative; height: 16px; border-radius: 6px; background: rgba(255,255,255,.06); overflow: hidden; }
+.gf-track i { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+.gf-track .ok { background: #2ecc71; } .gf-track .warn { background: #f5c542; } .gf-track .bad { background: #ff3b4e; }
+.gf-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+div.gf-tables .ln-tablewrap table.ln-table { min-width: 0; width: 100%; }
+.gf-tables .ln-table th, .gf-tables .ln-table td { padding: 8px 9px; }
+.gf-gone td { text-decoration: line-through; opacity: .45; }
+.gf-mark { background: rgba(245,197,66,.35); color: inherit; border-radius: 4px; padding: 0 4px; }
+.gf-diff { display: grid; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; background: rgba(255,255,255,.03); padding: 6px 0; }
+.gf-diff button { display: flex; gap: 12px; align-items: baseline; width: max-content; min-width: 100%; text-align: left; background: none; border: 0; border-left: 4px solid transparent; color: var(--text); padding: 4px 12px 4px 8px; cursor: pointer; }
+.gf-diff button:hover { background: rgba(255,255,255,.07); }
+.gf-diff button:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+.gf-diff small { color: var(--muted); min-width: 18px; text-align: right; font-variant-numeric: tabular-nums; }
+.pb-demo .gf-diff button code { white-space: pre; font: 13px/1.5 ui-monospace, Menlo, monospace; background: none; padding: 0; }
+.gf-diff .must { border-left-color: #ff3b4e; background: rgba(255,59,78,.12); }
+.gf-diff .should { border-left-color: #f5c542; background: rgba(245,197,66,.12); }
+.gf-diff .nit { border-left-color: #4cc9f0; background: rgba(76,201,240,.12); }
+.gf-diff .miss { opacity: .55; }
+.gf-found { display: grid; gap: 8px; }
+.gf-found p { margin: 0; padding: 8px 12px; border-left: 4px solid #4cc9f0; border-radius: 8px; background: rgba(255,255,255,.04); font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.gf-found .must { border-left-color: #ff3b4e; } .gf-found .should { border-left-color: #f5c542; }
+@media (max-width: 720px) { .gf-buckets { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

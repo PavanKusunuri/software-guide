@@ -2,7 +2,8 @@ import { SubnetLab, ThreadPoolLab } from './csMore/labs.jsx';
 import QuestionDrill from './behavioralMore/QuestionDrill.jsx';
 import { useState } from 'react';
 import { RaceDemo, DeadlockDemo } from '../labs/csA.jsx';
-import { TcpDemo, LsmDemo } from '../labs/csB.jsx';
+import { LsmDemo } from '../labs/csB.jsx';
+import { GAP_WIDGETS } from './gapFill/labs.jsx';
 import { MemoryLab, SchedulingLab } from '../labs/csTabs.jsx';
 import { storyChecks } from './storyChecks.js';
 import { IsolationLab, NPlusOneLab, RoundTripLab, StarCoach, RerenderLab, FlexboxLab } from './labs.jsx';
@@ -80,4 +81,4 @@ export function CountMin() {
   );
 }
 
-export const WIDGETS = { storybank: StoryBank, bloom: BloomCalc, countmin: CountMin, isolation: IsolationLab, nplus1: NPlusOneLab, roundtrips: RoundTripLab, starcoach: StarCoach, rerender: RerenderLab, flexbox: FlexboxLab, race: RaceDemo, deadlock: DeadlockDemo, tcp: TcpDemo, lsm: LsmDemo, memory: MemoryLab, scheduling: SchedulingLab, subnet: SubnetLab, threadpool: ThreadPoolLab, questiondrill: QuestionDrill };
+export const WIDGETS = { ...GAP_WIDGETS, storybank: StoryBank, bloom: BloomCalc, countmin: CountMin, isolation: IsolationLab, nplus1: NPlusOneLab, roundtrips: RoundTripLab, starcoach: StarCoach, rerender: RerenderLab, flexbox: FlexboxLab, race: RaceDemo, deadlock: DeadlockDemo, lsm: LsmDemo, memory: MemoryLab, scheduling: SchedulingLab, subnet: SubnetLab, threadpool: ThreadPoolLab, questiondrill: QuestionDrill };
