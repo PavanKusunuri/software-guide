@@ -1,27 +1,5 @@
 import { useState } from 'react';
-
-/* ---------- step-through list ---------- */
-export function Stepper({ steps }) {
-  const [at, setAt] = useState(0);
-  return (
-    <div className="bs-demo">
-      <ol className="bs-steps">
-        {steps.map(([t, d], i) => (
-          <li key={t} className={i === at ? 'on' : i < at ? 'done' : ''} aria-current={i === at ? 'step' : undefined}>
-            <button onClick={() => setAt(i)}><span>{i + 1}</span><b>{t}</b></button>
-            {i <= at && <p>{d}</p>}
-          </li>
-        ))}
-      </ol>
-      <div className="bs-row">
-        <button className="btn" onClick={() => setAt(Math.max(0, at - 1))} disabled={at === 0}>← Back</button>
-        {at < steps.length - 1
-          ? <button className="btn primary" onClick={() => setAt(at + 1)}>Next step →</button>
-          : <button className="btn" onClick={() => setAt(0)}>↺ Start again</button>}
-      </div>
-    </div>
-  );
-}
+import { rich } from '../playbook/kit.jsx';
 
 /* ---------- how much slower is each place? ---------- */
 const LADDER = [
@@ -159,4 +137,50 @@ function Buckets() {
   );
 }
 
-export const BASIC_DEMOS = { ladder: Ladder, percentiles: Percentiles, race: Race, bigo: BigO, buckets: Buckets };
+/* ---------- which layer does this belong in? ---------- */
+const BINS = ['🚪 Outside interface', '🧠 Business rule', '🔌 Data and integrations'];
+const CARDS = [
+  ['Read the `Authorization` header', 0, 'Headers exist only because the request came over HTTP.'],
+  ['A refund is allowed only within 30 days', 1, 'True whether the request came from a screen, a support tool or a job.'],
+  ['`SELECT * FROM orders WHERE user_id = ?`', 2, 'SQL is how one particular store is asked.'],
+  ['Answer 404 when the order does not exist', 0, 'The rule says "no such order"; choosing a status code is the front door\'s job.'],
+  ['Gold members get 10% off', 1, 'The business decided it, and would still mean it with another database.'],
+  ['Send the receipt through an email provider', 2, 'Talking to another company\'s service is an integration.'],
+  ['An order with no items cannot be placed', 1, 'A rule about what an order is. The form may check it too, but cannot be the only check.'],
+  ['Show a spinner while the order is saving', 0, 'Purely about what the person sees.'],
+];
+function Sorter() {
+  const [at, setAt] = useState(0);
+  const [picked, setPicked] = useState(null);
+  const [score, setScore] = useState(0);
+  const over = at === CARDS.length;
+  const [text, answer, why] = CARDS[Math.min(at, CARDS.length - 1)];
+  const pick = (i) => { if (picked !== null) return; setPicked(i); if (i === answer) setScore((s) => s + 1); };
+  if (over) {
+    return (
+      <div className="bs-demo">
+        <p className={score >= 7 ? 'bs-ok' : undefined}>You placed <b>{score} of {CARDS.length}</b>. The test to use: would this still be true with a different screen and a different database? If yes, it is a business rule.</p>
+        <button className="btn" onClick={() => { setAt(0); setPicked(null); setScore(0); }}>↺ Sort them again</button>
+      </div>
+    );
+  }
+  return (
+    <div className="bs-demo">
+      <small>Card {at + 1} of {CARDS.length}. Which kind of code is this?</small>
+      <p className="bs-card">{rich(text)}</p>
+      <div className="bs-row">
+        {BINS.map((b, i) => (
+          <button key={b} className={`bs-bin ${picked === null ? '' : i === answer ? 'right' : i === picked ? 'wrong' : ''}`} onClick={() => pick(i)}>{b}</button>
+        ))}
+      </div>
+      {picked !== null && (
+        <>
+          <p className={picked === answer ? 'bs-ok' : 'bs-bad'} aria-live="polite">{picked === answer ? '✅ Yes. ' : '❌ Not this one. '}{rich(why)}</p>
+          <button className="btn primary" onClick={() => { setAt(at + 1); setPicked(null); }}>{at === CARDS.length - 1 ? 'See the score' : 'Next card →'}</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+export const BASIC_DEMOS = { ladder: Ladder, percentiles: Percentiles, race: Race, bigo: BigO, buckets: Buckets, sorter: Sorter };
