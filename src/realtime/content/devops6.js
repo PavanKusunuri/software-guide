@@ -187,13 +187,16 @@ spec:
       interval: 1m
       count: 10
       failureLimit: 2
-      successCondition: result[0] >= 0.97
+      successCondition: result[0] >= 0.97 # new does at least 97% as well as old
       provider:
         prometheus:
           address: http://prometheus.monitoring:9090
           query: |
-            sum(rate(checkout_paid_total{version="2.8.0"}[5m]))
-              / sum(rate(checkout_started_total{version="2.8.0"}[5m]))` },
+            (sum(rate(checkout_paid_total{version="2.8.0"}[5m]))
+              / sum(rate(checkout_started_total{version="2.8.0"}[5m])))
+            /
+            (sum(rate(checkout_paid_total{version!="2.8.0"}[5m]))
+              / sum(rate(checkout_started_total{version!="2.8.0"}[5m])))` },
     weak: '“We need more tests before the release.” More tests are good. But this bug passed all of them, and the next one will too.',
     strong: '**Separate deploying from releasing**, compare small against large, and make the way back automatic.',
     follow: [

@@ -237,7 +237,7 @@ aws ecs update-service --cluster prod --service api \\
     plain: 'You need transport. Lambda is a taxi: pay per trip, perfect now and then, expensive all day. Fargate is a rental car with service included. EC2 is your own car: cheaper if you drive a lot, but you change the tyres. EKS is your own bus company.',
     deep: [
       { t: 'What you maintain', d: 'EC2: operating system, updates, scaling. ECS on Fargate: only your container. Lambda: only your code. EKS: a platform with regular upgrades and many add-ons.' },
-      { t: 'Limits of Lambda', d: '15 minutes per call, no permanent WebSocket connection in the function itself, cold starts, and care with relational databases. If you hit these, containers are better.' },
+      { t: 'Limits of Lambda', d: '30 minutes per run, no permanent WebSocket connection in the function itself, cold starts, and care with relational databases. If you hit these, containers are better.' },
       { t: 'Costs', d: 'Lambda costs nothing without traffic, but with constant load it is often dearer than containers. Fargate costs more per CPU than EC2, but no working time.' },
       { t: 'Staying flexible', d: 'Keep the business logic separate from the handler. Then the same code can run in Lambda and in a container, and changing takes days and not months.' },
     ],

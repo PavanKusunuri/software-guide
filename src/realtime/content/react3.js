@@ -193,7 +193,7 @@ function InsuranceForm({ draft }) {
     id: 'token-refresh-race', icon: '🔄', short: 'Ten requests, ten 401s',
     q: 'The access token has expired. The dashboard sends ten requests at once and all ten get a 401. Now users are logged out at random. Why, and how do you solve it?',
     testing: 'A bug that **many real applications have**. I want to see whether you can think about things that happen at the same time in the browser.',
-    say: "Each of the ten requests tries to refresh the token on its own. The first one succeeds, and the server replaces the refresh token. The other nine still send the old one. The server sees a token that was already used, treats it as stolen, and ends the session. That is why it looks random: it depends on how many requests are running at that moment. The solution is that only one refresh may run at a time. The first 401 starts it and keeps the promise. All others wait for the same promise and then repeat their request once. If the refresh fails, there is one clean logout instead of ten. And with several tabs, I also need a lock across the tabs.",
+    say: "Each of the ten requests tries to refresh the token on its own. The first one succeeds, and the server replaces the refresh token. The other nine still send the old one. The server sees a token that was already used, treats it as stolen, and ends the session. That is why it looks random: it depends on how many requests are running at that moment. The solution is that only one refresh may run at a time. The first 401 starts it and keeps the promise. All others wait for the same promise and then repeat their request once. If the server refuses the refresh, there is one clean logout instead of ten. And with several tabs, I also need a lock across the tabs.",
     deep: [
       { t: 'The trick: share the promise', d: 'A promise can have many listeners. Keep it in a variable. If there is one, wait for it. If not, start it. Because JavaScript runs one piece at a time, there is no gap between looking and setting, as long as you do not put an `await` between them.' },
       { t: 'Repeat only once', d: 'If the repeated request gets a 401 again, stop. Otherwise an endless loop of refresh and retry begins, and your users attack your own login server.' },
@@ -208,7 +208,8 @@ function refreshOnce() {
   // No await between the check and the assignment, so only one can start
   refreshing ??= fetch('/auth/refresh', { method: 'POST', credentials: 'include' })
     .then(async (res) => {
-      if (!res.ok) throw new Error('session-expired');
+      // Only 401 means the session is over. A 503 means: try again later
+      if (!res.ok) throw new Error(res.status === 401 ? 'session-expired' : 'refresh-failed');
       accessToken = (await res.json()).accessToken;
     })
     .finally(() => { refreshing = null; });

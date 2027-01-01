@@ -239,16 +239,16 @@ aws cloudwatch put-metric-alarm --alarm-name orders-dlq-not-empty \\
     ],
   },
   {
-    id: 'lambda-15-minutes', icon: '⏳', short: 'The Lambda is cut off after 15 minutes',
-    q: 'A Lambda function creates the monthly statements for all customers. With 40,000 customers it now reaches the limit of 15 minutes and is cut off. How do you rebuild it?',
+    id: 'lambda-15-minutes', icon: '⏳', short: 'The Lambda is cut off after 30 minutes',
+    q: 'A Lambda function creates the monthly statements for all customers. With 40,000 customers it now reaches the limit of 30 minutes and is cut off. How do you rebuild it?',
     testing: 'Whether you **divide work** instead of just looking for a longer timeout.',
     say: "The limit is only the messenger. The real problem is that one run does 40,000 independent things, and if number 39,000 fails, everything starts again. So I divide it. One small function only creates one message per customer, or per hundred customers, in a queue. Another takes them and creates the statements, with many running at the same time. If one fails, only that one is repeated. I limit how many run in parallel, to protect the database. Each statement has a fixed name with customer and month, so a second run does no damage. If there are steps with waiting or approvals, I take Step Functions or a durable function. And if the work really is one long piece, such as a video, a container on Fargate is simply the right tool.",
-    plain: 'One person is supposed to pack 40,000 parcels in 15 minutes, and if they do not manage, all of them are unpacked again. Do not give them more time. Put the parcels on a conveyor belt and stand 50 people beside it. If one drops a parcel, only that one is packed again.',
+    plain: 'One person is supposed to pack 40,000 parcels in 30 minutes, and if they do not manage, all of them are unpacked again. Do not give them more time. Put the parcels on a conveyor belt and stand 50 people beside it. If one drops a parcel, only that one is packed again.',
     deep: [
       { t: 'Creating the messages can take too long too', d: 'Send them in groups of 10 with `SendMessageBatch`, and remember the last customer ID. If time gets short, the function calls itself again with this position.' },
       { t: 'When is everything finished?', d: 'With a queue, that is not easy to see. Count: 40,000 expected, how many exist? Or use a Step Functions “Distributed Map”, which does the dividing and counting itself.' },
       { t: 'Protect what is behind it', d: '`MaximumConcurrency` at the queue limits how many functions run in parallel. Without it, hundreds open their own connection to the database.' },
-      { t: 'Durable functions', d: 'Since the end of 2025, a Lambda function can save its progress and pause, for up to a year in total. But each single run is still limited to 15 minutes. It suits processes with many steps and waiting, not one long calculation.' },
+      { t: 'Durable functions', d: 'Since the end of 2025, a Lambda function can save its progress and pause, for up to a year in total. But each single run still has a limit, now 30 minutes. It suits processes with many steps and waiting, not one long calculation.' },
     ],
     table: { head: ['Work', 'Suitable'], rows: [
       ['Many independent parts', 'SQS + Lambda'],
