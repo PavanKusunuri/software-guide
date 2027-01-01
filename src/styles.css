@@ -224,6 +224,14 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 /* ---------- Episodes / WhatsApp additions ---------- */
 .menu { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px); background: linear-gradient(var(--bg), rgba(7, 8, 15, 0.7)); padding-bottom: 6px; }
 .episodes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 8px 20px 0; }
+@media (min-width: 721px) and (max-width: 1899px) {
+  /* seven sections: two even rows, so the sticky menu stays low */
+  .episodes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1240px; margin: 0 auto; gap: 8px; }
+  .episode { min-width: 0; padding: 8px 12px; }
+  .episode .ep-text { min-width: 0; }
+  .episode .ep-text small { display: block; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 721px) and (max-width: 1100px) { .episode .ep-text small { display: none; } }
 .subnav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 10px 20px 0; }
 .subnav button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; cursor: pointer; }
 .subnav button small { margin-left: 8px; font-weight: 400; font-size: 12px; opacity: .8; }
@@ -282,10 +290,10 @@ input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius
 @media (max-width: 720px) {
   .assume-row { grid-template-columns: 1fr; }
   .assume-row code { text-align: left; }
-  .episodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 8px 0; }
+  .episodes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 8px 0; }
   .episode { min-width: 0; flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; }
   .ep-icon { font-size: 20px; line-height: 1.2; }
-  .ep-text b { font-size: 12px; line-height: 1.25; }
+  .ep-text b { display: block; font-size: 11px; line-height: 1.25; }
   .ep-text small { display: none; }
   .subnav { padding-left: 8px; padding-right: 8px; gap: 6px; }
   .subnav button { padding: 6px 12px; }
