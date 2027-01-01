@@ -22,6 +22,7 @@ import { JS7 } from './js7.js';
 import { REACT7 } from './react7.js';
 import { NODE7 } from './node7.js';
 import { PLAIN } from './plain.js';
+import { MORE_DEEP, MORE_FOLLOW } from './deeper.js';
 
 export const ICATS = {
   production: { id: 'production', label: 'Production situations', icon: '🚨', color: '#ff7a59', blurb: 'Something is broken and people are waiting. How do you think under pressure?' },
@@ -62,7 +63,13 @@ export const QUESTIONS = [
   ...tag('aws', [...AWS4, ...AWS6]),
   ...tag('devops', [...DEVOPS4, ...DEVOPS6]),
   ...tag('story', [...STORY, ...STORY2]),
-].map((x, i) => ({ ...x, n: i + 1, plain: x.plain ?? PLAIN[x.id] }));
+].map((x, i) => ({
+  ...x,
+  n: i + 1,
+  plain: x.plain ?? PLAIN[x.id],
+  deep: [...x.deep, ...(MORE_DEEP[x.id] ?? [])],
+  follow: [...x.follow, ...(MORE_FOLLOW[x.id] ?? [])],
+}));
 
 export const Q_BY_ID = Object.fromEntries(QUESTIONS.map((x) => [x.id, x]));
 

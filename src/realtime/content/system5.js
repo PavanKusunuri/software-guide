@@ -291,7 +291,9 @@ WHERE status = 'paying' AND paying_since < now() - interval '5 minutes';` },
 INSERT INTO daily_revenue (day, country, orders, cents)
 SELECT (paid_at AT TIME ZONE 'Asia/Kolkata')::date, country, count(*), sum(amount_cents)
 FROM orders
-WHERE paid_at >= ((now() AT TIME ZONE 'Asia/Kolkata')::date - 3) AT TIME ZONE 'Asia/Kolkata'
+-- ::timestamp matters: a plain date would start the window at the wrong hour,
+-- and a part of a day would overwrite the full total
+WHERE paid_at >= ((now() AT TIME ZONE 'Asia/Kolkata')::date - 3)::timestamp AT TIME ZONE 'Asia/Kolkata'
 GROUP BY 1, 2
 ON CONFLICT (day, country) DO UPDATE
 SET orders = EXCLUDED.orders, cents = EXCLUDED.cents;

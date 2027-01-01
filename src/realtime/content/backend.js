@@ -59,12 +59,12 @@ app.post('/login',
     id: 'jwt-storage-logout', icon: '🔑', short: 'Where do you keep the JWT?',
     q: 'Where do you store the JWT in the browser? And if a user’s token is stolen, how do you log them out?',
     testing: 'Whether you know that a JWT **cannot simply be cancelled**, and whether you understand XSS and CSRF rather than repeating “localStorage is bad”.',
-    say: "I use two tokens. The access token is short-lived, around 10 to 15 minutes, and stays in memory only. The refresh token lives longer and sits in an HttpOnly, Secure, SameSite cookie that JavaScript cannot read. On logout I delete the refresh token on the server, and the access token expires by itself within minutes. If I need an immediate block, for example for a stolen account, I also check a session version in Redis. And I rotate the refresh token on every use. If an old one shows up again, two people have it, so I end the whole session. To be honest, for one web app with one backend, a normal server session in a cookie is simpler, and I would start with that.",
+    say: "I use two tokens. The access token is short-lived, around 10 to 15 minutes, and stays in memory only. The refresh token lives longer and sits in an HttpOnly, Secure, SameSite cookie that JavaScript cannot read. On logout I delete the refresh token on the server, and the access token expires by itself within minutes. If I need an immediate block, for example for a stolen account, I also check a session version in Redis. And I rotate the refresh token on every use. If an old one shows up again later, probably two people have it, so I end the whole session. To be honest, for one web app with one backend, a normal server session in a cookie is simpler, and I would start with that.",
     deep: [
       { t: 'localStorage and XSS', d: 'Any script on the page can read localStorage, including a compromised npm package or an analytics tag. The attacker takes the token and uses it from their own computer. An HttpOnly cookie cannot be read. XSS is still bad, because the script can send requests while the page is open, but it cannot carry the token away.' },
       { t: 'Cookies and CSRF', d: 'Browsers attach cookies automatically, so another site could trigger a request in the user’s name. `SameSite=Lax` or `Strict` blocks most of that. For important actions, add a CSRF token or check the `Origin` header.' },
       { t: 'Why a JWT cannot be cancelled', d: 'The server only checks the signature and the expiry date. It does not look anything up. That is the advantage, and also the reason a stolen token works until it expires. Short lifetimes limit the damage. A blocklist works too, but then you have a lookup on every request, which is what JWT was meant to avoid.' },
-      { t: 'Refresh rotation', d: 'Every refresh gives a new refresh token and invalidates the old one. If the thief and the user both use it, the second use is visible, and you revoke the family. Allow a grace period of a few seconds, because two browser tabs can refresh at the same moment.' },
+      { t: 'Refresh rotation', d: 'Every refresh gives a new refresh token and invalidates the old one. If the thief and the user both use it, the second use is visible, and you revoke the family. Allow a grace period of a few seconds, because two browser tabs can refresh at the same moment. In that window the server gives the old token nothing: it only says “try again”.' },
     ],
     table: { head: ['Storage', 'XSS can steal it', 'CSRF risk', 'My use'], rows: [
       ['localStorage', 'Yes', 'No', 'Not for tokens'],
@@ -78,7 +78,10 @@ app.post('/login',
   const current = await db.markRefreshUsed(hash);   // UPDATE ... WHERE used_at IS NULL RETURNING *
   if (!current) {
     const old = await db.findRefresh(hash);
-    if (old) await db.revokeFamily(old.familyId);   // used twice = probably stolen
+    // Used a moment ago: most likely a second tab. Give nothing, but keep the session.
+    // The client tries again, and by then the browser has the new cookie
+    if (old && Date.now() - old.usedAt < 10_000) return res.sendStatus(409);
+    if (old) await db.revokeFamily(old.familyId);   // used again later = probably stolen
     return res.clearCookie('refresh', { path: '/auth' }).sendStatus(401);
   }
   if (current.revoked || current.expiresAt < new Date()) return res.sendStatus(401);

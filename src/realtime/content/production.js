@@ -134,6 +134,8 @@ async function getUserFixed(id) {
     const charge = await provider.charge({ amount: order.total, idempotencyKey: key });
     return res.json(await markPayment(req.user.id, key, charge.status));
   } catch (err) {
+    // A clear "no" from the bank is a result. (How you detect it depends on the provider)
+    if (err.declined) return res.status(402).json(await markPayment(req.user.id, key, 'FAILED'));
     // A timeout is NOT a failure. Leave it PENDING; webhook or reconciliation decides.
     return res.status(202).json({ status: 'PENDING' });
   }
