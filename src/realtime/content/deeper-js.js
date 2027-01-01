@@ -120,4 +120,46 @@ export const FOLLOW_JS = {
     { q: 'You narrowed `order.note` to a string, then called a function. Can the type now be wrong?', a: 'Yes. If that function removes the note from the same object, TypeScript still believes it is a string, because it does not follow side effects. Copying the value into a `const` before the call is safe.' },
     { q: 'Would you switch on `noUncheckedIndexedAccess` in a large old project?', a: 'Only after counting the errors. The temptation is to silence them all with `!`, which is worse than leaving the setting off. I turn it on package by package and fix them properly.' },
   ],
+
+  /* ---------- TypeScript, second batch ---------- */
+  'ts-object-keys-string': [
+    { q: 'Your `FIELDS` list checks that each name exists. Does it tell you when someone adds a field to `User` that should be shown?', a: 'No. `satisfies readonly (keyof User)[]` only says that every entry is a field, not that every field is listed. If forgetting one would be a bug, I write an object instead, typed as `Record<keyof User, boolean>`. Then the compiler asks me for a decision, true or false, about each new field.' },
+    { q: 'Does `for (const key in user)` behave differently?', a: 'The type is the same, `string`, for the same reason. At runtime it is wider: `for…in` also walks the inherited properties that are enumerable, while `Object.keys` gives only the object’s own. So it is even less safe to assume which keys will come.' },
+    { q: 'In which order do you get the keys? Can you rely on it?', a: 'Text keys come in the order they were added, but keys that look like whole numbers come first, in number order. So `{ b: 1, 10: 2, 2: 3 }` gives `2, 10, b`. For a screen or a CSV file I do not rely on it. My field list decides the order.' },
+  ],
+  'ts-typo-not-reported': [
+    { q: 'The parameter accepts one of two shapes, `{ url: string }` or `{ host: string; port: number }`. Is the check as strict?', a: 'Less strict. A literal with both `url` and `port` is accepted, because each name exists in one of the shapes. If the two must not be mixed, I give them a `kind` field to tell them apart, or mark the other shape’s fields as `never`.' },
+    { q: 'The option is `timeout?: number`, and someone passes `timeout: 5`, meaning seconds. Does anything catch that?', a: 'No. 5 is a perfectly good number, so the client gives up after 5 milliseconds. I put the unit in the name, `timeoutMs`, as the last part of the example does. It costs nothing, and whoever reads the call can see it.' },
+    { q: 'How would you stop this class of mistake across a large team?', a: 'Make it hard to write. One function creates every HTTP client in the project and requires `timeoutMs`, and a lint rule forbids creating one directly with the library. Then there is one place to get right, and a reviewer only has to watch that place.' },
+  ],
+  'ts-return-depends-on-input': [
+    { q: 'With the list version, can the caller match the users to the IDs by position?', a: 'No, and the type `User[]` does not say so. The database returns no row for an unknown ID, and usually in any order. So I never match by position. I put the result into a `Map` from ID to user, and a missing ID is then visible.' },
+    { q: 'With overloads, what type do you get from `ids.map(load)`?', a: 'The wide one. When an overloaded function is passed as a value, TypeScript infers from the last signature only, so each result is a promise of `User | User[] | undefined`. I write `ids.map((id) => load(id))`, or use the separate `loadUser`.' },
+    { q: '`loadUser` runs one query. What happens in a loop over 200 orders?', a: '200 queries. The list version exists for exactly this: I collect the IDs, load them once with `loadUsers`, and look each user up in a map. If the calls come from many separate places in one request, a small batching loader does the collecting for me.' },
+  ],
+  'ts-partial-too-loose': [
+    { q: 'A request body arrives as JSON. What actually stops `role: "admin"`?', a: 'A strict schema at the entrance, for example a Zod object with only `name`, `language` and `nickname`, made `.partial()` and `.strict()`. An unknown field such as `role` is refused with a 400. Without it, my function would spread the role onto the user, because the type does not exist at runtime.' },
+    { q: 'Two people edit the same user at the same time. Do partial changes solve that?', a: 'Only for different fields, and only if each request writes just the fields it sends. If both change the name, the last one wins and nobody is told. For that I add a version number: the update carries the version it read, the row changes only if it still matches, and otherwise I answer 409.' },
+    { q: '`Pick` protects you from new fields. What happens when someone renames `name` to `displayName`?', a: 'The compiler stops at the `Pick`, because `name` is no longer a key, which is what I want. What it cannot see are clients that still send `name`. With a strict schema they get an error, and without one the change is ignored in silence. For a public API I accept both names for a while.' },
+  ],
+  'ts-node-runs-enum': [
+    { q: 'The project is a NestJS service with decorators. Can it run this way too?', a: 'No. Node only removes types, and a decorator is not a type: it is code that has to be translated. The file fails with a syntax error. A framework that relies on decorators still needs a real compiler step.' },
+    { q: 'How do you make sure nobody breaks “runs without a build” again?', a: '`erasableSyntaxOnly` catches it in the editor, and CI does both: `tsc` checks the types, and the tests are run by Node itself, with nothing in between. A test runner that compiles the files first would hide exactly the error that production would hit.' },
+    { q: 'Your path aliases such as `@/lib` stop working. What do you use instead?', a: 'Node does not read the `tsconfig`, so I use what Node itself understands: the `imports` field in `package.json`, with names that start with `#`. With the `nodenext` or `bundler` setting, the compiler reads the same field, so both agree.' },
+  ],
+  'ts-express-req-user': [
+    { q: 'A test sets `req.user` by hand and passes. What does it not prove?', a: 'That the middleware runs on that route at all, or in the right order. The type is a promise about shape, not about wiring. So I also have a test that calls each protected route without a token and expects a 401.' },
+    { q: 'The user is logged in but is not an admin. Is that `currentUser`’s job?', a: 'No. It only answers “who are you?”, and no user means 401. A known user who is not allowed gets 403. So I write a second function, `requireRole(req, "admin")`, which calls `currentUser` first.' },
+    { q: 'Your middleware puts the decoded token into `req.user`. Is it then really an `AuthUser`?', a: 'Not by itself. Assigning it is just another claim, and an old token may have no `role`. I check the decoded content with a schema in the middleware, so a bad token ends there as a 401 and not as `undefined` deep inside a service.' },
+  ],
+  'ts-guard-that-lies': [
+    { q: 'The server starts sending an extra field. Does your `isUser` accept it, and what do you get?', a: 'It accepts it, because a Zod object ignores unknown fields. But `isUser` leaves the original object as it was, so the extra field is still there and is logged or copied with the rest. If that matters, I use the value that `parse` returns, which has only the known fields.' },
+    { q: 'Could `as` or `satisfies` do the job instead of a guard?', a: 'Neither checks anything at runtime. `data as User` is the same unproven claim as the guard, only without a function around it. `satisfies` is for values written in the code, which the compiler can see. It cannot look inside data that arrives later.' },
+    { q: 'The other team’s API sometimes sends `address: null`. Do you change the type or reject the data?', a: 'First I find out whether null is allowed. If it is real, the type says `Address | null`, and the compiler shows me every place that must handle it. If it is their bug, I reject it at the entrance, log which field, and tell them. Loosening the schema quietly only moves the crash further inside.' },
+  ],
+  'ts-typed-routes-live': [
+    { q: 'Does `encodeURIComponent` make every value safe?', a: 'No. A value that is exactly `..` passes unchanged, and the browser turns `/users/../orders` into `/orders`. An empty value gives `//`. So `link` should also refuse `.`, `..` and the empty text at runtime. No type can do that part.' },
+    { q: 'Someone passes `{ id: "7", page: "2" }`. Is the extra `page` reported?', a: 'If it is written directly in the call, yes, by the excess property check. If the same object is first put into a variable, it is accepted and ignored. Query parameters need their own typed argument.' },
+    { q: 'The path comes from a menu entry stored in the database. What now?', a: 'Then the types cannot help, because the path is only a `string`, and `link` rightly refuses it. I check it against `ROUTES` at runtime, and check all stored entries in a start-up test, so a wrong one is found before a user clicks it.' },
+  ],
 };

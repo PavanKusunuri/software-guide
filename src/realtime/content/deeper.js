@@ -62,6 +62,40 @@ export const MORE_DEEP = {
     { t: 'Getting the data out', d: 'To fill a separate store, either copy changed rows every few minutes using an `updated_at` column, or read the database log (change data capture). The first is simple but never sees deleted rows. The second sees everything, and is one more system to run.' },
     { t: 'Prove the numbers', d: 'For the first days, compare the summary table with the orders table every night, and keep a smaller check running after that. A wrong number that raises no error is worse than a slow one.' },
   ],
+
+  /* ---------- Second batch ---------- */
+  'events-out-of-order': [
+    { t: 'Duplicates come with it', d: 'The queue can also deliver the same event twice. The version check covers the state: the second copy is not newer, so nothing changes. Every side effect needs its own guard, as `shipped_at` is for the parcel.' },
+    { t: 'Watch what you throw away', d: 'Count the events that are too old, and the gaps. A sudden rise often means a change in the number of partitions, a retry queue being replayed or a new consumer that does not keep the order.' },
+  ],
+  'one-page-twelve-services': [
+    { t: 'Retries make it worse', d: 'Twelve calls with three attempts each can turn one slow moment into a flood. Retry at one level only, inside the same time budget, and not at all for the optional parts.' },
+    { t: 'Set the goal for the page first', d: 'Start from what the customer needs, for example 99.9% of pages with name and price. From that follows how good the few required services must be, and that the others need no such promise.' },
+  ],
+  'lock-expired-two-workers': [
+    { t: 'The number must never go back', d: 'A counter kept only in Redis can lose its latest value in a failover, and then an old number is handed out again. Keep the counter next to the data it protects, in the same database.' },
+    { t: 'Leftover files', d: 'The worker that loses leaves its file behind. Delete files with a lower number than the published one a day later, so that nothing is removed while it is still being written.' },
+  ],
+  'data-must-stay-in-eu': [
+    { t: 'Who owns the provider', d: 'Some customers also worry that a US company can be ordered to hand over data, wherever it is stored. That is a legal question and not a technical one. Raise it early with legal advice.' },
+    { t: 'Two systems to run', d: 'Every release, database change, alert and on-call duty now exists twice. Create the second region from code, and count the running cost before sales agrees a price.' },
+  ],
+  'offline-edits-conflict': [
+    { t: 'Photos travel separately', d: 'Upload large files on their own, in parts that can be resumed, each with an ID made on the tablet. The order only refers to the ID, so a broken upload does not hold back the hours and notes.' },
+    { t: 'Show what is not yet safe', d: 'The technician should see “3 changes not yet sent”. Never remove the local copy before the server has confirmed, and warn before logging out or reinstalling.' },
+  ],
+  'how-many-servers': [
+    { t: 'Bytes coming in', d: 'A terabyte of photos a day is about 12 MB per second on average, and several times that at the peak. Let the app upload straight to object storage, so that those bytes never pass through your servers.' },
+    { t: 'Give a range', d: 'Show a low, an expected and a high case, with the assumption that changes between them. The management then sees that the bill depends far more on photo size than on the number of servers.' },
+  ],
+  'webhooks-to-customers': [
+    { t: 'The arithmetic of one slow customer', d: 'With 100 workers and 30 seconds per call, about three events per second for that customer are enough to keep every worker busy. With a limit of five calls at a time, that customer can never hold more than five.' },
+    { t: 'Tell receivers to answer first', d: 'They should store the message and return 2xx at once, and do the work afterwards. A receiver that creates invoices before answering will run into your time limit and get the same message again.' },
+  ],
+  'ai-feature-slow-expensive': [
+    { t: 'Do not pay for unread words', d: 'When the user closes the page, cancel the call to the provider. Set a maximum length for the answer too: it limits both the waiting and the bill.' },
+    { t: 'Keep the model replaceable', d: 'One small interface in your code: question and passages in, answer out. Then another provider or a newer model is a setting, and your 100 questions tell you whether it is good enough.' },
+  ],
 };
 
 export const MORE_FOLLOW = {
@@ -264,5 +298,47 @@ export const MORE_FOLLOW = {
     { q: 'The application can insert into the history, so it can also insert false rows. Can you stop that?', a: 'Yes. I make the trigger function `SECURITY DEFINER`, owned by a separate role with a fixed `search_path`, and give the application only `SELECT` on the history. Then the only way to add a row is to change a product.' },
     { q: 'A database administrator changes a price and deletes the history row. What stops that?', a: 'Nothing inside the same database stops its owner. I limit who has those rights, record their actions with an extension such as pgAudit, and copy the history to a store that cannot be changed, such as object storage with a retention lock.' },
     { q: 'A bulk import changes 100,000 prices. What does your trigger cost?', a: 'One more insert per row, with two copies of the row as JSON, so the import writes several times more. I store only the changed columns, skip unchanged rows with a `WHEN (OLD.* IS DISTINCT FROM NEW.*)` condition on a separate update trigger, and record an import ID so that the batch can be found and undone.' },
+  ],
+
+  /* ---------- System design, second batch ---------- */
+  'events-out-of-order': [
+    { q: 'The cancellation arrives after the parcel has left. What does your code do?', a: 'It only records it, and that is not enough. “Cancelled” with `shipped_at` already set is a business case: stop the parcel at the carrier if that still works, otherwise arrange the return and the refund. I would have the upsert return `shipped_at` too and open a task when it is set.' },
+    { q: 'How does the order service make sure two changes never get the same version?', a: 'The number lives on the order row. Every change does `version = version + 1` in the same statement as the change, and writes the event with that number to an outbox table in the same transaction. The row lock makes two writers take turns.' },
+    { q: 'A new service replays a year of events into an empty table. What goes wrong?', a: 'The versions sort themselves out, but the side effects happen again: old paid orders are shipped or emailed a second time. So a replay only fills the state, with side effects switched off until it has caught up, and `shipped_at` is filled from what really happened.' },
+  ],
+  'one-page-twelve-services': [
+    { q: 'An optional service hangs for an hour. What do users and your team notice?', a: 'Users see the page without that part, but every page waits 300 ms for it first. A circuit breaker stops asking after repeated failures and returns the fallback at once. And the team has to see it: I count fallbacks per part and alert on the rate, or reviews can be missing for a week.' },
+    { q: 'May you multiply the twelve figures like that?', a: 'Only if the failures are independent. Twelve services on one database, one network or one release system fail together, so reality can be better on normal days and much worse on a bad one. I use the sum to find the size of the problem, and then measure the page itself.' },
+    { q: 'Does your 800 ms budget also apply to the optional calls?', a: 'Not directly. They have their own shorter limit, which is fine while it stays under the budget, but nothing would stop someone raising it above 800. I would combine both with `AbortSignal.any`. And a required call only stops if the client really passes the signal on to `fetch`.' },
+  ],
+  'lock-expired-two-workers': [
+    { q: 'A Redis lock already stores a random value. Why not use that as the token?', a: 'A random value only says whose lock it is. It has no order, so the storage cannot tell which of two is older. A fencing token has to grow with every new lock, from a counter that never goes back.' },
+    { q: 'Worker A publishes, and only then does B take the job and publish too. Is anything wrong?', a: 'The data is fine: B’s file simply replaces A’s, though the work was done twice. The trouble is what happens after publishing. If A’s invoices have already been emailed, B may send them again, so sending needs its own once-only mark per customer.' },
+    { q: 'How would you notice that the lock often runs out while a worker is still busy?', a: 'I measure how long the job takes and compare that with the limit. When releasing, the worker also checks whether the lock is still its own, and I count the times it is not. A job that slowly grows towards 30 seconds shows up there before it breaks a file.' },
+  ],
+  'data-must-stay-in-eu': [
+    { q: 'The management wants one revenue report across all customers. Are totals always safe to send out?', a: 'Not always. A total over one small customer, or over three people, can point straight back to them. I set a minimum group size, send only agreed figures, and have changes to the list reviewed, so nobody adds an email column to the report next year.' },
+    { q: 'Your engineers outside the EU must debug a problem there. What do they get?', a: 'Logs and traces without personal content, and test data that looks similar. If they really need the record, access is requested, approved, limited to a few hours and logged, or a colleague in the EU looks at it. The EU system has its own credentials.' },
+    { q: 'How would you show the customer that nothing leaves?', a: 'With a list of every system that touches their data and its region, cloud rules that forbid creating resources outside the EU, limits on outgoing network traffic, and logs of every access. An auditor can check these, which is better than trusting a sentence in a contract.' },
+  ],
+  'offline-edits-conflict': [
+    { q: 'Two tablets synchronise the same order at the same moment. Is your `merge` function enough?', a: 'No. Both could read the same server version, and the second write would drop the first one’s changes. The server has to lock the order row while merging, or save “only if the version is still 7” and merge again when that fails.' },
+    { q: 'One technician deletes a note that the other tablet still has. What does your merge do?', a: 'It brings the note back, because it only ever adds. A deletion has to be recorded as a change of its own, a “deleted” mark with the note’s ID, and the merge has to apply it.' },
+    { q: 'After a week offline, where does `base` come from?', a: 'The tablet keeps each order as it was downloaded, next to the edited copy, and sends the changes together with that starting point. Only when the server has confirmed does it replace the base. Without it, every difference looks like a conflict.' },
+  ],
+  'how-many-servers': [
+    { q: 'You took five times the average as the peak. When is that badly wrong?', a: 'When everyone comes at once: a ticket sale, a push message to all users, the start of a match. Then I size from that event. Two million people opening the app within five minutes is nearly 7,000 a second before they have clicked anything else.' },
+    { q: 'How big is the database after a year?', a: '3.7 billion rows of, say, 200 bytes are about 750 GB, and with indexes easily double that. One large database can still hold it, but backups, restores and schema changes get slow, so I would split the big table by month from the start.' },
+    { q: 'Traffic turns out ten times your estimate. What breaks first?', a: 'Usually not the servers, which I can add quickly, but the database: connections and writes. So I check how many connections 120 servers would open, put a pool in between, send reads to a cache, and put writes that may wait into a queue.' },
+  ],
+  'webhooks-to-customers': [
+    { q: 'Your signature covers the time and the body, but not the `webhook-id`. Does that matter?', a: 'Yes, a little. The receiver uses that ID to drop duplicates, so a copy of a recent message sent again with a new ID would pass both checks. I would sign ID, time and body together, as the Standard Webhooks specification does, or put the ID inside the body.' },
+    { q: 'How should the receiver drop duplicates so that it really works?', a: 'Store the ID under a unique key in the same transaction as their own change, answer 2xx, and treat a repeat as success. If the ID is only remembered in memory, a restart or a second server forgets it.' },
+    { q: 'With 5,000 customers and shared workers, how do you limit one customer in practice?', a: 'A counter or a small queue per customer. A worker takes a message only if fewer than, say, five calls to that customer are running, and otherwise moves on to the next. A single shared queue with only a total number of workers cannot do that.' },
+  ],
+  'ai-feature-slow-expensive': [
+    { q: 'You cache answers to frequent questions. What can go wrong?', a: 'Someone gets an answer meant for another person, or an old one after the help page changed. So the key includes what the user is allowed to see, the language and the version of the pages, and anything with personal data is not cached at all.' },
+    { q: 'The answer is streaming, and the provider fails halfway. What does the user see?', a: 'Half an answer, so I mark it clearly as incomplete, offer to try again and show the search results below. I do not save or cache the half answer. Retrying silently would make the text jump while someone is reading it.' },
+    { q: 'How do you know the assistant helps at all?', a: 'Not from the number of chats. I look at whether people still open a support ticket afterwards, how often they mark an answer as wrong and how often it says “I do not know”, and compare with the plain search. If it does not beat the search, it is not worth its price.' },
   ],
 };

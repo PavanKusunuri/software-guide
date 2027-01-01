@@ -21,6 +21,9 @@ import { DEVOPS6 } from './devops6.js';
 import { JS7 } from './js7.js';
 import { REACT7 } from './react7.js';
 import { NODE7 } from './node7.js';
+import { TS8 } from './ts8.js';
+import { PY8 } from './py8.js';
+import { SYSTEM8 } from './system8.js';
 import { PLAIN } from './plain.js';
 import { MORE_DEEP, MORE_FOLLOW } from './deeper.js';
 import { FOLLOW_JS } from './deeper-js.js';
@@ -64,13 +67,13 @@ const EXTRA_FOLLOW = Object.assign({}, ...FOLLOW_FILES);
 export const QUESTIONS = [
   ...tag('production', [...PRODUCTION, ...PRODUCTION2, ...PRODUCTION4]),
   ...tag('design', ALL_DESIGN.filter((x) => !SYSTEM_IDS.includes(x.id))),
-  ...tag('system', [...ALL_DESIGN.filter((x) => SYSTEM_IDS.includes(x.id)), ...SYSTEM5]),
+  ...tag('system', [...ALL_DESIGN.filter((x) => SYSTEM_IDS.includes(x.id)), ...SYSTEM5, ...SYSTEM8]),
   ...tag('js', [...JS4, ...JS7]),
-  ...tag('ts', TS5),
+  ...tag('ts', [...TS5, ...TS8]),
   ...tag('frontend', [...FRONTEND, ...FRONTEND2, ...REACT3, ...REACT4, ...REACT7]),
   ...tag('backend', [...BACKEND.filter((x) => !NODE_IDS.includes(x.id)), ...BACKEND2, ...BACKEND4]),
   ...tag('node', [...BACKEND.filter((x) => NODE_IDS.includes(x.id)), ...NODE3, ...NODE4, ...NODE7]),
-  ...tag('python', PY5),
+  ...tag('python', [...PY5, ...PY8]),
   ...tag('data', [...DATA4, ...DATA6]),
   ...tag('aws', [...AWS4, ...AWS6]),
   ...tag('devops', [...DEVOPS4, ...DEVOPS6]),
