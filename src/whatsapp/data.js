@@ -23,6 +23,11 @@ export const SRC = {
   cnbc: { label: 'CNBC (2017): Facebook planning to move WhatsApp off IBM’s cloud', url: 'https://www.cnbc.com/2017/06/07/facebook-planning-to-move-whatsapp-off-ibms-public-cloud.html' },
   groups: { label: 'GSMArena (Oct 2022): group limit raised to 1,024', url: 'https://www.gsmarena.com/whatsapp_unveils_communities_feature_raises_group_limit_to_1024_participants-news-56392.php' },
   help: { label: 'WhatsApp Help Center: message status ticks (as cited by secondary sources)', url: 'https://faq.whatsapp.com/665923838265756' },
+  early: { label: 'High Scalability: The WhatsApp Architecture Facebook Bought (2014, secondary)', url: 'https://highscalability.com/the-whatsapp-architecture-facebook-bought-for-19-billion/' },
+  mau: { label: 'Nairametrics (press, 2025): WhatsApp passes 3 billion monthly users', url: 'https://nairametrics.com/2025/05/01/whatsapp-crosses-3-billion-monthly-users-as-meta-doubles-down-on-ai-strategy' },
+  backups: { label: 'Meta Engineering: end-to-end encrypted backups (2021)', url: 'https://engineering.fb.com/2021/09/10/security/whatsapp-e2ee-backups/' },
+  outage2021: { label: 'Meta Engineering: details of the 4 October 2021 outage', url: 'https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/' },
+  rust: { label: 'Meta Engineering: Rust in WhatsApp media handling (2026)', url: 'https://engineering.fb.com/2026/01/27/security/rust-at-scale-security-whatsapp/' },
 };
 
 // order shown in the field guide

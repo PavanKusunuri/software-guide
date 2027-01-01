@@ -29,6 +29,14 @@ export const SRC = {
   npci: { label: 'NPCI: UPI product overview (official; check for current rules)', url: 'https://www.npci.org.in/what-we-do/upi/product-overview' },
   timelines: { label: 'Angel One (press): NPCI cuts UPI response times (2025)', url: 'https://www.angelone.in/news/personal-finance/upi-gets-faster-npci-cuts-response-time-for-payments-status-checks-and-reversals' },
   volume: { label: 'Zee Business (press): UPI volume, November 2026', url: 'https://www.zeebiz.com/india/news-upi-transactions-november-2026-24-72-billion-transactions-406248' },
+  journey: { label: 'PhonePe Tech: Chronicling our technology journey (2019)', url: 'https://tech.phonepe.com/engineeringphonepe-chronicling-our-technology-journey/' },
+  drove: { label: 'Drove: PhonePe’s open-source container orchestrator (docs)', url: 'https://phonepe.github.io/drove-orchestrator/index.html' },
+  outage2025: { label: 'Outlook Money (press): UPI outage of April 2025 and the status-check surge', url: 'https://www.outlookmoney.com/banking/upi-outage-attributed-to-surge-in-api-calls-from-banks-says-npci' },
+  limits: { label: 'Angel One (press): NPCI limits on UPI API calls from August 2025', url: 'https://www.angelone.in/news/personal-finance/upi-to-get-major-api-changes-from-august-1-balance-checks-autopay-and-more' },
+  mdr: { label: 'CAclubindia (press): 0.4% UPI merchant fee deferred, December 2026', url: 'https://www.caclubindia.com/news/upi-mdr-charges-deferred-no-new-date-for-0-4-fee-above-rs-2000-27044.asp' },
+  marketCap: { label: 'Angel One (press): UPI market-share cap moved to 31 December 2027', url: 'https://www.angelone.in/news/economy/npci-pushes-30-upi-market-share-cap-deadline-to-december-31-2027' },
+  ipo: { label: 'DT Next (press): PhonePe’s merchant network, from the draft IPO filing', url: 'https://www.dtnext.in/news/business/phonepes-merchant-network-hits-47-million-businesses-drhp-reveals-diversified-monetisation' },
+  yesbank: { label: 'PhonePe press release: back to normal after the March 2020 outage', url: 'https://www.phonepe.com/press/phonepes-transaction-and-traffic-numbers-bounce-back-to-normal/' },
 };
 
 // order shown in the field guide
@@ -219,7 +227,7 @@ export const COMPONENTS = {
     what: 'Tells the people waiting that something changed: your app, the shop’s phone or speaker, and your payment chat.',
     how: {
       level: 'documented',
-      text: 'The Bolt post (November 2026) says that during a payment the app polls the central transaction store for state. Pushing a “pull now” signal over WebSockets when state changed, and delaying polls for connected apps, cut end-to-end completion time by about 40% at p90; the platform usually peaks around 1.6 to 2 million concurrent connections. Bullhorn (2025) stores payment chat and alert messages in HBase and writes each payment twice, once pending and once final.',
+      text: 'The Bolt post (November 2026) says that during a payment the app polls the central transaction store for state. Telling the app to fetch the state when it changed, and delaying polls for apps connected to Bolt (whose main transport is WebSockets), cut end-to-end completion time by about 40% at p90; the platform usually peaks around 1.6 to 2 million concurrent connections. Bullhorn (2025) stores payment chat and alert messages in HBase and writes each payment twice, once pending and once final.',
     },
     why: 'A shopkeeper will not hand over the goods until they see or hear the confirmation.',
     scale: 'Push saves repeated reads but costs a held-open connection per active user. PhonePe notes that very many persistent connections are a significant overhead.',
@@ -321,7 +329,7 @@ export const TRACES = {
     label: '🔄 How the app learns the result',
     steps: [
       { nodes: ['payer', 'edge', 'store'], edges: ['p-req', 'p-read'], level: 'documented', title: 'Poll the transaction store', text: 'During a payment the app asks the central transaction store for the current state, again and again, until it is final.' },
-      { nodes: ['bus', 'notify', 'payer'], edges: ['p-notify', 'p-back'], level: 'documented', title: 'Push a “pull now” signal', text: 'When the state changes, Bolt tells the connected app to fetch it, and the app delays its own polling. PhonePe reports about 40% faster completion at p90.' },
+      { nodes: ['bus', 'notify', 'payer'], edges: ['p-notify', 'p-back'], level: 'documented', title: 'Nudge the app to fetch', text: 'When the state changes, Bolt tells the connected app to fetch it, and the app delays its own polling. PhonePe reports about 40% faster completion at p90.' },
       { nodes: ['payer', 'edge', 'store'], edges: ['p-req', 'p-read'], level: 'documented', title: 'Polling stays as the fallback', text: 'If the push is missed, the next scheduled poll still gets the answer, so correctness never depends on the push arriving.' },
     ],
   },

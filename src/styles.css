@@ -48,6 +48,8 @@ h1, h2, h3, p { margin: 0; }
 .btn.primary:hover { background: #ff1a25; }
 .btn.danger { background: rgba(255, 59, 78, 0.14); border-color: rgba(255, 59, 78, 0.5); color: #ff8a93; }
 .btn.small { padding: 7px 14px; font-size: 14px; background: rgba(255, 255, 255, 0.1); }
+.btn.small.primary { background: var(--red); } /* or the line above leaves white text on a white tint */
+.btn.small.primary:hover { background: #ff1a25; }
 .btn.ghost { background: transparent; }
 
 /* ---------- Panels ---------- */

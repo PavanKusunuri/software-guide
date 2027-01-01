@@ -1,6 +1,4 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { CaseNav, CaseBefore, CaseAfter } from '../components/CaseChapters.jsx';
-import { PHONEPE } from '../cases/phonepe.js';
 import { motion, AnimatePresence } from 'framer-motion';
 import Diagram from './Diagram.jsx';
 import Controls from './Controls.jsx';
@@ -8,13 +6,30 @@ import Metrics from './Metrics.jsx';
 import Trace, { Badge } from './Trace.jsx';
 import Definitions from './Definitions.jsx';
 import { simulate, missionMet, DEFAULT_CONFIG, LIMITS, MISSIONS } from './sim.js';
-import { COMPONENTS, TRACES } from './data.js';
+import { COMPONENTS, TRACES, EVIDENCE, SRC } from './data.js';
+import { EvidenceProvider, JumpNav, jumpTo } from '../deepcase/ui.jsx';
+import { Problem, Story, Choices, Data, Infra, Failure, Cost, Design } from '../deepcase/Chapters.jsx';
+import { SCENARIOS, PROBLEM, STORY, CHOICES, DATA, INFRA, FAILURE, COST, DESIGN, costModel, rupees } from './chapters.js';
+import { Napkin, PollLab, StateLab, FailoverLab } from './labs.jsx';
 import { fmt } from '../sim/netflix.js';
 
 const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
 const HIST = 60;
 const NODE_TO_COMPONENT = { payer: 'app', edge: 'edge', pay: 'pay', risk: 'risk', npci: 'upi', rbank: 'banks', bbank: 'banks', store: 'store', recon: 'failures', bus: 'events', notify: 'push', merchant: 'pg' };
 const KILLABLE = { edge: 'API-edge node', pay: 'payment instance', risk: 'risk-engine node', store: 'transaction-store node', bus: 'event broker', notify: 'notification worker', recon: 'status-check worker' };
+
+const NAV = [
+  ['pp-problem', '💼 Problem'],
+  ['pp-story', '🕰️ Scaling story'],
+  ['pp-playground', '🎮 Simulator'],
+  ['pp-choices', '🧰 Tech choices'],
+  ['pp-data', '🗄️ Data'],
+  ['pp-infra', '🌍 Infrastructure'],
+  ['pp-failures', '🧯 Failures'],
+  ['pp-cost', '💰 Cost'],
+  ['pp-design', '📐 Design sheet'],
+  ['pp-definitions', '📖 Definitions'],
+];
 
 export default function PhonePeLab() {
   const [cfg, setCfg] = useState(DEFAULT_CONFIG);
@@ -126,13 +141,17 @@ export default function PhonePeLab() {
     document.getElementById('pp-playground')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // chapter drills load a scenario into the playground
-  const tryScenario = useCallback((set) => {
-    setCfg({ ...DEFAULT_CONFIG, ...set });
+  // Chapter buttons load a named scenario into the simulator; a fix is applied on top of it.
+  const runScenario = (key, fix) => {
+    const scene = SCENARIOS[key];
+    setCfg({ ...DEFAULT_CONFIG, ...scene.set, ...fix?.set });
     setAutoscale(false);
     setActiveMission(null);
-    document.getElementById('pp-playground')?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+    setTraceKey(null);
+    setHistory({ latency: [], fail: [] });
+    showToast(fix ? fix.say : scene.say);
+    jumpTo('pp-playground');
+  };
 
   const stepData = traceKey ? TRACES[traceKey].steps[traceStep] : null;
   const trace = stepData ? { nodes: stepData.nodes, edges: stepData.edges } : null;
@@ -141,9 +160,10 @@ export default function PhonePeLab() {
   const sel = COMPONENTS[compKey];
 
   return (
-    <>
-      <CaseNav data={PHONEPE} />
-      <CaseBefore data={PHONEPE} />
+    <EvidenceProvider evidence={EVIDENCE} src={SRC}>
+      <JumpNav items={NAV} />
+      <Problem {...PROBLEM}><Napkin /></Problem>
+      <Story {...STORY} onRun={runScenario} />
 
       <section id="pp-playground" className="section playground">
         <motion.div className="section-head" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
@@ -188,7 +208,12 @@ export default function PhonePeLab() {
         <Metrics sim={sim} history={history} onApplyFix={applyFix} />
       </section>
 
-      <CaseAfter data={PHONEPE} onTry={tryScenario} />
+      <Choices {...CHOICES}><PollLab /></Choices>
+      <Data {...DATA}><StateLab /></Data>
+      <Infra {...INFRA}><FailoverLab /></Infra>
+      <Failure {...FAILURE} onRun={runScenario} />
+      <Cost {...COST} compute={costModel} money={rupees} />
+      <Design {...DESIGN} />
 
       <Definitions selected={selected} onSelect={setSelected} />
 
@@ -213,6 +238,6 @@ export default function PhonePeLab() {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </EvidenceProvider>
   );
 }
