@@ -25,7 +25,7 @@ g.ResizeObserver = class { observe() {} disconnect() {} }; g.IntersectionObserve
 const base = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/$/, '');
 
 const vite = await createServer({ root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
-let INDEX, SECTIONS, hrefFor, pageMeta, SITE_NAME, structuredData, breadcrumbs, PAGES, NavContext, Home, SectionBar, Footer, META, React, renderToString;
+let INDEX, SECTIONS, hrefFor, pageMeta, SITE_NAME, structuredData, breadcrumbs, PAGES, NavContext, Home, SectionBar, Footer, LessonLinks, META, React, renderToString;
 try {
   ({ INDEX } = await vite.ssrLoadModule('virtual:site-index'));
   ({ META } = await vite.ssrLoadModule('virtual:site-meta'));
@@ -37,6 +37,7 @@ try {
   ({ PAGES } = await vite.ssrLoadModule('/src/pages.jsx'));
   ({ NavContext } = await vite.ssrLoadModule('/src/nav/NavContext.jsx'));
   ({ default: Home } = await vite.ssrLoadModule('/src/components/Home.jsx'));
+  ({ default: LessonLinks } = await vite.ssrLoadModule('/src/nav/LessonLinks.jsx'));
   await Promise.all(Object.values(PAGES).map((p) => p.preload())); // sections load on demand: fetch them all before the server closes
   React = (await import('react')).default;
   ({ renderToString } = await import('react-dom/server'));
@@ -78,7 +79,8 @@ function appHtml(ep, item) {
   const err = console.error; console.error = () => {};
   try {
     const html = inApp(React.createElement(Comp));
-    return html && html.length > 400 ? html : null;
+    if (!html || html.length <= 400) return null;
+    return ep === 'home' ? html : html + inApp(React.createElement(LessonLinks, { ep, meta: META }));
   } catch { return null; } finally { console.error = err; }
 }
 

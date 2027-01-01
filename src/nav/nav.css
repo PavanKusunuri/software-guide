@@ -151,3 +151,21 @@ kbd { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2p
 .nb-panel, .nb-drawer { animation: nb-in .14s ease-out; }
 @keyframes nb-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .nb-panel, .nb-drawer { animation: none; } }
+
+/* ---------- Lesson links (under every section with lessons) ---------- */
+.llinks { max-width: 1240px; margin: 0 auto 40px; padding: 0 20px; }
+.llinks-step { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.llinks-step a { flex: 0 1 360px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-weight: 600; text-decoration: none; }
+.llinks-step a:hover { border-color: rgba(255,255,255,.35); text-decoration: none; }
+.llinks-step small { display: block; color: var(--muted); font-weight: 500; }
+.llinks-step .llinks-next { text-align: right; margin-left: auto; }
+.llinks-all { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.llinks-all summary { cursor: pointer; font-weight: 600; }
+.llinks-all ul { columns: 260px; column-gap: 24px; margin: 12px 0 0; padding: 0; list-style: none; }
+.llinks-all li { break-inside: avoid; padding: 4px 0; }
+.llinks-all a { color: var(--muted); text-decoration: none; }
+.llinks-all a:hover, .llinks-all a[aria-current] { color: var(--text); text-decoration: underline; }
+.llinks a:focus-visible, .llinks summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* A section with its own Previous and Next needs only the list of all lessons */
+main:has(.pbl-nav, .sq-pager) .llinks-step { display: none; }
+@media print { .llinks { display: none; } }

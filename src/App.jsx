@@ -3,6 +3,7 @@ import Home from './components/Home.jsx';
 import Footer from './components/Footer.jsx';
 import Navbar from './nav/Navbar.jsx';
 import SectionBar from './nav/SectionBar.jsx';
+import LessonLinks from './nav/LessonLinks.jsx';
 import { NavContext } from './nav/NavContext.jsx';
 import { SECTIONS, CASE_IDS, hrefFor, readRoute, canonicalise } from './nav/routes.js';
 import { applyMeta } from './nav/meta.js';
@@ -82,6 +83,7 @@ export default function App() {
         <main id="main">
           {CASE_IDS.includes(route.ep) && <Suspense fallback={null}><CaseWords key={route.ep} id={route.ep} /></Suspense>}
           {Page ? <Page key={`${route.ep}:${route.item || ''}:${nonce}`} section={SECTIONS[route.ep]} /> : <Home key="home" />}
+          {Page && <LessonLinks ep={route.ep} />}
         </main>
         <Footer />
         {Words && <Words button={route.ep !== 'home'} />}
