@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ICATS, Q_BY_ID, QUESTIONS } from '../realtime/content/index.js';
-import { MORE_DEEP, MORE_FOLLOW } from '../realtime/content/deeper.js';
+import { FOLLOW_FILES, ICATS, Q_BY_ID, QUESTIONS } from '../realtime/content/index.js';
+import { MORE_DEEP } from '../realtime/content/deeper.js';
 
 /* Everything the page formats with rich(): an odd number of ** or ` would show up as raw text */
 const richTexts = (x) => [
@@ -15,12 +15,14 @@ describe('Real-Time Questions', () => {
     for (const c of Object.keys(ICATS)) expect(QUESTIONS.some((x) => x.cat === c), c).toBe(true);
   });
 
-  it('attaches every deeper block and follow-up to a real question', () => {
-    for (const id of [...Object.keys(MORE_DEEP), ...Object.keys(MORE_FOLLOW)]) expect(Q_BY_ID[id], id).toBeTruthy();
+  it('attaches every deeper block and follow-up to a real question, from one file only', () => {
+    const ids = FOLLOW_FILES.flatMap((file) => Object.keys(file));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of [...Object.keys(MORE_DEEP), ...ids]) expect(Q_BY_ID[id], id).toBeTruthy();
   });
 
-  it('goes a layer further on system design, production and database questions', () => {
-    for (const x of QUESTIONS.filter((k) => ['system', 'production', 'data'].includes(k.cat))) {
+  it('goes a layer further: at least five different follow-ups on every question', () => {
+    for (const x of QUESTIONS) {
       expect(x.follow.length, x.id).toBeGreaterThanOrEqual(5);
       expect(new Set(x.follow.map((f) => f.q)).size, x.id).toBe(x.follow.length);
       if (x.cat === 'system') expect(MORE_DEEP[x.id]?.length, x.id).toBeGreaterThanOrEqual(2);

@@ -23,6 +23,14 @@ import { REACT7 } from './react7.js';
 import { NODE7 } from './node7.js';
 import { PLAIN } from './plain.js';
 import { MORE_DEEP, MORE_FOLLOW } from './deeper.js';
+import { FOLLOW_JS } from './deeper-js.js';
+import { FOLLOW_FRONTEND } from './deeper-frontend.js';
+import { FOLLOW_BACKEND } from './deeper-backend.js';
+import { FOLLOW_NODE } from './deeper-node.js';
+import { FOLLOW_PYTHON } from './deeper-python.js';
+import { FOLLOW_AWS } from './deeper-aws.js';
+import { FOLLOW_DEVOPS } from './deeper-devops.js';
+import { FOLLOW_DESIGN } from './deeper-design.js';
 
 export const ICATS = {
   production: { id: 'production', label: 'Production situations', icon: '🚨', color: '#ff7a59', blurb: 'Something is broken and people are waiting. How do you think under pressure?' },
@@ -49,6 +57,10 @@ const ALL_DESIGN = [...DESIGN, ...DESIGN2, ...DESIGN4];
 
 const tag = (cat, list) => list.map((x) => ({ ...x, cat }));
 
+/* Extra follow-ups by question id. One id belongs in one file only: a later file would replace it */
+export const FOLLOW_FILES = [MORE_FOLLOW, FOLLOW_JS, FOLLOW_FRONTEND, FOLLOW_BACKEND, FOLLOW_NODE, FOLLOW_PYTHON, FOLLOW_AWS, FOLLOW_DEVOPS, FOLLOW_DESIGN];
+const EXTRA_FOLLOW = Object.assign({}, ...FOLLOW_FILES);
+
 export const QUESTIONS = [
   ...tag('production', [...PRODUCTION, ...PRODUCTION2, ...PRODUCTION4]),
   ...tag('design', ALL_DESIGN.filter((x) => !SYSTEM_IDS.includes(x.id))),
@@ -68,7 +80,7 @@ export const QUESTIONS = [
   n: i + 1,
   plain: x.plain ?? PLAIN[x.id],
   deep: [...x.deep, ...(MORE_DEEP[x.id] ?? [])],
-  follow: [...x.follow, ...(MORE_FOLLOW[x.id] ?? [])],
+  follow: [...x.follow, ...(EXTRA_FOLLOW[x.id] ?? [])],
 }));
 
 export const Q_BY_ID = Object.fromEntries(QUESTIONS.map((x) => [x.id, x]));
