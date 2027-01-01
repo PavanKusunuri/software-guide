@@ -12,6 +12,7 @@ import {
   corsCheck,
   DRILL, scoreDrill,
 } from './apiSim.js';
+import { shuffled } from '../shuffled.js';
 import './apiLabs.css';
 
 const Btn = ({ on, className = '', ...p }) => <button type="button" className={`al-btn ${on ? 'on' : ''} ${className}`} {...p} />;
@@ -655,9 +656,12 @@ function CorsLab() {
 /* =====================================================================
    9. Design drill
    ===================================================================== */
+const drillOrder = () => DRILL.map((d) => shuffled(d.options.length));
+
 function DrillLab() {
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState([]);
+  const [orders, setOrders] = useState(drillOrder);
   const q = DRILL[i];
   const pick = picks[i];
   const finished = picks.length === DRILL.length && i >= DRILL.length;
@@ -671,7 +675,7 @@ function DrillLab() {
           <table className="al-table"><tbody>{DRILL.map((d, k) => <tr key={d.id} className={picks[k] === d.answer ? '' : 'bad'}><td>{picks[k] === d.answer ? '✅' : '❌'}</td><td>{rich(d.need)}</td><td><code>{d.line}</code></td></tr>)}</tbody></table>
         </Panel>
         <Hint>Say these out loud in an interview, with the reason. “POST /bookings, 201, Location, Idempotency-Key, 409 on conflict” beats “I'd use REST”.</Hint>
-        <Btn className="primary" onClick={() => { setI(0); setPicks([]); }}>Try again</Btn>
+        <Btn className="primary" onClick={() => { setI(0); setPicks([]); setOrders(drillOrder()); }}>Try again</Btn>
       </div>
     );
   }
@@ -680,11 +684,12 @@ function DrillLab() {
       <div className="al-prog"><i style={{ width: `${(i / DRILL.length) * 100}%` }} /><span>Requirement {i + 1} of {DRILL.length} · Design: a cinema booking API</span></div>
       <Panel title="Requirement"><p className="al-need">{rich(q.need)}</p></Panel>
       <div className="al-opts">
-        {q.options.map((o, k) => {
+        {orders[i].map((k, pos) => {
+          const o = q.options[k];
           const st = pick == null ? '' : k === q.answer ? 'right' : k === pick ? 'wrong' : 'dim';
           return (
-            <motion.button type="button" key={`${q.id}-${k}`} className={`al-opt ${st}`} onClick={() => choose(k)} whileHover={pick == null ? { x: 4 } : {}} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: k * 0.05 }}>
-              <span>{'ABCD'[k]}</span><i>{rich(o.t)}{pick != null && (k === q.answer || k === pick) && <small>{rich(o.why)}</small>}</i>
+            <motion.button type="button" key={`${q.id}-${k}`} className={`al-opt ${st}`} onClick={() => choose(k)} whileHover={pick == null ? { x: 4 } : {}} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: pos * 0.05 }}>
+              <span>{'ABCD'[pos]}</span><i>{rich(o.t)}{pick != null && (k === q.answer || k === pick) && <small>{rich(o.why)}</small>}</i>
             </motion.button>
           );
         })}

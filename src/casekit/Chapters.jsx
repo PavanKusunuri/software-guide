@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Badge, Chapter, EVIDENCE, Slider, Sources, useStudy } from './ui.jsx';
+import { shuffled } from '../shuffled.js';
 
 export function Numbers() {
   const { numbers } = useStudy();
@@ -143,11 +144,13 @@ export function Estimate() {
 
 function Question({ q }) {
   const [picked, setPicked] = useState(null);
+  const [order] = useState(() => shuffled(q.options.length));
   return (
     <article className="panel ck-q">
       <h3>{q.q}</h3>
       <div className="ck-opts">
-        {q.options.map((o, i) => {
+        {order.map((i) => {
+          const o = q.options[i];
           const state = picked == null ? '' : i === q.answer ? 'right' : i === picked ? 'wrong' : 'dim';
           return <button key={o} className={state} disabled={picked != null} onClick={() => setPicked(i)}>{state === 'right' ? '✓ ' : state === 'wrong' ? '✗ ' : ''}{o}</button>;
         })}

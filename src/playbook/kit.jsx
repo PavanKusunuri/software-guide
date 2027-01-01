@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './playbook.css';
+import { shuffled } from '../shuffled.js';
 
 /* tiny inline formatter: **bold**, `code`, *italic* */
 export function rich(text) {
@@ -12,12 +13,6 @@ export function rich(text) {
     return p;
   });
 }
-
-const shuffled = (n) => {
-  const a = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
 
 /* Options are shown in random order, so the position of `answer` in the data gives nothing away.
    Optional `notes[i]` says why wrong option i is wrong. Give the component a `key` per question. */
